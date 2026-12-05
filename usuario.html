@@ -8,16 +8,19 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
   <style>
     :root {
       --bg-color: #000000;
       --card-bg: #0a0a0c;
       --border-color: #1a1a1e;
+      --border-focus: #33333b;
       --text-main: #f5f5f7;
       --text-muted: #73737a;
       --accent: #e50914;
+      --accent-dim: rgba(229, 9, 20, 0.16);
+      --accent-blue: #3b82f6;
+      --accent-blue-dim: rgba(59, 130, 246, 0.16);
       --accent-white: #ffffff;
       --status-ok: #22c55e;
       --tier-color: #ffffff;
@@ -25,15 +28,66 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: var(--bg-color); color: var(--text-main); padding: 12px; max-width: 580px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 12px;
+      max-width: 580px;
+      margin: 0 auto;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* CAPA DE VIDEO / IMAGEN GLOBAL CON OPACIDAD POR VISTA */
+    .global-ambient-media {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: #000000;
+    }
+    .global-ambient-media video,
+    .global-ambient-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.35s ease, filter 0.35s ease;
+    }
+    .global-ambient-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.25);
+      transition: background 0.35s ease, backdrop-filter 0.35s ease;
+    }
+    body.mode-profile .global-ambient-overlay {
+      background: rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(0px);
+    }
+    body.mode-dash .global-ambient-overlay {
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+    }
+    body.mode-form .global-ambient-overlay {
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(10px);
+    }
+
+    .app-foreground {
+      position: relative;
+      z-index: 2;
+    }
 
     .profile-bar {
       display: flex; align-items: center; justify-content: space-between;
-      background: rgba(10, 10, 12, 0.9); backdrop-filter: blur(10px);
+      background: rgba(10, 10, 12, 0.84); backdrop-filter: blur(10px);
       border: 1px solid var(--border-color); border-radius: 8px;
       padding: 10px 14px; margin-bottom: 10px;
     }
-    .profile-info { display: flex; align-items: center; gap: 10px; }
+    .profile-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .avatar-wrapper { position: relative; flex-shrink: 0; }
     .avatar-circle {
       width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
@@ -41,16 +95,25 @@
       display: flex; align-items: center; justify-content: center;
       font-size: 0.85rem; font-weight: 900; color: #fff;
     }
-    .profile-text strong { display: block; font-size: 0.85rem; color: #fff; }
-    .profile-text span { font-size: 0.68rem; color: var(--text-muted); }
+    .profile-text { min-width: 0; }
+    .profile-text strong { display: block; font-size: 0.85rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-text span { font-size: 0.68rem; color: var(--text-muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-cats-inline {
+      display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px;
+    }
+    .cat-mini-tag {
+      font-size: 0.54rem; font-weight: 800; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-focus); color: #f5f5f7; letter-spacing: 0.3px;
+    }
     .membership-pill {
       font-size: 0.62rem; font-weight: 800; padding: 4px 8px; border-radius: 4px;
       text-transform: uppercase; background: #141418; border: 1px solid var(--border-color);
-      letter-spacing: 0.5px;
+      letter-spacing: 0.5px; flex-shrink: 0;
     }
 
     .progress-card {
-      background: rgba(10, 10, 12, 0.9); border: 1px solid var(--border-color);
+      background: rgba(10, 10, 12, 0.84); backdrop-filter: blur(10px); border: 1px solid var(--border-color);
       border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;
     }
     .progress-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
@@ -76,10 +139,28 @@
     .staff-subgrid { display: none; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; border-top: 1px solid var(--border-color); padding-top: 6px; font-size: 0.55rem; text-transform: uppercase; text-align: center; }
     .staff-subgrid div { background: #050507; padding: 3px; border-radius: 4px; border: 1px solid var(--border-color); }
 
+    /* FILTROS DE TIEMPO MINIMIZADOS EN DESPLEGABLE */
     .time-filter-wrap {
-      background: #0a0a0c; border: 1px solid var(--border-color); border-radius: 6px;
-      padding: 8px; margin-bottom: 12px;
+      background: rgba(10, 10, 12, 0.84); backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color); border-radius: 6px;
+      padding: 8px 12px; margin-bottom: 10px;
     }
+    .time-filter-toggle {
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; user-select: none;
+    }
+    .time-filter-toggle-left {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.64rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted);
+    }
+    .time-filter-badge {
+      background: #141418; border: 1px solid var(--border-focus); color: #fff;
+      padding: 2px 7px; border-radius: 4px; font-size: 0.6rem; font-weight: 900;
+    }
+    .time-filter-body {
+      display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-color);
+    }
+    .time-filter-body.open { display: block; }
     .filter-btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .filter-btn {
       flex: 1; min-width: 65px; padding: 6px 4px; background: #111114; border: 1px solid var(--border-color);
@@ -96,9 +177,9 @@
       padding: 6px 8px; font-size: 0.7rem; border-radius: 4px; outline: none; color-scheme: dark;
     }
 
-    .notif-container { display: none; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .notif-container { display: none; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     .notif-card {
-      background: rgba(15, 15, 18, 0.95); backdrop-filter: blur(6px);
+      background: rgba(15, 15, 18, 0.92); backdrop-filter: blur(8px);
       border-left: 3px solid #fff; border-top: 1px solid var(--border-color);
       border-right: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);
       border-radius: 6px; padding: 10px 12px; position: relative; overflow: hidden;
@@ -114,8 +195,8 @@
 
     .module-nav { display: flex; gap: 4px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 14px; }
     .nav-btn {
-      flex: 1; padding: 8px 2px; background: #0a0a0c; border: 1px solid var(--border-color); color: var(--text-muted);
-      border-radius: 6px; font-size: 0.58rem; font-weight: 800; text-transform: uppercase; cursor: pointer; text-align: center; transition: 0.2s;
+      flex: 1; padding: 8px 2px; background: rgba(10, 10, 12, 0.85); border: 1px solid var(--border-color); color: var(--text-muted);
+      border-radius: 6px; font-size: 0.62rem; font-weight: 800; text-transform: uppercase; cursor: pointer; text-align: center; transition: 0.2s;
     }
     .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
@@ -123,14 +204,10 @@
     .view-section.active { display: block; }
 
     .dossier-viewport {
-      position: relative; width: 100%; min-height: 84vh; border-radius: 12px;
-      overflow: hidden; border: 1px solid var(--border-color); background: #000;
+      position: relative; width: 100%; min-height: 82vh; border-radius: 12px;
+      overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(0, 0, 0, 0.18);
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 16px 14px 24px 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.9); margin-bottom: 24px;
-    }
-    .dossier-media-bg {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      object-fit: cover; z-index: 1; opacity: 1; filter: contrast(1.05) brightness(1);
+      padding: 16px 14px 24px 14px; box-shadow: 0 16px 36px rgba(0,0,0,0.85); margin-bottom: 24px;
     }
 
     @keyframes sutilPulse {
@@ -145,7 +222,7 @@
       filter: drop-shadow(0 2px 8px rgba(0,0,0,0.9));
     }
     .brand-title { font-size: 1.25rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.95), 0 0 15px rgba(0,0,0,0.8); }
-    .brand-sub { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
+    .brand-sub { font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #d4d4dc; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
 
     .hud-controls-bar { position: absolute; top: 14px; right: 14px; z-index: 20; }
     .btn-gear {
@@ -155,80 +232,284 @@
     }
     .gear-dropdown {
       position: absolute; top: 44px; right: 0; background: #0a0a0c;
-      border: 1px solid var(--border-color); border-radius: 8px; width: 165px;
+      border: 1px solid var(--border-color); border-radius: 8px; width: 175px;
       display: none; flex-direction: column; box-shadow: 0 8px 24px rgba(0,0,0,0.9); overflow: hidden; z-index: 30;
     }
     .gear-dropdown.show { display: flex; }
     .gear-item {
       padding: 10px 12px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
-      color: #fff; background: transparent; border: none; border-bottom: 1px solid var(--border-color); cursor: pointer; text-align: left;
+      color: #fff; background: transparent; border: none; cursor: pointer; text-align: left;
     }
     .gear-item:hover { background: #16161a; }
-    .download-submenu { display: none; flex-direction: column; background: #050507; }
-    .download-submenu.show { display: flex; }
-    .sub-gear-item {
-      padding: 8px 12px 8px 24px; font-size: 0.65rem; font-weight: 700; color: var(--text-muted);
-      background: transparent; border: none; border-bottom: 1px solid var(--border-color); cursor: pointer; text-align: left;
-    }
-    .sub-gear-item:hover { color: #fff; background: #121216; }
 
     .dossier-top-meta { position: relative; z-index: 5; filter: drop-shadow(0 2px 10px rgba(0,0,0,0.95)); }
     .dossier-header-title { font-size: 1.35rem; font-weight: 900; text-transform: uppercase; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 15px rgba(0,0,0,0.8); }
     .dossier-header-sub { font-size: 0.68rem; color: #e0e0e8; text-transform: uppercase; font-weight: 700; display: flex; justify-content: space-between; align-items: center; margin-top: 2px; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
 
+    .dossier-division-pills {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;
+    }
+    .dossier-division-badge {
+      font-size: 0.58rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;
+      padding: 3px 8px; border-radius: 4px; background: rgba(0, 0, 0, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.28); color: #ffffff;
+    }
+
     .floating-stats-row { position: relative; z-index: 5; display: flex; justify-content: space-around; margin: 10px 0 6px 0; filter: drop-shadow(0 2px 10px rgba(0,0,0,0.95)); }
     .floating-stat-item { text-align: center; }
-    .floating-stat-num { font-size: 1.8rem; font-weight: 900; color: #ffffff; line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 15px rgba(0,0,0,0.8); }
+    .floating-stat-num { font-size: 1.7rem; font-weight: 900; color: #ffffff; line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 15px rgba(0,0,0,0.8); }
     .floating-stat-label { font-size: 0.62rem; color: #e2e2eb; text-transform: uppercase; font-weight: 800; margin-top: 3px; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
     .floating-stat-sub { font-size: 0.55rem; color: #cfcfd8; text-transform: uppercase; font-weight: 600; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
+
+    /* LENGÜETA LARGA Y ESTRECHA DE RÉCORD EN EL BORDE DERECHO DEL VIDEO */
+    .record-edge-tab {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 18;
+      width: 24px;
+      min-height: 148px;
+      background: rgba(10, 10, 12, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-right: none;
+      border-radius: 8px 0 0 8px;
+      padding: 12px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: -4px 0 16px rgba(0, 0, 0, 0.78);
+      transition: all 0.2s ease;
+    }
+    .record-edge-tab:hover {
+      background: rgba(20, 20, 24, 0.92);
+      border-color: #ffffff;
+      width: 27px;
+    }
+    .record-edge-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 0.55rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .record-edge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* PANEL LATERAL TRASLÚCIDO DE HISTORIAL DE PELEAS DESPLEGABLE DESDE LA DERECHA */
+    .fights-slide-drawer {
+      position: absolute; top: 0; right: 0; width: 84%; max-width: 340px; height: 100%;
+      z-index: 25; background: rgba(8, 8, 11, 0.78); backdrop-filter: blur(12px);
+      border-left: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 16px 14px; display: flex; flex-direction: column;
+      transform: translateX(100%); opacity: 0; pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      box-shadow: -14px 0 36px rgba(0, 0, 0, 0.85);
+    }
+    .fights-slide-drawer.open {
+      transform: translateX(0); opacity: 1; pointer-events: auto;
+    }
+    .fights-drawer-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16); padding-bottom: 10px; margin-bottom: 10px;
+    }
+    .fights-drawer-title { font-size: 0.82rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1.2px; color: #fff; }
+    .fights-drawer-close {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff; width: 26px; height: 26px; border-radius: 5px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
+    }
+    .fights-summary-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .fights-summary-cell {
+      background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px; padding: 7px 4px; text-align: center;
+    }
+    .fights-summary-cell strong { display: block; font-size: 0.95rem; font-weight: 900; color: #fff; }
+    .fights-summary-cell span { display: block; font-size: 0.52rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+    .fights-scroll-list {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px;
+    }
+    .fight-row-card {
+      background: rgba(14, 14, 18, 0.72); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 7px; padding: 10px; cursor: pointer; transition: all 0.18s ease;
+    }
+    .fight-row-card:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
+    .fight-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-bottom: 4px; }
+    .fight-tourney-name { font-size: 0.74rem; font-weight: 900; color: #fff; line-height: 1.25; }
+    .fight-outcome-pill {
+      font-size: 0.54rem; font-weight: 900; text-transform: uppercase; padding: 2px 6px;
+      border-radius: 3px; white-space: nowrap; flex-shrink: 0;
+    }
+    .fight-outcome-pill.ganada { background: #ffffff; color: #000000; }
+    .fight-outcome-pill.perdida { background: var(--accent); color: #ffffff; }
+    .fight-outcome-pill.empate { background: var(--accent-blue); color: #ffffff; }
+    .fight-row-date { font-size: 0.62rem; color: #b4b4be; font-weight: 600; }
+
+    /* MODAL TRASLÚCIDO DE DETALLE DE PELEA SOBRE EL VIDEO */
+    .fight-detail-overlay {
+      position: absolute; inset: 0; z-index: 28;
+      background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(4px);
+      display: none; justify-content: center; align-items: center; padding: 14px;
+    }
+    .fight-detail-overlay.open { display: flex; }
+    .fight-detail-glass {
+      width: 100%; max-width: 390px; max-height: 85%; overflow-y: auto;
+      background: rgba(10, 10, 13, 0.74); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.26); border-radius: 10px;
+      padding: 15px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+    .fight-detail-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 10px 0;
+    }
+    .fight-detail-box {
+      background: rgba(0, 0, 0, 0.52); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px; padding: 7px 9px;
+    }
+    .fight-detail-box span { display: block; font-size: 0.52rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; }
+    .fight-detail-box strong { display: block; font-size: 0.76rem; color: #fff; margin-top: 2px; word-break: break-word; }
+    .fight-detail-notes {
+      background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 3px solid #fff; border-radius: 6px; padding: 9px 10px;
+      font-size: 0.7rem; color: #e5e5ea; line-height: 1.4;
+    }
 
     .radar-floating-wrap { position: relative; z-index: 5; width: 100%; height: 253px; display: flex; justify-content: center; align-items: center; filter: drop-shadow(0 4px 14px rgba(0,0,0,0.95)); }
     .radar-floating-footer { position: relative; z-index: 5; display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; padding: 0 6px; margin-top: 4px; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.95)); }
 
-    .card { background-color: var(--card-bg); border: 1px solid var(--border-color); padding: 18px; border-radius: 8px; margin-bottom: 16px; }
-    .header { text-align: center; margin-bottom: 18px; }
+    /* TARJETAS TRANSLÚCIDAS EN MÉTRICAS Y CHECK-IN PARA DEJAR VER EL VIDEO */
+    .card {
+      background-color: rgba(10, 10, 12, 0.74);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 18px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    body.mode-form .card {
+      background-color: rgba(10, 10, 12, 0.88);
+    }
+
+    .header { text-align: center; margin-bottom: 16px; }
     .header h1 { font-size: 1.25rem; letter-spacing: 1px; text-transform: uppercase; color: var(--accent-white); }
     .header h1 span { color: var(--accent); }
     .header p { color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
+
+    /* TARJETA DE CATEGORÍAS DEL STRIKER (PESO + EDAD) */
+    .fighter-divisions-card {
+      background: rgba(5, 5, 7, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .divisions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .division-box {
+      background: rgba(14, 14, 18, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 9px 10px;
+    }
+    .division-box span {
+      display: block; font-size: 0.56rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted);
+    }
+    .division-box strong {
+      display: block; font-size: 0.86rem; font-weight: 900; color: #fff; margin-top: 2px;
+    }
+    .division-box small {
+      display: block; font-size: 0.6rem; color: #b4b4be; margin-top: 2px;
+    }
 
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.72rem; text-transform: uppercase; color: #ffffff; margin-bottom: 4px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
     label span.note-secundaria { font-size: 0.62rem; color: #a1a1aa; font-weight: normal; text-transform: none; display: inline-block; margin-left: 4px; }
     
-    input[type="email"], input[type="number"], select, textarea {
-      width: 100%; padding: 10px; background-color: var(--bg-color); border: 1px solid var(--border-color);
+    input[type="email"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 10px; background-color: rgba(5, 5, 7, 0.9); border: 1px solid var(--border-color);
       color: var(--text-main); font-size: 0.85rem; border-radius: 4px; outline: none; font-weight: 600; color-scheme: dark;
     }
     textarea { resize: vertical; min-height: 60px; }
 
-    .slider-container { background-color: var(--bg-color); border: 1px solid var(--border-color); padding: 10px; border-radius: 4px; text-align: center; }
+    .slider-container { background-color: rgba(5, 5, 7, 0.9); border: 1px solid var(--border-color); padding: 10px; border-radius: 4px; text-align: center; }
     .slider-flex { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     input[type="range"] { flex: 1; accent-color: #ffffff; cursor: pointer; transition: 0.2s ease; }
     #emojiDisplay { font-size: 1.5rem; min-width: 32px; }
 
     .btn-submit {
       width: 100%; padding: 12px; background-color: var(--accent); color: #fff; border: none; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 1px; font-size: 0.82rem; cursor: pointer; border-radius: 4px;
+      text-transform: uppercase; letter-spacing: 1px; font-size: 0.82rem; cursor: pointer; border-radius: 4px; transition: 0.2s;
     }
-    .btn-submit:disabled { background: #222; color: #555; cursor: not-allowed; }
+    .btn-submit:disabled { background: #222; color: #666; cursor: not-allowed; }
+
+    /* BARRA DE CARGA NATIVA APEX */
+    .apex-loader-box {
+      display: none; background: #050507; border: 1px solid var(--border-focus);
+      border-radius: 6px; padding: 10px 12px; margin-top: 10px;
+    }
+    .apex-loader-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.68rem; font-weight: 800; color: #fff; margin-bottom: 6px;
+    }
+    .apex-loader-track {
+      width: 100%; height: 6px; background: #141418; border-radius: 4px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .apex-loader-fill {
+      height: 100%; width: 0%; background: var(--accent);
+      border-radius: 4px; transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .apex-loader-fill.complete { background: var(--status-ok); }
+    .preload-status-banner {
+      display: none; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 3px solid var(--accent); border-radius: 5px; padding: 8px 10px;
+      margin-top: 8px; font-size: 0.68rem; color: #f5f5f7; line-height: 1.35;
+    }
 
     /* TAMBOR HORIZONTAL TÁCTICO PARA MÉTRICAS */
     .metric-carousel-drum {
       display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
-      scroll-behavior: smooth; padding: 4px 2px 14px 2px; scrollbar-width: none; margin-bottom: 12px;
+      scroll-behavior: smooth; padding: 4px 2px 14px 2px; scrollbar-width: none; margin-bottom: 8px;
     }
     .metric-carousel-drum::-webkit-scrollbar { display: none; }
     .metric-drum-item {
       min-width: 100%; width: 100%; scroll-snap-align: center; flex-shrink: 0;
-      background: #050507; border: 1px solid var(--border-color); border-radius: 8px; padding: 14px;
+      background: rgba(5, 5, 7, 0.78); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; padding: 14px;
     }
-    .metric-drum-dots { display: flex; gap: 4px; justify-content: center; margin-bottom: 10px; }
+    .metric-drum-dots { display: flex; gap: 4px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
     .drum-dot { width: 6px; height: 6px; border-radius: 50%; background: #333; transition: background 0.2s; cursor: pointer; }
     .drum-dot.active { background: var(--accent); width: 16px; border-radius: 3px; }
 
-    .chart-container { background: #050507; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; margin-bottom: 12px; }
-    .chart-title { font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .chart-container { background: rgba(5, 5, 7, 0.75); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; margin-bottom: 0; }
+    .chart-header-row {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px;
+    }
+    .chart-title { font-size: 0.74rem; text-transform: uppercase; font-weight: 900; color: #fff; }
+    .chart-latest-pill {
+      font-size: 0.62rem; font-weight: 800; color: #fff;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border-focus);
+      padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+    }
     .canvas-wrap { height: 165px; position: relative; }
+    .metric-explain-box {
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border-color);
+      font-size: 0.66rem; color: #b4b4be; line-height: 1.42;
+    }
+    .metric-explain-box strong { color: #ffffff; font-weight: 800; }
 
     #bitacoraPopupModal {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -239,16 +520,23 @@
     @keyframes fadeInUp { from { opacity: 0; transform: translate(-50%, 15px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
     .summary-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 14px; }
-    .summary-box { background: #0a0a0c; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .summary-box { background: rgba(10, 10, 12, 0.8); border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; transition: 0.2s; }
     .summary-box:hover { border-color: #fff; }
     .summary-num { font-size: 1.5rem; font-weight: 900; color: #fff; }
     .summary-txt { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; }
+
+    .session-row-clickable {
+      background: rgba(10, 10, 12, 0.86); border: 1px solid var(--border-color);
+      border-radius: 5px; padding: 9px 10px; margin-bottom: 6px; font-size: 0.68rem;
+      cursor: pointer; transition: 0.16s;
+    }
+    .session-row-clickable:hover { border-color: #ffffff; background: rgba(255, 255, 255, 0.08); }
     
-    .history-card { background: #0a0a0c; border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 10px; margin-top: 6px; font-size: 0.72rem; }
+    .history-card { background: rgba(10, 10, 12, 0.85); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 10px; margin-top: 6px; font-size: 0.72rem; }
 
     .history-dropdown-header {
       display: flex; justify-content: space-between; align-items: center;
-      background: #0a0a0c; border: 1px solid var(--border-color); border-radius: 6px;
+      background: rgba(10, 10, 12, 0.85); border: 1px solid var(--border-color); border-radius: 6px;
       padding: 10px 12px; cursor: pointer; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: #fff;
     }
     .chevron-icon { transition: transform 0.3s ease; font-size: 0.9rem; }
@@ -262,25 +550,40 @@
     }
     .h-filter-btn.active { background: #fff; color: #000; border-color: #fff; }
 
-    .plan-card {
-      background: #0a0a0c; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; margin-top: 10px;
-    }
-    .plan-section-title { font-size: 0.75rem; font-weight: 900; color: #fff; text-transform: uppercase; margin-bottom: 4px; border-bottom: 1px solid #1a1a1e; padding-bottom: 4px; }
-    .plan-section-content { font-size: 0.7rem; color: #ccc; line-height: 1.4; margin-bottom: 10px; }
-
-    #mediaModal {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(0,0,0,0.92); backdrop-filter: blur(8px);
+    /* MODAL FLOTANTE PARA DETALLE DE SESIÓN REGISTRADA Y EDICIÓN DE FECHA DE NACIMIENTO */
+    .apex-modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.86); backdrop-filter: blur(8px);
       z-index: 10000; display: none; justify-content: center; align-items: center; padding: 16px;
     }
     .modal-box {
-      background: var(--card-bg); border: 1px solid var(--border-color);
-      border-radius: 10px; padding: 18px; width: 100%; max-width: 390px;
+      background: var(--card-bg); border: 1px solid var(--border-focus);
+      border-radius: 10px; padding: 18px; width: 100%; max-width: 410px;
+      max-height: 86vh; overflow-y: auto;
     }
+    .modal-header-row {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .modal-detail-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 10px 0;
+    }
+    .modal-detail-cell {
+      background: #050507; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 10px;
+    }
+    .modal-detail-cell span { display: block; font-size: 0.54rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; }
+    .modal-detail-cell strong { display: block; font-size: 0.84rem; color: #fff; margin-top: 2px; }
     .range-cutter-box { background: #050507; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; margin-top: 8px; display: none; }
   </style>
 </head>
-<body>
+<body class="mode-profile">
+
+  <!-- VIDEO / IMAGEN DE FONDO GLOBAL PERSISTENTE EN TODAS LAS VISTAS -->
+  <div class="global-ambient-media" id="dossierMediaContainer">
+    <video id="nativeProfileVideo" playsinline muted loop autoplay crossorigin="anonymous" style="display:none;"></video>
+    <img id="nativeProfileImage" src="" alt="" style="display:none;">
+    <div class="global-ambient-overlay"></div>
+  </div>
 
   <input type="file" id="inputMediaRaw" accept="video/*,image/*" style="display: none;" onchange="procesarMediaSeleccionada(this.files)">
 
@@ -292,16 +595,54 @@
     <div id="popBitacoraTxt" style="font-size:0.75rem; color:#fff; line-height:1.4; font-style:italic;">Sin nota registrada.</div>
   </div>
 
-  <div id="mediaModal">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:0.8rem; font-weight:900; text-transform:uppercase;">Personalizar Fondo Táctico</span>
-        <button onclick="cerrarModalMedia()" style="background:none; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
+  <!-- MODAL DETALLE DE SESIÓN REGISTRADA -->
+  <div id="modalDetalleSesion" class="apex-modal-backdrop" onclick="if(event.target === this) cerrarModalDetalleSesion()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header-row">
+        <div>
+          <span style="font-size:0.8rem; font-weight:900; text-transform:uppercase; letter-spacing:0.6px; color:#fff; display:block;" id="modalSesTitle">Detalle de Sesión</span>
+          <span style="font-size:0.62rem; color:var(--text-muted);" id="modalSesSub">-</span>
+        </div>
+        <button type="button" onclick="cerrarModalDetalleSesion()" style="background:none; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
+      </div>
+      <div id="modalSesBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONALIZAR FONDO Y DATOS DE PERFIL -->
+  <div id="mediaModal" class="apex-modal-backdrop" onclick="if(event.target === this) cerrarModalMedia()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header-row">
+        <span style="font-size:0.8rem; font-weight:900; text-transform:uppercase; letter-spacing:0.6px;">Configuración de Ficha</span>
+        <button type="button" onclick="cerrarModalMedia()" style="background:none; border:none; color:#fff; font-size:1.1rem; cursor:pointer;">✕</button>
       </div>
 
-      <div style="margin-bottom: 12px;">
-        <button class="btn-submit" style="background:#16161a; border:1px solid var(--border-color); margin-bottom:6px;" onclick="document.getElementById('inputMediaRaw').click();">📁 Seleccionar Video, Imagen o GIF</button>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label style="font-size:0.64rem; color:var(--text-muted);">Fecha de Nacimiento (Calcula Edad y División)</label>
+        <input type="date" id="inputBirthDateProfile">
+      </div>
+
+      <div style="margin-bottom: 10px;">
+        <label style="font-size:0.64rem; color:var(--text-muted); margin-bottom:6px;">Fondo Táctico (Video, Imagen o GIF)</label>
+        <button type="button" class="btn-submit" style="background:#16161a; border:1px solid var(--border-focus); margin-bottom:6px;" onclick="document.getElementById('inputMediaRaw').click();">Seleccionar Video, Imagen o GIF</button>
         <span id="selectedFileLabel" style="font-size:0.65rem; color:var(--text-muted); display:block; text-align:center;">Ningún archivo seleccionado</span>
+      </div>
+
+      <!-- BARRA DE CARGA NATIVA APEX AL SELECCIONAR ARCHIVO -->
+      <div id="preloadApexLoader" class="apex-loader-box">
+        <div class="apex-loader-top">
+          <span id="preloadApexLoaderTxt">APEX · Preparando archivo...</span>
+          <span id="preloadApexLoaderPct">0%</span>
+        </div>
+        <div class="apex-loader-track">
+          <div id="preloadApexLoaderFill" class="apex-loader-fill"></div>
+        </div>
+      </div>
+
+      <!-- CONFIRMACIÓN DE ARCHIVO PRECARGADO -->
+      <div id="preloadConfirmBanner" class="preload-status-banner">
+        <strong style="display:block; font-size:0.62rem; text-transform:uppercase; letter-spacing:0.5px; color:#fff; margin-bottom:2px;">Archivo Precargado</strong>
+        <span id="preloadConfirmTxt">Tu archivo ya está listo. Ahora presiona <strong>Aplicar Configuración</strong> para guardarlo en tu ficha.</span>
       </div>
 
       <div id="trimmerBox" class="range-cutter-box">
@@ -312,285 +653,457 @@
         <input type="range" id="trimSlider" min="0" max="60" step="1" value="0" style="width:100%;" oninput="actualizarVentanaCorte(this.value)">
       </div>
 
-      <button id="btnGuardarMedia" class="btn-submit" style="margin-top:10px;" onclick="guardarConfiguracionMedia()">Aplicar Configuración</button>
-    </div>
-  </div>
-
-  <div class="profile-bar">
-    <div class="profile-info">
-      <div class="avatar-wrapper">
-        <div id="displayAvatar" class="avatar-circle">ST</div>
-      </div>
-      <div class="profile-text">
-        <strong id="displayNombre">Striker Apex</strong>
-        <span id="displayEmail">Cargando perfil...</span>
-      </div>
-    </div>
-    <div id="displayStatus" class="membership-pill">-</div>
-  </div>
-
-  <div class="progress-card">
-    <div class="progress-header">
-      <div>
-        <span style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800;">Nivel Bimestral Global</span>
-        <div class="progress-tier-title" id="tierLabel">INICIADO</div>
-      </div>
-      <div class="progress-percent-val" id="tierPercent">0.0%</div>
-    </div>
-    
-    <!-- BARRA MULTIFUENTE / ESTÁNDAR -->
-    <div class="progress-bar-track" id="progressBarTrack">
-      <div class="progress-bar-fill" id="tierBarFill"></div>
-    </div>
-
-    <div class="progress-meta-grid">
-      <span id="ptsBimestreTxt">0.0 / 240 PTS</span>
-      <span id="totalSesionesTxt">0 Clases Totales</span>
-    </div>
-
-    <!-- DESGLOSE MINIMALISTA EXCLUSIVO PARA STAFF -->
-    <div class="staff-subgrid" id="staffSubgrid">
-      <div>Check-ins: <b id="subPtsCheckins">0</b></div>
-      <div>Coach: <b id="subPtsCoach">0</b></div>
-      <div>Supervisión: <b id="subPtsSupervision">0</b></div>
-      <div>Ajustes: <b id="subPtsAdjustments">0</b></div>
-    </div>
-  </div>
-
-  <div class="time-filter-wrap">
-    <div class="filter-btn-group">
-      <button class="filter-btn active" id="f_btn_60" onclick="ApexFiltros.setFiltro(60, this)">Bimestre (60d)</button>
-      <button class="filter-btn" id="f_btn_30" onclick="ApexFiltros.setFiltro(30, this)">30 Días</button>
-      <button class="filter-btn" id="f_btn_all" onclick="ApexFiltros.setFiltro('all', this)">Todo</button>
-      <button class="filter-btn" id="f_btn_custom" onclick="ApexFiltros.toggleCustom(this)">Libre</button>
-    </div>
-    <div class="custom-range-inputs" id="customRangeBox">
-      <div><span style="font-size:0.58rem; color:var(--text-muted);">Desde:</span><input type="date" id="customDateFrom" onchange="ApexFiltros.aplicarCustom()"></div>
-      <div><span style="font-size:0.58rem; color:var(--text-muted);">Hasta:</span><input type="date" id="customDateTo" onchange="ApexFiltros.aplicarCustom()"></div>
-    </div>
-  </div>
-
-  <!-- BANDEJA DE NOTIFICACIONES INTELIGENTES -->
-  <div id="notifArea" class="notif-container"></div>
-
-  <nav class="module-nav">
-    <button class="nav-btn active" onclick="switchFichaTab('viewProfile', this)">👤 Perfil</button>
-    <button class="nav-btn" onclick="switchFichaTab('viewDash', this)">📊 Métricas</button>
-    <button class="nav-btn" onclick="switchFichaTab('viewForm', this)">📝 Check-in</button>
-    <button class="nav-btn" onclick="switchFichaTab('viewPlan', this)">🎯 Plan</button>
-  </nav>
-
-  <!-- PERFIL -->
-  <div id="viewProfile" class="view-section active">
-    <div class="dossier-viewport" id="dossierViewport">
-      <div id="dossierMediaContainer" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1;">
-        <video id="nativeProfileVideo" class="dossier-media-bg" playsinline muted loop autoplay crossorigin="anonymous" style="display:none;"></video>
-        <img id="nativeProfileImage" class="dossier-media-bg" src="" alt="" style="display:none; object-fit:cover;">
-      </div>
-
-      <div class="hud-controls-bar">
-        <button class="btn-gear" onclick="toggleGearMenu(event)">⚙️</button>
-        <div class="gear-dropdown" id="gearDropdown">
-          <button class="gear-item" onclick="abrirModalMedia(); toggleGearMenu();">📁 Personalizar Fondo</button>
-          <button class="gear-item" onclick="toggleDownloadSubmenu(event)">⬇️ Descargar ▾</button>
-          <div class="download-submenu" id="downloadSubmenu">
-            <button class="sub-gear-item" onclick="DossierExporter.descargarVideo(); toggleGearMenu();">🎥 Video Dossier</button>
-          </div>
+      <!-- BARRA DE CARGA NATIVA APEX AL APLICAR CONFIGURACIÓN -->
+      <div id="applyApexLoader" class="apex-loader-box">
+        <div class="apex-loader-top">
+          <span id="applyApexLoaderTxt">APEX · Espera unos segundos mientras se carga tu video, imagen o gif...</span>
+          <span id="applyApexLoaderPct">0%</span>
+        </div>
+        <div class="apex-loader-track">
+          <div id="applyApexLoaderFill" class="apex-loader-fill"></div>
         </div>
       </div>
 
-      <div class="dossier-branding">
+      <button type="button" id="btnGuardarMedia" class="btn-submit" style="margin-top:12px;" onclick="guardarConfiguracionMedia()">Aplicar Configuración</button>
+    </div>
+  </div>
+
+  <div class="app-foreground">
+    <div class="profile-bar">
+      <div class="profile-info">
+        <div class="avatar-wrapper">
+          <div id="displayAvatar" class="avatar-circle">ST</div>
+        </div>
+        <div class="profile-text">
+          <strong id="displayNombre">Striker Apex</strong>
+          <span id="displayEmail">Cargando perfil...</span>
+          <div class="profile-cats-inline">
+            <span class="cat-mini-tag" id="topWeightCatBadge">Peso: Sin registro</span>
+            <span class="cat-mini-tag" id="topAgeCatBadge">Edad: Sin registro</span>
+          </div>
+        </div>
+      </div>
+      <div id="displayStatus" class="membership-pill">-</div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-header">
         <div>
-          <div class="brand-title">APEX <span>BOXING</span></div>
-          <div class="brand-sub">Escuela de Striker</div>
+          <span style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800;">Nivel Bimestral Global</span>
+          <div class="progress-tier-title" id="tierLabel">INICIADO</div>
         </div>
+        <div class="progress-percent-val" id="tierPercent">0.0%</div>
+      </div>
+      
+      <div class="progress-bar-track" id="progressBarTrack">
+        <div class="progress-bar-fill" id="tierBarFill"></div>
       </div>
 
-      <div class="dossier-top-meta">
-        <div class="dossier-header-title" id="dossierName">Striker Apex</div>
-        <div class="dossier-header-sub">
-          <span id="dossierMeta">Iniciado // 0 Clases</span>
-          <div style="text-align:right;">
-            <div id="liveClockDisplay" style="font-size:0.95rem; font-weight:900; color:#fff; letter-spacing:0.5px; text-shadow:0 2px 6px rgba(0,0,0,0.9);">00:00:00</div>
-            <span id="dossierDateTag" style="font-size:0.6rem; color:#e0e0e8; text-transform:capitalize;">-- de -- de ----</span>
+      <div class="progress-meta-grid">
+        <span id="ptsBimestreTxt">0.0 / 240 PTS</span>
+        <span id="totalSesionesTxt">0 Clases Totales</span>
+      </div>
+
+      <div class="staff-subgrid" id="staffSubgrid">
+        <div>Check-ins: <b id="subPtsCheckins">0</b></div>
+        <div>Coach: <b id="subPtsCoach">0</b></div>
+        <div>Supervisión: <b id="subPtsSupervision">0</b></div>
+        <div>Ajustes: <b id="subPtsAdjustments">0</b></div>
+      </div>
+    </div>
+
+    <!-- FILTRO DE PERIODO MINIMIZADO EN DESPLEGABLE -->
+    <div class="time-filter-wrap">
+      <div class="time-filter-toggle" onclick="ApexFiltros.togglePanel()">
+        <div class="time-filter-toggle-left">
+          <span>Periodo de Análisis:</span>
+          <span class="time-filter-badge" id="activeFilterLabel">Bimestre (60d)</span>
+        </div>
+        <span id="timeFilterChevron" style="font-size:0.75rem; color:var(--text-muted); font-weight:800;">▼</span>
+      </div>
+      <div class="time-filter-body" id="timeFilterBody">
+        <div class="filter-btn-group">
+          <button type="button" class="filter-btn active" id="f_btn_60" onclick="ApexFiltros.setFiltro(60, this, 'Bimestre (60d)')">Bimestre (60d)</button>
+          <button type="button" class="filter-btn" id="f_btn_30" onclick="ApexFiltros.setFiltro(30, this, '30 Días')">30 Días</button>
+          <button type="button" class="filter-btn" id="f_btn_all" onclick="ApexFiltros.setFiltro('all', this, 'Todo')">Todo</button>
+          <button type="button" class="filter-btn" id="f_btn_custom" onclick="ApexFiltros.toggleCustom(this)">Libre</button>
+        </div>
+        <div class="custom-range-inputs" id="customRangeBox">
+          <div><span style="font-size:0.58rem; color:var(--text-muted);">Desde:</span><input type="date" id="customDateFrom" onchange="ApexFiltros.aplicarCustom()"></div>
+          <div><span style="font-size:0.58rem; color:var(--text-muted);">Hasta:</span><input type="date" id="customDateTo" onchange="ApexFiltros.aplicarCustom()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BANDEJA DE NOTIFICACIONES INTELIGENTES -->
+    <div id="notifArea" class="notif-container"></div>
+
+    <nav class="module-nav">
+      <button type="button" class="nav-btn active" onclick="switchFichaTab('viewProfile', this)">👤 Perfil</button>
+      <button type="button" class="nav-btn" onclick="switchFichaTab('viewDash', this)">📊 Métricas</button>
+      <button type="button" class="nav-btn" onclick="switchFichaTab('viewForm', this)">📝 Check-in</button>
+    </nav>
+
+    <!-- PERFIL -->
+    <div id="viewProfile" class="view-section active">
+      <div class="dossier-viewport" id="dossierViewport">
+        <!-- RUEDA DENTADA: CONFIGURACIÓN DE FICHA -->
+        <div class="hud-controls-bar">
+          <button type="button" class="btn-gear" onclick="toggleGearMenu(event)" title="Configuración">⚙️</button>
+          <div class="gear-dropdown" id="gearDropdown">
+            <button type="button" class="gear-item" onclick="abrirModalMedia(); toggleGearMenu();">Personalizar Ficha</button>
           </div>
         </div>
-      </div>
 
-      <div class="floating-stats-row">
-        <div class="floating-stat-item">
-          <div class="floating-stat-num" id="dossierDisciplinaVal">0%</div>
-          <div class="floating-stat-label">Disciplina</div>
-          <div class="floating-stat-sub" id="dossierClasesRatio">0 / 24 Meta</div>
-        </div>
-        <div class="floating-stat-item">
-          <div class="floating-stat-num" id="dossierTotalVal">0</div>
-          <div class="floating-stat-label">Historial</div>
-          <div class="floating-stat-sub">Clases de Carrera</div>
-        </div>
-      </div>
+        <!-- LENGÜETA LARGA Y ESTRECHA DE RÉCORD EN EL BORDE DERECHO -->
+        <button type="button" class="record-edge-tab" id="btnRecordEdgeTab" onclick="ApexPeleasUsuario.toggleDrawer(event)" title="Ver Historial de Peleas">
+          <span class="record-edge-dot"></span>
+          <span class="record-edge-label">RÉCORD</span>
+          <span class="record-edge-dot"></span>
+        </button>
 
-      <div class="radar-floating-wrap pulse-mesh">
-        <canvas id="chartRadar"></canvas>
-      </div>
+        <!-- PANEL LATERAL TRASLÚCIDO DESPLEGABLE DESDE LA DERECHA -->
+        <aside class="fights-slide-drawer" id="fightsSlideDrawer" onclick="event.stopPropagation()">
+          <div class="fights-drawer-header">
+            <span class="fights-drawer-title">Historial de Peleas</span>
+            <button type="button" class="fights-drawer-close" onclick="ApexPeleasUsuario.cerrarDrawer()">✕</button>
+          </div>
 
-      <div class="radar-floating-footer">
-        <span style="color:#fff; text-shadow:0 2px 6px rgba(0,0,0,0.9);">Escala: 1 - 10</span>
-        <span style="color:#ffffff; text-shadow:0 2px 6px rgba(0,0,0,0.9);"></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- DASHBOARD -->
-  <div id="viewDash" class="view-section">
-    <div class="card">
-      <div class="header">
-        <h1>Métricas <span>Striker</span></h1>
-        <p>Seguimiento e Inteligencia Predictiva</p>
-      </div>
-
-      <div class="summary-grid">
-        <div class="summary-box" onclick="toggleSesionesRegistradasDespliegue()">
-          <div class="summary-num" id="statSesiones">0</div>
-          <div class="summary-txt">Sesiones Registradas (Toca para ver detalle)</div>
-        </div>
-      </div>
-
-      <div id="sesionesRegistradasPanel" style="display:none; margin-bottom:14px; background:#050507; border:1px solid var(--border-color); border-radius:6px; padding:10px;">
-        <div style="font-size:0.7rem; font-weight:900; color:#fff; text-transform:uppercase; margin-bottom:6px;">Historial Completo de Sesiones</div>
-        <div id="listaSesionesRegistradasDetalle" style="max-height:220px; overflow-y:auto;">Cargando sesiones...</div>
-      </div>
-
-      <!-- TAMBOR HORIZONTAL TÁCTICO -->
-      <div class="metric-drum-dots" id="drumDots">
-        <div class="drum-dot active" onclick="saltarAMetricaDrum(0)"></div>
-        <div class="drum-dot" onclick="saltarAMetricaDrum(1)"></div>
-        <div class="drum-dot" onclick="saltarAMetricaDrum(2)"></div>
-        <div class="drum-dot" onclick="saltarAMetricaDrum(3)"></div>
-        <div class="drum-dot" onclick="saltarAMetricaDrum(4)"></div>
-        <div class="drum-dot" onclick="saltarAMetricaDrum(5)"></div>
-        <div class="drum-dot" onclick="saltarAMetricaDrum(6)"></div>
-      </div>
-
-      <div class="metric-carousel-drum" id="metricDrumContainer" onscroll="actualizarIndicadorDrum(this)">
-        <div class="metric-drum-item">
-          <div class="chart-container" style="margin-bottom:0;"><div class="chart-title">Índice de Eficiencia (Corto Plazo)</div><div class="canvas-wrap"><canvas id="chartEficiencia"></canvas></div></div>
-        </div>
-        <div class="metric-drum-item">
-          <div class="chart-container" style="margin-bottom:0;"><div class="chart-title">Índice de Fluidez Real (Corto Plazo)</div><div class="canvas-wrap"><canvas id="chartFluidezReal"></canvas></div></div>
-        </div>
-        <div class="metric-drum-item">
-          <div class="chart-container" style="margin-bottom:0;"><div class="chart-title">Rendimiento (Corto Plazo)</div><div class="canvas-wrap"><canvas id="chartRendimiento"></canvas></div></div>
-        </div>
-        <div class="metric-drum-item">
-          <div class="chart-container" style="margin-bottom:0;"><div class="chart-title">RPE - Esfuerzo (Corto Plazo)</div><div class="canvas-wrap"><canvas id="chartRpe"></canvas></div></div>
-        </div>
-        <div class="metric-drum-item">
-          <div class="chart-container" style="margin-bottom:0;"><div class="chart-title">Soltura y Flexibilidad (Corto Plazo)</div><div class="canvas-wrap"><canvas id="chartSoltura"></canvas></div></div>
-        </div>
-        <div class="metric-drum-item">
-          <div class="chart-container" style="margin-bottom:0;"><div class="chart-title">Fluidez Técnica (Corto Plazo)</div><div class="canvas-wrap"><canvas id="chartFluidez"></canvas></div></div>
-        </div>
-        <div class="metric-drum-item">
-          <div class="chart-container" style="margin-bottom:0;"><div class="chart-title">Nivel de Diversión (Corto Plazo)</div><div class="canvas-wrap"><canvas id="chartDiversion"></canvas></div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- CHECK-IN -->
-  <div id="viewForm" class="view-section">
-    <div class="card">
-      <div class="header">
-        <h1>Apex <span>Boxing</span></h1>
-        <p>Check-in Diario</p>
-      </div>
-
-      <form id="checkinForm" onsubmit="enviarCheckin(event)" style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
-        <div class="form-group"><label>Correo Electrónico</label><input type="email" id="ciEmail" required></div>
-        <div class="form-group"><label>Enfoque de la Clase</label>
-          <select id="ciEnfoque" required>
-            <option value="" disabled selected>Selecciona una opción</option>
-            <option value="técnica / sombra">Técnica / Sombra</option>
-            <option value="acondicionamiento físico">Acondicionamiento físico</option>
-            <option value="sparring">Sparring</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Rendimiento del Día <span class="note-secundaria">(pregúntale a tu coach)</span></label><input type="number" id="ciRendimiento" min="1" max="10" required></div>
-        <div class="form-group"><label>RPE - Esfuerzo Percibido (1 al 10)</label><input type="number" id="ciRpe" min="1" max="10" required></div>
-        <div class="form-group"><label>Soltura y Flexibilidad (1 al 10)</label><input type="number" id="ciSoltura" min="1" max="10" required></div>
-        <div class="form-group"><label>Fluidez Técnica <span class="note-secundaria">(pregúntale a tu coach)</span></label><input type="number" id="ciPreguntaCoach" min="1" max="10" required></div>
-        
-        <div class="form-group"><label>¿Te divertiste?</label>
-          <div class="slider-container">
-            <div class="slider-flex">
-              <input type="range" id="ciDivertiste" min="1" max="10" value="10" oninput="actualizarSliderFluido(this.value)">
-              <div id="emojiDisplay">🤩</div>
+          <div class="fights-summary-bar">
+            <div class="fights-summary-cell">
+              <strong id="recordGanadasVal">0</strong>
+              <span>Ganadas</span>
             </div>
-            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Nivel: <span id="valDivertiste">10</span> / 10</div>
+            <div class="fights-summary-cell">
+              <strong id="recordPerdidasVal">0</strong>
+              <span>Perdidas</span>
+            </div>
+            <div class="fights-summary-cell">
+              <strong id="recordEmpatadasVal">0</strong>
+              <span>Empatadas</span>
+            </div>
+          </div>
+
+          <div class="fights-scroll-list" id="fightsDrawerList">
+            <div style="font-size:0.68rem; color:var(--text-muted); text-align:center; padding:16px 8px;">Cargando peleas...</div>
+          </div>
+        </aside>
+
+        <!-- MODAL TRASLÚCIDO DE DETALLE DE PELEA SOBRE EL VIDEO -->
+        <div class="fight-detail-overlay" id="fightDetailOverlay" onclick="if(event.target === this) ApexPeleasUsuario.cerrarDetalle()">
+          <div class="fight-detail-glass" id="fightDetailGlass" onclick="event.stopPropagation()"></div>
+        </div>
+
+        <div class="dossier-branding">
+          <div>
+            <div class="brand-title">APEX <span>BOXING</span></div>
+            <div class="brand-sub">Escuela de Striker</div>
           </div>
         </div>
 
-        <div class="form-group">
-          <label>Bitácora Personal <span class="note-secundaria">(opcional: notas de hoy)</span></label>
-          <textarea id="ciBitacora" placeholder="¿Cómo sentiste tus desplazamientos, el jab o tu energía hoy?"></textarea>
-        </div>
-
-        <button type="submit" id="btnEnviar" class="btn-submit">Enviar Registro</button>
-      </form>
-
-      <div>
-        <div class="history-dropdown-header" onclick="toggleHistorialDesplegable()">
-          <span>Historial de Check-ins (Bitácora)</span>
-          <span class="chevron-icon" id="historyChevron">∨</span>
-        </div>
-        <div class="history-collapsible-body" id="historyCollapsibleBody">
-          <div class="history-filter-row" style="margin-top: 10px;">
-            <button class="h-filter-btn active" onclick="filtrarHistorialCheckin('todos', this)">Todos</button>
-            <button class="h-filter-btn" onclick="filtrarHistorialCheckin('técnica / sombra', this)">Técnica</button>
-            <button class="h-filter-btn" onclick="filtrarHistorialCheckin('acondicionamiento físico', this)">Condición</button>
-            <button class="h-filter-btn" onclick="filtrarHistorialCheckin('sparring', this)">Sparring</button>
+        <div class="dossier-top-meta">
+          <div class="dossier-header-title" id="dossierName">Striker Apex</div>
+          <div class="dossier-header-sub">
+            <span id="dossierMeta">Iniciado // 0 Clases</span>
+            <div style="text-align:right;">
+              <div id="liveClockDisplay" style="font-size:0.95rem; font-weight:900; color:#fff; letter-spacing:0.5px; text-shadow:0 2px 6px rgba(0,0,0,0.9);">00:00:00</div>
+              <span id="dossierDateTag" style="font-size:0.6rem; color:#e0e0e8; text-transform:capitalize;">-- de -- de ----</span>
+            </div>
           </div>
-          <div id="checkinHistoryList">Cargando bitácora...</div>
+          <div class="dossier-division-pills">
+            <span class="dossier-division-badge" id="dossierWeightDivBadge">División Peso: Sin registro</span>
+            <span class="dossier-division-badge" id="dossierAgeDivBadge">División Edad: Sin registro</span>
+          </div>
+        </div>
+
+        <div class="floating-stats-row">
+          <div class="floating-stat-item">
+            <div class="floating-stat-num" id="dossierDisciplinaVal">0%</div>
+            <div class="floating-stat-label">Disciplina</div>
+            <div class="floating-stat-sub" id="dossierClasesRatio">0 / 24 Meta</div>
+          </div>
+          <div class="floating-stat-item">
+            <div class="floating-stat-num" id="dossierTotalVal">0</div>
+            <div class="floating-stat-label">Historial</div>
+            <div class="floating-stat-sub">Clases de Carrera</div>
+          </div>
+          <div class="floating-stat-item">
+            <div class="floating-stat-num" id="dossierRecordMain" style="font-size:1.35rem; line-height:1.25;">0G·0P·0E</div>
+            <div class="floating-stat-label">Récord</div>
+            <div class="floating-stat-sub">G · P · E</div>
+          </div>
+        </div>
+
+        <div class="radar-floating-wrap pulse-mesh">
+          <canvas id="chartRadar"></canvas>
+        </div>
+
+        <div class="radar-floating-footer">
+          <span style="color:#fff; text-shadow:0 2px 6px rgba(0,0,0,0.9);">Escala: 1 - 10</span>
+          <span style="color:#ffffff; text-shadow:0 2px 6px rgba(0,0,0,0.9);" id="dossierWeightFooterTxt">Peso: -- kg</span>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- PLAN DE ENTRENAMIENTO -->
-  <div id="viewPlan" class="view-section">
-    <div class="card">
-      <div class="header">
-        <h1>Plan de <span>Entrenamiento</span></h1>
-        <p>Charlas y Matriz Táctica</p>
-      </div>
-
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
-        <div class="form-group" style="margin-bottom:0;">
-          <label>Pilar</label>
-          <select id="planPilarSelect" onchange="cargarPlanEntrenamiento()">
-            <option value="Condición Física">Condición Física</option>
-            <option value="Técnica" selected>Técnica</option>
-            <option value="Sparring">Sparring</option>
-          </select>
+    <!-- DASHBOARD / MÉTRICAS -->
+    <div id="viewDash" class="view-section">
+      <div class="card">
+        <div class="header">
+          <h1>Métricas <span>Striker</span></h1>
+          <p>Seguimiento Biométrico y Rendimiento en el Tiempo</p>
         </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label>Semana</label>
-          <select id="planSemanaSelect" onchange="cargarPlanEntrenamiento()">
-            <option value="Sem 1" selected>Sem 1</option>
-            <option value="Sem 2">Sem 2</option>
-            <option value="Sem 3">Sem 3</option>
-            <option value="Sem 4">Sem 4</option>
-          </select>
+
+        <!-- RESUMEN DE CATEGORÍA DE PESO Y EDAD -->
+        <div class="fighter-divisions-card">
+          <div class="divisions-grid">
+            <div class="division-box">
+              <span>Categoría de Peso</span>
+              <strong id="dashWeightCategory">Sin registro</strong>
+              <small id="dashWeightDetail">Pide a tu coach registrar tu peso</small>
+            </div>
+            <div class="division-box">
+              <span>Categoría de Edad</span>
+              <strong id="dashAgeCategory">Sin registro</strong>
+              <small id="dashAgeDetail">Configura tu fecha de nacimiento</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="summary-box" onclick="toggleSesionesRegistradasDespliegue()">
+            <div class="summary-num" id="statSesiones">0</div>
+            <div class="summary-txt">Sesiones Registradas (Toca para ver detalle)</div>
+          </div>
+        </div>
+
+        <div id="sesionesRegistradasPanel" style="display:none; margin-bottom:14px; background:rgba(5, 5, 7, 0.85); border:1px solid var(--border-color); border-radius:6px; padding:10px;">
+          <div style="font-size:0.7rem; font-weight:900; color:#fff; text-transform:uppercase; margin-bottom:6px;">Historial Completo de Sesiones (Toca una sesión)</div>
+          <div id="listaSesionesRegistradasDetalle" style="max-height:220px; overflow-y:auto;">Cargando sesiones...</div>
+        </div>
+
+        <!-- PUNTOS DEL TAMBOR HORIZONTAL (12 MÉTRICAS) -->
+        <div class="metric-drum-dots" id="drumDots">
+          <div class="drum-dot active" onclick="saltarAMetricaDrum(0)" title="Peso Corporal"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(1)" title="Recuperación BPM"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(2)" title="Golpes por Minuto"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(3)" title="Fuerza de Impacto"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(4)" title="Explosividad"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(5)" title="Índice de Eficiencia"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(6)" title="Índice de Fluidez Real"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(7)" title="Rendimiento"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(8)" title="RPE - Esfuerzo"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(9)" title="Soltura y Flexibilidad"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(10)" title="Fluidez Técnica"></div>
+          <div class="drum-dot" onclick="saltarAMetricaDrum(11)" title="Nivel de Diversión"></div>
+        </div>
+
+        <div class="metric-carousel-drum" id="metricDrumContainer" onscroll="actualizarIndicadorDrum(this)">
+          <!-- 0. PESO CORPORAL (MÉTRICA PRINCIPAL PREDETERMINADA) -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-header-row">
+                <div class="chart-title">Peso Corporal en el Tiempo</div>
+                <span class="chart-latest-pill" id="latestPesoPill">Actual: -- kg</span>
+              </div>
+              <div class="canvas-wrap"><canvas id="chartPeso"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Registra tu peso corporal (kg) en cada control para ubicar tu división oficial de combate y controlar tu composición física sin deshidratarte ni perder potencia.
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. RECUPERACIÓN CARDÍACA (BPM) -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-header-row">
+                <div class="chart-title">Recuperación Cardíaca (BPM)</div>
+                <span class="chart-latest-pill" id="latestBpmPill">Último: -- BPM</span>
+              </div>
+              <div class="canvas-wrap"><canvas id="chartBpmRecuperacion"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Mide cuántas pulsaciones por minuto bajas en el descanso tras un asalto intenso con banda de pecho. Una recuperación más rápida significa que llegas fresco al siguiente round y tomas mejores decisiones bajo presión.
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. FRECUENCIA DE GOLPEO (GOLPES / MIN) -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-header-row">
+                <div class="chart-title">Frecuencia de Golpeo (Golpes/min)</div>
+                <span class="chart-latest-pill" id="latestGolpesPill">Último: -- g/m</span>
+              </div>
+              <div class="canvas-wrap"><canvas id="chartGolpesMinuto"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Cantidad de golpes conectados por minuto en el pad inteligente. Sirve para medir tu ritmo ofensivo y resistencia anaeróbica; subir este número te permite sostener presión constante sin bajar la guardia.
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. FUERZA DE IMPACTO -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-header-row">
+                <div class="chart-title">Fuerza de Impacto</div>
+                <span class="chart-latest-pill" id="latestFuerzaPill">Último: --</span>
+              </div>
+              <div class="canvas-wrap"><canvas id="chartFuerzaImpacto"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Mide la energía que logras transferir desde el suelo y la cadera hasta el impacto. Mejorarla hace que tus golpes frenen el avance del rival sin necesidad de telegrafiar ni gastar energía extra.
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. EXPLOSIVIDAD -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-header-row">
+                <div class="chart-title">Explosividad de Striker</div>
+                <span class="chart-latest-pill" id="latestExplosividadPill">Último: --</span>
+              </div>
+              <div class="canvas-wrap"><canvas id="chartExplosividad"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Capacidad de acelerar un golpe o desplazamiento desde cero en una fracción de segundo. Es clave para entrar, conectar y salir antes de que el oponente alcance a contragolpear.
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. ÍNDICE DE EFICIENCIA -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-title">Índice de Eficiencia</div>
+              <div class="canvas-wrap"><canvas id="chartEficiencia"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Relaciona tu rendimiento técnico con el esfuerzo físico invertido. Un índice alto indica que logras ejecutar bien la clase sin desgastarte innecesariamente.
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. ÍNDICE DE FLUIDEZ REAL -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-title">Índice de Fluidez Real</div>
+              <div class="canvas-wrap"><canvas id="chartFluidezReal"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Combina tu fluidez técnica con tu soltura corporal. En el ring evita que boxees rígido, acelera tus combinaciones y te permite esquivar con menor gasto muscular.
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. RENDIMIENTO -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-title">Rendimiento</div>
+              <div class="canvas-wrap"><canvas id="chartRendimiento"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Calificación global de tu desempeño en la sesión validada por tu coach. Te muestra tu regularidad entrenamiento tras entrenamiento y suma directo a tu nivel bimestral.
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. RPE - ESFUERZO -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-title">RPE - Esfuerzo</div>
+              <div class="canvas-wrap"><canvas id="chartRpe"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Escala subjetiva de qué tan exigente sentiste la sesión (1 a 10). Controlarla te ayuda a dosificar tu tanque de energía para no sobreentrenarte ni quedarte corto antes de una pelea.
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. SOLTURA Y FLEXIBILIDAD -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-title">Soltura y Flexibilidad</div>
+              <div class="canvas-wrap"><canvas id="chartSoltura"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Mide qué tan suelto y móvil estuvo tu cuerpo en desplazamientos, cintura y hombros. Más soltura significa golpes más rápidos, mejor defensa de tronco y menor riesgo de lesión.
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. FLUIDEZ TÉCNICA -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-title">Fluidez Técnica</div>
+              <div class="canvas-wrap"><canvas id="chartFluidez"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Evalúa la limpieza de tu guardia, postura, transferencia de peso y encadenamiento de golpes. Pulirla convierte movimientos pensados en reflejos automáticos bajo presión.
+              </div>
+            </div>
+          </div>
+
+          <!-- 11. NIVEL DE DIVERSIÓN -->
+          <div class="metric-drum-item">
+            <div class="chart-container">
+              <div class="chart-title">Nivel de Diversión</div>
+              <div class="canvas-wrap"><canvas id="chartDiversion"></canvas></div>
+              <div class="metric-explain-box">
+                <strong>¿Qué es y para qué sirve?</strong> Mide tu estado de flujo y disfrute durante el entrenamiento. Un boxer que disfruta el proceso mantiene disciplina a largo plazo y responde con mayor calma en el combate.
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+    </div>
 
-      <div style="font-size:0.65rem; color:var(--text-muted); margin-bottom:10px; text-transform:uppercase; font-weight:700;">
-        Nivel Automático: <span id="planNivelBadge" style="color:#fff;">Cargando...</span>
-      </div>
+    <!-- CHECK-IN -->
+    <div id="viewForm" class="view-section">
+      <div class="card">
+        <div class="header">
+          <h1>Apex <span>Boxing</span></h1>
+          <p>Check-in Diario</p>
+        </div>
 
-      <div id="planContainer">
-        <span style="color:var(--text-muted); font-size:0.75rem;">Selecciona los filtros para ver el contenido táctico.</span>
+        <form id="checkinForm" onsubmit="enviarCheckin(event)" style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">
+          <div class="form-group"><label>Correo Electrónico</label><input type="email" id="ciEmail" required></div>
+          <div class="form-group"><label>Enfoque de la Clase</label>
+            <select id="ciEnfoque" required>
+              <option value="" disabled selected>Selecciona una opción</option>
+              <option value="técnica / sombra">Técnica / Sombra</option>
+              <option value="acondicionamiento físico">Acondicionamiento físico</option>
+              <option value="sparring">Sparring</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Rendimiento del Día <span class="note-secundaria">(pregúntale a tu coach)</span></label><input type="number" id="ciRendimiento" min="1" max="10" required></div>
+          <div class="form-group"><label>RPE - Esfuerzo Percibido (1 al 10)</label><input type="number" id="ciRpe" min="1" max="10" required></div>
+          <div class="form-group"><label>Soltura y Flexibilidad (1 al 10)</label><input type="number" id="ciSoltura" min="1" max="10" required></div>
+          <div class="form-group"><label>Fluidez Técnica <span class="note-secundaria">(pregúntale a tu coach)</span></label><input type="number" id="ciPreguntaCoach" min="1" max="10" required></div>
+          
+          <div class="form-group"><label>¿Te divertiste?</label>
+            <div class="slider-container">
+              <div class="slider-flex">
+                <input type="range" id="ciDivertiste" min="1" max="10" value="10" oninput="actualizarSliderFluido(this.value)">
+                <div id="emojiDisplay">🤩</div>
+              </div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;">Nivel: <span id="valDivertiste">10</span> / 10</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Bitácora Personal <span class="note-secundaria">(opcional: notas de hoy)</span></label>
+            <textarea id="ciBitacora" placeholder="¿Cómo sentiste tus desplazamientos, el jab o tu energía hoy?"></textarea>
+          </div>
+
+          <button type="submit" id="btnEnviar" class="btn-submit">Enviar Registro</button>
+        </form>
+
+        <div>
+          <div class="history-dropdown-header" onclick="toggleHistorialDesplegable()">
+            <span>Historial de Check-ins (Bitácora)</span>
+            <span class="chevron-icon" id="historyChevron">∨</span>
+          </div>
+          <div class="history-collapsible-body" id="historyCollapsibleBody">
+            <div class="history-filter-row" style="margin-top: 10px;">
+              <button type="button" class="h-filter-btn active" onclick="filtrarHistorialCheckin('todos', this)">Todos</button>
+              <button type="button" class="h-filter-btn" onclick="filtrarHistorialCheckin('técnica / sombra', this)">Técnica</button>
+              <button type="button" class="h-filter-btn" onclick="filtrarHistorialCheckin('acondicionamiento físico', this)">Condición</button>
+              <button type="button" class="h-filter-btn" onclick="filtrarHistorialCheckin('sparring', this)">Sparring</button>
+            </div>
+            <div id="checkinHistoryList">Cargando bitácora...</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -603,6 +1116,7 @@
     let currentUser = null;
     let userProfile = null;
     let cachedRecords = [];
+    let cachedBiometrics = [];
     let chartInstances = {};
     let tempMediaFile = null;
     let videoStartTime = 0;
@@ -615,21 +1129,445 @@
     let puntajeActualBimestre = 0;
     let esRolEstudiante = true;
 
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function toggleGearMenu(e) {
       if (e) e.stopPropagation();
       document.getElementById('gearDropdown').classList.toggle('show');
-      document.getElementById('downloadSubmenu').classList.remove('show');
-    }
-
-    function toggleDownloadSubmenu(e) {
-      if (e) e.stopPropagation();
-      document.getElementById('downloadSubmenu').classList.toggle('show');
     }
 
     window.addEventListener('click', (e) => {
       document.getElementById('gearDropdown')?.classList.remove('show');
-      document.getElementById('downloadSubmenu')?.classList.remove('show');
+      const drawer = document.getElementById('fightsSlideDrawer');
+      const tabBtn = document.getElementById('btnRecordEdgeTab');
+      if (drawer && drawer.classList.contains('open') && !drawer.contains(e.target) && (!tabBtn || !tabBtn.contains(e.target))) {
+        ApexPeleasUsuario.cerrarDrawer();
+      }
     });
+
+    /* ==========================================================================
+       CLASIFICACIÓN AUTOMÁTICA DE DIVISIÓN DE PESO Y CATEGORÍA DE EDAD
+       ========================================================================== */
+    const ApexCategorias = {
+      clasificarPeso: function(pesoKg) {
+        const w = parseFloat(pesoKg);
+        if (isNaN(w) || w <= 0) {
+          return { categoria: 'Sin registro', rango: 'Pide a tu coach registrar tu peso', peso: null };
+        }
+        if (w <= 48.99) return { categoria: 'Peso Mínimo / Paja', rango: 'Hasta 49 kg', peso: w };
+        if (w <= 52.16) return { categoria: 'Peso Mosca', rango: '49.1 – 52.2 kg', peso: w };
+        if (w <= 55.34) return { categoria: 'Peso Gallo / Supergallo', rango: '52.3 – 55.3 kg', peso: w };
+        if (w <= 58.97) return { categoria: 'Peso Pluma / Superpluma', rango: '55.4 – 59.0 kg', peso: w };
+        if (w <= 63.50) return { categoria: 'Peso Ligero / Superligero', rango: '59.1 – 63.5 kg', peso: w };
+        if (w <= 69.85) return { categoria: 'Peso Wélter / Superwélter', rango: '63.6 – 69.9 kg', peso: w };
+        if (w <= 76.20) return { categoria: 'Peso Mediano / Supermediano', rango: '70.0 – 76.2 kg', peso: w };
+        if (w <= 79.38) return { categoria: 'Peso Semipesado', rango: '76.3 – 79.4 kg', peso: w };
+        if (w <= 90.72) return { categoria: 'Peso Crucero', rango: '79.5 – 90.7 kg', peso: w };
+        return { categoria: 'Peso Pesado', rango: 'Más de 90.7 kg', peso: w };
+      },
+
+      calcularEdad: function(birthDateStr) {
+        if (!birthDateStr) return null;
+        const base = String(birthDateStr).includes('T') ? birthDateStr : `${birthDateStr}T00:00:00`;
+        const dob = new Date(base);
+        if (isNaN(dob.getTime())) return null;
+        const hoy = new Date();
+        let edad = hoy.getFullYear() - dob.getFullYear();
+        const m = hoy.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && hoy.getDate() < dob.getDate())) {
+          edad--;
+        }
+        return edad >= 0 ? edad : null;
+      },
+
+      clasificarEdad: function(birthDateStr) {
+        const edad = this.calcularEdad(birthDateStr);
+        if (edad === null) {
+          return { categoria: 'Sin registro', detalle: 'Configura tu fecha de nacimiento', edad: null };
+        }
+        if (edad <= 12) return { categoria: 'Infantil / Pre-Cadete', detalle: `${edad} años (Hasta 12 años)`, edad };
+        if (edad <= 14) return { categoria: 'Escolar / Cadete', detalle: `${edad} años (13 – 14 años)`, edad };
+        if (edad <= 16) return { categoria: 'Junior', detalle: `${edad} años (15 – 16 años)`, edad };
+        if (edad <= 18) return { categoria: 'Juvenil', detalle: `${edad} años (17 – 18 años)`, edad };
+        if (edad <= 34) return { categoria: 'Élite / Adulto', detalle: `${edad} años (19 – 34 años)`, edad };
+        if (edad <= 40) return { categoria: 'Sénior / Veterano A', detalle: `${edad} años (35 – 40 años)`, edad };
+        return { categoria: 'Máster / Veterano B', detalle: `${edad} años (41+ años)`, edad };
+      },
+
+      actualizarUI: function(pesoActualKg, birthDateStr) {
+        const infoPeso = this.clasificarPeso(pesoActualKg);
+        const infoEdad = this.clasificarEdad(birthDateStr);
+
+        const topW = document.getElementById('topWeightCatBadge');
+        const topA = document.getElementById('topAgeCatBadge');
+        if (topW) topW.textContent = infoPeso.peso !== null ? `${infoPeso.categoria} (${infoPeso.peso} kg)` : 'Peso: Sin registro';
+        if (topA) topA.textContent = infoEdad.edad !== null ? `${infoEdad.categoria} (${infoEdad.edad} años)` : 'Edad: Sin registro';
+
+        const dosW = document.getElementById('dossierWeightDivBadge');
+        const dosA = document.getElementById('dossierAgeDivBadge');
+        const dosFooter = document.getElementById('dossierWeightFooterTxt');
+        if (dosW) dosW.textContent = infoPeso.peso !== null ? `División: ${infoPeso.categoria}` : 'División Peso: Sin registro';
+        if (dosA) dosA.textContent = infoEdad.edad !== null ? `Edad: ${infoEdad.categoria} (${infoEdad.edad}a)` : 'División Edad: Sin registro';
+        if (dosFooter) dosFooter.textContent = infoPeso.peso !== null ? `Peso: ${infoPeso.peso} kg` : 'Peso: -- kg';
+
+        const dashW = document.getElementById('dashWeightCategory');
+        const dashWD = document.getElementById('dashWeightDetail');
+        const dashA = document.getElementById('dashAgeCategory');
+        const dashAD = document.getElementById('dashAgeDetail');
+        if (dashW) dashW.textContent = infoPeso.categoria;
+        if (dashWD) dashWD.textContent = infoPeso.peso !== null ? `${infoPeso.peso} kg · ${infoPeso.rango}` : infoPeso.rango;
+        if (dashA) dashA.textContent = infoEdad.categoria;
+        if (dashAD) dashAD.textContent = infoEdad.detalle;
+      }
+    };
+
+    /* ==========================================================================
+       MÉTRICAS BIOMÉTRICAS EN EL TIEMPO (apex_fighter_metrics)
+       ========================================================================== */
+    const ApexMetricasBiometricas = {
+      STORAGE_FALLBACK_KEY: 'apex_fighter_metrics_local_fallback',
+
+      cargar: async function(email) {
+        if (!email) return;
+        const cleanEmail = email.trim().toLowerCase();
+        let remotos = [];
+
+        if (sb) {
+          try {
+            const { data, error } = await sb
+              .from('apex_fighter_metrics')
+              .select('*')
+              .ilike('user_email', cleanEmail)
+              .order('recorded_at', { ascending: true });
+            if (!error && Array.isArray(data)) {
+              remotos = data;
+            }
+          } catch (e) {}
+        }
+
+        let locales = [];
+        try {
+          const raw = localStorage.getItem(this.STORAGE_FALLBACK_KEY);
+          if (raw) {
+            locales = JSON.parse(raw).filter(m => (m.user_email || '').toLowerCase() === cleanEmail);
+          }
+        } catch (e) {}
+
+        const vistos = new Set(remotos.map(r => String(r.id)));
+        const combinados = [...remotos];
+        locales.forEach(l => {
+          if (!vistos.has(String(l.id))) combinados.push(l);
+        });
+
+        combinados.sort((a, b) => new Date(a.recorded_at || a.created_at || 0) - new Date(b.recorded_at || b.created_at || 0));
+        cachedBiometrics = combinados;
+        this.renderizarGraficas();
+      },
+
+      filtrarPorPeriodo: function(lista) {
+        if (!lista || lista.length === 0) return [];
+        if (ApexFiltros.tipo === 'all') return lista;
+        if (ApexFiltros.tipo === 'custom') {
+          if (!ApexFiltros.desde) return lista;
+          const fDesde = new Date(ApexFiltros.desde + 'T00:00:00');
+          const fHasta = ApexFiltros.hasta ? new Date(ApexFiltros.hasta + 'T23:59:59') : new Date();
+          return lista.filter(r => {
+            const f = new Date(r.recorded_at || r.created_at);
+            return f >= fDesde && f <= fHasta;
+          });
+        }
+        const fLimite = new Date();
+        fLimite.setDate(fLimite.getDate() - parseInt(ApexFiltros.tipo));
+        return lista.filter(r => new Date(r.recorded_at || r.created_at) >= fLimite);
+      },
+
+      renderizarGraficas: function() {
+        const seriesConfig = [
+          { type: 'peso', canvasId: 'chartPeso', pillId: 'latestPesoPill', prefix: 'Actual', unit: 'kg', fallbackWeightField: true },
+          { type: 'bpm_recuperacion', canvasId: 'chartBpmRecuperacion', pillId: 'latestBpmPill', prefix: 'Último', unit: 'BPM' },
+          { type: 'golpes_minuto', canvasId: 'chartGolpesMinuto', pillId: 'latestGolpesPill', prefix: 'Último', unit: 'g/m' },
+          { type: 'fuerza_impacto', canvasId: 'chartFuerzaImpacto', pillId: 'latestFuerzaPill', prefix: 'Último', unit: '' },
+          { type: 'explosividad', canvasId: 'chartExplosividad', pillId: 'latestExplosividadPill', prefix: 'Último', unit: '' }
+        ];
+
+        let pesoMasReciente = userProfile?.weight || userProfile?.peso || null;
+
+        seriesConfig.forEach(cfg => {
+          const todosTipo = cachedBiometrics.filter(m => (m.metric_type || '').toLowerCase() === cfg.type);
+          if (todosTipo.length > 0 && cfg.type === 'peso') {
+            pesoMasReciente = parseFloat(todosTipo[todosTipo.length - 1].metric_value);
+          }
+
+          const filtrados = this.filtrarPorPeriodo(todosTipo);
+          const pillEl = document.getElementById(cfg.pillId);
+
+          if (filtrados.length > 0) {
+            const ultimo = filtrados[filtrados.length - 1];
+            const unitStr = ultimo.unit || cfg.unit;
+            if (pillEl) pillEl.textContent = `${cfg.prefix}: ${ultimo.metric_value}${unitStr ? ' ' + unitStr : ''}`;
+          } else if (cfg.type === 'peso' && pesoMasReciente) {
+            if (pillEl) pillEl.textContent = `Actual: ${pesoMasReciente} kg`;
+          } else {
+            if (pillEl) pillEl.textContent = `${cfg.prefix}: --${cfg.unit ? ' ' + cfg.unit : ''}`;
+          }
+
+          const labels = filtrados.map(r => {
+            const d = new Date(r.recorded_at || r.created_at);
+            return `${d.getDate()}/${d.getMonth() + 1}`;
+          });
+          const values = filtrados.map(r => parseFloat(r.metric_value));
+
+          if (chartInstances[cfg.canvasId]) chartInstances[cfg.canvasId].destroy();
+          const canvasEl = document.getElementById(cfg.canvasId);
+          if (!canvasEl) return;
+
+          chartInstances[cfg.canvasId] = new Chart(canvasEl.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: labels.length > 0 ? labels : ['Sin datos'],
+              datasets: [{
+                data: values.length > 0 ? values : [null],
+                borderColor: '#ffffff',
+                backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                borderWidth: 2,
+                tension: 0.3,
+                fill: true,
+                pointRadius: 4,
+                pointBackgroundColor: '#e50914'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: '#888', font: { size: 8 } }, grid: { display: false } },
+                y: { ticks: { color: '#888', font: { size: 9 } }, grid: { color: '#1e1e1e' } }
+              }
+            }
+          });
+        });
+
+        const birthDateVal = userProfile?.birth_date || userProfile?.fecha_nacimiento || localStorage.getItem('apex_user_birth_date') || null;
+        ApexCategorias.actualizarUI(pesoMasReciente, birthDateVal);
+      }
+    };
+
+    /* ==========================================================================
+       RÉCORD E HISTORIAL DE PELEAS DEL STRIKER SOBRE EL VIDEO DE FONDO
+       ========================================================================== */
+    const ApexPeleasUsuario = {
+      STORAGE_FALLBACK_KEY: 'apex_fighter_fights_local_fallback',
+      peleas: [],
+
+      cargar: async function(email) {
+        if (!email) return;
+        const cleanEmail = email.trim().toLowerCase();
+        let remotos = [];
+
+        if (sb) {
+          try {
+            const { data, error } = await sb
+              .from('apex_fighter_fights')
+              .select('*')
+              .ilike('user_email', cleanEmail)
+              .order('fight_date', { ascending: false });
+            if (!error && Array.isArray(data)) {
+              remotos = data;
+            }
+          } catch (e) {}
+        }
+
+        let locales = [];
+        try {
+          const raw = localStorage.getItem(this.STORAGE_FALLBACK_KEY);
+          if (raw) {
+            locales = JSON.parse(raw).filter(f => (f.user_email || '').toLowerCase() === cleanEmail);
+          }
+        } catch (e) {}
+
+        const vistos = new Set(remotos.map(r => String(r.id)));
+        const combinados = [...remotos];
+        locales.forEach(l => {
+          if (!vistos.has(String(l.id))) combinados.push(l);
+        });
+
+        combinados.sort((a, b) => new Date(b.fight_date || b.created_at || 0) - new Date(a.fight_date || a.created_at || 0));
+        this.peleas = combinados;
+        this.actualizarContadoresRecord();
+        this.renderListaDrawer();
+      },
+
+      calcularRecord: function() {
+        let ganadas = 0;
+        let perdidas = 0;
+        let empatadas = 0;
+        this.peleas.forEach(f => {
+          const r = (f.result || '').toLowerCase();
+          if (r === 'ganada') ganadas++;
+          else if (r === 'perdida') perdidas++;
+          else if (r === 'empate') empatadas++;
+        });
+        return { ganadas, perdidas, empatadas };
+      },
+
+      actualizarContadoresRecord: function() {
+        const rec = this.calcularRecord();
+        const mainEl = document.getElementById('dossierRecordMain');
+        const gEl = document.getElementById('recordGanadasVal');
+        const pEl = document.getElementById('recordPerdidasVal');
+        const eEl = document.getElementById('recordEmpatadasVal');
+
+        const compactTxt = `${rec.ganadas}G·${rec.perdidas}P·${rec.empatadas}E`;
+
+        if (mainEl) mainEl.textContent = compactTxt;
+        if (gEl) gEl.textContent = rec.ganadas;
+        if (pEl) pEl.textContent = rec.perdidas;
+        if (eEl) eEl.textContent = rec.empatadas;
+      },
+
+      formatearFechaPelea: function(fechaStr) {
+        if (!fechaStr) return 'Sin fecha';
+        try {
+          const base = String(fechaStr).includes('T') ? fechaStr : `${fechaStr}T12:00:00`;
+          const d = new Date(base);
+          return d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+        } catch (e) {
+          return String(fechaStr);
+        }
+      },
+
+      formatearResultado: function(res) {
+        const r = (res || '').toLowerCase();
+        if (r === 'ganada') return { texto: 'Ganada', clase: 'ganada' };
+        if (r === 'empate') return { texto: 'Empate', clase: 'empate' };
+        return { texto: 'Perdida', clase: 'perdida' };
+      },
+
+      toggleDrawer: function(e) {
+        if (e) e.stopPropagation();
+        const drawer = document.getElementById('fightsSlideDrawer');
+        if (!drawer) return;
+        if (drawer.classList.contains('open')) {
+          this.cerrarDrawer();
+        } else {
+          this.abrirDrawer();
+        }
+      },
+
+      abrirDrawer: function() {
+        this.cerrarDetalle();
+        this.renderListaDrawer();
+        document.getElementById('fightsSlideDrawer')?.classList.add('open');
+      },
+
+      cerrarDrawer: function() {
+        document.getElementById('fightsSlideDrawer')?.classList.remove('open');
+      },
+
+      renderListaDrawer: function() {
+        const listEl = document.getElementById('fightsDrawerList');
+        if (!listEl) return;
+
+        if (!this.peleas || this.peleas.length === 0) {
+          listEl.innerHTML = '<div style="font-size:0.68rem; color:var(--text-muted); text-align:center; padding:18px 8px; background:rgba(0,0,0,0.45); border-radius:6px;">Aún no tienes peleas registradas en tu récord.</div>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        this.peleas.forEach((f, idx) => {
+          const infoRes = this.formatearResultado(f.result);
+          const torneoTxt = f.event_name || f.modality || 'Combate Apex';
+          const fechaTxt = this.formatearFechaPelea(f.fight_date || f.created_at);
+
+          const row = document.createElement('div');
+          row.className = 'fight-row-card';
+          row.onclick = () => this.abrirDetalle(idx);
+          row.innerHTML = `
+            <div class="fight-row-top">
+              <strong class="fight-tourney-name">${escapeHtml(torneoTxt)}</strong>
+              <span class="fight-outcome-pill ${infoRes.clase}">${infoRes.texto}</span>
+            </div>
+            <div class="fight-row-date">${escapeHtml(fechaTxt)}${f.opponent ? ` · vs ${escapeHtml(f.opponent)}` : ''}</div>
+          `;
+          listEl.appendChild(row);
+        });
+      },
+
+      abrirDetalle: function(index) {
+        const f = this.peleas[index];
+        if (!f) return;
+
+        const overlay = document.getElementById('fightDetailOverlay');
+        const glass = document.getElementById('fightDetailGlass');
+        if (!overlay || !glass) return;
+
+        const infoRes = this.formatearResultado(f.result);
+        const torneoTxt = f.event_name || 'No especificado';
+        const fechaTxt = this.formatearFechaPelea(f.fight_date || f.created_at);
+
+        glass.innerHTML = `
+          <div class="fights-drawer-header">
+            <span class="fights-drawer-title">Detalle de Pelea</span>
+            <button type="button" class="fights-drawer-close" onclick="ApexPeleasUsuario.cerrarDetalle()">✕</button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:rgba(0,0,0,0.52); border:1px solid rgba(255,255,255,0.16); border-radius:6px; padding:10px; margin-bottom:8px;">
+            <div>
+              <span style="font-size:0.52rem; color:var(--text-muted); text-transform:uppercase; font-weight:800; display:block;">Torneo / Evento</span>
+              <strong style="font-size:0.82rem; color:#fff;">${escapeHtml(torneoTxt)}</strong>
+            </div>
+            <span class="fight-outcome-pill ${infoRes.clase}">${infoRes.texto}</span>
+          </div>
+
+          <div class="fight-detail-grid">
+            <div class="fight-detail-box">
+              <span>Resultado</span>
+              <strong>${infoRes.texto}</strong>
+            </div>
+            <div class="fight-detail-box">
+              <span>Fecha</span>
+              <strong>${escapeHtml(fechaTxt)}</strong>
+            </div>
+            <div class="fight-detail-box">
+              <span>Rival</span>
+              <strong>${escapeHtml(f.opponent || 'No registrado')}</strong>
+            </div>
+            <div class="fight-detail-box">
+              <span>Modalidad</span>
+              <strong>${escapeHtml(f.modality || 'Boxeo')}</strong>
+            </div>
+            <div class="fight-detail-box">
+              <span>Método</span>
+              <strong>${escapeHtml(f.method || 'No especificado')}</strong>
+            </div>
+            <div class="fight-detail-box">
+              <span>Coach</span>
+              <strong style="font-size:0.68rem;">${escapeHtml(f.coach_email || 'Coach Apex')}</strong>
+            </div>
+          </div>
+
+          <div class="fight-detail-notes">
+            <strong style="display:block; font-size:0.58rem; text-transform:uppercase; letter-spacing:0.5px; color:#fff; margin-bottom:3px;">Observaciones</strong>
+            ${f.notes ? escapeHtml(f.notes) : '<span style="color:var(--text-muted); font-style:italic;">Sin observaciones adicionales.</span>'}
+          </div>
+        `;
+
+        overlay.classList.add('open');
+      },
+
+      cerrarDetalle: function() {
+        document.getElementById('fightDetailOverlay')?.classList.remove('open');
+      }
+    };
 
     function toggleHistorialDesplegable() {
       document.getElementById('historyCollapsibleBody').classList.toggle('show');
@@ -642,28 +1580,100 @@
       if (panel.style.display === 'block') renderizarListaSesionesRegistradasDetalle();
     }
 
+    let sesionesAprobadasCache = [];
+
     function renderizarListaSesionesRegistradasDetalle() {
       const container = document.getElementById('listaSesionesRegistradasDetalle');
       if (!container) return;
-      const recordsAprobados = cachedRecords.filter(r => r.status && r.status.toLowerCase() === 'aprobado');
-      if (recordsAprobados.length === 0) {
+      sesionesAprobadasCache = cachedRecords.filter(r => r.status && r.status.toLowerCase() === 'aprobado').slice().reverse();
+      if (sesionesAprobadasCache.length === 0) {
         container.innerHTML = '<span style="font-size:0.68rem; color:var(--text-muted);">No hay sesiones aprobadas registradas.</span>';
         return;
       }
-      container.innerHTML = recordsAprobados.slice().reverse().map(r => {
+      container.innerHTML = sesionesAprobadasCache.map((r, idx) => {
         const d = new Date(r.created_at);
         const fechaStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
         return `
-          <div style="background:#0a0a0c; border:1px solid var(--border-color); border-radius:4px; padding:8px; margin-bottom:6px; font-size:0.68rem;">
+          <div class="session-row-clickable" onclick="abrirModalDetalleSesion(${idx})">
             <div style="display:flex; justify-content:space-between; font-weight:800; color:#fff; margin-bottom:2px;">
-              <span>📅 ${fechaStr} — ${r.focus}</span>
+              <span>${fechaStr} — ${escapeHtml(r.focus || 'Entrenamiento')}</span>
               <span style="color:var(--status-ok);">+${r.rendimiento || 0} Pts</span>
             </div>
-            <div style="color:var(--text-muted); font-size:0.62rem;">RPE: ${r.rpe} | Soltura: ${r.soltura} | Técnica: ${r.preguntacoach || r.student_tech_score} | Flow: ${r.divertiste}</div>
-            ${r.bitacora ? `<div style="margin-top:2px; font-style:italic; color:#ccc;">"${r.bitacora}"</div>` : ''}
+            <div style="color:var(--text-muted); font-size:0.62rem; display:flex; justify-content:space-between;">
+              <span>RPE: ${r.rpe} | Soltura: ${r.soltura} | Técnica: ${r.preguntacoach || r.student_tech_score}</span>
+              <span style="color:#fff; font-weight:800;">Ver →</span>
+            </div>
           </div>
         `;
       }).join('');
+    }
+
+    function abrirModalDetalleSesion(index) {
+      const r = sesionesAprobadasCache[index];
+      if (!r) return;
+      const d = new Date(r.created_at);
+      const fechaCompleta = d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: true });
+      const coachKey = r.coach_id || r.coach_email;
+      const coachName = (coachKey ? cacheCoachNames[coachKey] : null) || r.coach_name || r.reviewed_by || 'Coach Apex';
+      const tecnicaVal = r.preguntacoach || r.student_tech_score || '-';
+      const eficienciaVal = +((parseFloat(r.rendimiento || 0) / (parseFloat(r.rpe) || 1)) * 5).toFixed(1);
+      const fluidezRealVal = +((parseFloat(tecnicaVal) || 0 + parseFloat(r.soltura || 0)) / 2).toFixed(1);
+
+      document.getElementById('modalSesTitle').textContent = r.focus || 'Sesión Registrada';
+      document.getElementById('modalSesSub').textContent = fechaCompleta;
+      document.getElementById('modalSesBody').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#050507; border:1px solid var(--border-color); border-radius:6px; padding:9px 11px; margin-bottom:8px;">
+          <div>
+            <span style="font-size:0.55rem; color:var(--text-muted); text-transform:uppercase; font-weight:800; display:block;">Validado por</span>
+            <strong style="font-size:0.8rem; color:#fff;">${escapeHtml(coachName)}</strong>
+          </div>
+          <div style="text-align:right;">
+            <span style="font-size:0.55rem; color:var(--text-muted); text-transform:uppercase; font-weight:800; display:block;">Puntos Ganados</span>
+            <strong style="font-size:0.86rem; color:var(--status-ok);">+${r.rendimiento || 0} Pts</strong>
+          </div>
+        </div>
+
+        <div class="modal-detail-grid">
+          <div class="modal-detail-cell">
+            <span>Rendimiento</span>
+            <strong>${r.rendimiento ?? '-'} / 10</strong>
+          </div>
+          <div class="modal-detail-cell">
+            <span>RPE - Esfuerzo</span>
+            <strong>${r.rpe ?? '-'} / 10</strong>
+          </div>
+          <div class="modal-detail-cell">
+            <span>Soltura y Flexibilidad</span>
+            <strong>${r.soltura ?? '-'} / 10</strong>
+          </div>
+          <div class="modal-detail-cell">
+            <span>Fluidez Técnica</span>
+            <strong>${tecnicaVal} / 10</strong>
+          </div>
+          <div class="modal-detail-cell">
+            <span>Índice de Fluidez Real</span>
+            <strong>${fluidezRealVal} / 10</strong>
+          </div>
+          <div class="modal-detail-cell">
+            <span>Nivel de Diversión</span>
+            <strong>${r.divertiste ?? '-'} / 10</strong>
+          </div>
+        </div>
+
+        <div style="font-size:0.62rem; color:var(--text-muted); margin-bottom:8px;">
+          Índice de Eficiencia calculado: <strong style="color:#fff;">${eficienciaVal}</strong>
+        </div>
+
+        <div class="fight-detail-notes">
+          <strong style="display:block; font-size:0.58rem; text-transform:uppercase; letter-spacing:0.5px; color:#fff; margin-bottom:3px;">Bitácora de la Sesión</strong>
+          ${r.bitacora ? escapeHtml(r.bitacora) : '<span style="color:var(--text-muted); font-style:italic;">Sin nota de bitácora registrada en esta sesión.</span>'}
+        </div>
+      `;
+      document.getElementById('modalDetalleSesion').style.display = 'flex';
+    }
+
+    function cerrarModalDetalleSesion() {
+      document.getElementById('modalDetalleSesion').style.display = 'none';
     }
 
     function saltarAMetricaDrum(index) {
@@ -702,58 +1712,22 @@
       }, 1000);
     }
 
-    const DossierExporter = {
-      descargarVideo: async function() {
-        const video = document.getElementById('nativeProfileVideo');
-        const img = document.getElementById('nativeProfileImage');
-        
-        if (img.style.display !== 'none') {
-          try {
-            const viewport = document.getElementById('dossierViewport');
-            const canvas = await html2canvas(viewport, { scale: 2, useCORS: true, backgroundColor: null, ignoreElements: (el) => el.classList.contains('hud-controls-bar') || el.id === 'dossierMediaContainer' });
-            const link = document.createElement('a');
-            link.download = `Apex_Striker_${(userProfile?.name || 'Ficha').replace(/\s+/g, '_')}.png`;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-          } catch(err) { alert('Error: ' + err.message); }
-          return;
-        }
-
-        if (!video.src || video.src === window.location.href) { alert('Sube un video primero.'); return; }
-        try {
-          const viewport = document.getElementById('dossierViewport');
-          const hudCanvas = await html2canvas(viewport, { scale: 1.5, backgroundColor: null, ignoreElements: (el) => el.classList.contains('hud-controls-bar') || el.id === 'dossierMediaContainer' });
-          const compCanvas = document.createElement('canvas');
-          compCanvas.width = 720; compCanvas.height = 1280;
-          const compCtx = compCanvas.getContext('2d');
-          const stream = compCanvas.captureStream(30);
-          const recorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
-          const chunks = [];
-          recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-          recorder.onstop = () => {
-            const blob = new Blob(chunks, { type: 'video/webm' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.download = `Apex_Clip.webm`; a.href = url; a.click();
-          };
-          recorder.start();
-          video.currentTime = 0; video.play();
-          const renderInterval = setInterval(() => {
-            compCtx.drawImage(video, 0, 0, compCanvas.width, compCanvas.height);
-            compCtx.drawImage(hudCanvas, 0, 0, compCanvas.width, compCanvas.height);
-          }, 1000 / 30);
-          setTimeout(() => { clearInterval(renderInterval); recorder.stop(); }, 5000);
-        } catch (err) { alert('Error: ' + err.message); }
-      }
-    };
-
     const ApexFiltros = {
       tipo: 60, desde: null, hasta: null,
-      setFiltro: function(dias, btn) {
+      togglePanel: function() {
+        const body = document.getElementById('timeFilterBody');
+        const chev = document.getElementById('timeFilterChevron');
+        if (!body) return;
+        const open = body.classList.toggle('open');
+        if (chev) chev.textContent = open ? '▲' : '▼';
+      },
+      setFiltro: function(dias, btn, labelTxt) {
         this.tipo = dias;
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById('customRangeBox').style.display = 'none';
+        const lbl = document.getElementById('activeFilterLabel');
+        if (lbl && labelTxt) lbl.textContent = labelTxt;
         this.recalcularVistas();
       },
       toggleCustom: function(btn) {
@@ -761,11 +1735,17 @@
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById('customRangeBox').style.display = 'grid';
+        const lbl = document.getElementById('activeFilterLabel');
+        if (lbl) lbl.textContent = 'Rango Libre';
         this.aplicarCustom();
       },
       aplicarCustom: function() {
         this.desde = document.getElementById('customDateFrom').value;
         this.hasta = document.getElementById('customDateTo').value;
+        const lbl = document.getElementById('activeFilterLabel');
+        if (lbl && this.desde) {
+          lbl.textContent = this.hasta ? `${this.desde} → ${this.hasta}` : `Desde ${this.desde}`;
+        }
         this.recalcularVistas();
       },
       obtenerRegistrosFiltrados: function() {
@@ -785,6 +1765,7 @@
         const filtrados = this.obtenerRegistrosFiltrados();
         actualizarDashboardConDatos(filtrados);
         actualizarRadarConDatos(filtrados);
+        ApexMetricasBiometricas.renderizarGraficas();
       }
     };
 
@@ -793,6 +1774,11 @@
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById(tabId).classList.add('active');
+
+      document.body.classList.remove('mode-profile', 'mode-dash', 'mode-form');
+      if (tabId === 'viewProfile') document.body.classList.add('mode-profile');
+      else if (tabId === 'viewDash') document.body.classList.add('mode-dash');
+      else if (tabId === 'viewForm') document.body.classList.add('mode-form');
       
       if (tabId === 'viewDash' || tabId === 'viewProfile') { 
         ApexFiltros.recalcularVistas(); 
@@ -800,7 +1786,6 @@
           setTimeout(() => { requestAnimationFrame(() => ApexFiltros.recalcularVistas()); }, 50);
         }
       }
-      else if (tabId === 'viewPlan') { cargarPlanEntrenamiento(); }
     }
 
     function actualizarSliderFluido(valor) {
@@ -813,16 +1798,85 @@
       }, 50);
     }
 
-    function abrirModalMedia() { document.getElementById('mediaModal').style.display = 'flex'; }
-    function cerrarModalMedia() { document.getElementById('mediaModal').style.display = 'none'; tempMediaFile = null; document.getElementById('trimmerBox').style.display = 'none'; }
-    
+    /* ==========================================================================
+       MODAL PERSONALIZAR FICHA + BARRAS DE CARGA NATIVA APEX
+       ========================================================================== */
+    let preloadProgressTimer = null;
+    let applyProgressTimer = null;
+
+    function setLoaderProgress(prefix, pct, text, complete = false) {
+      const box = document.getElementById(`${prefix}ApexLoader`);
+      const fill = document.getElementById(`${prefix}ApexLoaderFill`);
+      const pctEl = document.getElementById(`${prefix}ApexLoaderPct`);
+      const txtEl = document.getElementById(`${prefix}ApexLoaderTxt`);
+      if (box) box.style.display = 'block';
+      if (fill) {
+        fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        fill.classList.toggle('complete', !!complete);
+      }
+      if (pctEl) pctEl.textContent = `${Math.round(pct)}%`;
+      if (txtEl && text) txtEl.textContent = text;
+    }
+
+    function hideLoader(prefix) {
+      const box = document.getElementById(`${prefix}ApexLoader`);
+      if (box) box.style.display = 'none';
+    }
+
+    function abrirModalMedia() {
+      const dobInput = document.getElementById('inputBirthDateProfile');
+      if (dobInput) {
+        const savedDob = userProfile?.birth_date || userProfile?.fecha_nacimiento || localStorage.getItem('apex_user_birth_date') || '';
+        dobInput.value = savedDob ? String(savedDob).split('T')[0] : '';
+      }
+      document.getElementById('mediaModal').style.display = 'flex';
+    }
+
+    function cerrarModalMedia() {
+      clearInterval(preloadProgressTimer);
+      clearInterval(applyProgressTimer);
+      document.getElementById('mediaModal').style.display = 'none';
+      tempMediaFile = null;
+      document.getElementById('trimmerBox').style.display = 'none';
+      document.getElementById('preloadConfirmBanner').style.display = 'none';
+      hideLoader('preload');
+      hideLoader('apply');
+    }
+
     function procesarMediaSeleccionada(files) {
-      if (!files || files.length === 0) { alert("⚠️ No se seleccionó ningún archivo."); return; }
+      if (!files || files.length === 0) {
+        alert("⚠️ No se seleccionó ningún archivo.");
+        return;
+      }
       const file = files[0];
-      if (!file || file.size === 0) { alert("⚠️ El archivo seleccionado está vacío."); return; }
+      if (!file || file.size === 0) {
+        alert("⚠️ El archivo seleccionado está vacío.");
+        return;
+      }
 
       tempMediaFile = file;
       document.getElementById('selectedFileLabel').innerText = file.name;
+      document.getElementById('preloadConfirmBanner').style.display = 'none';
+
+      clearInterval(preloadProgressTimer);
+      let currentPct = 15;
+      setLoaderProgress('preload', currentPct, `APEX · Precargando ${file.name}...`, false);
+
+      preloadProgressTimer = setInterval(() => {
+        currentPct = Math.min(88, currentPct + 18);
+        setLoaderProgress('preload', currentPct, `APEX · Procesando ${file.name}...`, false);
+      }, 110);
+
+      const finalizePreload = () => {
+        clearInterval(preloadProgressTimer);
+        setLoaderProgress('preload', 100, 'APEX · Precarga completada', true);
+        const banner = document.getElementById('preloadConfirmBanner');
+        const txt = document.getElementById('preloadConfirmTxt');
+        if (banner && txt) {
+          txt.innerHTML = `"<strong>${escapeHtml(file.name)}</strong>" ya está precargado. Toca <strong>Aplicar Configuración</strong> para guardarlo.`;
+          banner.style.display = 'block';
+        }
+      };
 
       if (file.type.startsWith('video/')) {
         const tempVideo = document.createElement('video');
@@ -838,10 +1892,16 @@
             document.getElementById('trimmerBox').style.display = 'none';
             videoStartTime = 0; videoEndTime = duration;
           }
+          finalizePreload();
+        };
+        tempVideo.onerror = function() {
+          document.getElementById('trimmerBox').style.display = 'none';
+          finalizePreload();
         };
         tempVideo.src = URL.createObjectURL(file);
       } else {
         document.getElementById('trimmerBox').style.display = 'none';
+        setTimeout(finalizePreload, 260);
       }
     }
 
@@ -853,8 +1913,20 @@
 
     async function guardarConfiguracionMedia() {
       const email = document.getElementById('ciEmail').value.trim();
+      const birthDateVal = document.getElementById('inputBirthDateProfile')?.value || '';
       const btn = document.getElementById('btnGuardarMedia');
-      btn.disabled = true; btn.innerText = 'Guardando...';
+      btn.disabled = true;
+      btn.innerText = 'Cargando...';
+
+      clearInterval(applyProgressTimer);
+      let pct = 12;
+      setLoaderProgress('apply', pct, 'APEX · Espera unos segundos mientras se carga tu configuración...', false);
+
+      applyProgressTimer = setInterval(() => {
+        pct = Math.min(90, pct + 11);
+        setLoaderProgress('apply', pct, 'APEX · Espera unos segundos mientras se carga tu video, imagen o gif...', false);
+      }, 220);
+
       try {
         let mediaUrl = userProfile?.video_url || null;
 
@@ -876,19 +1948,41 @@
           mediaUrl = urlData.publicUrl;
         }
 
+        if (birthDateVal) {
+          localStorage.setItem('apex_user_birth_date', birthDateVal);
+        }
+
         if (sb && userProfile?.id) {
-          const { error: updateError } = await sb.from('apex_users').update({ 
-            video_url: mediaUrl, 
-            aura_color: selectedPulseColor 
-          }).eq('id', userProfile.id);
+          const updatePayload = {
+            video_url: mediaUrl,
+            aura_color: selectedPulseColor
+          };
+          if (birthDateVal) updatePayload.birth_date = birthDateVal;
+
+          const { error: updateError } = await sb.from('apex_users').update(updatePayload).eq('id', userProfile.id);
 
           if (updateError) throw updateError;
           userProfile.video_url = mediaUrl;
+          if (birthDateVal) userProfile.birth_date = birthDateVal;
         }
 
+        clearInterval(applyProgressTimer);
+        setLoaderProgress('apply', 100, 'APEX · ¡Listo! Configuración aplicada a tu ficha.', true);
         aplicarVisualizacionMedia(mediaUrl);
-        alert('¡Configuración aplicada con éxito!'); cerrarModalMedia();
-      } catch (err) { alert('Error: ' + err.message); } finally { btn.disabled = false; btn.innerText = 'Aplicar Configuración'; }
+        ApexMetricasBiometricas.renderizarGraficas();
+
+        setTimeout(() => {
+          alert('¡Configuración aplicada con éxito! Tu ficha ya quedó actualizada.');
+          cerrarModalMedia();
+        }, 420);
+      } catch (err) {
+        clearInterval(applyProgressTimer);
+        hideLoader('apply');
+        alert('Error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Aplicar Configuración';
+      }
     }
 
     function aplicarVisualizacionMedia(url) {
@@ -934,6 +2028,8 @@
       await precargarNombresCoaches();
       await cargarDatosPerfil(email);
       await cargarRegistrosBD(email);
+      await ApexMetricasBiometricas.cargar(email);
+      await ApexPeleasUsuario.cargar(email);
       await gestionarNotificacionesInteligentes(email);
 
       setTimeout(() => { requestAnimationFrame(() => ApexFiltros.recalcularVistas()); }, 100);
@@ -942,6 +2038,8 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_checkins', filter: `user_email=eq.${email}` }, payload => { cargarRegistrosBD(email); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_notifications', filter: `user_email=eq.${email}` }, payload => { gestionarNotificacionesInteligentes(email); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_users', filter: `email=eq.${email}` }, payload => { cargarDatosPerfil(email); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_fighter_fights' }, payload => { ApexPeleasUsuario.cargar(email); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_fighter_metrics' }, payload => { ApexMetricasBiometricas.cargar(email); })
         .subscribe();
     }
 
@@ -985,6 +2083,10 @@
           renderAvatarVisual(avatarUrl, data.name || data.email || 'ST');
           if (data.aura_color) { selectedPulseColor = data.aura_color; document.documentElement.style.setProperty('--pulse-color', data.aura_color); }
           aplicarVisualizacionMedia(data.video_url);
+
+          const pesoVal = data.weight || data.peso || null;
+          const birthDateVal = data.birth_date || data.fecha_nacimiento || localStorage.getItem('apex_user_birth_date') || null;
+          ApexCategorias.actualizarUI(pesoVal, birthDateVal);
 
           const hoy = new Date(); hoy.setHours(0,0,0,0);
           const fechaExpStr = data.subscription_expires_at || data.membership_end;
@@ -1074,7 +2176,6 @@
         else if (porcentaje >= 11) { nivel = 'INTERMEDIO'; color = '#cd7f32'; }
 
         userNivelOficial = nivel;
-        document.getElementById('planNivelBadge').innerText = nivel;
         document.getElementById('ptsBimestreTxt').innerText = `${ptsTotales.toFixed(1)} / 240 PTS`;
         document.getElementById('tierPercent').innerText = `${porcentaje}%`;
         document.getElementById('tierLabel').innerText = nivel;
@@ -1107,7 +2208,7 @@
           track.innerHTML = `<div class="progress-bar-fill" id="tierBarFill" style="width: ${Math.max(0, Math.min(100, porcentaje))}%; background: ${color}; box-shadow: 0 0 10px ${color}66;"></div>`;
         }
 
-      } catch (e) { document.getElementById('planNivelBadge').innerText = userNivelOficial; }
+      } catch (e) {}
     }
 
     function getColorDinamico(val) {
@@ -1149,10 +2250,13 @@
         ['chartEficiencia', 'chartFluidezReal', 'chartRendimiento', 'chartRpe', 'chartSoltura', 'chartFluidez', 'chartDiversion'].forEach(id => {
           if (chartInstances[id]) chartInstances[id].destroy();
         });
+        renderizarListaSesionesRegistradasDetalle();
+        renderizarHistorialCheckins(cachedRecords);
         return;
       }
 
       document.getElementById('statSesiones').innerText = recordsAprobados.length;
+      renderizarListaSesionesRegistradasDetalle();
 
       const labelsHistoricas = recordsAprobados.map(r => {
         const d = new Date(r.created_at);
@@ -1218,7 +2322,7 @@
               pointBackgroundColor: '#ffffff'
             },
             {
-              label: 'Proyección Corto Plazo',
+              label: 'Proyección',
               data: dataProj,
               borderColor: '#00f0ff',
               backgroundColor: 'rgba(0, 240, 255, 0.05)',
@@ -1438,67 +2542,6 @@
       const card = document.getElementById(`notif-${id}`);
       if (card) { card.style.transform = 'translateX(100px)'; card.style.opacity = '0'; setTimeout(() => card.remove(), 200); }
       if (sb) { await sb.from('apex_notifications').delete().eq('id', id); }
-    }
-
-    async function cargarPlanEntrenamiento() {
-      const pilar = document.getElementById('planPilarSelect').value;
-      const semana = document.getElementById('planSemanaSelect').value;
-      const container = document.getElementById('planContainer');
-      const cacheKey = `apex_plan_${userNivelOficial}_${pilar}_${semana}`;
-
-      if (!sb) {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) renderPlanData(JSON.parse(cached), true);
-        else container.innerHTML = '<span style="color:var(--text-muted);font-size:0.7rem;">Sin conexión y sin plan en caché local.</span>';
-        return;
-      }
-
-      try {
-        const { data, error } = await sb
-          .from('apex_training_plans')
-          .select('*')
-          .ilike('nivel', `%${userNivelOficial}%`)
-          .eq('pilar', pilar)
-          .eq('semana', semana)
-          .maybeSingle();
-
-        if (error || !data) {
-          const cached = localStorage.getItem(cacheKey);
-          if (cached) { renderPlanData(JSON.parse(cached), true); return; }
-          container.innerHTML = `<span style="color:var(--text-muted);font-size:0.7rem;">No hay charlas registradas para ${userNivelOficial} - ${pilar} - ${semana}.</span>`;
-          return;
-        }
-
-        localStorage.setItem(cacheKey, JSON.stringify(data));
-        renderPlanData(data, false);
-      } catch (err) {
-        const cached = localStorage.getItem(cacheKey);
-        if (cached) { renderPlanData(JSON.parse(cached), true); return; }
-        container.innerHTML = '<span style="color:var(--accent);font-size:0.7rem;">Error al sincronizar el plan táctico.</span>';
-      }
-    }
-
-    function renderPlanData(data, isOffline) {
-      const container = document.getElementById('planContainer');
-      container.innerHTML = `
-        ${isOffline ? '<div style="font-size:0.58rem; color:var(--status-ok); margin-bottom:6px;">⚡ Mostrando versión guardada en caché (Modo Offline)</div>' : ''}
-        <div class="plan-card">
-          <div class="plan-section-title">1. Apertura (Activación)</div>
-          <div class="plan-section-content">${data.apertura || 'N/A'}</div>
-
-          <div class="plan-section-title">2. Cuerpo (Bloque Biomecánico)</div>
-          <div class="plan-section-content">${data.cuerpo || 'N/A'}</div>
-
-          <div class="plan-section-title">3. Teoría Táctica (Charla)</div>
-          <div class="plan-section-content">${data.teoria || 'N/A'}</div>
-
-          <div class="plan-section-title" style="color:var(--accent);">4. Error Fatal a Evitar</div>
-          <div class="plan-section-content">${data.error_fatal || 'N/A'}</div>
-
-          <div class="plan-section-title" style="color:#00f0ff;">5. Debate en Sala</div>
-          <div class="plan-section-content">${data.debate || 'N/A'}</div>
-        </div>
-      `;
     }
 
     async function enviarCheckin(event) {
