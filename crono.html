@@ -15,6 +15,30 @@
   <link rel="apple-touch-icon" href="icon-192.png">
 
   <style>
+    
+    body.eco-mode .clock-display.sprint-active {
+      animation: none !important;
+      border-color: var(--accent) !important;
+    }
+    body.eco-mode .lane-card,
+    body.eco-mode .btn,
+    body.eco-mode .action-btn-header,
+    body.eco-mode .shutter-btn,
+    body.eco-mode .shutter-core,
+    body.eco-mode .shutter-icon,
+    body.eco-mode .feed-slot {
+      transition: none !important;
+      animation: none !important;
+    }
+    body.eco-mode .carousel-info-stack,
+    body.eco-mode .duration-drum-wrap,
+    body.eco-mode .btn-close-cam,
+    body.eco-mode .modal-overlay,
+    body.eco-mode .camera-modal {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
     :root {
       --bg: #0c0c0c;
       --card-bg: #141414;
@@ -88,6 +112,32 @@
     .level-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; }
     .level-sub { font-size: 0.62rem; color: var(--text-muted); margin-top: 2px; }
     .level-btn.active .level-title { color: #fff; }
+
+    
+    .foco-hero-banner {
+      background: linear-gradient(90deg, rgba(229, 9, 20, 0.18) 0%, rgba(20, 20, 20, 0.95) 100%);
+      border: 1px solid rgba(229, 9, 20, 0.55);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .foco-hero-kicker {
+      font-size: 0.6rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--accent);
+    }
+    .foco-hero-text {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.25;
+    }
 
     .clock-display {
       background: #050505; border: 1px solid var(--border); border-radius: 12px; padding: 12px;
@@ -320,6 +370,37 @@
     .modal-btn-cancel { background: #2a2a2a; color: #ccc; }
     .modal-btn-save { background: #fff; color: #000; font-weight: 900; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .upload-status-box {
+      background: #0a0a0a;
+      border: 1px solid #2b2b2b;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #e5e5e5;
+    }
+    .upload-status-box.ok {
+      border-color: #22c55e;
+      color: #86efac;
+    }
+    .upload-status-box.err {
+      border-color: var(--accent);
+      color: #fca5a5;
+    }
+    .modal-btn-upload {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 900;
+    }
+    .modal-btn-upload:disabled {
+      background: #333333;
+      color: #888888;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 <body>
 
@@ -396,6 +477,13 @@
         <span class="slider-toggle"></span>
       </label>
     </div>
+    <div class="setting-row" style="border-top: 1px solid #222; padding-top: 8px;">
+      <div>Modo Eficiencia Térmica <br><span>(Reduce carga de CPU/GPU, calor y lag en cámara o gama baja)</span></div>
+      <label class="switch">
+        <input type="checkbox" id="ecoModeCheck" onchange="toggleEcoMode(this.checked)">
+        <span class="slider-toggle"></span>
+      </label>
+    </div>
   </div>
 
   <div class="selector-wrap">
@@ -425,6 +513,11 @@
     </div>
   </div>
 
+  <div class="foco-hero-banner" id="focoHeroBanner">
+    <div class="foco-hero-kicker">Foco de la Clase</div>
+    <div class="foco-hero-text" id="focoHeroText">--</div>
+  </div>
+
   <div class="clock-display" id="clockBox">
     <div class="phase-badge" id="phaseLabel">Apertura · Cuerda</div>
     <div class="time-big" id="mainTime">00:00</div>
@@ -433,17 +526,17 @@
 
   <div class="scrubber-container" id="scrubberContainer">
     <div class="scrubber-header">
-      <span>Línea de Tiempo · Sesión (60 Min)</span>
+      <span>Línea de Tiempo · Sesión (60m · 30m Guía + 30m Libre)</span>
       <span class="tag-mode" id="scrubberPosLabel">00:00 / 60:00</span>
     </div>
     <input type="range" class="time-slider" id="sessionScrubber" min="0" max="3600" step="1" value="0" oninput="onScrub(this.value)">
     <div class="scrubber-ticks">
       <span>00:00 Cuerda</span>
       <span>10:00 Aprox 1</span>
-      <span>13:00 Aprox 2</span>
-      <span>16:00 Cuerpo</span>
-      <span>44:00 Cierre</span>
-      <span>50:00 Calma</span>
+      <span>11:30 Aprox 2</span>
+      <span>13:00 Cuerpo</span>
+      <span>28:00 Cierre</span>
+      <span>30:00 Libre (30m)</span>
     </div>
   </div>
 
@@ -507,11 +600,13 @@
   <!-- Modales -->
   <div class="modal-overlay" id="saveVideoModal">
     <div class="modal-box">
-      <h2>Evidencia Lista</h2>
-      <p id="saveVideoText">¿Deseas guardar este clip en tu galería o descartarlo?</p>
-      <div class="modal-actions">
+      <h2>Reporte Audiovisual</h2>
+      <p id="saveVideoText">Clip listo. Predeterminado: subir a la base de datos (bucket apex_videos -> reportes_audiovisuales_coach).</p>
+      <div class="upload-status-box" id="uploadVideoStatus">Listo para subir a Supabase...</div>
+      <div class="modal-actions" style="flex-wrap: wrap;">
+        <button class="modal-btn modal-btn-upload" id="btnUploadSupabase" style="flex-basis: 100%;" onclick="uploadVideoToSupabase()">Guardar en Base de Datos</button>
+        <button class="modal-btn modal-btn-save" onclick="saveVideo()">Descargar Local</button>
         <button class="modal-btn modal-btn-cancel" onclick="discardVideo()">Descartar</button>
-        <button class="modal-btn modal-btn-save" onclick="saveVideo()">Guardar Video</button>
       </div>
     </div>
   </div>
@@ -595,121 +690,121 @@
       {
         id: "cf_sem1", title: "Condición Física - Semana 1", pilar: "Condición Física", semana: 1,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad articular: cadera 90/90, tobillos y muñecas (3 min)", aprox2: "Isometría cervical manual en 4 direcciones (3 min)", ejercicios: ["Sentadilla pared", "Flexión inclinada banco", "Plancha"], foco: "Tensión estática sin impacto", biomecanica: "Biomecánica de la respiración diafragmática y presión intraabdominal (IAP) para soporte lumbar", debate: "¿Cómo cambia tu estabilidad cuando inhalas empujando el abdomen hacia el suelo vs. cuando metes la barriga?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto rítmico / 45s descanso). R1-R3 ritmo medio, R4 aceleración, R5 sprint.", aprox1: "Movilidad dinámica de cadera y rodillas en sentadilla profunda (3 min)", aprox2: "Activación escapular con bandas elásticas en W y T (3 min)", ejercicios: ["Sentadilla tempo (3-1-1)", "Flexión estricta en suelo", "Plancha con toque hombros"], foco: "Fuerza isométrica y control de tronco", biomecanica: "Control excéntrico del cuádriceps en fase de bajada y estabilización lumbo-pélvica anti-rotatoria", debate: "¿Por qué bajar en 3 segundos controlados construye mucha más fuerza y estabilidad que dejarse caer rápido?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto continuo / 30s descanso). R1-R3 ritmo alto con cruces, R4 cambios de compás, R5 sprint máximo.", aprox1: "Movilidad articular bajo carga ligera y sentadilla isométrica profunda (3 min)", aprox2: "Activación rotacional con mancuernas ligeras en posición de combate (3 min)", ejercicios: ["Sentadilla isométrica al aire rotacional", "Flexión pausa 3s", "Giros rusos con carga"], foco: "Fuerza isométrica profunda y anti-rotación", biomecanica: "Fuerza isométrica profunda, reclutamiento de unidades motoras de alto umbral y rigidez del core", debate: "¿De qué manera una postura isométrica sólida te permite absorber impactos pesados sin retroceder un milímetro?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto intenso / 15s descanso). R1-R3 saltos dobles continuos, R4 cambios de dirección, R5 potencia pura.", aprox1: "Movilidad articular con autocarga pesada y apertura de cadera (3 min)", aprox2: "Activación explosiva de tríceps y serratos en suelo (3 min)", ejercicios: ["Sentadilla profunda pesada", "Flexión palmada", "Plancha sobre puños con rodilla"], foco: "Tensión máxima y potencia elástica", biomecanica: "Tasa de desarrollo de fuerza (RFD) máxima y reclutamiento de fibras tipo IIb bajo sobrecarga neuromuscular", debate: "¿Qué diferencia biomecánica hay entre un golpe que simplemente 'empuja' vs. uno que 'penetra y detona'?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto con sobrecarga en muñecas/tobillos / 10s descanso). R1-R3 dobles continuos, R4 triples, R5 potencia balística pura.", aprox1: "Movilidad avanzada con sobrecarga externa y activación de core (3 min)", aprox2: "Sentadillas con sobrecarga y salto pliométrico inmediato (3 min)", ejercicios: ["Sentadilla pesada con salto reactivo", "Flexión déficit/lastre", "Hollow rock con peso"], foco: "RFD máxima y blindaje total de la cadena anterior", biomecanica: "Tasa de desarrollo de fuerza (RFD) máxima y blindaje total de la cadena anterior bajo tensión ininterrumpida", debate: "¿Cómo se siente en el cuerpo mantener una estructura completamente blindada mientras te mueves a máxima velocidad?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad articular: cadera 90/90, tobillos y muñecas (1.5 min)", aprox2: "Isometría cervical manual en 4 direcciones (1.5 min)", ejercicios: ["Sentadilla pared", "Flexión inclinada banco", "Plancha"], foco: "Tensión estática sin impacto", biomecanica: "Biomecánica de la respiración diafragmática y presión intraabdominal (IAP) para soporte lumbar", debate: "¿Cómo cambia tu estabilidad cuando inhalas empujando el abdomen hacia el suelo vs. cuando metes la barriga?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto rítmico / 45s descanso). R1-R3 ritmo medio, R4 aceleración, R5 sprint.", aprox1: "Movilidad dinámica de cadera y rodillas en sentadilla profunda (1.5 min)", aprox2: "Activación escapular con bandas elásticas en W y T (1.5 min)", ejercicios: ["Sentadilla tempo (3-1-1)", "Flexión estricta en suelo", "Plancha con toque hombros"], foco: "Fuerza isométrica y control de tronco", biomecanica: "Control excéntrico del cuádriceps en fase de bajada y estabilización lumbo-pélvica anti-rotatoria", debate: "¿Por qué bajar en 3 segundos controlados construye mucha más fuerza y estabilidad que dejarse caer rápido?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto continuo / 30s descanso). R1-R3 ritmo alto con cruces, R4 cambios de compás, R5 sprint máximo.", aprox1: "Movilidad articular bajo carga ligera y sentadilla isométrica profunda (1.5 min)", aprox2: "Activación rotacional con mancuernas ligeras en posición de combate (1.5 min)", ejercicios: ["Sentadilla isométrica al aire rotacional", "Flexión pausa 3s", "Giros rusos con carga"], foco: "Fuerza isométrica profunda y anti-rotación", biomecanica: "Fuerza isométrica profunda, reclutamiento de unidades motoras de alto umbral y rigidez del core", debate: "¿De qué manera una postura isométrica sólida te permite absorber impactos pesados sin retroceder un milímetro?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto intenso / 15s descanso). R1-R3 saltos dobles continuos, R4 cambios de dirección, R5 potencia pura.", aprox1: "Movilidad articular con autocarga pesada y apertura de cadera (1.5 min)", aprox2: "Activación explosiva de tríceps y serratos en suelo (1.5 min)", ejercicios: ["Sentadilla profunda pesada", "Flexión palmada", "Plancha sobre puños con rodilla"], foco: "Tensión máxima y potencia elástica", biomecanica: "Tasa de desarrollo de fuerza (RFD) máxima y reclutamiento de fibras tipo IIb bajo sobrecarga neuromuscular", debate: "¿Qué diferencia biomecánica hay entre un golpe que simplemente 'empuja' vs. uno que 'penetra y detona'?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto con sobrecarga en muñecas/tobillos / 10s descanso). R1-R3 dobles continuos, R4 triples, R5 potencia balística pura.", aprox1: "Movilidad avanzada con sobrecarga externa y activación de core (1.5 min)", aprox2: "Sentadillas con sobrecarga y salto pliométrico inmediato (1.5 min)", ejercicios: ["Sentadilla pesada con salto reactivo", "Flexión déficit/lastre", "Hollow rock con peso"], foco: "RFD máxima y blindaje total de la cadena anterior", biomecanica: "Tasa de desarrollo de fuerza (RFD) máxima y blindaje total de la cadena anterior bajo tensión ininterrumpida", debate: "¿Cómo se siente en el cuerpo mantener una estructura completamente blindada mientras te mueves a máxima velocidad?" }
         }
       },
       {
         id: "cf_sem2", title: "Condición Física - Semana 2", pilar: "Condición Física", semana: 2,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Rotaciones torácicas en cuadrupedia y gato-camello (3 min)", aprox2: "Activación de gemelos y fascia plantar con balanceo talón-punta (3 min)", ejercicios: ["Sentadilla con despegue talón", "Lanzamiento balón pecho ligero", "Saltos estrella suaves"], foco: "Coordinación balística controlada", biomecanica: "Ciclo estiramiento-acortamiento básico (CEA) y disipación de impacto en la articulación tibiotarsiana", debate: "¿Por qué rebotar en silencio sobre la punta de los pies cansa mucho menos que saltar haciendo ruido contra el piso?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto rítmico / 45s descanso). R1-R3 ritmo medio, R4 aceleración, R5 sprint.", aprox1: "Activación de tobillos sobre cajón y movilidad de cadera en puente (3 min)", aprox2: "Lanzamientos balísticos suaves de balón medicinal a pared (3 min)", ejercicios: ["Salto vertical estricto", "Flexión con despegue de palmas", "Saltos laterales de cono"], foco: "Potencia elástica básica", biomecanica: "Tasa de desarrollo de fuerza (RFD) inicial y absorción de impacto mediante triple flexión coordinada", debate: "¿Cómo puedes saber si tu cuerpo está amortiguando el impacto correctamente o si tus articulaciones están sufriendo el golpe?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto continuo / 30s descanso). R1-R3 ritmo alto con cruces, R4 cambios de compás, R5 sprint máximo.", aprox1: "Movilidad dinámica de cadera y tobillos para potencia balística (3 min)", aprox2: "Pliometría horizontal y vertical con aterrizaje reactivo (3 min)", ejercicios: ["Squat jump continuo", "Balón medicinal explosivo pared/suelo", "Tijeras reactivas"], foco: "Potencia neuromuscular repetida", biomecanica: "Optimización del ciclo de estiramiento y acortamiento (CEA) a alta velocidad de contracción muscular", debate: "¿Cómo se siente en el cuerpo la diferencia entre un empuje lento con fuerza muscular vs. un disparo elástico explosivo?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto intenso / 15s descanso). R1-R3 saltos dobles continuos, R4 cambios de dirección, R5 potencia pura.", aprox1: "Activación reactiva de tobillos y estabilidad unipodal en cajón (3 min)", aprox2: "Lanzamientos balísticos rotacionales pesados con balón medicinal (3 min)", ejercicios: ["Salto al cajón continuo", "Flexión reactiva sobre cajón", "Lanzamiento rotacional balón"], foco: "Tasa de desarrollo de fuerza (RFD)", biomecanica: "Potencia reactiva y mínima amortiguación articular en la fase de contacto con el suelo (stiffness tendinoso)", debate: "¿Cómo logras que el contacto de tus pies con el tatami sea tan reactivo que parezca que el suelo quema?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto con sobrecarga en muñecas/tobillos / 10s descanso). R1-R3 dobles continuos, R4 triples, R5 potencia balística pura.", aprox1: "Activación balística de hombros y movilidad de tobillos a máxima carga (3 min)", aprox2: "Pliometría multidireccional reactiva con sobrecarga externa (3 min)", ejercicios: ["Salto al cajón con sobrecarga", "Push press balístico", "Pliometría multi-direccional"], foco: "Transferencia balística explosiva", biomecanica: "Eficiencia neuromuscular en la transferencia de potencia desde el tren inferior hacia el tren superior en cadena cinética abierta", debate: "¿Cómo sincronizas el estallido de tus caderas para que el golpe salga en el pico exacto de la extensión de tus piernas?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Rotaciones torácicas en cuadrupedia y gato-camello (1.5 min)", aprox2: "Activación de gemelos y fascia plantar con balanceo talón-punta (1.5 min)", ejercicios: ["Sentadilla con despegue talón", "Lanzamiento balón pecho ligero", "Saltos estrella suaves"], foco: "Coordinación balística controlada", biomecanica: "Ciclo estiramiento-acortamiento básico (CEA) y disipación de impacto en la articulación tibiotarsiana", debate: "¿Por qué rebotar en silencio sobre la punta de los pies cansa mucho menos que saltar haciendo ruido contra el piso?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto rítmico / 45s descanso). R1-R3 ritmo medio, R4 aceleración, R5 sprint.", aprox1: "Activación de tobillos sobre cajón y movilidad de cadera en puente (1.5 min)", aprox2: "Lanzamientos balísticos suaves de balón medicinal a pared (1.5 min)", ejercicios: ["Salto vertical estricto", "Flexión con despegue de palmas", "Saltos laterales de cono"], foco: "Potencia elástica básica", biomecanica: "Tasa de desarrollo de fuerza (RFD) inicial y absorción de impacto mediante triple flexión coordinada", debate: "¿Cómo puedes saber si tu cuerpo está amortiguando el impacto correctamente o si tus articulaciones están sufriendo el golpe?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto continuo / 30s descanso). R1-R3 ritmo alto con cruces, R4 cambios de compás, R5 sprint máximo.", aprox1: "Movilidad dinámica de cadera y tobillos para potencia balística (1.5 min)", aprox2: "Pliometría horizontal y vertical con aterrizaje reactivo (1.5 min)", ejercicios: ["Squat jump continuo", "Balón medicinal explosivo pared/suelo", "Tijeras reactivas"], foco: "Potencia neuromuscular repetida", biomecanica: "Optimización del ciclo de estiramiento y acortamiento (CEA) a alta velocidad de contracción muscular", debate: "¿Cómo se siente en el cuerpo la diferencia entre un empuje lento con fuerza muscular vs. un disparo elástico explosivo?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto intenso / 15s descanso). R1-R3 saltos dobles continuos, R4 cambios de dirección, R5 potencia pura.", aprox1: "Activación reactiva de tobillos y estabilidad unipodal en cajón (1.5 min)", aprox2: "Lanzamientos balísticos rotacionales pesados con balón medicinal (1.5 min)", ejercicios: ["Salto al cajón continuo", "Flexión reactiva sobre cajón", "Lanzamiento rotacional balón"], foco: "Tasa de desarrollo de fuerza (RFD)", biomecanica: "Potencia reactiva y mínima amortiguación articular en la fase de contacto con el suelo (stiffness tendinoso)", debate: "¿Cómo logras que el contacto de tus pies con el tatami sea tan reactivo que parezca que el suelo quema?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto con sobrecarga en muñecas/tobillos / 10s descanso). R1-R3 dobles continuos, R4 triples, R5 potencia balística pura.", aprox1: "Activación balística de hombros y movilidad de tobillos a máxima carga (1.5 min)", aprox2: "Pliometría multidireccional reactiva con sobrecarga externa (1.5 min)", ejercicios: ["Salto al cajón con sobrecarga", "Push press balístico", "Pliometría multi-direccional"], foco: "Transferencia balística explosiva", biomecanica: "Eficiencia neuromuscular en la transferencia de potencia desde el tren inferior hacia el tren superior en cadena cinética abierta", debate: "¿Cómo sincronizas el estallido de tus caderas para que el golpe salga en el pico exacto de la extensión de tus piernas?" }
         }
       },
       {
         id: "cf_sem3", title: "Condición Física - Semana 3", pilar: "Condición Física", semana: 3,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Circunducción de hombros y retracción escapular en suelo (3 min)", aprox2: "Activación de flexores de cadera con elevación de rodilla en pared (3 min)", ejercicios: ["Medio burpee sin salto", "Rodillas al pecho suaves", "Sombra básica guiada"], foco: "Base aeróbica y ritmo respiratorio", biomecanica: "Fisiología del consumo de oxígeno: cadencia respiratoria nasal-bucal para control de lactato basal", debate: "¿Qué señal física te avisa que pasaste de un ritmo aeróbico controlado a una deuda de oxígeno insostenible?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto rítmico / 45s descanso). R1-R3 ritmo medio, R4 aceleración, R5 sprint.", aprox1: "Movilidad torácica dinámica y zancadas con rotación de tronco (3 min)", aprox2: "Activación láctica con sombra y mancuernas de 1 kg (3 min)", ejercicios: ["Burpee completo con flexión", "Mountain climbers continuos", "Sombra con carga ligera"], foco: "Capacidad glucolítica media", biomecanica: "Cinética de la resíntesis de fosfocreatina en micropausas y tolerancia del sistema muscular a la acidosis", debate: "¿Por qué caminar erguido e inhalar profundo en los 30 segundos de pausa te permite arrancar el siguiente round al 100%?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto continuo / 30s descanso). R1-R3 ritmo alto con cruces, R4 cambios de compás, R5 sprint máximo.", aprox1: "Movilidad torácica avanzada y flexores de cadera dinámicos (3 min)", aprox2: "Activación metabólica con sprints de sombras con lastre ligero (3 min)", ejercicios: ["Man-makers con mancuernas", "Sprawls directos continuos", "Golpeo continuo saco pesado"], foco: "Resistencia a la fatiga extrema", biomecanica: "Cinética del aclaramiento de lactato y mantenimiento de la potencia de impacto bajo acidosis muscular severa", debate: "¿Qué ajuste mental y respiratorio haces cuando tus hombros empiezan a quemar por la acidez láctica?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto intenso / 15s descanso). R1-R3 saltos dobles continuos, R4 cambios de dirección, R5 potencia pura.", aprox1: "Movilidad torácica bajo fatiga y estiramiento activo de aductores (3 min)", aprox2: "Sprints de sombra con mancuernas de 2 kg a máxima frecuencia (3 min)", ejercicios: ["Sprints cortos continuos", "Burpees explosivos", "Golpeo pesado continuo a saco"], foco: "Capacidad anaeróbica láctica al límite", biomecanica: "Tolerancia extrema a la acidosis intracelular y mantenimiento de la potencia de contracción en deuda de oxígeno", debate: "¿Cómo logras que tus golpes sigan siendo milimétricamente precisos cuando tu cuerpo entero te pide parar?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto con sobrecarga en muñecas/tobillos / 10s descanso). R1-R3 dobles continuos, R4 triples, R5 potencia balística pura.", aprox1: "Movilidad torácica bajo fatiga extrema y rotación en suspensión (3 min)", aprox2: "Complejo metabólico implacable con mancuernas pesadas y sprawls continuos (3 min)", ejercicios: ["Levantamiento con mancuernas continuo", "Sprawls pesados", "Golpeo a saco a fondo"], foco: "Potencia muscular implacable", biomecanica: "Capacidad de mantener la producción de fuerza de pico durante el agotamiento completo del sistema fosfágeno y glucolítico", debate: "¿Dónde encuentras el resorte mental para seguir disparando con máxima rigidez cuando tus músculos ya no tienen glucógeno?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Circunducción de hombros y retracción escapular en suelo (1.5 min)", aprox2: "Activación de flexores de cadera con elevación de rodilla en pared (1.5 min)", ejercicios: ["Medio burpee sin salto", "Rodillas al pecho suaves", "Sombra básica guiada"], foco: "Base aeróbica y ritmo respiratorio", biomecanica: "Fisiología del consumo de oxígeno: cadencia respiratoria nasal-bucal para control de lactato basal", debate: "¿Qué señal física te avisa que pasaste de un ritmo aeróbico controlado a una deuda de oxígeno insostenible?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto rítmico / 45s descanso). R1-R3 ritmo medio, R4 aceleración, R5 sprint.", aprox1: "Movilidad torácica dinámica y zancadas con rotación de tronco (1.5 min)", aprox2: "Activación láctica con sombra y mancuernas de 1 kg (1.5 min)", ejercicios: ["Burpee completo con flexión", "Mountain climbers continuos", "Sombra con carga ligera"], foco: "Capacidad glucolítica media", biomecanica: "Cinética de la resíntesis de fosfocreatina en micropausas y tolerancia del sistema muscular a la acidosis", debate: "¿Por qué caminar erguido e inhalar profundo en los 30 segundos de pausa te permite arrancar el siguiente round al 100%?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto continuo / 30s descanso). R1-R3 ritmo alto con cruces, R4 cambios de compás, R5 sprint máximo.", aprox1: "Movilidad torácica avanzada y flexores de cadera dinámicos (1.5 min)", aprox2: "Activación metabólica con sprints de sombras con lastre ligero (1.5 min)", ejercicios: ["Man-makers con mancuernas", "Sprawls directos continuos", "Golpeo continuo saco pesado"], foco: "Resistencia a la fatiga extrema", biomecanica: "Cinética del aclaramiento de lactato y mantenimiento de la potencia de impacto bajo acidosis muscular severa", debate: "¿Qué ajuste mental y respiratorio haces cuando tus hombros empiezan a quemar por la acidez láctica?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto intenso / 15s descanso). R1-R3 saltos dobles continuos, R4 cambios de dirección, R5 potencia pura.", aprox1: "Movilidad torácica bajo fatiga y estiramiento activo de aductores (1.5 min)", aprox2: "Sprints de sombra con mancuernas de 2 kg a máxima frecuencia (1.5 min)", ejercicios: ["Sprints cortos continuos", "Burpees explosivos", "Golpeo pesado continuo a saco"], foco: "Capacidad anaeróbica láctica al límite", biomecanica: "Tolerancia extrema a la acidosis intracelular y mantenimiento de la potencia de contracción en deuda de oxígeno", debate: "¿Cómo logras que tus golpes sigan siendo milimétricamente precisos cuando tu cuerpo entero te pide parar?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto con sobrecarga en muñecas/tobillos / 10s descanso). R1-R3 dobles continuos, R4 triples, R5 potencia balística pura.", aprox1: "Movilidad torácica bajo fatiga extrema y rotación en suspensión (1.5 min)", aprox2: "Complejo metabólico implacable con mancuernas pesadas y sprawls continuos (1.5 min)", ejercicios: ["Levantamiento con mancuernas continuo", "Sprawls pesados", "Golpeo a saco a fondo"], foco: "Potencia muscular implacable", biomecanica: "Capacidad de mantener la producción de fuerza de pico durante el agotamiento completo del sistema fosfágeno y glucolítico", debate: "¿Dónde encuentras el resorte mental para seguir disparando con máxima rigidez cuando tus músculos ya no tienen glucógeno?" }
         }
       },
       {
         id: "cf_sem4", title: "Condición Física - Semana 4", pilar: "Condición Física", semana: 4,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Descompresión lumbar en posición del niño y rotaciones pasivas (3 min)", aprox2: "Apertura de aductores en colchoneta y estiramiento de psoas (3 min)", ejercicios: ["Movilidad pasiva cadera 90/90", "Puente glúteo sostenido", "Descompresión lumbar activa"], foco: "Higiene postural", biomecanica: "Descarga miofascial, viscoelasticidad muscular del psoas-ilíaco y reajuste postural de pelvis neutra", debate: "¿Cómo influye tener la cadera relajada y neutra en la fluidez para agacharse y caminar en guardia?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto rítmico / 45s descanso). R1-R3 ritmo medio, R4 aceleración, R5 sprint.", aprox1: "Movilidad pasiva asistida con bandas para hombros y cápsula articular (3 min)", aprox2: "Descompresión pélvica y estiramiento dinámico de cadena posterior (3 min)", ejercicios: ["Movilidad activa con bandas", "Rotaciones torácicas dinámicas", "Aperturas escapulares"], foco: "Amplitud articular funcional", biomecanica: "Optimización del Rango de Movimiento Activo (RAM) y descarga miofascial de la cintura escapular", debate: "¿Cómo una escápula libre y móvil aumenta el alcance real de tu jab sin necesidad de inclinar el cuerpo?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto continuo / 30s descanso). R1-R3 ritmo alto con cruces, R4 cambios de compás, R5 sprint máximo.", aprox1: "Descompresión miofascial completa con rodillo y movilidad escapular (3 min)", aprox2: "Estiramiento de la cadena posterior y fortalecimiento de cuello con puente (3 min)", ejercicios: ["Jefferson curl ligero", "Puente de cuello en colchoneta", "Elongación psoas e isquios"], foco: "Blindaje articular y descompresión", biomecanica: "Descarga estructural profunda, incremento del ROM funcional y fortalecimiento cervical anti-conmoción", debate: "¿Por qué el fortalecimiento cervical es la herramienta biomecánica número uno para prevenir conmociones cerebrales?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto intenso / 15s descanso). R1-R3 saltos dobles continuos, R4 cambios de dirección, R5 potencia pura.", aprox1: "Movilidad articular profunda y desbloqueo capsular hombro-cadera (3 min)", aprox2: "Descarga miofascial activa y estiramientos PNF en colchoneta (3 min)", ejercicios: ["Movilidad con autocarga", "Desbloqueo capsular hombro-cadera", "Descarga miofascial"], foco: "Mantenimiento y prevención avanzada", biomecanica: "Recuperación neuromuscular acelerada, homeostasis celular y regeneración del tejido conectivo periarticular", debate: "¿Qué rutina de descarga física realizas para amanecer al día siguiente listo para rendir al 100% de nuevo?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto con sobrecarga en muñecas/tobillos / 10s descanso). R1-R3 dobles continuos, R4 triples, R5 potencia balística pura.", aprox1: "CARs articulares avanzados a máxima amplitud y control motor (3 min)", aprox2: "Estiramiento PNF resistido y fortalecimiento de cuello con puente completo (3 min)", ejercicios: ["CARs articulares avanzados", "Estiramiento PNF resistido", "Puente de cuello completo"], foco: "Máxima capacidad biomecánica", biomecanica: "Optimización del ROM anatómico absoluto, resiliencia estructural de tendones y protección integral de la columna cervical", debate: "¿Por qué la longevidad y resistencia de un atleta de élite dependen directamente de la salud de sus cápsulas articulares?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Descompresión lumbar en posición del niño y rotaciones pasivas (1.5 min)", aprox2: "Apertura de aductores en colchoneta y estiramiento de psoas (1.5 min)", ejercicios: ["Movilidad pasiva cadera 90/90", "Puente glúteo sostenido", "Descompresión lumbar activa"], foco: "Higiene postural", biomecanica: "Descarga miofascial, viscoelasticidad muscular del psoas-ilíaco y reajuste postural de pelvis neutra", debate: "¿Cómo influye tener la cadera relajada y neutra en la fluidez para agacharse y caminar en guardia?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto rítmico / 45s descanso). R1-R3 ritmo medio, R4 aceleración, R5 sprint.", aprox1: "Movilidad pasiva asistida con bandas para hombros y cápsula articular (1.5 min)", aprox2: "Descompresión pélvica y estiramiento dinámico de cadena posterior (1.5 min)", ejercicios: ["Movilidad activa con bandas", "Rotaciones torácicas dinámicas", "Aperturas escapulares"], foco: "Amplitud articular funcional", biomecanica: "Optimización del Rango de Movimiento Activo (RAM) y descarga miofascial de la cintura escapular", debate: "¿Cómo una escápula libre y móvil aumenta el alcance real de tu jab sin necesidad de inclinar el cuerpo?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto continuo / 30s descanso). R1-R3 ritmo alto con cruces, R4 cambios de compás, R5 sprint máximo.", aprox1: "Descompresión miofascial completa con rodillo y movilidad escapular (1.5 min)", aprox2: "Estiramiento de la cadena posterior y fortalecimiento de cuello con puente (1.5 min)", ejercicios: ["Jefferson curl ligero", "Puente de cuello en colchoneta", "Elongación psoas e isquios"], foco: "Blindaje articular y descompresión", biomecanica: "Descarga estructural profunda, incremento del ROM funcional y fortalecimiento cervical anti-conmoción", debate: "¿Por qué el fortalecimiento cervical es la herramienta biomecánica número uno para prevenir conmociones cerebrales?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto intenso / 15s descanso). R1-R3 saltos dobles continuos, R4 cambios de dirección, R5 potencia pura.", aprox1: "Movilidad articular profunda y desbloqueo capsular hombro-cadera (1.5 min)", aprox2: "Descarga miofascial activa y estiramientos PNF en colchoneta (1.5 min)", ejercicios: ["Movilidad con autocarga", "Desbloqueo capsular hombro-cadera", "Descarga miofascial"], foco: "Mantenimiento y prevención avanzada", biomecanica: "Recuperación neuromuscular acelerada, homeostasis celular y regeneración del tejido conectivo periarticular", debate: "¿Qué rutina de descarga física realizas para amanecer al día siguiente listo para rendir al 100% de nuevo?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto con sobrecarga en muñecas/tobillos / 10s descanso). R1-R3 dobles continuos, R4 triples, R5 potencia balística pura.", aprox1: "CARs articulares avanzados a máxima amplitud y control motor (1.5 min)", aprox2: "Estiramiento PNF resistido y fortalecimiento de cuello con puente completo (1.5 min)", ejercicios: ["CARs articulares avanzados", "Estiramiento PNF resistido", "Puente de cuello completo"], foco: "Máxima capacidad biomecánica", biomecanica: "Optimización del ROM anatómico absoluto, resiliencia estructural de tendones y protección integral de la columna cervical", debate: "¿Por qué la longevidad y resistencia de un atleta de élite dependen directamente de la salud de sus cápsulas articulares?" }
         }
       },
       {
         id: "tec_sem1", title: "Técnica - Semana 1", pilar: "Técnica", semana: 1,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad de tobillos y rotación de cadera para guardia (3 min)", aprox2: "Ajuste postural de guardia estática frente al espejo sin guantes (3 min)", ejercicios: ["Guardia estática", "Paso plano adelante/atrás", "Pasos laterales continuos"], foco: "Base 50/50 y equilibrio constante", biomecanica: "Vendaje anatómico funcional: tensión sobre túnel carpiano, fijación del pulgar y compresión metacarpiana", debate: "¿Por qué apretar el puño después de vendarte debe sentirse como cerrar un bloque de piedra sólido y no como un corte de circulación?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto péndulo / 45s descanso). R1-R3 coordinación, R4 cambios de guardia, R5 velocidad.", aprox1: "Elasticidad del tendón de Aquiles y movilidad dinámica de tobillos (3 min)", aprox2: "Automatización del paso péndulo adelante y atrás en espejo (3 min)", ejercicios: ["Paso péndulo rítmico", "Desplazamiento en diagonal", "Péndulo con fintas de jab"], foco: "Fluidez de desplazamiento", biomecanica: "Resonancia viscoelástica del tendón de Aquiles y eficiencia metabólica en oscilación constante", debate: "¿Cómo encuentras el ritmo justo del péndulo para estar siempre listo para atacar sin quemar las pantorrillas?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto técnico / 30s descanso). R1-R3 saltos dobles, R4 giros de soga en carrera, R5 máxima cadencia.", aprox1: "Movilidad de tobillos y pivotes sobre metatarso a velocidad de combate (3 min)", aprox2: "Automatización de pasos laterales con amague y quiebre de cadera (3 min)", ejercicios: ["Pivote sobre pie adelantado", "Cambios de guardia temporales", "Creación ángulos ciegos"], foco: "Posicionamiento y cambio de línea", biomecanica: "Mecánica del desplazamiento helicoidal y creación de momentos de inercia favorables fuera de la línea de tiro del oponente", debate: "¿Cómo puedes usar un simple pivote con el talón para que el oponente se encuentre de pronto golpeando al aire?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto con fintas / 15s descanso). R1-R3 cambios de peso, R4 pasos ciegos con soga, R5 velocidad pura.", aprox1: "Propiocepción y engaño de peso en desplazamientos multidireccionales (3 min)", aprox2: "Fintas de entrada y salida rápida en piso resbaladizo o delimitado (3 min)", ejercicios: ["Pasos laterales con engaño de peso", "Fintas de paso", "Parada y salida en ángulo"], foco: "Dominio del engaño visual", biomecanica: "Ocultamiento cinemático de señales de intención motriz y alteración del centro de masa sin comprometer la base", debate: "¿Cómo puedes mover los pies y engañar el peso del cuerpo manteniendo los hombros y la mirada completamente neutros?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto de élite / 10s descanso). R1-R3 velocidad máxima, R4 saltos cuádruples, R5 potencia continua.", aprox1: "Movilidad omnidireccional fluida y cambios de nivel imperceptibles (3 min)", aprox2: "Sombra técnica a máxima velocidad integrando dominio territorial total (3 min)", ejercicios: ["Movilidad omnidireccional continua", "Dominio de cuerdas y centro", "Cambios de ritmo"], foco: "Fluidez espacial sin interrupción", biomecanica: "Economía motriz de élite: desplazamiento sobre el plano de flotación sin variaciones del centro de gravedad y con vector dinámico", debate: "¿Cómo logras moverte con fluidez por todo el cuadrilátero manteniendo tu centro de gravedad siempre a la misma altura?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad de tobillos y rotación de cadera para guardia (1.5 min)", aprox2: "Ajuste postural de guardia estática frente al espejo sin guantes (1.5 min)", ejercicios: ["Guardia estática", "Paso plano adelante/atrás", "Pasos laterales continuos"], foco: "Base 50/50 y equilibrio constante", biomecanica: "Vendaje anatómico funcional: tensión sobre túnel carpiano, fijación del pulgar y compresión metacarpiana", debate: "¿Por qué apretar el puño después de vendarte debe sentirse como cerrar un bloque de piedra sólido y no como un corte de circulación?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto péndulo / 45s descanso). R1-R3 coordinación, R4 cambios de guardia, R5 velocidad.", aprox1: "Elasticidad del tendón de Aquiles y movilidad dinámica de tobillos (1.5 min)", aprox2: "Automatización del paso péndulo adelante y atrás en espejo (1.5 min)", ejercicios: ["Paso péndulo rítmico", "Desplazamiento en diagonal", "Péndulo con fintas de jab"], foco: "Fluidez de desplazamiento", biomecanica: "Resonancia viscoelástica del tendón de Aquiles y eficiencia metabólica en oscilación constante", debate: "¿Cómo encuentras el ritmo justo del péndulo para estar siempre listo para atacar sin quemar las pantorrillas?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto técnico / 30s descanso). R1-R3 saltos dobles, R4 giros de soga en carrera, R5 máxima cadencia.", aprox1: "Movilidad de tobillos y pivotes sobre metatarso a velocidad de combate (1.5 min)", aprox2: "Automatización de pasos laterales con amague y quiebre de cadera (1.5 min)", ejercicios: ["Pivote sobre pie adelantado", "Cambios de guardia temporales", "Creación ángulos ciegos"], foco: "Posicionamiento y cambio de línea", biomecanica: "Mecánica del desplazamiento helicoidal y creación de momentos de inercia favorables fuera de la línea de tiro del oponente", debate: "¿Cómo puedes usar un simple pivote con el talón para que el oponente se encuentre de pronto golpeando al aire?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto con fintas / 15s descanso). R1-R3 cambios de peso, R4 pasos ciegos con soga, R5 velocidad pura.", aprox1: "Propiocepción y engaño de peso en desplazamientos multidireccionales (1.5 min)", aprox2: "Fintas de entrada y salida rápida en piso resbaladizo o delimitado (1.5 min)", ejercicios: ["Pasos laterales con engaño de peso", "Fintas de paso", "Parada y salida en ángulo"], foco: "Dominio del engaño visual", biomecanica: "Ocultamiento cinemático de señales de intención motriz y alteración del centro de masa sin comprometer la base", debate: "¿Cómo puedes mover los pies y engañar el peso del cuerpo manteniendo los hombros y la mirada completamente neutros?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto de élite / 10s descanso). R1-R3 velocidad máxima, R4 saltos cuádruples, R5 potencia continua.", aprox1: "Movilidad omnidireccional fluida y cambios de nivel imperceptibles (1.5 min)", aprox2: "Sombra técnica a máxima velocidad integrando dominio territorial total (1.5 min)", ejercicios: ["Movilidad omnidireccional continua", "Dominio de cuerdas y centro", "Cambios de ritmo"], foco: "Fluidez espacial sin interrupción", biomecanica: "Economía motriz de élite: desplazamiento sobre el plano de flotación sin variaciones del centro de gravedad y con vector dinámico", debate: "¿Cómo logras moverte con fluidez por todo el cuadrilátero manteniendo tu centro de gravedad siempre a la misma altura?" }
         }
       },
       {
         id: "tec_sem2", title: "Técnica - Semana 2", pilar: "Técnica", semana: 2,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Rotación de muñecas y movilidad escapular para extensión de brazos (3 min)", aprox2: "Mecánica en vacío de rotación del pie trasero para el directo (2) (3 min)", ejercicios: ["Jab (1) con fijación", "Directo (2) con rotación", "Serie 1-2 guiada"], foco: "Alineación ósea y extensión completa", biomecanica: "Alineación cúbito-radial con nudillos mayores y pronación final del antebrazo en punto de impacto", debate: "¿En qué milisegundo exacto del recorrido del brazo debe girar la palma hacia el piso?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto con giros de torso / 45s descanso). R1-R3 rotación, R4 doble salto, R5 explosivo.", aprox1: "Movilidad de cadera en rotación interna/externa y torsión torácica (3 min)", aprox2: "Transferencia de peso de talón a talón para ganchos al cuerpo (3 min)", ejercicios: ["Gancho cuerpo (3-4)", "Uppercut (5-6) con cadera", "Enlace 3-6 al aire/pads"], foco: "Transferencia de peso y cadera", biomecanica: "Generación de torque pélvico y activación del dorsal ancho en el frenado excéntrico del codo", debate: "¿Por qué apretar la espalda dorsal en el momento del impacto hace que el gancho pegue como un mazo?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto técnico / 30s descanso). R1-R3 saltos dobles, R4 giros de soga en carrera, R5 máxima cadencia.", aprox1: "Movilidad articular de hombros y columna dorsal en rotación pesada (3 min)", aprox2: "Fijación isométrica de nudillos en impacto de máxima rigidez (3 min)", ejercicios: ["Golpeo en potencia a saco", "Encadenamiento alto-bajo", "Golpeo tras paso angular"], foco: "Rigidez terminal en impacto pesado", biomecanica: "Rigidez articular terminal (effective mass) en el microsegundo de impacto para máxima transferencia de energía cinética", debate: "¿Por qué el secreto del golpeo de nocaut es viajar 99% relajado como un látigo y ser 1% piedra solo en el contacto?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto con fintas / 15s descanso). R1-R3 cambios de peso, R4 pasos ciegos con soga, R5 velocidad pura.", aprox1: "Movilidad escapular y activación refleja de rotadores externos (3 min)", aprox2: "Disparo instantáneo desde posiciones forzadas o ángulos ciegos (3 min)", ejercicios: ["Golpeo en ángulo corto tras finta", "Disparo en tiempo cero", "Rigidez terminal en pads"], foco: "Descarga instantánea sin telegrafiar", biomecanica: "Generación de torque en cadena abierta sin preparación previa (non-telegraphed strike) y rigidez articular reactiva", debate: "¿Cómo cultivas la capacidad de disparar un misil a toda potencia saliendo desde una postura de total relajación?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto de élite / 10s descanso). R1-R3 velocidad máxima, R4 saltos cuádruples, R5 potencia continua.", aprox1: "Activación propioceptiva instantánea y disparos en tiempo fraccionado (3 min)", aprox2: "Encadenamiento de golpes de intercepción retrocediendo a fondo (3 min)", ejercicios: ["Golpes interceptores retrocediendo", "Disparos en ángulo ciego", "Encadenamiento"], foco: "Neutralización simultánea", biomecanica: "Tiempo de reacción motriz inferior a 150ms y rigidez terminal refleja en disparos de trayectoria angular compleja", debate: "¿Qué señal física del oponente te avisa que ya inició su ataque y que su cabeza está desprotegida para ser interceptada?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Rotación de muñecas y movilidad escapular para extensión de brazos (1.5 min)", aprox2: "Mecánica en vacío de rotación del pie trasero para el directo (2) (1.5 min)", ejercicios: ["Jab (1) con fijación", "Directo (2) con rotación", "Serie 1-2 guiada"], foco: "Alineación ósea y extensión completa", biomecanica: "Alineación cúbito-radial con nudillos mayores y pronación final del antebrazo en punto de impacto", debate: "¿En qué milisegundo exacto del recorrido del brazo debe girar la palma hacia el piso?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto con giros de torso / 45s descanso). R1-R3 rotación, R4 doble salto, R5 explosivo.", aprox1: "Movilidad de cadera en rotación interna/externa y torsión torácica (1.5 min)", aprox2: "Transferencia de peso de talón a talón para ganchos al cuerpo (1.5 min)", ejercicios: ["Gancho cuerpo (3-4)", "Uppercut (5-6) con cadera", "Enlace 3-6 al aire/pads"], foco: "Transferencia de peso y cadera", biomecanica: "Generación de torque pélvico y activación del dorsal ancho en el frenado excéntrico del codo", debate: "¿Por qué apretar la espalda dorsal en el momento del impacto hace que el gancho pegue como un mazo?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto técnico / 30s descanso). R1-R3 saltos dobles, R4 giros de soga en carrera, R5 máxima cadencia.", aprox1: "Movilidad articular de hombros y columna dorsal en rotación pesada (1.5 min)", aprox2: "Fijación isométrica de nudillos en impacto de máxima rigidez (1.5 min)", ejercicios: ["Golpeo en potencia a saco", "Encadenamiento alto-bajo", "Golpeo tras paso angular"], foco: "Rigidez terminal en impacto pesado", biomecanica: "Rigidez articular terminal (effective mass) en el microsegundo de impacto para máxima transferencia de energía cinética", debate: "¿Por qué el secreto del golpeo de nocaut es viajar 99% relajado como un látigo y ser 1% piedra solo en el contacto?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto con fintas / 15s descanso). R1-R3 cambios de peso, R4 pasos ciegos con soga, R5 velocidad pura.", aprox1: "Movilidad escapular y activación refleja de rotadores externos (1.5 min)", aprox2: "Disparo instantáneo desde posiciones forzadas o ángulos ciegos (1.5 min)", ejercicios: ["Golpeo en ángulo corto tras finta", "Disparo en tiempo cero", "Rigidez terminal en pads"], foco: "Descarga instantánea sin telegrafiar", biomecanica: "Generación de torque en cadena abierta sin preparación previa (non-telegraphed strike) y rigidez articular reactiva", debate: "¿Cómo cultivas la capacidad de disparar un misil a toda potencia saliendo desde una postura de total relajación?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto de élite / 10s descanso). R1-R3 velocidad máxima, R4 saltos cuádruples, R5 potencia continua.", aprox1: "Activación propioceptiva instantánea y disparos en tiempo fraccionado (1.5 min)", aprox2: "Encadenamiento de golpes de intercepción retrocediendo a fondo (1.5 min)", ejercicios: ["Golpes interceptores retrocediendo", "Disparos en ángulo ciego", "Encadenamiento"], foco: "Neutralización simultánea", biomecanica: "Tiempo de reacción motriz inferior a 150ms y rigidez terminal refleja en disparos de trayectoria angular compleja", debate: "¿Qué señal física del oponente te avisa que ya inició su ataque y que su cabeza está desprotegida para ser interceptada?" }
         }
       },
       {
         id: "tec_sem3", title: "Técnica - Semana 3", pilar: "Técnica", semana: 3,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Retracción cervical y activación de trapecios en suelo (3 min)", aprox2: "Fijación isométrica de guardia alta con codos pegados a costillas (3 min)", ejercicios: ["Guardia alta cerrada", "Bloqueo de rectos con antebrazo", "Bloqueo de ganchos con codos"], foco: "Absorción sin apertura", biomecanica: "Disipación de fuerzas mecánicas mediante acoplamiento de serratos, depresión del mentón y rigidez escapular", debate: "¿Por qué meter el mentón pegado a la clavícula reduce drásticamente el riesgo de un nocaut?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto defensivo / 45s descanso). R1-R3 cabeceo, R4 fintas de pies, R5 velocidad reactiva.", aprox1: "Activación refleja de hombros y flexores profundos del cuello (3 min)", aprox2: "Bloqueo y desvío de jab con parada de mano (parry) al espejo (3 min)", ejercicios: ["Parry al jab", "Esquiva lateral de tronco simple", "Parry + paso atrás sincronizado"], foco: "Disipación lateral del impacto", biomecanica: "Mecánica de redirección tangencial mediante pronación corta de palma y balanceo lateral sin flexión lumbar", debate: "¿Por qué un desvío milimétrico a 2 cm de tu cara es más seguro y eficiente que intentar bloquear el golpe a medio camino?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto técnico / 30s descanso). R1-R3 saltos dobles, R4 giros de soga en carrera, R5 máxima cadencia.", aprox1: "Activación refleja de oblicuos y flexores laterales de tronco (3 min)", aprox2: "Trabajo de péndulo y esquiva bajo cuerda con contragolpe en ascenso (3 min)", ejercicios: ["Esquiva en U bajo cuerda", "Roll + gancho cuerpo", "Roll continuo + directo derecha"], foco: "Transferencia de peso en arco", biomecanica: "Biomecánica del movimiento de flexión-rotación elipsoidal del tronco con almacenamiento elástico en oblicuos", debate: "¿Cómo sientes la acumulación de energía en tus piernas y oblicuos cuando pasas por debajo del golpe?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto con fintas / 15s descanso). R1-R3 cambios de peso, R4 pasos ciegos con soga, R5 velocidad pura.", aprox1: "Activación refleja de hombro adelantado y rotación cervical (3 min)", aprox2: "Automatización del shoulder roll y contragolpe cruzado de derecha (3 min)", ejercicios: ["Bloqueo activo + Shoulder roll", "Roll + contra directa de derecha", "Salida defensiva"], foco: "Economía defensiva y contrafilo", biomecanica: "Deflexión angular mediante elevación deltoidea y absorción de impacto sobre el eje axial para contraataque en tiempo 1", debate: "¿Por qué el Shoulder Roll ahorra un 70% de movimiento comparado con levantar los dos guantes para bloquear?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto de élite / 10s descanso). R1-R3 velocidad máxima, R4 saltos cuádruples, R5 potencia continua.", aprox1: "Activación refleja de tronco para evasión milimétrica (3 min)", aprox2: "Esquiva de cintura integrada con contragolpe simultáneo en tiempo cero (3 min)", ejercicios: ["Esquiva cintura + bloqueo codo", "Contragolpe simultáneo tiempo cero", "Defensa total"], foco: "Respuesta refleja instantánea", biomecanica: "Acción neuromuscular simultánea: evasión angular milimétrica combinada con aceleración balística de contragolpe en el mismo eje", debate: "¿Cómo visualizas tu cuerpo para que una esquiva lateral se convierta automáticamente en un proyectil de respuesta?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Retracción cervical y activación de trapecios en suelo (1.5 min)", aprox2: "Fijación isométrica de guardia alta con codos pegados a costillas (1.5 min)", ejercicios: ["Guardia alta cerrada", "Bloqueo de rectos con antebrazo", "Bloqueo de ganchos con codos"], foco: "Absorción sin apertura", biomecanica: "Disipación de fuerzas mecánicas mediante acoplamiento de serratos, depresión del mentón y rigidez escapular", debate: "¿Por qué meter el mentón pegado a la clavícula reduce drásticamente el riesgo de un nocaut?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto defensivo / 45s descanso). R1-R3 cabeceo, R4 fintas de pies, R5 velocidad reactiva.", aprox1: "Activación refleja de hombros y flexores profundos del cuello (1.5 min)", aprox2: "Bloqueo y desvío de jab con parada de mano (parry) al espejo (1.5 min)", ejercicios: ["Parry al jab", "Esquiva lateral de tronco simple", "Parry + paso atrás sincronizado"], foco: "Disipación lateral del impacto", biomecanica: "Mecánica de redirección tangencial mediante pronación corta de palma y balanceo lateral sin flexión lumbar", debate: "¿Por qué un desvío milimétrico a 2 cm de tu cara es más seguro y eficiente que intentar bloquear el golpe a medio camino?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto técnico / 30s descanso). R1-R3 saltos dobles, R4 giros de soga en carrera, R5 máxima cadencia.", aprox1: "Activación refleja de oblicuos y flexores laterales de tronco (1.5 min)", aprox2: "Trabajo de péndulo y esquiva bajo cuerda con contragolpe en ascenso (1.5 min)", ejercicios: ["Esquiva en U bajo cuerda", "Roll + gancho cuerpo", "Roll continuo + directo derecha"], foco: "Transferencia de peso en arco", biomecanica: "Biomecánica del movimiento de flexión-rotación elipsoidal del tronco con almacenamiento elástico en oblicuos", debate: "¿Cómo sientes la acumulación de energía en tus piernas y oblicuos cuando pasas por debajo del golpe?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto con fintas / 15s descanso). R1-R3 cambios de peso, R4 pasos ciegos con soga, R5 velocidad pura.", aprox1: "Activación refleja de hombro adelantado y rotación cervical (1.5 min)", aprox2: "Automatización del shoulder roll y contragolpe cruzado de derecha (1.5 min)", ejercicios: ["Bloqueo activo + Shoulder roll", "Roll + contra directa de derecha", "Salida defensiva"], foco: "Economía defensiva y contrafilo", biomecanica: "Deflexión angular mediante elevación deltoidea y absorción de impacto sobre el eje axial para contraataque en tiempo 1", debate: "¿Por qué el Shoulder Roll ahorra un 70% de movimiento comparado con levantar los dos guantes para bloquear?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto de élite / 10s descanso). R1-R3 velocidad máxima, R4 saltos cuádruples, R5 potencia continua.", aprox1: "Activación refleja de tronco para evasión milimétrica (1.5 min)", aprox2: "Esquiva de cintura integrada con contragolpe simultáneo en tiempo cero (1.5 min)", ejercicios: ["Esquiva cintura + bloqueo codo", "Contragolpe simultáneo tiempo cero", "Defensa total"], foco: "Respuesta refleja instantánea", biomecanica: "Acción neuromuscular simultánea: evasión angular milimétrica combinada con aceleración balística de contragolpe en el mismo eje", debate: "¿Cómo visualizas tu cuerpo para que una esquiva lateral se convierta automáticamente en un proyectil de respuesta?" }
         }
       },
       {
         id: "tec_sem4", title: "Técnica - Semana 4", pilar: "Técnica", semana: 4,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad integrada de cadera y hombro en paso péndulo suave (3 min)", aprox2: "Sombra guiada de recuperación de guardia tras impacto (3 min)", ejercicios: ["1-2 continuo", "1-2 + paso atrás", "1-2 + paso atrás + 1-2"], foco: "Recuperación inmediata de base", biomecanica: "Cadena cinética cerrada: vector de fuerza desde el suelo por rotación coxofemoral hasta la desaceleración dorsal", debate: "Si el pie trasero no rota, ¿hacia dónde se escapa la energía mecánica que debería llegar al guante?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto combinatorio / 45s descanso). R1-R3 cruces de soga, R4 ritmo alto, R5 sprint.", aprox1: "Movilidad dinámica de cadera en ángulos y pivotes cortos (3 min)", aprox2: "Secuencia técnica de salida en ángulo tras soltar manos curvas (3 min)", ejercicios: ["Combinación 1-2-3 al aire", "Salida angular 45° tras gancho", "1-2-3 + salida + guardia"], foco: "Creación de ángulos de salida", biomecanica: "Conversión del momento angular final del gancho en desplazamiento lateral mediante pivote en el pie delantero", debate: "¿Cómo utilizas la misma fuerza de tu propio golpe para escapar de la línea de visión del rival?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto técnico / 30s descanso). R1-R3 saltos dobles, R4 giros de soga en carrera, R5 máxima cadencia.", aprox1: "Movilidad rítmica de piernas y transferencias rápidas de peso en el eje anteroposterior (3 min)", aprox2: "Sombra libre combinatoria aplicando rupturas de ritmo (3 min)", ejercicios: ["Combinación 1-2-3-2 en saco", "Finta jab + ráfaga 2-3-2", "Ruptura de tempo y salida"], foco: "Cambios de cadencia y descarga", biomecanica: "Sincronización intersegmentaria y modulación de la velocidad angular para romper el patrón perceptivo del rival", debate: "¿Cómo puedes usar un cambio sutil en la cadencia de tu jab para abrir un hueco en una guardia cerrada?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto con fintas / 15s descanso). R1-R3 cambios de peso, R4 pasos ciegos con soga, R5 velocidad pura.", aprox1: "Movilidad articular fluida y cambios continuos de nivel alto-bajo (3 min)", aprox2: "Ráfagas combinatorias en ángulos de 5 golpes a máxima velocidad (3 min)", ejercicios: ["Ráfagas de 5 golpes alternados", "Secuencia cabeza-hígado-cabeza", "Salida lateral limpia"], foco: "Velocidad y encadenamiento implacable", biomecanica: "Transmisión de inercia ininterrumpida entre segmentos corporales sin desaceleración de la masa del torso", debate: "¿Cómo encadenas cabeza-hígado-cabeza para que se escuche una sola ráfaga continua y no tres golpes aislados?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto de élite / 10s descanso). R1-R3 velocidad máxima, R4 saltos cuádruples, R5 potencia continua.", aprox1: "Movilidad libre de alta cadencia y adaptación biomecánica espontánea (3 min)", aprox2: "Patrones ofensivos impredecibles con presión constante en todos los planos (3 min)", ejercicios: ["Fluidez combinatoria libre", "Patrones tácticos espontáneos", "Presión continua arriba-abajo"], foco: "Creatividad ofensiva y volumen implacable", biomecanica: "Sincronización intermuscular óptima y variabilidad motriz adaptativa sin patrones fijos telegrafiables", debate: "¿Cómo construyes combinaciones en tiempo real guiándote por los huecos que abre el rival y no por una memoria fija?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad integrada de cadera y hombro en paso péndulo suave (1.5 min)", aprox2: "Sombra guiada de recuperación de guardia tras impacto (1.5 min)", ejercicios: ["1-2 continuo", "1-2 + paso atrás", "1-2 + paso atrás + 1-2"], foco: "Recuperación inmediata de base", biomecanica: "Cadena cinética cerrada: vector de fuerza desde el suelo por rotación coxofemoral hasta la desaceleración dorsal", debate: "Si el pie trasero no rota, ¿hacia dónde se escapa la energía mecánica que debería llegar al guante?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto combinatorio / 45s descanso). R1-R3 cruces de soga, R4 ritmo alto, R5 sprint.", aprox1: "Movilidad dinámica de cadera en ángulos y pivotes cortos (1.5 min)", aprox2: "Secuencia técnica de salida en ángulo tras soltar manos curvas (1.5 min)", ejercicios: ["Combinación 1-2-3 al aire", "Salida angular 45° tras gancho", "1-2-3 + salida + guardia"], foco: "Creación de ángulos de salida", biomecanica: "Conversión del momento angular final del gancho en desplazamiento lateral mediante pivote en el pie delantero", debate: "¿Cómo utilizas la misma fuerza de tu propio golpe para escapar de la línea de visión del rival?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto técnico / 30s descanso). R1-R3 saltos dobles, R4 giros de soga en carrera, R5 máxima cadencia.", aprox1: "Movilidad rítmica de piernas y transferencias rápidas de peso en el eje anteroposterior (1.5 min)", aprox2: "Sombra libre combinatoria aplicando rupturas de ritmo (1.5 min)", ejercicios: ["Combinación 1-2-3-2 en saco", "Finta jab + ráfaga 2-3-2", "Ruptura de tempo y salida"], foco: "Cambios de cadencia y descarga", biomecanica: "Sincronización intersegmentaria y modulación de la velocidad angular para romper el patrón perceptivo del rival", debate: "¿Cómo puedes usar un cambio sutil en la cadencia de tu jab para abrir un hueco en una guardia cerrada?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto con fintas / 15s descanso). R1-R3 cambios de peso, R4 pasos ciegos con soga, R5 velocidad pura.", aprox1: "Movilidad articular fluida y cambios continuos de nivel alto-bajo (1.5 min)", aprox2: "Ráfagas combinatorias en ángulos de 5 golpes a máxima velocidad (1.5 min)", ejercicios: ["Ráfagas de 5 golpes alternados", "Secuencia cabeza-hígado-cabeza", "Salida lateral limpia"], foco: "Velocidad y encadenamiento implacable", biomecanica: "Transmisión de inercia ininterrumpida entre segmentos corporales sin desaceleración de la masa del torso", debate: "¿Cómo encadenas cabeza-hígado-cabeza para que se escuche una sola ráfaga continua y no tres golpes aislados?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto de élite / 10s descanso). R1-R3 velocidad máxima, R4 saltos cuádruples, R5 potencia continua.", aprox1: "Movilidad libre de alta cadencia y adaptación biomecánica espontánea (1.5 min)", aprox2: "Patrones ofensivos impredecibles con presión constante en todos los planos (1.5 min)", ejercicios: ["Fluidez combinatoria libre", "Patrones tácticos espontáneos", "Presión continua arriba-abajo"], foco: "Creatividad ofensiva y volumen implacable", biomecanica: "Sincronización intermuscular óptima y variabilidad motriz adaptativa sin patrones fijos telegrafiables", debate: "¿Cómo construyes combinaciones en tiempo real guiándote por los huecos que abre el rival y no por una memoria fija?" }
         }
       },
       {
         id: "spa_sem1", title: "Sparring - Semana 1", pilar: "Sparring", semana: 1,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad ocular y enfoque visual periférico sin parpadeo (3 min)", aprox2: "Simulación de distancia larga con toques al hombro del rival en seco (3 min)", ejercicios: ["Toques a hombros a distancia larga", "Toques al pecho con salida", "Desplazamiento circular"], foco: "Control de distancia segura", biomecanica: "Control propioceptivo del espacio intermuscular y supresión refleja del cierre palpebral ante la amenaza visual", debate: "¿Cómo logras mantener los ojos abiertos y la mente en calma cuando una mano viene directo a tu cara?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto reactivo / 45s descanso). R1-R3 velocidad constante, R4 doble ritmo, R5 ráfagas.", aprox1: "Activación vestibular y giros de cabeza con fijación ocular (3 min)", aprox2: "Distancia de seguridad y defensa de 1-2 con antebrazos al pecho (3 min)", ejercicios: ["Sparring condicionado: rival tira 1-2", "Bloqueo con antebrazos", "Parry exclusivo"], foco: "Reacción táctil condicionada", biomecanica: "Amortiguación de fuerzas lineales mediante co-contracción del bíceps y tríceps braquial sin retraso reactivo", debate: "¿Cómo tensas la estructura de tus brazos en el instante exacto sin quemar energía manteniendo los músculos duros todo el round?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto táctico / 30s descanso). R1-R3 saltos dobles, R4 fintas y cambios de ritmo, R5 sprint de impacto.", aprox1: "Activación neuromuscular reactiva y desplazamientos en zigzag (3 min)", aprox2: "Simulación de defensa de contragolpe tras salida de cuerda (3 min)", ejercicios: ["Sparring condicionado: esquiva en U", "Contra inmediata al hígado", "Salida lateral"], foco: "Castigo al error defensivo rival", biomecanica: "Tiempo de reacción de elección (Choice Reaction Time) e intercepción dinámica del hueco defensivo lateral", debate: "¿Qué clave visual del cuerpo del adversario te indica que ya es momento de disparar tu contragolpe?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto de combate / 15s descanso). R1-R3 cambios de ritmo, R4 triples continuos, R5 sprint de potencia.", aprox1: "Activación reactiva de cuello y hombros bajo impacto (3 min)", aprox2: "Manejo de la distancia corta con guardias activas y contragolpe retrocediendo (3 min)", ejercicios: ["Sparring bajo presión constante", "Contragolpe caminando atrás", "Salidas laterales"], foco: "Templanza y eficacia bajo asedio", biomecanica: "Gestión del equilibrio dinámico y distribución de presiones plantares retrocediendo bajo asedio biomecánico continuo", debate: "¿Cómo puedes hacer que un rival que te está presionando sienta que está entrando directamente hacia una trampa?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto de campeonato / 10s descanso). R1-R3 ritmo de combate, R4 explosividad máxima, R5 potencia terminal.", aprox1: "Activación reactiva frente a estímulos visuales aleatorios (3 min)", aprox2: "Sparring rotativo con rival de refresco entrando a máxima intensidad cada 60s (3 min)", ejercicios: ["Sparring asalto rotativo", "Estilos mixtos continuos", "Ritmo sin pausa"], foco: "Sobrecarga cognitiva y adaptación", biomecanica: "Procesamiento sensorial y adaptación táctica instantánea ante la variación continua del biotipo y estilo del oponente", debate: "¿Qué ajustes inmediatos realizas cuando te cambian un rival bajito y agresivo por uno alto y elusivo?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad ocular y enfoque visual periférico sin parpadeo (1.5 min)", aprox2: "Simulación de distancia larga con toques al hombro del rival en seco (1.5 min)", ejercicios: ["Toques a hombros a distancia larga", "Toques al pecho con salida", "Desplazamiento circular"], foco: "Control de distancia segura", biomecanica: "Control propioceptivo del espacio intermuscular y supresión refleja del cierre palpebral ante la amenaza visual", debate: "¿Cómo logras mantener los ojos abiertos y la mente en calma cuando una mano viene directo a tu cara?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto reactivo / 45s descanso). R1-R3 velocidad constante, R4 doble ritmo, R5 ráfagas.", aprox1: "Activación vestibular y giros de cabeza con fijación ocular (1.5 min)", aprox2: "Distancia de seguridad y defensa de 1-2 con antebrazos al pecho (1.5 min)", ejercicios: ["Sparring condicionado: rival tira 1-2", "Bloqueo con antebrazos", "Parry exclusivo"], foco: "Reacción táctil condicionada", biomecanica: "Amortiguación de fuerzas lineales mediante co-contracción del bíceps y tríceps braquial sin retraso reactivo", debate: "¿Cómo tensas la estructura de tus brazos en el instante exacto sin quemar energía manteniendo los músculos duros todo el round?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto táctico / 30s descanso). R1-R3 saltos dobles, R4 fintas y cambios de ritmo, R5 sprint de impacto.", aprox1: "Activación neuromuscular reactiva y desplazamientos en zigzag (1.5 min)", aprox2: "Simulación de defensa de contragolpe tras salida de cuerda (1.5 min)", ejercicios: ["Sparring condicionado: esquiva en U", "Contra inmediata al hígado", "Salida lateral"], foco: "Castigo al error defensivo rival", biomecanica: "Tiempo de reacción de elección (Choice Reaction Time) e intercepción dinámica del hueco defensivo lateral", debate: "¿Qué clave visual del cuerpo del adversario te indica que ya es momento de disparar tu contragolpe?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto de combate / 15s descanso). R1-R3 cambios de ritmo, R4 triples continuos, R5 sprint de potencia.", aprox1: "Activación reactiva de cuello y hombros bajo impacto (1.5 min)", aprox2: "Manejo de la distancia corta con guardias activas y contragolpe retrocediendo (1.5 min)", ejercicios: ["Sparring bajo presión constante", "Contragolpe caminando atrás", "Salidas laterales"], foco: "Templanza y eficacia bajo asedio", biomecanica: "Gestión del equilibrio dinámico y distribución de presiones plantares retrocediendo bajo asedio biomecánico continuo", debate: "¿Cómo puedes hacer que un rival que te está presionando sienta que está entrando directamente hacia una trampa?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto de campeonato / 10s descanso). R1-R3 ritmo de combate, R4 explosividad máxima, R5 potencia terminal.", aprox1: "Activación reactiva frente a estímulos visuales aleatorios (1.5 min)", aprox2: "Sparring rotativo con rival de refresco entrando a máxima intensidad cada 60s (1.5 min)", ejercicios: ["Sparring asalto rotativo", "Estilos mixtos continuos", "Ritmo sin pausa"], foco: "Sobrecarga cognitiva y adaptación", biomecanica: "Procesamiento sensorial y adaptación táctica instantánea ante la variación continua del biotipo y estilo del oponente", debate: "¿Qué ajustes inmediatos realizas cuando te cambian un rival bajito y agresivo por uno alto y elusivo?" }
         }
       },
       {
         id: "spa_sem2", title: "Sparring - Semana 2", pilar: "Sparring", semana: 2,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad cervical suave y giros controlados de tronco (3 min)", aprox2: "Reacción controlada a toques lentos con pads a la guardia (3 min)", ejercicios: ["Bloqueo a pads del coach", "Paso atrás ante avance", "Respuesta suave al hombro"], foco: "Visión panorámica sin cerrar ojos", biomecanica: "Tiempo de reacción psicomotriz simple y amortiguación elástica de miembros superiores sin pérdida de balance", debate: "¿Qué diferencia hay entre bloquear un golpe como una pared de ladrillo vs. amortiguarlo como el amortiguador de un carro?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto reactivo / 45s descanso). R1-R3 velocidad constante, R4 doble ritmo, R5 ráfagas.", aprox1: "Movilidad espinal dinámica en flexión y torsión torácica (3 min)", aprox2: "Pivotes defensivos en ángulo corto ante ataque curvo simulado (3 min)", ejercicios: ["Esquiva de ganchos controlados", "Salida en ángulo tras evasión", "Reajuste de distancia"], foco: "Flexión de rodillas sin doblar cintura", biomecanica: "Cinemática de la flexión coxofemoral para evasión manteniendo el centro de gravedad dentro del polígono de sustentación", debate: "¿Por qué bajar doblando las rodillas te mantiene listo para golpear mientras que agacharte de cintura te anula?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto táctico / 30s descanso). R1-R3 saltos dobles, R4 fintas y cambios de ritmo, R5 sprint de impacto.", aprox1: "Elasticidad dinámica de tobillos para absorción en esquinas (3 min)", aprox2: "Manejo del espacio cerrado y salida de cuerdas mediante pivote corto (3 min)", ejercicios: ["Presión en cuerdas controlada", "Salida de cuerdas con pivote", "Giro y toma del centro"], foco: "Dominio territorial del ring", biomecanica: "Uso de la cinemática corporal y contacto con cuerdas para transformar el empuje rival en vector de salida rotacional", debate: "¿Cómo transformas el empuje hacia adelante de tu rival en la fuerza necesaria para girar y tomar el centro?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto de combate / 15s descanso). R1-R3 cambios de ritmo, R4 triples continuos, R5 sprint de potencia.", aprox1: "Movilidad visual periférica y esquiva de tronco con un solo brazo hábil (3 min)", aprox2: "Resolución táctica de combates asimétricos con movilidad constante (3 min)", ejercicios: ["Sparring con 1 brazo hábil", "Esquivas de tronco obligatorias", "Interceptación con jab"], foco: "Agudeza visual y toma de decisiones", biomecanica: "Optimización del uso de la cadena cinética contralateral y compensación neuromuscular mediante esquiva activa", debate: "¿Cómo cambia tu lectura del combate cuando no puedes depender de poner los guantes arriba para protegerte?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto de campeonato / 10s descanso). R1-R3 ritmo de combate, R4 explosividad máxima, R5 potencia terminal.", aprox1: "Elasticidad neuromuscular y lectura cinemática del oponente en sombra (3 min)", aprox2: "Sparring táctico complejo con asignación de objetivos ocultos en tiempo real (3 min)", ejercicios: ["Sparring libre con objetivos ocultos", "Lectura analítica", "Dominio táctico total"], foco: "Resolución táctica avanzada", biomecanica: "Toma de decisiones analítica bajo estrés neurofisiológico elevado y ejecución de directrices tácticas complejas", debate: "¿Cómo mantienes la disciplina mental para ejecutar una estrategia difícil cuando el instinto primitivo te pide pelear en automático?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Movilidad cervical suave y giros controlados de tronco (1.5 min)", aprox2: "Reacción controlada a toques lentos con pads a la guardia (1.5 min)", ejercicios: ["Bloqueo a pads del coach", "Paso atrás ante avance", "Respuesta suave al hombro"], foco: "Visión panorámica sin cerrar ojos", biomecanica: "Tiempo de reacción psicomotriz simple y amortiguación elástica de miembros superiores sin pérdida de balance", debate: "¿Qué diferencia hay entre bloquear un golpe como una pared de ladrillo vs. amortiguarlo como el amortiguador de un carro?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto reactivo / 45s descanso). R1-R3 velocidad constante, R4 doble ritmo, R5 ráfagas.", aprox1: "Movilidad espinal dinámica en flexión y torsión torácica (1.5 min)", aprox2: "Pivotes defensivos en ángulo corto ante ataque curvo simulado (1.5 min)", ejercicios: ["Esquiva de ganchos controlados", "Salida en ángulo tras evasión", "Reajuste de distancia"], foco: "Flexión de rodillas sin doblar cintura", biomecanica: "Cinemática de la flexión coxofemoral para evasión manteniendo el centro de gravedad dentro del polígono de sustentación", debate: "¿Por qué bajar doblando las rodillas te mantiene listo para golpear mientras que agacharte de cintura te anula?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto táctico / 30s descanso). R1-R3 saltos dobles, R4 fintas y cambios de ritmo, R5 sprint de impacto.", aprox1: "Elasticidad dinámica de tobillos para absorción en esquinas (1.5 min)", aprox2: "Manejo del espacio cerrado y salida de cuerdas mediante pivote corto (1.5 min)", ejercicios: ["Presión en cuerdas controlada", "Salida de cuerdas con pivote", "Giro y toma del centro"], foco: "Dominio territorial del ring", biomecanica: "Uso de la cinemática corporal y contacto con cuerdas para transformar el empuje rival en vector de salida rotacional", debate: "¿Cómo transformas el empuje hacia adelante de tu rival en la fuerza necesaria para girar y tomar el centro?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto de combate / 15s descanso). R1-R3 cambios de ritmo, R4 triples continuos, R5 sprint de potencia.", aprox1: "Movilidad visual periférica y esquiva de tronco con un solo brazo hábil (1.5 min)", aprox2: "Resolución táctica de combates asimétricos con movilidad constante (1.5 min)", ejercicios: ["Sparring con 1 brazo hábil", "Esquivas de tronco obligatorias", "Interceptación con jab"], foco: "Agudeza visual y toma de decisiones", biomecanica: "Optimización del uso de la cadena cinética contralateral y compensación neuromuscular mediante esquiva activa", debate: "¿Cómo cambia tu lectura del combate cuando no puedes depender de poner los guantes arriba para protegerte?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto de campeonato / 10s descanso). R1-R3 ritmo de combate, R4 explosividad máxima, R5 potencia terminal.", aprox1: "Elasticidad neuromuscular y lectura cinemática del oponente en sombra (1.5 min)", aprox2: "Sparring táctico complejo con asignación de objetivos ocultos en tiempo real (1.5 min)", ejercicios: ["Sparring libre con objetivos ocultos", "Lectura analítica", "Dominio táctico total"], foco: "Resolución táctica avanzada", biomecanica: "Toma de decisiones analítica bajo estrés neurofisiológico elevado y ejecución de directrices tácticas complejas", debate: "¿Cómo mantienes la disciplina mental para ejecutar una estrategia difícil cuando el instinto primitivo te pide pelear en automático?" }
         }
       },
       {
         id: "spa_sem3", title: "Sparring - Semana 3", pilar: "Sparring", semana: 3,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Elasticidad del tendón de Aquiles y balance dinámico unipodal (3 min)", aprox2: "Entrada a distancia de toque y salida lineal reactiva (3 min)", ejercicios: ["Entrada con toque al hombro", "Salida en paso plano", "Reajuste de distancia neutra"], foco: "Entrar y salir sobre la misma línea", biomecanica: "Gestión del centro de masa: frenado excéntrico con el metatarso trasero para reversión vectorial inmediata", debate: "¿Cómo utilizas la fricción de la suela de tu zapato contra el piso para frenar y rebotar sin doblar la cintura?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto reactivo / 45s descanso). R1-R3 velocidad constante, R4 doble ritmo, R5 ráfagas.", aprox1: "Elasticidad de tobillos para contragolpe inmediato de metatarso (3 min)", aprox2: "Respuesta automática en tiempo 1 tras bloqueo de guante (3 min)", ejercicios: ["Bloqueo 1-2 + contra de directo (2)", "Parry jab + contra de jab", "Salida defensiva"], foco: "Anticipación y respuesta inmediata", biomecanica: "Mecánica de aprovechamiento de la energía de retroceso para disparar la mano trasera en tiempo cero", debate: "¿Cómo conviertes el impacto que recibes en tu guardia en el disparador automático de tu mano de contra?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto táctico / 30s descanso). R1-R3 saltos dobles, R4 fintas y cambios de ritmo, R5 sprint de impacto.", aprox1: "Movilidad respiratoria de alta demanda y activación diafragmática (3 min)", aprox2: "Alternancia de distancia corta y larga con fintas constantes (3 min)", ejercicios: ["45s presión ofensiva", "45s manejo distancia y fintas", "Cambio de marcha continuo"], foco: "Modulación de ritmo de combate", biomecanica: "Eficiencia neuromuscular en la transición instantánea entre metabolismo oxidativo y anaeróbico glucolítico", debate: "¿Qué ajuste respiratorio aplicas en los 5 segundos que pasas a distancia larga para resetear tu fatiga?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto de combate / 15s descanso). R1-R3 cambios de ritmo, R4 triples continuos, R5 sprint de potencia.", aprox1: "Entrada con fatiga láctica inducida y respiración nasal forzada (3 min)", aprox2: "Toma de decisiones tácticas bajo agotamiento extremo (3 min)", ejercicios: ["Entrada con fatiga previa de burpees", "Resolución táctica serena", "Cierre con ritmo alto"], foco: "Rendimiento lúcido bajo fatiga", biomecanica: "Resiliencia neural y mantenimiento del control motor fino sobre los músculos agonistas y antagonistas bajo hipoxia relativa", debate: "¿Cómo controlas el ritmo de un combate cuando tu cuerpo está al límite físico para que el rival no note tu cansancio?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto de campeonato / 10s descanso). R1-R3 ritmo de combate, R4 explosividad máxima, R5 potencia terminal.", aprox1: "Movilidad y disipación de presión en distancia corta (3 min)", aprox2: "Combate cuerpo a cuerpo continuo con palancas, desequilibrios y golpeo corto (3 min)", ejercicios: ["Infighting continuo a distancia corta", "Golpes cortos y palancas", "Salida con hombro"], foco: "Lucha cuerpo a cuerpo y desequilibrio", biomecanica: "Mecánica de anclaje de hombros, transferencia de fuerzas de rozamiento y desestabilización del centro de gravedad en distancia cero", debate: "¿Cómo controlas el equilibrio y los brazos del rival en el cuerpo a cuerpo usando solo el peso de tus hombros y torso?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Elasticidad del tendón de Aquiles y balance dinámico unipodal (1.5 min)", aprox2: "Entrada a distancia de toque y salida lineal reactiva (1.5 min)", ejercicios: ["Entrada con toque al hombro", "Salida en paso plano", "Reajuste de distancia neutra"], foco: "Entrar y salir sobre la misma línea", biomecanica: "Gestión del centro de masa: frenado excéntrico con el metatarso trasero para reversión vectorial inmediata", debate: "¿Cómo utilizas la fricción de la suela de tu zapato contra el piso para frenar y rebotar sin doblar la cintura?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto reactivo / 45s descanso). R1-R3 velocidad constante, R4 doble ritmo, R5 ráfagas.", aprox1: "Elasticidad de tobillos para contragolpe inmediato de metatarso (1.5 min)", aprox2: "Respuesta automática en tiempo 1 tras bloqueo de guante (1.5 min)", ejercicios: ["Bloqueo 1-2 + contra de directo (2)", "Parry jab + contra de jab", "Salida defensiva"], foco: "Anticipación y respuesta inmediata", biomecanica: "Mecánica de aprovechamiento de la energía de retroceso para disparar la mano trasera en tiempo cero", debate: "¿Cómo conviertes el impacto que recibes en tu guardia en el disparador automático de tu mano de contra?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto táctico / 30s descanso). R1-R3 saltos dobles, R4 fintas y cambios de ritmo, R5 sprint de impacto.", aprox1: "Movilidad respiratoria de alta demanda y activación diafragmática (1.5 min)", aprox2: "Alternancia de distancia corta y larga con fintas constantes (1.5 min)", ejercicios: ["45s presión ofensiva", "45s manejo distancia y fintas", "Cambio de marcha continuo"], foco: "Modulación de ritmo de combate", biomecanica: "Eficiencia neuromuscular en la transición instantánea entre metabolismo oxidativo y anaeróbico glucolítico", debate: "¿Qué ajuste respiratorio aplicas en los 5 segundos que pasas a distancia larga para resetear tu fatiga?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto de combate / 15s descanso). R1-R3 cambios de ritmo, R4 triples continuos, R5 sprint de potencia.", aprox1: "Entrada con fatiga láctica inducida y respiración nasal forzada (1.5 min)", aprox2: "Toma de decisiones tácticas bajo agotamiento extremo (1.5 min)", ejercicios: ["Entrada con fatiga previa de burpees", "Resolución táctica serena", "Cierre con ritmo alto"], foco: "Rendimiento lúcido bajo fatiga", biomecanica: "Resiliencia neural y mantenimiento del control motor fino sobre los músculos agonistas y antagonistas bajo hipoxia relativa", debate: "¿Cómo controlas el ritmo de un combate cuando tu cuerpo está al límite físico para que el rival no note tu cansancio?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto de campeonato / 10s descanso). R1-R3 ritmo de combate, R4 explosividad máxima, R5 potencia terminal.", aprox1: "Movilidad y disipación de presión en distancia corta (1.5 min)", aprox2: "Combate cuerpo a cuerpo continuo con palancas, desequilibrios y golpeo corto (1.5 min)", ejercicios: ["Infighting continuo a distancia corta", "Golpes cortos y palancas", "Salida con hombro"], foco: "Lucha cuerpo a cuerpo y desequilibrio", biomecanica: "Mecánica de anclaje de hombros, transferencia de fuerzas de rozamiento y desestabilización del centro de gravedad en distancia cero", debate: "¿Cómo controlas el equilibrio y los brazos del rival en el cuerpo a cuerpo usando solo el peso de tus hombros y torso?" }
         }
       },
       {
         id: "spa_sem4", title: "Sparring - Semana 4", pilar: "Sparring", semana: 4,
         niveles: {
-          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Respiración diafragmática guiada y descarga de trapecios (3 min)", aprox2: "Desplazamiento defensivo continuo en parejas a manos abiertas (3 min)", ejercicios: ["Sparring táctil continuo guiado", "Seguimiento visual constante", "Defensa en movimiento continuo"], foco: "Calma bajo contacto", biomecanica: "Regulación de la respuesta simpática (eje estrés) mediante ciclo respiratorio nasal continuo bajo estímulo táctil", debate: "¿Qué técnica mental usas para que el contacto físico en sparring se sienta como un juego de ajedrez y no como una agresión?" },
-          "Intermedio": { cuerda: "5 rounds x (1m15s salto reactivo / 45s descanso). R1-R3 velocidad constante, R4 doble ritmo, R5 ráfagas.", aprox1: "Movilidad miofascial y respiración controlada bajo exigencia (3 min)", aprox2: "Pacing táctico y alternancia de guardia en combate semilibre (3 min)", ejercicios: ["Sparring semilibre a velocidad media", "Toques controlados a cuerpo/cabeza", "Gestión de guardia activa"], foco: "Volumen controlado", biomecanica: "Gestión de la fatiga psicomotriz y mantenimiento de la alineación articular en situaciones de estrés táctico continuo", debate: "¿Qué diálogo interno y qué ajuste biomecánico utilizas cuando sientes que las piernas ya no responden?" },
-          "Avanzado": { cuerda: "5 rounds x (1m30s salto táctico / 30s descanso). R1-R3 saltos dobles, R4 fintas y cambios de ritmo, R5 sprint de impacto.", aprox1: "Relajación activa entre asaltos y descompresión cervical (3 min)", aprox2: "Sparring técnico completo a alta velocidad con control de impacto (3 min)", ejercicios: ["Sparring libre técnico", "Aplicación de combinaciones", "Control defensivo continuo"], foco: "Solvencia táctica en tiempo real", biomecanica: "Integración total de la toma de decisiones, control del RPE y solvencia técnica bajo estrés ambiental de combate", debate: "¿Cómo mantienes tu plan táctico intacto cuando el cansancio o los golpes del rival intentan sacarte de foco?" },
-          "Apex": { cuerda: "5 rounds x (1m45s salto de combate / 15s descanso). R1-R3 cambios de ritmo, R4 triples continuos, R5 sprint de potencia.", aprox1: "Calentamiento mental específico y relajación neuromuscular (3 min)", aprox2: "Sparring libre a ritmo oficial de combate con estrategia personalizada (3 min)", ejercicios: ["Sparring libre a ritmo de torneo", "Adaptación estratégica en tiempo real", "Dominio total"], foco: "Madurez táctica y temple", biomecanica: "Integración holística del rendimiento psicofísico: gestión energética, timing, precisión balística y solidez táctica total", debate: "¿Qué elementos clave analizas en los primeros segundos de un asalto para descifrar el estilo de tu adversario?" },
-          "Apex+": { cuerda: "5 rounds x (1m50s salto de campeonato / 10s descanso). R1-R3 ritmo de combate, R4 explosividad máxima, R5 potencia terminal.", aprox1: "Concentración absoluta y visualización estratégica previa (3 min)", aprox2: "Asalto final de campeonato a ritmo oficial con máxima exigencia física y mental (3 min)", ejercicios: ["Sparring de campeonato a ritmo oficial", "Gestión energética", "Cierre con ráfaga máxima"], foco: "Excelencia técnica competitiva", biomecanica: "Pico de rendimiento atlético absoluto: sincronización óptima de los sistemas neuroendocrino, metabólico y biomecánico bajo máxima exigencia", debate: "¿Cómo defines la mentalidad y presencia física de un verdadero campeón en los últimos 30 segundos de una guerra de campeonato?" }
+          "Iniciado": { cuerda: "5 rounds x (1m salto suave / 1m descanso). R1-R4 ritmo suave, R5 máxima intensidad individual.", aprox1: "Respiración diafragmática guiada y descarga de trapecios (1.5 min)", aprox2: "Desplazamiento defensivo continuo en parejas a manos abiertas (1.5 min)", ejercicios: ["Sparring táctil continuo guiado", "Seguimiento visual constante", "Defensa en movimiento continuo"], foco: "Calma bajo contacto", biomecanica: "Regulación de la respuesta simpática (eje estrés) mediante ciclo respiratorio nasal continuo bajo estímulo táctil", debate: "¿Qué técnica mental usas para que el contacto físico en sparring se sienta como un juego de ajedrez y no como una agresión?" },
+          "Intermedio": { cuerda: "5 rounds x (1m15s salto reactivo / 45s descanso). R1-R3 velocidad constante, R4 doble ritmo, R5 ráfagas.", aprox1: "Movilidad miofascial y respiración controlada bajo exigencia (1.5 min)", aprox2: "Pacing táctico y alternancia de guardia en combate semilibre (1.5 min)", ejercicios: ["Sparring semilibre a velocidad media", "Toques controlados a cuerpo/cabeza", "Gestión de guardia activa"], foco: "Volumen controlado", biomecanica: "Gestión de la fatiga psicomotriz y mantenimiento de la alineación articular en situaciones de estrés táctico continuo", debate: "¿Qué diálogo interno y qué ajuste biomecánico utilizas cuando sientes que las piernas ya no responden?" },
+          "Avanzado": { cuerda: "5 rounds x (1m30s salto táctico / 30s descanso). R1-R3 saltos dobles, R4 fintas y cambios de ritmo, R5 sprint de impacto.", aprox1: "Relajación activa entre asaltos y descompresión cervical (1.5 min)", aprox2: "Sparring técnico completo a alta velocidad con control de impacto (1.5 min)", ejercicios: ["Sparring libre técnico", "Aplicación de combinaciones", "Control defensivo continuo"], foco: "Solvencia táctica en tiempo real", biomecanica: "Integración total de la toma de decisiones, control del RPE y solvencia técnica bajo estrés ambiental de combate", debate: "¿Cómo mantienes tu plan táctico intacto cuando el cansancio o los golpes del rival intentan sacarte de foco?" },
+          "Apex": { cuerda: "5 rounds x (1m45s salto de combate / 15s descanso). R1-R3 cambios de ritmo, R4 triples continuos, R5 sprint de potencia.", aprox1: "Calentamiento mental específico y relajación neuromuscular (1.5 min)", aprox2: "Sparring libre a ritmo oficial de combate con estrategia personalizada (1.5 min)", ejercicios: ["Sparring libre a ritmo de torneo", "Adaptación estratégica en tiempo real", "Dominio total"], foco: "Madurez táctica y temple", biomecanica: "Integración holística del rendimiento psicofísico: gestión energética, timing, precisión balística y solidez táctica total", debate: "¿Qué elementos clave analizas en los primeros segundos de un asalto para descifrar el estilo de tu adversario?" },
+          "Apex+": { cuerda: "5 rounds x (1m50s salto de campeonato / 10s descanso). R1-R3 ritmo de combate, R4 explosividad máxima, R5 potencia terminal.", aprox1: "Concentración absoluta y visualización estratégica previa (1.5 min)", aprox2: "Asalto final de campeonato a ritmo oficial con máxima exigencia física y mental (1.5 min)", ejercicios: ["Sparring de campeonato a ritmo oficial", "Gestión energética", "Cierre con ráfaga máxima"], foco: "Excelencia técnica competitiva", biomecanica: "Pico de rendimiento atlético absoluto: sincronización óptima de los sistemas neuroendocrino, metabólico y biomecánico bajo máxima exigencia", debate: "¿Cómo defines la mentalidad y presencia física de un verdadero campeón en los últimos 30 segundos de una guerra de campeonato?" }
         }
       }
     ];
@@ -900,31 +995,55 @@
       window.speechSynthesis.speak(u);
     }
 
+    let ecoModeEnabled = localStorage.getItem('apex_eco_mode') === 'true';
+    const ecoCheckEl = document.getElementById("ecoModeCheck");
+    if (ecoCheckEl) ecoCheckEl.checked = ecoModeEnabled;
+    if (ecoModeEnabled) document.body.classList.add("eco-mode");
+
     const workerBlob = new Blob([`
       let timer = null;
+      let currentInterval = 250;
+      function startLoop(ms) {
+        if (timer) clearInterval(timer);
+        currentInterval = ms || 250;
+        timer = setInterval(() => self.postMessage('tick'), currentInterval);
+      }
       self.onmessage = function(e) {
-        if (e.data === 'start') timer = setInterval(() => self.postMessage('tick'), 250);
-        else if (e.data === 'stop') clearInterval(timer);
+        if (e.data === 'start') startLoop(currentInterval);
+        else if (e.data === 'stop') { if (timer) clearInterval(timer); timer = null; }
+        else if (typeof e.data === 'object' && e.data.cmd === 'setInterval') {
+          currentInterval = e.data.ms || 250;
+          if (timer) startLoop(currentInterval);
+        }
       };
     `], { type: 'application/javascript' });
     const worker = new Worker(URL.createObjectURL(workerBlob));
+    worker.postMessage({ cmd: 'setInterval', ms: ecoModeEnabled ? 500 : 250 });
+
+    function toggleEcoMode(enabled) {
+      ecoModeEnabled = !!enabled;
+      localStorage.setItem('apex_eco_mode', ecoModeEnabled ? 'true' : 'false');
+      document.body.classList.toggle("eco-mode", ecoModeEnabled);
+      worker.postMessage({ cmd: 'setInterval', ms: ecoModeEnabled ? 500 : 250 });
+    }
 
     let isRunning = false;
     let startTime = 0;
     let elapsedBeforePause = 0;
     let lastSecondReported = -1;
 
-    const T_APERTURA_FIN = 10 * 60; // 600s
-    const T_APROX1_FIN   = 13 * 60; // 780s
-    const T_APROX2_FIN   = 16 * 60; // 960s
-    const T_CUERPO_FIN   = 44 * 60; // 2640s
-    const T_CIERRE_FIN   = 50 * 60; // 3000s
-    const T_TOTAL_FIN    = 60 * 60; // 3600s (60 Minutos exactos)
+    const T_APERTURA_FIN = 10 * 60;       // 600s (00:00 - 10:00)
+    const T_APROX1_FIN   = 11 * 60 + 30;  // 690s (10:00 - 11:30 · 1.5 min)
+    const T_APROX2_FIN   = 13 * 60;       // 780s (11:30 - 13:00 · 1.5 min)
+    const T_CUERPO_FIN   = 28 * 60;       // 1680s (13:00 - 28:00 · 2 rounds de 7m = 14m + 1m cierre/ajuste)
+    const T_CIERRE_FIN   = 30 * 60;       // 1800s (28:00 - 30:00 · Debate y cierre)
+    const T_TOTAL_FIN    = 60 * 60;       // 3600s (30:00 - 60:00 · 30 min modo libre / discreción del coach)
 
     function toggleNivel(k) {
       const n = configNiveles[k];
       n.active = !n.active;
       document.getElementById(`btn_${n.id}`).classList.toggle('active', n.active);
+      actualizarFocoBanner();
       const totalSec = Math.floor((elapsedBeforePause + (isRunning ? (performance.now() - startTime) : 0)) / 1000);
       actualizarVista(totalSec, false);
     }
@@ -933,6 +1052,15 @@
       const m = Math.floor(s / 60).toString().padStart(2, '0');
       const sec = (s % 60).toString().padStart(2, '0');
       return `${m}:${sec}`;
+    }
+
+        function actualizarFocoBanner() {
+      const sesion = getSelectedSesion();
+      const activos = Object.keys(configNiveles).filter(k => configNiveles[k].active);
+      const refNivel = activos.includes('Intermedio') ? 'Intermedio' : (activos[0] || 'Intermedio');
+      const focoActual = (sesion.niveles[refNivel] && sesion.niveles[refNivel].foco) || sesion.niveles['Intermedio'].foco || '--';
+      const el = document.getElementById("focoHeroText");
+      if (el) el.textContent = focoActual;
     }
 
     function getSelectedSesion() {
@@ -951,9 +1079,9 @@
       document.getElementById("modalLevelTitle").textContent = `${nivelKey} · ${sesion.title}`;
       document.getElementById("modalLevelContent").innerHTML = `
         <strong>• Cuerda / Apertura:</strong> ${task.cuerda}<br><br>
-        <strong>• Aproximación 1 (Movilidad):</strong> ${task.aprox1}<br><br>
-        <strong>• Aproximación 2 (Activación):</strong> ${task.aprox2}<br><br>
-        <strong>• Ejercicios (Cuerpo):</strong> ${task.ejercicios ? task.ejercicios.join(" | ") : ''}<br><br>
+        <strong>• Aproximación 1 (Movilidad · 1.5m):</strong> ${task.aprox1}<br><br>
+        <strong>• Aproximación 2 (Activación · 1.5m):</strong> ${task.aprox2}<br><br>
+        <strong>• Ejercicios (Cuerpo · 2 Rounds):</strong> ${task.ejercicios ? task.ejercicios.join(" | ") : ''}<br><br>
         <strong>• Foco:</strong> ${task.foco || '--'}<br><br>
         <strong>• Biomecánica:</strong> ${task.biomecanica}<br><br>
         <strong>• Debate:</strong> ${task.debate || '--'}
@@ -1123,7 +1251,7 @@
         statusClass = "st-descanso";
         icon = "☕";
         rem = remGeneral;
-        tareaActual = "Vuelta a la Calma: Recogida de equipo y Video Clan Apex";
+        tareaActual = "Modo Libre del Coach (30m): dinámica libre y captura de evidencias";
         biomecActual = "Sintonía respiratoria y descompresión neuromuscular post-combate";
         tareaSiguiente = "Fin de Sesión Táctica";
         stateKeyIndex = 99999;
@@ -1215,6 +1343,7 @@
     }
 
     function onClassChange() {
+      actualizarFocoBanner();
       for (let k in configNiveles) configNiveles[k].prevIdx = -1;
       actualizarVista(parseInt(document.getElementById("sessionScrubber").value, 10), false);
     }
@@ -1222,7 +1351,7 @@
     function onScrub(val) {
       if (scrubberLocked) return;
       let scrubSec = parseInt(val, 10);
-      const blockSnapPoints = [0, 600, 780, 960, 2640, 3000, 3600];
+      const blockSnapPoints = [0, 600, 690, 780, 1680, 1800, 3600];
       for (const pt of blockSnapPoints) {
         if (Math.abs(scrubSec - pt) <= 10) {
           scrubSec = pt;
@@ -1299,8 +1428,8 @@
       } else if (totalSec < T_CUERPO_FIN) {
         const cuerpoSec = totalSec - T_APROX2_FIN;
         const roundSec = cuerpoSec % 420;
-        const roundNum = Math.floor(cuerpoSec / 420) + 1;
-        document.getElementById("phaseLabel").textContent = `Cuerpo · Asalto ${roundNum} de 4`;
+        const roundNum = Math.min(2, Math.floor(cuerpoSec / 420) + 1);
+        document.getElementById("phaseLabel").textContent = `Cuerpo · Asalto ${roundNum} de 2`;
 
         if (roundSec < 360) {
           const ejSec = roundSec % 120;
@@ -1318,23 +1447,23 @@
         }
       } else if (totalSec < T_CIERRE_FIN) {
         const remCierre = T_CIERRE_FIN - totalSec;
-        document.getElementById("phaseLabel").textContent = "Cierre · Biomecánica y Debate";
-        document.getElementById("exerciseLabel").textContent = "Biomecánica y Debate (5m) · Check-in Clan Apex";
+        document.getElementById("phaseLabel").textContent = "Cierre · Debate";
+        document.getElementById("exerciseLabel").textContent = "Debate y Cierre (2m) · Check-in Clan Apex";
 
         for (let k in configNiveles) updateLaneData(k, 0, false, "CIERRE", 0, remCierre);
         if (!isScrubbing && totalSec === T_CUERPO_FIN) {
           triggerSoundFX(selectedBeepType, false);
-          speak("Cuerpo de clase completado. Iniciar Biomecánica, debate y check-in en la aplicación");
+          speak("Cuerpo de clase completado. Iniciar debate y cierre");
         }
       } else {
-        const remCalma = T_TOTAL_FIN - totalSec;
-        document.getElementById("phaseLabel").textContent = "Vuelta a la Calma · Integración";
-        document.getElementById("exerciseLabel").textContent = "Vuelta a la Calma (10m) · Recogida de equipo y Video Clan Apex";
+        const remLibre = T_TOTAL_FIN - totalSec;
+        document.getElementById("phaseLabel").textContent = "Modo Libre · Discreción del Coach";
+        document.getElementById("exerciseLabel").textContent = "30 Minutos Libres a Discreción del Coach · Evidencias Activas";
 
-        for (let k in configNiveles) updateLaneData(k, 0, false, "CALMA", 0, remCalma);
+        for (let k in configNiveles) updateLaneData(k, 0, false, "CALMA", 0, remLibre);
         if (!isScrubbing && totalSec === T_CIERRE_FIN) {
           triggerSoundFX(selectedBeepType, false);
-          speak("Inicio de vuelta a la calma, recogida de equipos y video Clan Apex");
+          speak("Inician los treinta minutos libres a discreción del coach");
         }
       }
     }
@@ -1407,6 +1536,14 @@
     }
 
     // CÁMARA TÁCTICA CON RENDERIZADO POR CANVAS (Zero-Lag)
+    const CRONO_SUPABASE_URL = localStorage.getItem('supabase_url') || 'https://fprvbvucmtdpxdihuvrw.supabase.co';
+    const CRONO_SUPABASE_KEY = localStorage.getItem('supabase_anon_key') || 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
+    const STORAGE_BUCKET_VIDEOS = 'apex_videos';
+    const TABLA_REPORTES_AUDIOVISUALES = 'reportes_audiovisuales_coach';
+    const cronoSb = (window.supabase && CRONO_SUPABASE_URL && CRONO_SUPABASE_KEY)
+      ? window.supabase.createClient(CRONO_SUPABASE_URL, CRONO_SUPABASE_KEY)
+      : null;
+
     let mediaStream = null;
     let mediaRecorder = null;
     let recordedChunks = [];
@@ -1414,6 +1551,9 @@
     let recordStartTime = 0;
     let recordInterval = null;
     let latestBlobUrl = null;
+    let latestVideoBlob = null;
+    let latestClipDurationSec = 0;
+    let autoUploadAttempted = false;
     let selectedMimeType = '';
     let fileExtension = 'mp4';
     let renderCanvas = null;
@@ -1443,7 +1583,9 @@
       document.getElementById("camPlaceholderMsg").style.display = "block";
       try {
         const constraints = {
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: ecoModeEnabled
+            ? { facingMode: { ideal: "environment" }, width: { ideal: 854, max: 960 }, height: { ideal: 480, max: 540 }, frameRate: { ideal: 15, max: 18 } }
+            : { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: { echoCancellation: true, noiseSuppression: true }
         };
         mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -1477,11 +1619,20 @@
       
       const videoElement = document.getElementById("cameraFeed");
       renderCanvas = document.getElementById("renderCanvas");
-      renderCanvas.width = videoElement.videoWidth || 1280;
-      renderCanvas.height = videoElement.videoHeight || 720;
-      renderCtx = renderCanvas.getContext('2d', { alpha: false });
+      if (ecoModeEnabled) {
+        const vw = videoElement.videoWidth || 854;
+        const vh = videoElement.videoHeight || 480;
+        const scale = Math.min(1, 854 / Math.max(1, vw));
+        renderCanvas.width = Math.round(vw * scale);
+        renderCanvas.height = Math.round(vh * scale);
+      } else {
+        renderCanvas.width = videoElement.videoWidth || 1280;
+        renderCanvas.height = videoElement.videoHeight || 720;
+      }
+      renderCtx = renderCanvas.getContext('2d', { alpha: false, desynchronized: true });
 
-      const canvasStream = renderCanvas.captureStream(24);
+      const fps = ecoModeEnabled ? 15 : 24;
+      const canvasStream = renderCanvas.captureStream(fps);
       const audioTracks = mediaStream.getAudioTracks();
       const mixedStream = new MediaStream([
         ...canvasStream.getVideoTracks(),
@@ -1492,9 +1643,14 @@
       selectedMimeType = supported.mime;
       fileExtension = supported.ext;
 
+      const recorderOpts = {};
+      if (selectedMimeType) recorderOpts.mimeType = selectedMimeType;
+      if (ecoModeEnabled) recorderOpts.videoBitsPerSecond = 1400000;
+
       try {
-        if (selectedMimeType) mediaRecorder = new MediaRecorder(mixedStream, { mimeType: selectedMimeType });
-        else mediaRecorder = new MediaRecorder(mixedStream);
+        mediaRecorder = Object.keys(recorderOpts).length > 0
+          ? new MediaRecorder(mixedStream, recorderOpts)
+          : new MediaRecorder(mixedStream);
       } catch (e) {
         mediaRecorder = new MediaRecorder(mixedStream);
       }
@@ -1512,42 +1668,56 @@
       const counter = document.getElementById("recCounter");
       counter.classList.add("active");
 
-      function drawCanvasFrame() {
+      let lastDrawMs = 0;
+      function drawCanvasFrame(nowMs = 0) {
         if (!isRecording) return;
-        if (renderCtx && videoElement.readyState >= 2) {
-          renderCtx.drawImage(videoElement, 0, 0, renderCanvas.width, renderCanvas.height);
-          
-          renderCtx.save();
-          renderCtx.shadowColor = "rgba(0, 0, 0, 0.95)";
-          renderCtx.shadowBlur = 10;
-          renderCtx.shadowOffsetX = 2;
-          renderCtx.shadowOffsetY = 2;
+        const frameIntervalMs = ecoModeEnabled ? (1000 / 15) : 0;
+        if (!ecoModeEnabled || (nowMs - lastDrawMs) >= frameIntervalMs) {
+          lastDrawMs = nowMs;
+          if (renderCtx && videoElement.readyState >= 2) {
+            renderCtx.drawImage(videoElement, 0, 0, renderCanvas.width, renderCanvas.height);
 
-          renderCtx.fillStyle = "#aaaaaa";
-          renderCtx.font = "bold 20px -apple-system, sans-serif";
-          renderCtx.fillText((document.getElementById("phaseLabel").textContent || "CUERDA").toUpperCase(), 50, 60);
+            const scaleX = renderCanvas.width / 1280;
+            const scaleY = renderCanvas.height / 720;
 
-          renderCtx.fillStyle = "#ffffff";
-          renderCtx.font = "900 68px -apple-system, monospace";
-          renderCtx.fillText(document.getElementById("mainTime").textContent || "00:00", 50, 130);
+            renderCtx.save();
+            if (!ecoModeEnabled) {
+              renderCtx.shadowColor = "rgba(0, 0, 0, 0.95)";
+              renderCtx.shadowBlur = 10;
+              renderCtx.shadowOffsetX = 2;
+              renderCtx.shadowOffsetY = 2;
+            } else {
+              renderCtx.fillStyle = "rgba(0, 0, 0, 0.55)";
+              renderCtx.fillRect(Math.round(36 * scaleX), Math.round(28 * scaleY), Math.round(620 * scaleX), Math.round(290 * scaleY));
+            }
 
-          renderCtx.fillStyle = "#e50914";
-          renderCtx.font = "bold 18px -apple-system, sans-serif";
-          renderCtx.fillText(`COACH: ${coachName}`, 50, 165);
+            renderCtx.fillStyle = "#aaaaaa";
+            renderCtx.font = `bold ${Math.max(12, Math.round(20 * scaleY))}px -apple-system, sans-serif`;
+            renderCtx.fillText((document.getElementById("phaseLabel").textContent || "CUERDA").toUpperCase(), Math.round(50 * scaleX), Math.round(60 * scaleY));
 
-          let offsetY = 205;
-          for (let k in configNiveles) {
-            const n = configNiveles[k];
-            if (!n.active) continue;
-            const timeStr = document.getElementById(`time_${n.id}`).textContent || "01:00";
-            const taskStr = document.getElementById(`taskA_${n.id}`).textContent || "";
-            
             renderCtx.fillStyle = "#ffffff";
-            renderCtx.font = "900 16px -apple-system, sans-serif";
-            renderCtx.fillText(`• ${n.name.toUpperCase()} [${timeStr}]: ${taskStr}`, 50, offsetY);
-            offsetY += 26;
+            renderCtx.font = `900 ${Math.max(28, Math.round(68 * scaleY))}px -apple-system, monospace`;
+            renderCtx.fillText(document.getElementById("mainTime").textContent || "00:00", Math.round(50 * scaleX), Math.round(130 * scaleY));
+
+            renderCtx.fillStyle = "#e50914";
+            renderCtx.font = `bold ${Math.max(11, Math.round(18 * scaleY))}px -apple-system, sans-serif`;
+            renderCtx.fillText(`COACH: ${coachName}`, Math.round(50 * scaleX), Math.round(165 * scaleY));
+
+            let offsetY = Math.round(205 * scaleY);
+            const stepY = Math.max(16, Math.round(26 * scaleY));
+            for (let k in configNiveles) {
+              const n = configNiveles[k];
+              if (!n.active) continue;
+              const timeStr = document.getElementById(`time_${n.id}`).textContent || "01:00";
+              const taskStr = document.getElementById(`taskA_${n.id}`).textContent || "";
+
+              renderCtx.fillStyle = "#ffffff";
+              renderCtx.font = `900 ${Math.max(11, Math.round(16 * scaleY))}px -apple-system, sans-serif`;
+              renderCtx.fillText(`• ${n.name.toUpperCase()} [${timeStr}]: ${taskStr}`, Math.round(50 * scaleX), offsetY);
+              offsetY += stepY;
+            }
+            renderCtx.restore();
           }
-          renderCtx.restore();
         }
         canvasAnimId = requestAnimationFrame(drawCanvasFrame);
       }
@@ -1576,15 +1746,132 @@
       document.getElementById("camPlaceholderMsg").style.display = "block";
     }
 
+    function setUploadStatus(msg, state = '') {
+      const box = document.getElementById("uploadVideoStatus");
+      if (!box) return;
+      box.className = `upload-status-box ${state}`.trim();
+      box.textContent = msg;
+    }
+
     function onRecordingStopped() {
       if (this.promptSave && recordedChunks.length > 0) {
         const mimeToUse = selectedMimeType || (recordedChunks[0] && recordedChunks[0].type) || 'video/mp4';
         const blob = new Blob(recordedChunks, { type: mimeToUse });
+        if (latestBlobUrl) URL.revokeObjectURL(latestBlobUrl);
+        latestVideoBlob = blob;
         latestBlobUrl = URL.createObjectURL(blob);
-        const durationText = isManualMode ? "libre" : `${selectedDuration}s`;
-        document.getElementById("saveVideoText").textContent = 
-          `Se capturó un clip (${durationText}). ¿Deseas guardarlo en tu galería de descargas?`;
+        latestClipDurationSec = Math.max(1, Math.round((performance.now() - recordStartTime) / 1000));
+
+        const btnUpload = document.getElementById("btnUploadSupabase");
+        if (btnUpload) {
+          btnUpload.disabled = false;
+          btnUpload.textContent = "Guardar en Base de Datos";
+        }
+        setUploadStatus(
+          "Selecciona una acción: Guardar en Base de Datos (predeterminado), Descargar Local o Descartar.",
+          ""
+        );
+
+        const durationText = isManualMode ? `${latestClipDurationSec}s (modo libre)` : `${latestClipDurationSec}s`;
+        document.getElementById("saveVideoText").textContent =
+          `Clip capturado (${durationText}). ¿Qué deseas hacer antes de continuar?`;
         document.getElementById("saveVideoModal").classList.add("open");
+      }
+    }
+
+    async function uploadVideoToSupabase() {
+      const btnUpload = document.getElementById("btnUploadSupabase");
+      if (!latestVideoBlob) {
+        setUploadStatus("No hay ningún clip disponible para subir.", "err");
+        return;
+      }
+      if (!cronoSb) {
+        setUploadStatus("No se pudo inicializar el cliente de Supabase. Puedes usar 'Descargar Local'.", "err");
+        return;
+      }
+
+      if (btnUpload) {
+        btnUpload.disabled = true;
+        btnUpload.textContent = "Subiendo a Base de Datos...";
+      }
+      setUploadStatus(`Subiendo archivo al bucket '${STORAGE_BUCKET_VIDEOS}'...`, "");
+
+      try {
+        let coachEmail = localStorage.getItem('apex_coach_email') || localStorage.getItem('apex_user_email') || null;
+        try {
+          const { data: { session } } = await cronoSb.auth.getSession();
+          if (session && session.user && session.user.email) {
+            coachEmail = session.user.email;
+          }
+        } catch (e) {}
+
+        const sesionActual = getSelectedSesion();
+        const activos = Object.keys(configNiveles).filter(k => configNiveles[k].active);
+        const refNivel = activos.includes('Intermedio') ? 'Intermedio' : (activos[0] || 'Intermedio');
+        const focoActual = (sesionActual.niveles[refNivel] && sesionActual.niveles[refNivel].foco) || sesionActual.niveles['Intermedio'].foco || null;
+
+        const totalSec = Math.floor((elapsedBeforePause + (isRunning ? (performance.now() - startTime) : 0)) / 1000);
+        const tiempoCrono = document.getElementById("mainTime")?.textContent || formatTime(totalSec);
+        const faseActual = document.getElementById("phaseLabel")?.textContent || null;
+
+        const safeCoach = (coachName || 'COACH').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const rutaArchivo = `${safeCoach}/${stamp}.${fileExtension}`;
+        const mimeFinal = selectedMimeType || latestVideoBlob.type || (fileExtension === 'mp4' ? 'video/mp4' : 'video/webm');
+
+        const { error: uploadError } = await cronoSb.storage
+          .from(STORAGE_BUCKET_VIDEOS)
+          .upload(rutaArchivo, latestVideoBlob, {
+            contentType: mimeFinal,
+            upsert: false
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: pubData } = cronoSb.storage
+          .from(STORAGE_BUCKET_VIDEOS)
+          .getPublicUrl(rutaArchivo);
+        const urlPublica = pubData?.publicUrl || null;
+
+        const registroPayload = {
+          coach_nombre: coachName,
+          coach_email: coachEmail,
+          sesion_id: sesionActual?.id || null,
+          sesion_titulo: sesionActual?.title || null,
+          pilar: sesionActual?.pilar || null,
+          semana: sesionActual?.semana || null,
+          foco_clase: focoActual,
+          fase_clase: faseActual,
+          tiempo_cronometro: tiempoCrono,
+          segundo_sesion: totalSec,
+          duracion_clip_seg: latestClipDurationSec,
+          modo_grabacion: isManualMode ? 'libre' : `${selectedDuration}s`,
+          modo_eficiencia_termica: !!ecoModeEnabled,
+          bucket_storage: STORAGE_BUCKET_VIDEOS,
+          ruta_archivo: rutaArchivo,
+          url_publica: urlPublica,
+          tipo_mime: mimeFinal,
+          tamano_bytes: latestVideoBlob.size || 0
+        };
+
+        const { error: dbError } = await cronoSb
+          .from(TABLA_REPORTES_AUDIOVISUALES)
+          .insert([registroPayload]);
+
+        if (dbError) throw dbError;
+
+        autoUploadAttempted = true;
+        setUploadStatus(`Subido a Supabase (${STORAGE_BUCKET_VIDEOS}) y registrado en ${TABLA_REPORTES_AUDIOVISUALES}.`, "ok");
+        if (btnUpload) {
+          btnUpload.textContent = "Subido a Base de Datos ✓";
+          btnUpload.disabled = false;
+        }
+      } catch (err) {
+        setUploadStatus(`Error al subir a Supabase: ${err.message || err}. Puedes usar 'Descargar Local'.`, "err");
+        if (btnUpload) {
+          btnUpload.textContent = "Reintentar Subir a Base de Datos";
+          btnUpload.disabled = false;
+        }
       }
     }
 
@@ -1594,22 +1881,32 @@
       a.style.display = "none";
       a.href = latestBlobUrl;
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-      a.download = `CronoApex_V7_${timestamp}.${fileExtension}`;
+      a.download = `CronoApex_30m_${timestamp}.${fileExtension}`;
       document.body.appendChild(a);
       a.click();
       setTimeout(() => {
         document.body.removeChild(a);
-        URL.revokeObjectURL(latestBlobUrl);
       }, 100);
-      document.getElementById("saveVideoModal").classList.remove("open");
     }
 
     function discardVideo() {
-      if (latestBlobUrl) URL.revokeObjectURL(latestBlobUrl);
+      if (latestBlobUrl) {
+        URL.revokeObjectURL(latestBlobUrl);
+        latestBlobUrl = null;
+      }
+      latestVideoBlob = null;
+      latestClipDurationSec = 0;
+      const btnUpload = document.getElementById("btnUploadSupabase");
+      if (btnUpload) {
+        btnUpload.disabled = false;
+        btnUpload.textContent = "Subir a Base de Datos";
+      }
+      setUploadStatus("Listo para subir a Supabase...", "");
       document.getElementById("saveVideoModal").classList.remove("open");
     }
 
     initLanesDOM();
+    actualizarFocoBanner();
     actualizarVista(0, false);
   </script>
 </body>
