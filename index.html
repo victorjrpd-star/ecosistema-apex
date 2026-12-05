@@ -275,6 +275,7 @@
       text-align: center;
       cursor: default;
       padding: 12px 8px;
+      animation: floatExoticShadow 3.6s ease-in-out infinite;
     }
     .apex-lock-title {
       font-size: 1.55rem;
@@ -284,21 +285,18 @@
       color: #ffffff;
       margin-bottom: 12px;
       line-height: 1.15;
-      animation: floatExoticShadow 3.6s ease-in-out infinite;
     }
     .apex-lock-subtitle {
       font-size: 0.74rem;
       color: #d4d4de;
       line-height: 1.5;
       font-weight: 600;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     }
     .apex-lock-detail {
       margin-top: 12px;
       font-size: 0.7rem;
       color: #b8b8c4;
       line-height: 1.45;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
       display: none;
     }
     .apex-lock-detail b {
@@ -452,7 +450,7 @@
       <!-- CAPA TRASLÚCIDA BLOQUEADORA (MEMBRESÍA INACTIVADA / CUENTA SUSPENDIDA) -->
       <div class="apex-lock-backdrop" id="apexAccessLockBackdrop" onclick="event.stopPropagation()">
         <div class="apex-lock-floating-stage">
-          <div class="apex-lock-title" id="apexLockTitle">MEMBRESÍA INACTIVADA</div>
+          <div class="apex-lock-title" id="apexLockTitle">INACTIVO</div>
           <p class="apex-lock-subtitle" id="apexLockSubtitle">
             El acceso interactivo está pausado. Comunícate con tu coach o con facturación para renovar tu membresía y reactivar tus herramientas.
           </p>
@@ -707,7 +705,7 @@
       if (!backdrop || !titleEl || !subEl || !detailEl) return;
 
       if (estaSuspendido(profileData)) {
-        titleEl.textContent = 'SUSPENDIDOS';
+        titleEl.textContent = 'SUSPENDIDO';
         subEl.textContent = 'Tu cuenta se encuentra suspendida en el ecosistema. Comunícate con coordinación para conocer los detalles y gestionar la reactivación de tus herramientas.';
 
         const partes = [];
@@ -730,7 +728,7 @@
       }
 
       if (tieneMembresiaInactivada(profileData)) {
-        titleEl.textContent = 'VENCIDOS';
+        titleEl.textContent = 'INACTIVO';
         subEl.textContent = 'Tu membresía se encuentra vencida o inactiva. Comunícate con tu coach o con administración para renovar y reactivar el acceso interactivo.';
         detailEl.innerHTML = '';
         detailEl.style.display = 'none';
