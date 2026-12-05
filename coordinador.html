@@ -145,6 +145,90 @@
     .btn-danger { background: #1a0808; border: 1px solid var(--accent); color: var(--accent); }
     .btn-small { padding: 6px 10px; font-size: 0.65rem; width: auto; margin-top: 0; display: inline-block; }
 
+    
+    .metrics-grid-indiv {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (min-width: 520px) {
+      .metrics-grid-indiv {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .metric-mini-card {
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .metric-mini-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .metric-mini-title {
+      font-size: 0.68rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #e4e4ec;
+      letter-spacing: 0.4px;
+    }
+    .metric-mini-val {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--status-ok);
+      white-space: nowrap;
+    }
+    .metric-mini-canvas-wrap {
+      height: 135px;
+      position: relative;
+    }
+    .metric-empty-note {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      border: 1px dashed rgba(255,255,255,0.08);
+      border-radius: 6px;
+    }
+    .suspension-box {
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .suspension-badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .suspension-badge.active-susp {
+      background: rgba(229, 9, 20, 0.16);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .suspension-badge.clean-susp {
+      background: rgba(34, 197, 94, 0.14);
+      color: var(--status-ok);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+    .suspension-badge.admin-prot {
+      background: rgba(234, 179, 8, 0.14);
+      color: var(--status-warn);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+    }
+
     .chart-box { height: 260px; position: relative; margin-top: 10px; }
 
     /* AUTOCOMPLETE SUGGESTIONS */
@@ -433,6 +517,25 @@
         </div>
       </div>
 
+      <!-- CONTROL DE SUSPENSIÓN DE USUARIO (EXCLUYE ADMIN) -->
+      <div class="card" id="indivSuspensionCard">
+        <div class="card-title">
+          <span>Control de Suspensión de Cuenta</span>
+          <span id="indivSuspEstadoTxt" style="font-size:0.65rem; color:var(--text-muted);">ACTIVO</span>
+        </div>
+        <div id="indivSuspensionPanel">Selecciona un usuario para gestionar su suspensión.</div>
+      </div>
+
+      <!-- MÉTRICAS BIOMÉTRICAS Y RENDIMIENTO CON GRÁFICAS INDIVIDUALES -->
+      <div class="card">
+        <div class="card-title">
+          <span>Métricas Biométricas & Rendimiento (Gráficas Individuales)</span>
+          <span id="indivMetricsCountTxt" style="font-size:0.65rem; color:var(--text-muted);">0 Mediciones</span>
+        </div>
+        <div id="indivMetricsSummaryChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+        <div class="metrics-grid-indiv" id="indivMetricsChartsGrid"></div>
+      </div>
+
       <!-- TABLA DETALLE RECIENTE -->
       <div class="card">
         <div class="card-title">Registros Recientes Auditados</div>
@@ -526,8 +629,10 @@
     let cachedCheckins = [];
     let cachedStaffPoints = [];
     let cachedAdjustments = [];
+    let cachedBiometrics = [];
     let chartGrupalInstance = null;
     let chartIndividualInstance = null;
+    let individualMetricCharts = {};
     let diasFiltroHistorial = 60;
     let tipoHistorialActual = 'auditorias'; 
     let grupoAnalisisActual = 'strikers'; 
@@ -603,6 +708,17 @@
         const resAdj = await sb.from('apex_coordinator_adjustments').select('*').order('created_at', { ascending: false });
         cachedAdjustments = resAdj.data || [];
       } catch (e) { cachedAdjustments = []; }
+
+      cachedBiometrics = [];
+      const metricTables = ['apex_biometrics', 'apex_user_metrics', 'apex_metrics', 'apex_striker_metrics'];
+      for (const tbl of metricTables) {
+        try {
+          const resMet = await sb.from(tbl).select('*').order('created_at', { ascending: false }).limit(500);
+          if (resMet && Array.isArray(resMet.data) && resMet.data.length > 0) {
+            cachedBiometrics = cachedBiometrics.concat(resMet.data);
+          }
+        } catch (e) {}
+      }
 
       try {
         await cargarColaPendientes();
@@ -770,6 +886,9 @@
         }
       }
 
+      renderizarControlSuspensionUsuario(user);
+      renderizarGraficasMetricasUsuario(user);
+
       const rol = (user.role || user.profile_id || 'striker').toLowerCase();
       if (rol.includes('coach')) {
         renderizarIndividualCoach(user);
@@ -778,6 +897,263 @@
       } else {
         renderizarIndividualStriker(user);
       }
+    }
+
+    function esAdminCuenta(user) {
+      if (!user) return false;
+      const r = (user.role || '').toLowerCase();
+      const p = (user.profile_id || '').toLowerCase();
+      return r === 'admin' || r === 'administrador' || p === 'admin' || p === 'administrador';
+    }
+
+    function renderizarControlSuspensionUsuario(user) {
+      const panel = document.getElementById('indivSuspensionPanel');
+      const estadoTxt = document.getElementById('indivSuspEstadoTxt');
+      if (!panel) return;
+
+      if (esAdminCuenta(user)) {
+        if (estadoTxt) {
+          estadoTxt.innerText = 'ADMIN PROTEGIDO';
+          estadoTxt.style.color = 'var(--status-warn)';
+        }
+        panel.innerHTML = `
+          <span class="suspension-badge admin-prot">Cuenta Administrador</span>
+          <p style="font-size:0.74rem; color:var(--text-muted); line-height:1.4;">
+            Por seguridad operativa, las cuentas con rol <strong>admin</strong> no pueden ser suspendidas desde Coordinación.
+          </p>
+        `;
+        return;
+      }
+
+      const estaSusp = user.suspendido === true;
+      if (estadoTxt) {
+        estadoTxt.innerText = estaSusp ? 'SUSPENDIDO' : 'SIN SUSPENSIÓN';
+        estadoTxt.style.color = estaSusp ? 'var(--accent)' : 'var(--status-ok)';
+      }
+
+      const hastaVal = user.suspension_hasta ? String(user.suspension_hasta).split('T')[0] : '';
+      const motivoVal = user.motivo_suspension || '';
+
+      panel.innerHTML = `
+        <span class="suspension-badge ${estaSusp ? 'active-susp' : 'clean-susp'}">
+          ${estaSusp ? 'Usuario Suspendido' : 'Usuario Habilitado'}
+        </span>
+        ${estaSusp ? `
+          <div style="font-size:0.7rem; color:#ccc; margin-bottom:10px; line-height:1.45;">
+            <div><strong>Motivo actual:</strong> ${motivoVal || 'No especificado'}</div>
+            <div><strong>Aplicada por:</strong> ${user.suspendido_por || 'Coordinación'}</div>
+            ${hastaVal ? `<div><strong>Vigente hasta:</strong> ${hastaVal}</div>` : '<div><strong>Duración:</strong> Indefinida hasta reactivación</div>'}
+          </div>
+        ` : ''}
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div>
+            <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Motivo de suspensión</label>
+            <input type="text" id="suspMotivoInput" class="form-control" placeholder="Ej: Revisión disciplinaria o acuerdo pendiente..." value="${motivoVal.replace(/"/g, '&quot;')}">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Suspensión hasta (opcional)</label>
+            <input type="date" id="suspHastaInput" class="form-control" value="${hastaVal}">
+          </div>
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button type="button" class="btn btn-danger" style="margin-top:0; flex:1;" onclick="aplicarEstadoSuspension('${user.id}', '${(user.email || '').replace(/'/g, "\'")}', true)">
+              ${estaSusp ? 'Actualizar Suspensión' : 'Suspender Usuario'}
+            </button>
+            ${estaSusp ? `
+              <button type="button" class="btn" style="margin-top:0; flex:1; background:var(--status-ok); color:#000;" onclick="aplicarEstadoSuspension('${user.id}', '${(user.email || '').replace(/'/g, "\'")}', false)">
+                Reactivar Cuenta
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    async function aplicarEstadoSuspension(userId, userEmail, suspender) {
+      if (!sb) return;
+      const targetUser = cachedUsers.find(u => u.id === userId || (userEmail && u.email === userEmail));
+      if (targetUser && esAdminCuenta(targetUser)) {
+        alert('No se puede suspender a una cuenta de administrador.');
+        return;
+      }
+
+      const motivo = (document.getElementById('suspMotivoInput')?.value || '').trim();
+      const hastaRaw = (document.getElementById('suspHastaInput')?.value || '').trim();
+
+      if (suspender && !motivo) {
+        alert('Por favor ingresa un motivo de suspensión.');
+        return;
+      }
+
+      const payload = suspender ? {
+        suspendido: true,
+        motivo_suspension: motivo,
+        fecha_suspension: new Date().toISOString(),
+        suspendido_por: emailCoordinadorActivo,
+        suspension_hasta: hastaRaw || null
+      } : {
+        suspendido: false,
+        motivo_suspension: null,
+        fecha_suspension: null,
+        suspendido_por: null,
+        suspension_hasta: null
+      };
+
+      try {
+        const query = userId ? sb.from('apex_users').update(payload).eq('id', userId) : sb.from('apex_users').update(payload).eq('email', userEmail);
+        const { error } = await query;
+        if (error) throw error;
+
+        if (userEmail) {
+          try {
+            await sb.from('apex_notifications').insert([{
+              user_email: userEmail,
+              title: suspender ? '⛔ Cuenta Suspendida' : '✅ Cuenta Reactivada',
+              message: suspender
+                ? `Tu cuenta fue suspendida por coordinación. Motivo: ${motivo}${hastaRaw ? ` · Hasta: ${hastaRaw}` : ''}.`
+                : 'Tu suspensión fue levantada por coordinación. Tu acceso interactivo está disponible.'
+            }]);
+          } catch (e) {}
+        }
+
+        if (targetUser) {
+          Object.assign(targetUser, payload);
+        }
+        alert(suspender ? 'Usuario suspendido con éxito.' : 'Suspensión levantada con éxito.');
+        if (targetUser && targetUser.email) {
+          await cargarPerfilIndividualSeleccionadoPorEmail(targetUser.email);
+        }
+        cargarCensoCompleto();
+      } catch (err) {
+        alert('Error al actualizar suspensión: ' + err.message);
+      }
+    }
+
+    function extraerValorNumerico(obj, keys) {
+      if (!obj) return null;
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
+          const n = parseFloat(String(obj[k]).replace(/[^0-9.-]/g, ''));
+          if (!isNaN(n)) return n;
+        }
+      }
+      return null;
+    }
+
+    function renderizarGraficasMetricasUsuario(user) {
+      Object.values(individualMetricCharts).forEach(ch => {
+        try { ch.destroy(); } catch (e) {}
+      });
+      individualMetricCharts = {};
+
+      const chipsEl = document.getElementById('indivMetricsSummaryChips');
+      const gridEl = document.getElementById('indivMetricsChartsGrid');
+      const countEl = document.getElementById('indivMetricsCountTxt');
+      if (!chipsEl || !gridEl) return;
+
+      const userCheckins = cachedCheckins
+        .filter(c => (user.email && c.user_email === user.email) || (user.id && c.user_id === user.id))
+        .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+
+      const userBios = cachedBiometrics
+        .filter(m => (user.email && (m.user_email === user.email || m.email === user.email)) || (user.id && (m.user_id === user.id || m.striker_id === user.id)))
+        .sort((a, b) => new Date(a.recorded_at || a.fecha || a.created_at || 0) - new Date(b.recorded_at || b.fecha || b.created_at || 0));
+
+      const combinedRows = [...userCheckins, ...userBios].sort((a, b) => {
+        const da = new Date(a.recorded_at || a.fecha || a.created_at || 0).getTime();
+        const db = new Date(b.recorded_at || b.fecha || b.created_at || 0).getTime();
+        return da - db;
+      });
+
+      if (countEl) {
+        countEl.innerText = `${combinedRows.length} Registros`;
+      }
+
+      const metricDefs = [
+        { key: 'record', label: 'Récord / Puntaje Máx', color: '#ffd700', unit: 'Pts', keys: ['record', 'récord', 'max_score', 'puntaje_max', 'best_score', 'score'] },
+        { key: 'potencia', label: 'Potencia / Explosividad', color: '#f97316', unit: '', keys: ['potencia', 'power', 'explosividad', 'explosiveness', 'fuerza_impacto', 'impact_force'] },
+        { key: 'bpm', label: 'BPMs / Recuperación Cardíaca', color: '#ef4444', unit: 'BPM', keys: ['bpm', 'bpms', 'recuperacion_cardiaca', 'heart_rate', 'hr_recovery', 'pulsaciones'] },
+        { key: 'peso', label: 'Peso Corporal', color: '#38bdf8', unit: 'kg', keys: ['peso_corporal', 'peso', 'weight_kg', 'weight'] },
+        { key: 'golpes_min', label: 'Golpes por Minuto', color: '#a855f7', unit: 'g/m', keys: ['golpes_por_minuto', 'golpes_min', 'punches_per_min', 'ppm'] },
+        { key: 'rendimiento', label: 'Rendimiento', color: '#22c55e', unit: '/10', keys: ['rendimiento', 'performance'] },
+        { key: 'rpe', label: 'Esfuerzo (RPE)', color: '#eab308', unit: '/10', keys: ['rpe'] },
+        { key: 'soltura', label: 'Soltura / RAM', color: '#06b6d4', unit: '/10', keys: ['soltura', 'ram', 'looseness'] }
+      ];
+
+      chipsEl.innerHTML = '';
+      gridEl.innerHTML = '';
+
+      if (user.birth_date || user.fecha_nacimiento) {
+        const nacRaw = user.birth_date || user.fecha_nacimiento;
+        const nacDate = new Date(String(nacRaw).includes('T') ? nacRaw : `${nacRaw}T00:00:00`);
+        if (!isNaN(nacDate.getTime())) {
+          const edad = Math.floor((Date.now() - nacDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
+          chipsEl.innerHTML += `<span style="background:#0c0c10; border:1px solid var(--border); padding:4px 8px; border-radius:4px; font-size:0.65rem; font-weight:800;">Nacimiento: ${nacDate.toLocaleDateString()} (${edad} años)</span>`;
+        }
+      }
+
+      metricDefs.forEach(def => {
+        const points = [];
+        combinedRows.forEach(row => {
+          const val = extraerValorNumerico(row, def.keys);
+          if (val !== null) {
+            const dt = new Date(row.recorded_at || row.fecha || row.created_at || Date.now());
+            const lbl = isNaN(dt.getTime()) ? `#${points.length + 1}` : `${dt.getDate()}/${dt.getMonth() + 1}`;
+            points.push({ label: lbl, value: val });
+          }
+        });
+
+        const latestVal = points.length > 0 ? points[points.length - 1].value : null;
+        chipsEl.innerHTML += `
+          <span style="background:#0c0c10; border:1px solid var(--border); padding:4px 8px; border-radius:4px; font-size:0.65rem; font-weight:800;">
+            ${def.label}: <strong style="color:${def.color};">${latestVal !== null ? `${latestVal}${def.unit ? ' ' + def.unit : ''}` : 'Sin dato'}</strong>
+          </span>
+        `;
+
+        const card = document.createElement('div');
+        card.className = 'metric-mini-card';
+        const canvasId = `indivMetricCanvas_${def.key}`;
+        card.innerHTML = `
+          <div class="metric-mini-header">
+            <span class="metric-mini-title">${def.label}</span>
+            <span class="metric-mini-val" style="color:${def.color};">${latestVal !== null ? `${latestVal}${def.unit ? ' ' + def.unit : ''}` : '—'}</span>
+          </div>
+          <div class="metric-mini-canvas-wrap" id="wrap_${canvasId}">
+            ${points.length > 0 ? `<canvas id="${canvasId}"></canvas>` : `<div class="metric-empty-note">Sin mediciones registradas</div>`}
+          </div>
+        `;
+        gridEl.appendChild(card);
+
+        if (points.length > 0 && typeof Chart !== 'undefined') {
+          const cEl = document.getElementById(canvasId);
+          if (cEl) {
+            individualMetricCharts[def.key] = new Chart(cEl.getContext('2d'), {
+              type: 'line',
+              data: {
+                labels: points.map(p => p.label),
+                datasets: [{
+                  data: points.map(p => p.value),
+                  borderColor: def.color,
+                  backgroundColor: `${def.color}22`,
+                  borderWidth: 2,
+                  tension: 0.3,
+                  fill: true,
+                  pointRadius: 3,
+                  pointBackgroundColor: '#ffffff'
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: { ticks: { color: '#8e8e98', font: { size: 9 } }, grid: { color: '#1b1b22' } },
+                  x: { ticks: { color: '#8e8e98', font: { size: 9 } }, grid: { display: false } }
+                }
+              }
+            });
+          }
+        }
+      });
     }
 
     function renderizarIndividualStriker(user) {
