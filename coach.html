@@ -411,6 +411,13 @@
     }
     .sup-criteria-badge.ok { background: #fff; color: #000; }
     .sup-criteria-badge.fail { background: var(--accent); color: #fff; }
+
+    /* TAGS DE MÉTRICAS BIOMÉTRICAS */
+    .metric-type-pill {
+      font-size: 0.58rem; font-weight: 900; text-transform: uppercase; padding: 2px 7px;
+      border-radius: 3px; background: #141418; border: 1px solid var(--border-focus); color: #fff;
+      white-space: nowrap;
+    }
   </style>
 </head>
 <body>
@@ -419,6 +426,7 @@
   <nav class="coach-nav-bar">
     <button class="nav-tab-btn active" id="btn_nav_checkins" onclick="ApexNav.irA('modulo_checkins')">Validación</button>
     <button class="nav-tab-btn" id="btn_nav_equipo" onclick="ApexNav.irA('modulo_equipo')">Equipo</button>
+    <button class="nav-tab-btn" id="btn_nav_metricas" onclick="ApexNav.irA('modulo_metricas')">Métricas</button>
     <button class="nav-tab-btn" id="btn_nav_historico" onclick="ApexNav.irA('modulo_historico')">Histórico</button>
     <button class="nav-tab-btn" id="btn_nav_peleas" onclick="ApexNav.irA('modulo_peleas')">Peleas</button>
     <button class="nav-tab-btn" id="btn_nav_calificaciones" onclick="ApexNav.irA('modulo_calificaciones')">Calificar</button>
@@ -782,6 +790,112 @@
       </div>
     </div>
 
+    <!-- SUBMÓDULO 2.1: MÉTRICAS BIOMÉTRICAS Y FÍSICAS DEL STRIKER -->
+    <div class="panel-view" id="modulo_metricas">
+      <div class="header">
+        <div class="title">Apex <span>Métricas</span></div>
+        <div class="badge-coach">Control Biométrico</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Registrar Métrica de Striker</div>
+        <div class="card-desc">Registra peso corporal, recuperación cardíaca (BPM), golpes por minuto, fuerza de impacto o explosividad para construir su evolución en el tiempo.</div>
+
+        <form id="formRegistrarMetrica" onsubmit="ApexMetricasCoach.guardar(event)">
+          <div class="form-group">
+            <label class="form-label">Buscar Striker</label>
+            <input type="text" id="metricStrikerSearch" placeholder="Escribe nombre o correo..." class="input-apex" autocomplete="off" oninput="ApexMetricasCoach.buscarStriker(this.value)">
+            <div class="suggestions-box" id="metricStrikerSuggestions"></div>
+          </div>
+
+          <div id="metricSelectedStrikerBanner" class="selected-striker-banner">
+            <div class="selected-striker-left">
+              <div id="metricSelectedStrikerAvatar" class="avatar-circle avatar-sm">ST</div>
+              <div class="selected-striker-meta">
+                <strong id="metricSelectedStrikerName">-</strong>
+                <span id="metricSelectedStrikerEmail">-</span>
+                <span id="metricSelectedDivisionsTxt" style="font-size:0.6rem; color:#fff; margin-top:2px;">-</span>
+              </div>
+            </div>
+            <button type="button" class="apex-modal-close" title="Limpiar selección" onclick="ApexMetricasCoach.limpiarSeleccion()">✕</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label class="form-label">Métrica a Registrar</label>
+              <select id="metricTypeSelect" class="input-apex" style="height:42px;" onchange="ApexMetricasCoach.actualizarUnidadUI()" required>
+                <option value="peso">Peso Corporal (kg)</option>
+                <option value="bpm_recuperacion">Recuperación Cardíaca (BPM)</option>
+                <option value="golpes_minuto">Golpes por Minuto (Pad)</option>
+                <option value="fuerza_impacto">Fuerza de Impacto</option>
+                <option value="explosividad">Explosividad</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Valor (<span id="metricUnitLabel">kg</span>)</label>
+              <input type="number" id="metricValueInput" step="0.1" placeholder="Ej: 68.5" class="input-apex" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Fecha de Medición (Opcional · Predeterminado Hoy)</label>
+            <input type="date" id="metricDateInput" class="input-apex">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Observación (Opcional)</label>
+            <input type="text" id="metricNotesInput" placeholder="Ej: Control en ayunas / Test 1 min tras round..." class="input-apex">
+          </div>
+
+          <button type="submit" id="btnGuardarMetrica" class="btn-main" disabled>Guardar Métrica</button>
+        </form>
+      </div>
+
+      <!-- ACTUALIZAR FECHA DE NACIMIENTO PARA DIVISIÓN DE EDAD -->
+      <div class="card">
+        <div class="card-title">Fecha de Nacimiento del Striker</div>
+        <div class="card-desc">Define o actualiza la fecha de nacimiento del Striker seleccionado para calcular automáticamente su edad y categoría de edad.</div>
+
+        <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Fecha de Nacimiento</label>
+            <input type="date" id="metricBirthDateInput" class="input-apex" disabled>
+          </div>
+          <button type="button" id="btnGuardarBirthDate" class="btn-main" style="width:auto; padding:11px 14px;" disabled onclick="ApexMetricasCoach.guardarFechaNacimiento()">Actualizar Edad</button>
+        </div>
+      </div>
+
+      <!-- HISTORIAL RECIENTE DE MÉTRICAS REGISTRADAS -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div class="card-title" style="margin-bottom:0;">Historial de Métricas Registradas</div>
+          <span class="team-count-pill" id="globalMetricsCount">0 Registros</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Filtrar Striker</label>
+            <input type="text" id="filtroMetricasBusqueda" placeholder="Nombre o correo..." class="input-apex" style="padding:7px; font-size:0.72rem;" oninput="ApexMetricasCoach.renderListado()">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Tipo de Métrica</label>
+            <select id="filtroMetricasTipo" class="input-apex" style="height:34px; padding:6px; font-size:0.72rem;" onchange="ApexMetricasCoach.renderListado()">
+              <option value="todos">Todas</option>
+              <option value="peso">Peso Corporal</option>
+              <option value="bpm_recuperacion">Recuperación BPM</option>
+              <option value="golpes_minuto">Golpes / Minuto</option>
+              <option value="fuerza_impacto">Fuerza de Impacto</option>
+              <option value="explosividad">Explosividad</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="listaGlobalMetricas">
+          <div class="empty-state-box">Cargando métricas registradas...</div>
+        </div>
+      </div>
+    </div>
+
     <!-- SUBMÓDULO 3: HISTÓRICO DE STRIKERS -->
     <div class="panel-view" id="modulo_historico">
       <div class="header">
@@ -1108,7 +1222,7 @@
 
   <script>
     /* ==========================================================================
-       0. UTILIDADES DE FEEDBACK Y CRITERIOS OFICIALES DE SUPERVISIÓN
+       0. UTILIDADES DE FEEDBACK, CATEGORÍAS Y CRITERIOS OFICIALES
        ========================================================================== */
     const DESCRIPCIONES_CRITERIOS_SUP = [
       "¿Llegó a tiempo y cumplió exactamente con el horario?",
@@ -1148,6 +1262,47 @@
       "Al cerrar sala: supervisa el orden, la limpieza y la ubicación de los equipos.",
       "En clase: aplica las progresiones por nivel y atiende de cerca a los nuevos en bienvenida."
     ];
+
+    const ApexCategorias = {
+      clasificarPeso: function(pesoKg) {
+        const w = parseFloat(pesoKg);
+        if (isNaN(w) || w <= 0) return { categoria: 'Sin peso', peso: null };
+        if (w <= 48.99) return { categoria: 'Peso Mínimo / Paja', peso: w };
+        if (w <= 52.16) return { categoria: 'Peso Mosca', peso: w };
+        if (w <= 55.34) return { categoria: 'Peso Gallo / Supergallo', peso: w };
+        if (w <= 58.97) return { categoria: 'Peso Pluma / Superpluma', peso: w };
+        if (w <= 63.50) return { categoria: 'Peso Ligero / Superligero', peso: w };
+        if (w <= 69.85) return { categoria: 'Peso Wélter / Superwélter', peso: w };
+        if (w <= 76.20) return { categoria: 'Peso Mediano / Supermediano', peso: w };
+        if (w <= 79.38) return { categoria: 'Peso Semipesado', peso: w };
+        if (w <= 90.72) return { categoria: 'Peso Crucero', peso: w };
+        return { categoria: 'Peso Pesado', peso: w };
+      },
+
+      calcularEdad: function(birthDateStr) {
+        if (!birthDateStr) return null;
+        const base = String(birthDateStr).includes('T') ? birthDateStr : `${birthDateStr}T00:00:00`;
+        const dob = new Date(base);
+        if (isNaN(dob.getTime())) return null;
+        const hoy = new Date();
+        let edad = hoy.getFullYear() - dob.getFullYear();
+        const m = hoy.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && hoy.getDate() < dob.getDate())) edad--;
+        return edad >= 0 ? edad : null;
+      },
+
+      clasificarEdad: function(birthDateStr) {
+        const edad = this.calcularEdad(birthDateStr);
+        if (edad === null) return { categoria: 'Sin edad', edad: null };
+        if (edad <= 12) return { categoria: 'Infantil / Pre-Cadete', edad };
+        if (edad <= 14) return { categoria: 'Escolar / Cadete', edad };
+        if (edad <= 16) return { categoria: 'Junior', edad };
+        if (edad <= 18) return { categoria: 'Juvenil', edad };
+        if (edad <= 34) return { categoria: 'Élite / Adulto', edad };
+        if (edad <= 40) return { categoria: 'Sénior / Veterano A', edad };
+        return { categoria: 'Máster / Veterano B', edad };
+      }
+    };
 
     let toastTimeout = null;
     function mostrarToast(mensaje, tipo = 'ok') {
@@ -1198,6 +1353,9 @@
         } else if (panelId === 'modulo_equipo') {
           document.getElementById('btn_nav_equipo')?.classList.add('active');
           ApexEquipo.cargarAnaliticaGlobal();
+        } else if (panelId === 'modulo_metricas') {
+          document.getElementById('btn_nav_metricas')?.classList.add('active');
+          ApexMetricasCoach.inicializar();
         } else if (panelId === 'modulo_historico') {
           document.getElementById('btn_nav_historico')?.classList.add('active');
           ApexHistoricoStrikers.cargar();
@@ -1260,6 +1418,9 @@
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_fighter_fights' }, payload => {
           ApexPeleas.cargarTodas();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_fighter_metrics' }, payload => {
+          ApexMetricasCoach.cargarTodas();
         })
         .subscribe();
     }
@@ -1686,7 +1847,6 @@
           return;
         }
 
-        // Resumen de tendencia y promedio en la cabecera del listado
         let sumaPts = 0;
         const conteoFallas = new Array(10).fill(0);
         filtradas.forEach(s => {
@@ -3190,6 +3350,357 @@
     };
 
     /* ==========================================================================
+       5.1. MÓDULO DE MÉTRICAS BIOMÉTRICAS Y EDAD (apex_fighter_metrics)
+       ========================================================================== */
+    let cacheMetricasGlobales = [];
+    let selectedMetricStriker = null;
+
+    const METRIC_META_MAP = {
+      peso: { label: 'Peso Corporal', unit: 'kg', placeholder: 'Ej: 68.5' },
+      bpm_recuperacion: { label: 'Recuperación Cardíaca', unit: 'BPM', placeholder: 'Ej: 38' },
+      golpes_minuto: { label: 'Golpes por Minuto', unit: 'golpes/min', placeholder: 'Ej: 112' },
+      fuerza_impacto: { label: 'Fuerza de Impacto', unit: 'pts/kgf', placeholder: 'Ej: 85' },
+      explosividad: { label: 'Explosividad', unit: 'pts', placeholder: 'Ej: 90' }
+    };
+
+    const ApexMetricasCoach = {
+      STORAGE_FALLBACK_KEY: 'apex_fighter_metrics_local_fallback',
+
+      inicializar: async function() {
+        const fechaEl = document.getElementById('metricDateInput');
+        if (fechaEl && !fechaEl.value) {
+          fechaEl.value = new Date().toISOString().split('T')[0];
+        }
+        this.actualizarUnidadUI();
+        if (registeredUsersCache.length === 0 && supabaseClient) {
+          const { data } = await supabaseClient.from('apex_users').select('*');
+          if (data) registeredUsersCache = data;
+        }
+        await this.cargarTodas();
+      },
+
+      actualizarUnidadUI: function() {
+        const tipo = document.getElementById('metricTypeSelect')?.value || 'peso';
+        const meta = METRIC_META_MAP[tipo] || METRIC_META_MAP.peso;
+        const unitEl = document.getElementById('metricUnitLabel');
+        const valInput = document.getElementById('metricValueInput');
+        if (unitEl) unitEl.textContent = meta.unit;
+        if (valInput) valInput.placeholder = meta.placeholder;
+      },
+
+      cargarTodas: async function() {
+        let remotos = [];
+        if (supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient
+              .from('apex_fighter_metrics')
+              .select('*')
+              .order('recorded_at', { ascending: false });
+            if (!error && Array.isArray(data)) {
+              remotos = data;
+            }
+          } catch (e) {}
+        }
+
+        let locales = [];
+        try {
+          const raw = localStorage.getItem(this.STORAGE_FALLBACK_KEY);
+          if (raw) locales = JSON.parse(raw);
+        } catch (e) {}
+
+        const vistos = new Set(remotos.map(r => String(r.id)));
+        const combinados = [...remotos];
+        locales.forEach(l => {
+          if (!vistos.has(String(l.id))) combinados.push(l);
+        });
+
+        combinados.sort((a, b) => new Date(b.recorded_at || b.created_at || 0) - new Date(a.recorded_at || a.created_at || 0));
+        cacheMetricasGlobales = combinados;
+        this.renderListado();
+      },
+
+      obtenerUltimoPesoStriker: function(user) {
+        const emailKey = (user?.email || '').toLowerCase();
+        const pesos = cacheMetricasGlobales.filter(m => (m.user_email || '').toLowerCase() === emailKey && (m.metric_type || '').toLowerCase() === 'peso');
+        if (pesos.length > 0) return parseFloat(pesos[0].metric_value);
+        return user?.weight || user?.peso || null;
+      },
+
+      buscarStriker: function(query) {
+        const q = (query || '').trim().toLowerCase();
+        const box = document.getElementById('metricStrikerSuggestions');
+        if (!box) return;
+        box.innerHTML = '';
+
+        if (q.length < 1) {
+          box.style.display = 'none';
+          return;
+        }
+
+        const matches = registeredUsersCache.filter(u => {
+          const name = (u.name || '').toLowerCase();
+          const email = (u.email || '').toLowerCase();
+          return name.includes(q) || email.includes(q);
+        });
+
+        if (matches.length === 0) {
+          box.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:var(--text-muted);">Sin coincidencias</div>';
+          box.style.display = 'block';
+          return;
+        }
+
+        matches.slice(0, 10).forEach(user => {
+          const item = document.createElement('div');
+          item.className = 'suggestion-item';
+          const displayName = user.name || 'Sin nombre registrado';
+          item.innerHTML = `
+            ${renderAvatarNodeHtml(user, 'avatar-sm')}
+            <div>
+              <strong style="color:#fff; display:block;">${escapeHtml(displayName)}</strong>
+              <span style="color:var(--text-muted); font-size:0.68rem;">${escapeHtml(user.email || '')}</span>
+            </div>
+          `;
+          item.onclick = () => {
+            this.seleccionarStriker(user);
+            box.style.display = 'none';
+          };
+          box.appendChild(item);
+        });
+        box.style.display = 'block';
+      },
+
+      seleccionarStriker: function(user) {
+        selectedMetricStriker = user;
+        const banner = document.getElementById('metricSelectedStrikerBanner');
+        const avatarEl = document.getElementById('metricSelectedStrikerAvatar');
+        const nameEl = document.getElementById('metricSelectedStrikerName');
+        const emailEl = document.getElementById('metricSelectedStrikerEmail');
+        const divEl = document.getElementById('metricSelectedDivisionsTxt');
+        const btnSave = document.getElementById('btnGuardarMetrica');
+        const dobInput = document.getElementById('metricBirthDateInput');
+        const btnDob = document.getElementById('btnGuardarBirthDate');
+
+        const displayName = user.name || 'Striker Apex';
+        const avatarUrl = user.photo_url || user.avatar_url;
+        const initials = (displayName || user.email || 'ST').substring(0, 2).toUpperCase();
+
+        document.getElementById('metricStrikerSearch').value = displayName;
+        if (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.startsWith('http')) {
+          avatarEl.outerHTML = `<img id="metricSelectedStrikerAvatar" src="${escapeHtml(avatarUrl)}" class="avatar-circle avatar-sm" alt="Foto">`;
+        } else {
+          avatarEl.outerHTML = `<div id="metricSelectedStrikerAvatar" class="avatar-circle avatar-sm">${escapeHtml(initials)}</div>`;
+        }
+
+        const pesoAct = this.obtenerUltimoPesoStriker(user);
+        const infoPeso = ApexCategorias.clasificarPeso(pesoAct);
+        const infoEdad = ApexCategorias.clasificarEdad(user.birth_date || user.fecha_nacimiento);
+
+        nameEl.textContent = displayName;
+        emailEl.textContent = user.email || '';
+        if (divEl) {
+          const pTxt = infoPeso.peso !== null ? `${infoPeso.categoria} (${infoPeso.peso} kg)` : 'Sin peso';
+          const eTxt = infoEdad.edad !== null ? `${infoEdad.categoria} (${infoEdad.edad} años)` : 'Sin fecha nacimiento';
+          divEl.textContent = `${pTxt} · ${eTxt}`;
+        }
+
+        banner.style.display = 'flex';
+        if (btnSave) btnSave.disabled = false;
+        if (dobInput) {
+          dobInput.disabled = false;
+          const rawDob = user.birth_date || user.fecha_nacimiento || '';
+          dobInput.value = rawDob ? String(rawDob).split('T')[0] : '';
+        }
+        if (btnDob) btnDob.disabled = false;
+      },
+
+      limpiarSeleccion: function() {
+        selectedMetricStriker = null;
+        document.getElementById('metricStrikerSearch').value = '';
+        document.getElementById('metricSelectedStrikerBanner').style.display = 'none';
+        document.getElementById('btnGuardarMetrica').disabled = true;
+        const dobInput = document.getElementById('metricBirthDateInput');
+        const btnDob = document.getElementById('btnGuardarBirthDate');
+        if (dobInput) { dobInput.value = ''; dobInput.disabled = true; }
+        if (btnDob) btnDob.disabled = true;
+      },
+
+      guardar: async function(event) {
+        event.preventDefault();
+        if (!selectedMetricStriker) {
+          mostrarToast('Selecciona primero un Striker.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('btnGuardarMetrica');
+        btn.disabled = true;
+        btn.textContent = 'Guardando Métrica...';
+
+        const tipo = document.getElementById('metricTypeSelect').value;
+        const meta = METRIC_META_MAP[tipo] || METRIC_META_MAP.peso;
+        const valor = parseFloat(document.getElementById('metricValueInput').value);
+        const dateVal = document.getElementById('metricDateInput').value;
+        const notes = document.getElementById('metricNotesInput').value.trim();
+
+        if (isNaN(valor)) {
+          mostrarToast('Ingresa un valor numérico válido.', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Guardar Métrica';
+          return;
+        }
+
+        let recordedAtISO = new Date().toISOString();
+        if (dateVal) {
+          const hoyStr = new Date().toISOString().split('T')[0];
+          if (dateVal !== hoyStr) {
+            recordedAtISO = new Date(`${dateVal}T12:00:00`).toISOString();
+          }
+        }
+
+        const payload = {
+          user_id: selectedMetricStriker.id || null,
+          user_email: selectedMetricStriker.email,
+          coach_email: currentCoachEmail,
+          metric_type: tipo,
+          metric_value: valor,
+          unit: meta.unit,
+          notes: notes || null,
+          recorded_at: recordedAtISO
+        };
+
+        try {
+          let guardadoNube = false;
+          if (supabaseClient) {
+            const { data, error } = await supabaseClient
+              .from('apex_fighter_metrics')
+              .insert([payload])
+              .select();
+            if (error) throw error;
+            guardadoNube = true;
+            if (data && data[0]) {
+              cacheMetricasGlobales.unshift(data[0]);
+            }
+          }
+
+          if (!guardadoNube) {
+            const localItem = { ...payload, id: `local_m_${Date.now()}`, created_at: new Date().toISOString() };
+            const raw = localStorage.getItem(this.STORAGE_FALLBACK_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            arr.unshift(localItem);
+            localStorage.setItem(this.STORAGE_FALLBACK_KEY, JSON.stringify(arr));
+          }
+
+          // Notificar al Striker
+          if (supabaseClient) {
+            try {
+              await supabaseClient.from('apex_notifications').insert([{
+                user_email: selectedMetricStriker.email,
+                title: `Nueva Métrica · ${meta.label}`,
+                message: `Tu coach registró ${valor} ${meta.unit} en ${meta.label}. Revisa tu evolución en el módulo Métricas.`
+              }]);
+            } catch (e) {}
+          }
+
+          mostrarToast(`${meta.label} (${valor} ${meta.unit}) guardada para ${selectedMetricStriker.name || selectedMetricStriker.email}.`);
+          document.getElementById('metricValueInput').value = '';
+          document.getElementById('metricNotesInput').value = '';
+          await this.cargarTodas();
+          this.seleccionarStriker(selectedMetricStriker);
+        } catch (err) {
+          mostrarToast('Error al guardar métrica (verifica tabla apex_fighter_metrics): ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Guardar Métrica';
+        }
+      },
+
+      guardarFechaNacimiento: async function() {
+        if (!selectedMetricStriker) return;
+        const dobVal = document.getElementById('metricBirthDateInput')?.value || '';
+        if (!dobVal) {
+          mostrarToast('Selecciona una fecha de nacimiento válida.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('btnGuardarBirthDate');
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+
+        try {
+          if (supabaseClient && selectedMetricStriker.id) {
+            const { error } = await supabaseClient
+              .from('apex_users')
+              .update({ birth_date: dobVal })
+              .eq('id', selectedMetricStriker.id);
+            if (error) throw error;
+          }
+          selectedMetricStriker.birth_date = dobVal;
+          const idxCache = registeredUsersCache.findIndex(u => u.id === selectedMetricStriker.id);
+          if (idxCache !== -1) registeredUsersCache[idxCache].birth_date = dobVal;
+
+          const infoEdad = ApexCategorias.clasificarEdad(dobVal);
+          mostrarToast(`Fecha actualizada: ${infoEdad.categoria} (${infoEdad.edad} años).`);
+          this.seleccionarStriker(selectedMetricStriker);
+        } catch (err) {
+          mostrarToast('Error al actualizar fecha de nacimiento: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Actualizar Edad';
+        }
+      },
+
+      renderListado: function() {
+        const container = document.getElementById('listaGlobalMetricas');
+        if (!container) return;
+
+        const q = (document.getElementById('filtroMetricasBusqueda')?.value || '').trim().toLowerCase();
+        const tipoFiltro = document.getElementById('filtroMetricasTipo')?.value || 'todos';
+
+        const filtradas = cacheMetricasGlobales.filter(m => {
+          const t = (m.metric_type || '').toLowerCase();
+          if (tipoFiltro !== 'todos' && t !== tipoFiltro) return false;
+          if (q) {
+            const email = (m.user_email || '').toLowerCase();
+            const user = registeredUsersCache.find(u => (u.email || '').toLowerCase() === email);
+            const nombre = (user?.name || '').toLowerCase();
+            if (!email.includes(q) && !nombre.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const countEl = document.getElementById('globalMetricsCount');
+        if (countEl) countEl.textContent = `${filtradas.length} Registros`;
+
+        if (filtradas.length === 0) {
+          container.innerHTML = '<div class="empty-state-box">No hay métricas registradas con estos filtros.</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        filtradas.slice(0, 40).forEach(m => {
+          const user = registeredUsersCache.find(u => (u.email || '').toLowerCase() === (m.user_email || '').toLowerCase());
+          const nombreStriker = user?.name || m.user_email;
+          const meta = METRIC_META_MAP[(m.metric_type || '').toLowerCase()] || { label: m.metric_type, unit: m.unit || '' };
+          const fechaTxt = ApexHistoricoStrikers.formatearFechaSoloDia(m.recorded_at || m.created_at);
+
+          const card = document.createElement('div');
+          card.className = 'evidencia-item';
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+              <strong style="font-size:0.78rem; color:#fff;">${escapeHtml(nombreStriker)}</strong>
+              <span class="metric-type-pill">${escapeHtml(meta.label)}</span>
+            </div>
+            <div style="font-size:0.68rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
+              <span>Valor: <strong style="color:#fff;">${m.metric_value} ${escapeHtml(m.unit || meta.unit)}</strong></span>
+              <span>${fechaTxt}</span>
+            </div>
+            ${m.notes ? `<div style="font-size:0.63rem; color:#bbb; margin-top:4px;">"${escapeHtml(m.notes)}"</div>` : ''}
+          `;
+          container.appendChild(card);
+        });
+      }
+    };
+
+    /* ==========================================================================
        6. MÓDULO HISTÓRICO DE STRIKERS (FICHA COMPLETA, VISITAS Y PUNTAJE MÁXIMO)
        ========================================================================== */
     const ApexHistoricoStrikers = {
@@ -3226,7 +3737,6 @@
           primeraVez = fechaRegistro;
         }
 
-        // Puntaje máximo alcanzado en alguna ventana móvil de 60 días (escala global Apex) y mejor sesión
         let maxPtsBimestral = 0;
         let maxPtsSesion = 0;
 
@@ -3235,7 +3745,6 @@
           if (val > maxPtsSesion) maxPtsSesion = val;
         });
 
-        // Consolidar todos los eventos de puntos históricos del Striker para hallar su pico máximo de 60 días
         const eventosPts = [];
         chksAprobados.forEach(c => {
           eventosPts.push({ fecha: new Date(c.created_at).getTime(), pts: parseFloat(c.rendimiento || 0) });
@@ -3282,11 +3791,13 @@
         const diasSinEntrenar = ApexEquipo.obtenerDiasSinEntrenar((user.email || '').toLowerCase(), hoy);
         const traz = this.calcularTrazabilidadStriker(user);
         const recPeleas = ApexPeleas.obtenerRecordStriker(user.email);
+        const pesoAct = ApexMetricasCoach.obtenerUltimoPesoStriker(user);
+        const infoPeso = ApexCategorias.clasificarPeso(pesoAct);
+        const infoEdad = ApexCategorias.clasificarEdad(user.birth_date || user.fecha_nacimiento);
 
         document.getElementById('modalHistStrikerTitle').textContent = user.name || 'Striker Apex';
         document.getElementById('modalHistStrikerSubtitle').textContent = `${user.email || ''} · ${vig.activa ? 'VIGENCIA ACTIVA' : 'VIGENCIA VENCIDA'}`;
 
-        // Construir filas dinámicas con todos los campos que existan en apex_users
         const filasUsuarioHtml = Object.keys(user)
           .filter(key => user[key] !== null && user[key] !== undefined && String(user[key]).trim() !== '' && key !== 'password' && key !== 'encrypted_password')
           .map(key => {
@@ -3319,6 +3830,14 @@
           </div>
 
           <div class="modal-detail-grid">
+            <div class="modal-detail-cell">
+              <span>División de Peso</span>
+              <strong>${infoPeso.peso !== null ? `${infoPeso.categoria} (${infoPeso.peso} kg)` : 'Sin registro'}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Categoría de Edad</span>
+              <strong>${infoEdad.edad !== null ? `${infoEdad.categoria} (${infoEdad.edad} años)` : 'Sin registro'}</strong>
+            </div>
             <div class="modal-detail-cell">
               <span>Primera vez en Apex</span>
               <strong>${traz.primeraVez ? this.formatearFechaSoloDia(traz.primeraVez.toISOString()) : 'Sin fecha'}</strong>
@@ -3620,7 +4139,6 @@
             localStorage.setItem(this.STORAGE_FALLBACK_KEY, JSON.stringify(arr));
           }
 
-          // Notificar al Striker
           if (supabaseClient) {
             try {
               const labelRes = resultado === 'ganada' ? 'Victoria' : (resultado === 'empate' ? 'Empate' : 'Derrota');
@@ -4069,6 +4587,12 @@
       if (fightInput && fightBox && !fightInput.contains(e.target) && !fightBox.contains(e.target)) {
         fightBox.style.display = 'none';
       }
+
+      const metricInput = document.getElementById('metricStrikerSearch');
+      const metricBox = document.getElementById('metricStrikerSuggestions');
+      if (metricInput && metricBox && !metricInput.contains(e.target) && !metricBox.contains(e.target)) {
+        metricBox.style.display = 'none';
+      }
     });
 
     /* ==========================================================================
@@ -4079,6 +4603,7 @@
       await initPerfilCoach();
       await ApexCheckins.cargar();
       await ApexPeleas.cargarTodas();
+      await ApexMetricasCoach.cargarTodas();
     });
   </script>
 </body>
