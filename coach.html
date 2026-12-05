@@ -16,10 +16,11 @@
       --border-focus: #33333b;
       --accent: #e50914;
       --accent-dim: rgba(229, 9, 20, 0.15);
+      --accent-blue: #3b82f6;
+      --accent-blue-dim: rgba(59, 130, 246, 0.14);
       --text-main: #f5f5f7;
       --text-muted: #73737a;
-      --status-ok: #22c55e;
-      --status-warn: #eab308;
+      --status-ok: #ffffff;
       --tier-color: #ffffff;
       --pulse-color: #e50914;
     }
@@ -36,8 +37,13 @@
       background: #0d0d10; border: 1px solid var(--border); color: var(--text-muted);
       padding: 6px 10px; border-radius: 4px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
       letter-spacing: 0.5px; cursor: pointer; transition: 0.2s; user-select: none; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 5px;
     }
     .nav-tab-btn.active { background: #fff; color: #000; border-color: #fff; }
+    .nav-badge-count {
+      background: var(--accent); color: #fff; font-size: 0.55rem; font-weight: 900;
+      padding: 1px 5px; border-radius: 8px; line-height: 1.2;
+    }
 
     /* VIEWPORT Y PANELES */
     .coach-viewport { flex: 1; width: 100%; position: relative; overflow-y: auto; padding: 16px; max-width: 600px; margin: 0 auto; }
@@ -47,15 +53,15 @@
     .header { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
     .title { font-size: 1rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; }
     .title span { color: var(--accent); }
-    .badge-coach { font-size: 0.65rem; font-weight: 700; background: #111114; color: var(--text-muted); border: 1px solid var(--border); padding: 4px 8px; border-radius: 3px; }
+    .badge-coach { font-size: 0.65rem; font-weight: 700; background: #111114; color: var(--text-muted); border: 1px solid var(--border); padding: 4px 8px; border-radius: 3px; text-transform: uppercase; }
 
     /* CABECERA DE PERFIL COACH */
     .profile-bar {
       display: flex; align-items: center; justify-content: space-between;
       background: var(--card-bg); border: 1px solid var(--border);
-      border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;
+      border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; gap: 8px;
     }
-    .profile-info { display: flex; align-items: center; gap: 12px; }
+    .profile-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .avatar-wrapper { position: relative; flex-shrink: 0; }
     .avatar-circle {
       width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
@@ -64,40 +70,79 @@
       flex-shrink: 0;
     }
     .avatar-sm { width: 34px; height: 34px; font-size: 0.75rem; }
-    .profile-text strong { display: block; font-size: 0.88rem; color: #fff; }
-    .profile-text span { font-size: 0.68rem; color: var(--text-muted); }
+    .profile-text { min-width: 0; }
+    .profile-text strong { display: block; font-size: 0.88rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-text span { font-size: 0.68rem; color: var(--text-muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .role-pill {
       font-size: 0.65rem; font-weight: 800; padding: 4px 8px; border-radius: 4px;
-      text-transform: uppercase; background: #141414; border: 1px solid var(--border); color: var(--accent);
+      text-transform: uppercase; background: #141414; border: 1px solid var(--border); color: #fff;
     }
+    .sup-pill-btn {
+      font-size: 0.62rem; font-weight: 800; padding: 4px 8px; border-radius: 4px;
+      text-transform: uppercase; background: #0d0d10; border: 1px solid var(--border-focus); color: #fff;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.2s;
+    }
+    .sup-pill-btn:hover { border-color: #fff; }
 
-    /* BARRA DE PROGRESO DE NIVEL GLOBAL APEX (EXACTAMENTE IGUAL A USUARIO.HTML) */
+    /* NOTIFICACIONES DE SUPERVISIONES (APROBACIÓN DE COORDINACIÓN) */
+    .sup-notif-area { display: none; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .sup-notif-card {
+      background: #0a0a0c; border: 1px solid var(--border-focus); border-left: 3px solid var(--accent-blue);
+      border-radius: 6px; padding: 11px 12px; cursor: pointer; transition: 0.2s;
+    }
+    .sup-notif-card.warn { border-left-color: var(--accent); }
+    .sup-notif-card:hover { background: #111115; border-color: #fff; }
+    .sup-notif-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .sup-notif-title { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; color: #fff; letter-spacing: 0.4px; }
+    .sup-notif-close {
+      background: none; border: none; color: var(--text-muted); font-size: 0.85rem; cursor: pointer;
+      padding: 2px 6px; line-height: 1;
+    }
+    .sup-notif-close:hover { color: #fff; }
+    .sup-notif-body { font-size: 0.7rem; color: #ccc; line-height: 1.4; }
+    .sup-notif-cta { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; color: var(--accent-blue); margin-top: 5px; display: inline-block; }
+    .sup-notif-card.warn .sup-notif-cta { color: var(--accent); }
+
+    /* TOAST DE FEEDBACK CLARO (NO BLOQUEANTE) */
+    .apex-toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #111114; color: #fff; border: 1px solid var(--border-focus); border-left: 3px solid #fff;
+      padding: 10px 14px; border-radius: 6px; font-size: 0.74rem; font-weight: 700;
+      z-index: 3000; opacity: 0; pointer-events: none; transition: all 0.25s ease;
+      max-width: 92vw; box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+    }
+    .apex-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .apex-toast.error { border-left-color: var(--accent); }
+    .apex-toast.info { border-left-color: var(--accent-blue); }
+
+    /* BARRA DE PROGRESO DE NIVEL GLOBAL APEX */
     .progress-card {
       background: rgba(10, 10, 12, 0.9); border: 1px solid var(--border);
       border-radius: 8px; padding: 12px 14px; margin-bottom: 14px;
     }
     .progress-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-    .progress-tier-title { font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: var(--tier-color); text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
-    .progress-percent-val { font-size: 1rem; font-weight: 900; color: var(--tier-color); text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
+    .progress-tier-title { font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: var(--tier-color); }
+    .progress-percent-val { font-size: 1rem; font-weight: 900; color: var(--tier-color); }
     
     .progress-bar-track {
       width: 100%; height: 8px; background: #121216; border-radius: 4px;
       overflow: hidden; border: 1px solid var(--border); margin-bottom: 6px; display: flex;
     }
     .progress-bar-fill {
-      height: 100%; width: 0%; background: var(--tier-color);
+      height: 100%; width: 0%; background: #ffffff;
       border-radius: 4px; transition: width 0.6s ease;
-      box-shadow: 0 0 10px var(--tier-color);
     }
     .progress-segment { height: 100%; transition: width 0.6s ease; }
-    .seg-checkins { background: #22c55e; }
-    .seg-coach { background: #3b82f6; }
-    .seg-supervision { background: #a855f7; }
-    .seg-adjustments { background: #eab308; }
+    .seg-checkins { background: #ffffff; }
+    .seg-coach { background: #a1a1aa; }
+    .seg-supervision { background: var(--accent-blue); }
+    .seg-adjustments { background: var(--accent); }
 
     .progress-meta-grid { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
     .staff-subgrid { display: none; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; border-top: 1px solid var(--border); padding-top: 6px; font-size: 0.55rem; text-transform: uppercase; text-align: center; }
-    .staff-subgrid div { background: #050507; padding: 3px; border-radius: 4px; border: 1px solid var(--border); }
+    .staff-subgrid div { background: #050507; padding: 3px; border-radius: 4px; border: 1px solid var(--border); color: var(--text-muted); }
+    .staff-subgrid b { color: #fff; }
 
     .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
     .card-title { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #fff; margin-bottom: 4px; }
@@ -110,17 +155,40 @@
       width: 100%; padding: 11px 12px; background: #070709; border: 1px solid var(--border);
       color: #fff; border-radius: 5px; font-size: 0.8rem; outline: none; transition: 0.2s; color-scheme: dark;
     }
-    .input-apex:focus { border-color: var(--border-focus); }
+    .input-apex:focus { border-color: #fff; }
+    textarea.input-apex { resize: vertical; min-height: 62px; }
+
+    .slider-container { background-color: #050507; border: 1px solid var(--border); padding: 10px; border-radius: 5px; text-align: center; }
+    .slider-flex { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: #ffffff; cursor: pointer; }
+    #coachEmojiDisplay { font-size: 1.4rem; min-width: 30px; }
+
+    /* TARJETA DE STRIKER SELECCIONADO CON FOTO DE PERFIL */
+    .selected-striker-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: #050507; border: 1px solid var(--border-focus); border-radius: 6px;
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    .selected-striker-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .selected-striker-meta { min-width: 0; }
+    .selected-striker-meta strong { display: block; font-size: 0.82rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .selected-striker-meta span { display: block; font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* SUGERENCIAS PREDICTIVAS */
     .suggestions-box {
       position: absolute; top: calc(100% + 2px); left: 0; right: 0; background: #111114;
       border: 1px solid var(--border-focus); border-radius: 5px; max-height: 220px; overflow-y: auto;
-      z-index: 50; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+      z-index: 50; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.85);
     }
     .suggestion-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 0.78rem; display: flex; align-items: center; gap: 10px; }
     .suggestion-item:last-child { border-bottom: none; }
     .suggestion-item:hover, .suggestion-item:active { background: #18181c; }
+
+    /* ESTADOS VACÍOS Y DE CARGA */
+    .empty-state-box {
+      font-size: 0.74rem; color: var(--text-muted); text-align: center; padding: 18px 12px;
+      background: #050507; border: 1px dashed var(--border); border-radius: 6px;
+    }
 
     /* TARJETAS CHECK-INS */
     .checkin-card { background: var(--card-sub); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 14px; }
@@ -139,29 +207,33 @@
     .metric-val { font-size: 0.8rem; font-weight: 800; color: #fff; }
     .metric-penalty-tag { font-size: 0.6rem; color: var(--accent); font-weight: 800; display: none; margin-left: 2px; }
 
-    /* MÉTRICAS GENERALES VISUALES MODERNAS */
+    /* MÉTRICAS GENERALES VISUALES */
     .metrics-visual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
     .metric-visual-card {
       background: #050507; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
       display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
     }
     .metric-visual-card::after {
-      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--accent); opacity: 0.4;
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: #ffffff; opacity: 0.25;
     }
     .metric-visual-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .metric-visual-title { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; }
-    .metric-visual-icon { font-size: 0.85rem; }
+    .metric-visual-tag { font-size: 0.56rem; font-weight: 800; color: var(--text-muted); border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; text-transform: uppercase; }
     .metric-visual-val { font-size: 1.25rem; font-weight: 900; color: #fff; letter-spacing: 0.5px; margin-bottom: 2px; }
     .metric-visual-note { font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; }
 
-    /* FILTROS DE EQUIPO Y HISTORIAL */
-    .team-filter-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    /* FILTROS DE EQUIPO Y CONTADOR */
+    .team-filter-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
     .filter-chip {
       background: #0d0d10; border: 1px solid var(--border); color: var(--text-muted);
       padding: 5px 10px; border-radius: 16px; font-size: 0.62rem; font-weight: 800; text-transform: uppercase;
       cursor: pointer; transition: 0.2s; user-select: none;
     }
-    .filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .filter-chip.active { background: #ffffff; color: #000000; border-color: #ffffff; }
+    .team-count-pill {
+      font-size: 0.62rem; font-weight: 800; text-transform: uppercase; color: #fff;
+      background: #050507; border: 1px solid var(--border-focus); padding: 4px 8px; border-radius: 4px;
+    }
 
     /* CARRETEL TÁCTICO CON ALERTA TITILANTE ROJA (7-30 DÍAS) */
     @keyframes titilarRojo {
@@ -171,7 +243,7 @@
     .carousel-card-item.inactivo-alerta { animation: titilarRojo 1.5s infinite ease-in-out; }
 
     .team-carousel {
-      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; margin-bottom: 14px;
+      display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; margin-bottom: 6px;
     }
     .team-carousel::-webkit-scrollbar { display: none; }
     
@@ -181,7 +253,7 @@
       justify-content: space-between; padding: 10px 8px; cursor: pointer; flex-shrink: 0; background: #000;
       transition: all 0.2s ease;
     }
-    .carousel-card-item.active { border-color: var(--accent); box-shadow: 0 0 16px rgba(229,9,20,0.4); transform: scale(1.02); }
+    .carousel-card-item.active { border-color: #ffffff; box-shadow: 0 0 14px rgba(255,255,255,0.22); transform: scale(1.01); }
     
     .carousel-media-bg {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0.85;
@@ -191,21 +263,40 @@
       position: relative; z-index: 5; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.9));
     }
     
-    .carousel-card-top { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 4px; }
-    .carousel-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid #fff; }
-    .carousel-title strong { display: block; font-size: 0.72rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; text-shadow: 0 2px 4px rgba(0,0,0,0.9); }
+    .carousel-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 4px; }
+    .carousel-avatar-area { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .carousel-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1px solid #fff; flex-shrink: 0; }
+    .carousel-title { min-width: 0; }
+    .carousel-title strong { display: block; font-size: 0.72rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 118px; text-shadow: 0 2px 4px rgba(0,0,0,0.9); }
     .carousel-title span { font-size: 0.52rem; color: #ccc; text-transform: uppercase; font-weight: 700; }
+
+    /* ANOTACIÓN +3 DÍAS SIN ENTRENAR */
+    .absence-tag {
+      font-size: 0.52rem; font-weight: 900; text-transform: uppercase; padding: 2px 5px;
+      border-radius: 3px; background: rgba(229, 9, 20, 0.88); color: #fff; white-space: nowrap; flex-shrink: 0;
+    }
+    .absence-banner {
+      background: var(--accent-dim); border: 1px solid rgba(229, 9, 20, 0.45); color: #fff;
+      font-size: 0.66rem; font-weight: 700; padding: 7px 10px; border-radius: 5px; margin-bottom: 10px;
+      display: none;
+    }
 
     .carousel-radar-mini { width: 100%; height: 100px; display: flex; justify-content: center; align-items: center; margin-top: auto; }
 
     .carousel-info-stack {
-      background: rgba(0, 0, 0, 0.5); padding: 8px; border-radius: 6px; backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 3px;
+      background: rgba(0, 0, 0, 0.62); padding: 8px; border-radius: 6px; backdrop-filter: blur(6px); display: flex; flex-direction: column; gap: 3px;
     }
-    .carousel-stack-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.58rem; font-weight: 900; text-transform: uppercase; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.8); }
+    .carousel-stack-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.58rem; font-weight: 900; text-transform: uppercase; color: #ffffff; }
     .carousel-progress-track { width: 100%; height: 4px; background: rgba(255,255,255,0.25); border-radius: 2px; overflow: hidden; margin-top: 2px; }
     .carousel-progress-fill { height: 100%; width: 0%; background: #ffffff; border-radius: 2px; transition: width 0.5s ease; }
 
     .export-header-title { display: none; font-size: 0.9rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #fff; text-align: center; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+
+    /* GRILLA RESUMEN INDIVIDUAL */
+    .striker-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .info-box { background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 10px; text-align: center; }
+    .info-box-label { font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; }
+    .info-box-val { font-size: 1.1rem; font-weight: 900; color: #fff; margin-top: 2px; }
 
     /* BOTONES */
     .btn-main {
@@ -216,6 +307,8 @@
     .btn-main:disabled { background: #141418; color: #444; cursor: not-allowed; border: 1px solid #222; }
     .btn-danger { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .btn-danger:active { background: var(--accent-dim); }
+    .btn-outline { background: #0d0d10; border: 1px solid var(--border-focus); color: #fff; }
+    .btn-outline:hover { border-color: #fff; }
 
     .batch-actions-bar {
       display: flex; gap: 8px; margin-bottom: 12px; background: var(--card-sub); padding: 10px; border: 1px solid var(--border); border-radius: 6px; align-items: center; justify-content: space-between;
@@ -223,11 +316,101 @@
 
     .evidencia-item {
       background: var(--card-sub); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 10px;
+      transition: 0.15s;
     }
+    .evidencia-item.clickable { cursor: pointer; }
+    .evidencia-item.clickable:hover { border-color: #fff; background: #16161b; }
 
     .historial-calif-box { background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-top: 10px; }
     .historial-calif-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; padding: 6px 0; border-bottom: 1px solid #141418; }
     .historial-calif-item:last-child { border-bottom: none; }
+
+    /* RECORD DE PELEAS */
+    .fight-record-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0;
+    }
+    .fight-record-pill {
+      background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 8px 6px; text-align: center;
+    }
+    .fight-record-pill strong { display: block; font-size: 1.05rem; font-weight: 900; color: #fff; }
+    .fight-record-pill span { display: block; font-size: 0.56rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+    .fight-record-pill.loss strong { color: var(--accent); }
+    .fight-record-pill.draw strong { color: var(--accent-blue); }
+
+    .fight-result-tag {
+      font-size: 0.58rem; font-weight: 900; text-transform: uppercase; padding: 2px 7px;
+      border-radius: 3px; white-space: nowrap;
+    }
+    .fight-result-tag.ganada { background: #ffffff; color: #000000; }
+    .fight-result-tag.perdida { background: var(--accent); color: #ffffff; }
+    .fight-result-tag.empate { background: var(--accent-blue); color: #ffffff; }
+
+    /* MODALES FLOTANTES */
+    .apex-modal-backdrop {
+      display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(6px);
+      z-index: 1500; justify-content: center; align-items: center; padding: 16px;
+    }
+    .apex-modal-box {
+      background: var(--card-bg); border: 1px solid var(--border-focus); border-radius: 10px;
+      padding: 18px; width: 100%; max-width: 540px; max-height: 86vh; overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95);
+    }
+    .apex-modal-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .apex-modal-title { font-size: 0.85rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.8px; color: #fff; }
+    .apex-modal-close {
+      background: #111114; border: 1px solid var(--border); color: #fff; width: 28px; height: 28px;
+      border-radius: 5px; font-size: 0.85rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .apex-modal-close:hover { border-color: #fff; }
+
+    .modal-detail-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0;
+    }
+    .modal-detail-cell {
+      background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+    }
+    .modal-detail-cell span { display: block; font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; }
+    .modal-detail-cell strong { display: block; font-size: 0.85rem; color: #fff; margin-top: 2px; word-break: break-word; }
+
+    .modal-note-box {
+      background: #050507; border: 1px solid var(--border-focus); border-left: 3px solid var(--accent-blue);
+      border-radius: 6px; padding: 10px 12px; margin-top: 10px; font-size: 0.76rem; color: #e5e5ea; line-height: 1.45;
+    }
+    .modal-note-box.warn { border-left-color: var(--accent); }
+    .modal-note-box.align-tip { border-left-color: #ffffff; }
+
+    /* TABLA DE METADATOS COMPLETOS DE USUARIO */
+    .user-meta-list {
+      display: flex; flex-direction: column; gap: 5px; margin-top: 10px;
+      background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+    }
+    .user-meta-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      font-size: 0.68rem; padding: 4px 0; border-bottom: 1px solid #141418;
+    }
+    .user-meta-row:last-child { border-bottom: none; }
+    .user-meta-key { color: var(--text-muted); text-transform: uppercase; font-weight: 800; flex-shrink: 0; }
+    .user-meta-val { color: #fff; text-align: right; word-break: break-word; }
+
+    /* CHECKLIST DE CRITERIOS EN MODAL DE SUPERVISIÓN */
+    .sup-criteria-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .sup-criteria-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+      font-size: 0.72rem; line-height: 1.35;
+    }
+    .sup-criteria-row.ok { border-color: rgba(255, 255, 255, 0.25); }
+    .sup-criteria-row.fail { border-color: rgba(229, 9, 20, 0.45); background: rgba(229, 9, 20, 0.06); }
+    .sup-criteria-badge {
+      font-size: 0.6rem; font-weight: 900; text-transform: uppercase; padding: 2px 6px;
+      border-radius: 3px; white-space: nowrap; flex-shrink: 0;
+    }
+    .sup-criteria-badge.ok { background: #fff; color: #000; }
+    .sup-criteria-badge.fail { background: var(--accent); color: #fff; }
   </style>
 </head>
 <body>
@@ -237,7 +420,11 @@
     <button class="nav-tab-btn active" id="btn_nav_checkins" onclick="ApexNav.irA('modulo_checkins')">Validación</button>
     <button class="nav-tab-btn" id="btn_nav_equipo" onclick="ApexNav.irA('modulo_equipo')">Equipo</button>
     <button class="nav-tab-btn" id="btn_nav_historico" onclick="ApexNav.irA('modulo_historico')">Histórico</button>
+    <button class="nav-tab-btn" id="btn_nav_peleas" onclick="ApexNav.irA('modulo_peleas')">Peleas</button>
     <button class="nav-tab-btn" id="btn_nav_calificaciones" onclick="ApexNav.irA('modulo_calificaciones')">Calificar</button>
+    <button class="nav-tab-btn" id="btn_nav_supervisiones" onclick="ApexSupervisionesCoach.abrirModal()">
+      Supervisiones <span class="nav-badge-count" id="navSupBadgeCount" style="display:none;">0</span>
+    </button>
   </nav>
 
   <div class="coach-viewport">
@@ -253,10 +440,18 @@
           <span id="displayEmailCoach">coach@apexboxing.com</span>
         </div>
       </div>
-      <div class="role-pill">COACH</div>
+      <div class="profile-actions">
+        <button class="sup-pill-btn" onclick="ApexSupervisionesCoach.abrirModal()" title="Ver supervisiones aprobadas por Coordinación">
+          Auditorías <span id="headerSupCount" style="color:var(--accent-blue); font-weight:900;">0</span>
+        </button>
+        <div class="role-pill">COACH</div>
+      </div>
     </div>
 
-    <!-- TARJETA DE NIVEL GLOBAL UNIFICADA (EXACTAMENTE IGUAL A USUARIO.HTML) -->
+    <!-- NOTIFICACIONES DE SUPERVISIONES APROBADAS POR COORDINACIÓN -->
+    <div id="coachSupNotifArea" class="sup-notif-area"></div>
+
+    <!-- TARJETA DE NIVEL GLOBAL UNIFICADA -->
     <div class="progress-card">
       <div class="progress-header">
         <div>
@@ -289,25 +484,112 @@
         <div class="title">Apex <span>Check-ins</span></div>
         <div class="badge-coach">Antifraude</div>
       </div>
+
+      <!-- CREAR CHECK-IN DE STRIKER DESDE EL COACH -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ApexCrearCheckinCoach.toggleFormulario()">
+          <div>
+            <div class="card-title" style="margin-bottom:2px;">Registrar Check-in de Striker</div>
+            <div class="card-desc" style="margin-bottom:0;">Para cuando el Striker no trajo su celular y el coach llena su registro.</div>
+          </div>
+          <span id="crearCheckinChevron" style="font-size:0.9rem; font-weight:bold; color:var(--text-muted);">▼</span>
+        </div>
+
+        <div id="crearCheckinCoachBox" style="display:none; margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+          <form id="coachCreateCheckinForm" onsubmit="ApexCrearCheckinCoach.enviar(event)">
+            <div class="form-group">
+              <label class="form-label">Buscar Striker (Nombre o Correo)</label>
+              <input type="text" id="ccStrikerSearch" placeholder="Escribe nombre o correo..." class="input-apex" autocomplete="off" oninput="ApexCrearCheckinCoach.buscarStriker(this.value)">
+              <div class="suggestions-box" id="ccStrikerSuggestions"></div>
+            </div>
+
+            <!-- IDENTIFICACIÓN PLENA CON FOTO DE PERFIL -->
+            <div id="ccSelectedStrikerBanner" class="selected-striker-banner">
+              <div class="selected-striker-left">
+                <div id="ccSelectedStrikerAvatar" class="avatar-circle avatar-sm">ST</div>
+                <div class="selected-striker-meta">
+                  <strong id="ccSelectedStrikerName">-</strong>
+                  <span id="ccSelectedStrikerEmail">-</span>
+                </div>
+              </div>
+              <button type="button" class="apex-modal-close" title="Limpiar selección" onclick="ApexCrearCheckinCoach.limpiarSeleccion()">✕</button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Correo Electrónico del Striker</label>
+              <input type="email" id="ccEmail" class="input-apex" placeholder="striker@correo.com" required oninput="ApexCrearCheckinCoach.sincronizarPorCorreo(this.value)">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Enfoque de la Clase</label>
+              <select id="ccEnfoque" class="input-apex" required>
+                <option value="" disabled selected>Selecciona una opción</option>
+                <option value="técnica / sombra">Técnica / Sombra</option>
+                <option value="acondicionamiento físico">Acondicionamiento físico</option>
+                <option value="sparring">Sparring</option>
+              </select>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="form-group">
+                <label class="form-label">Rendimiento del Día (1 - 10)</label>
+                <input type="number" id="ccRendimiento" class="input-apex" min="1" max="10" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">RPE - Esfuerzo (1 - 10)</label>
+                <input type="number" id="ccRpe" class="input-apex" min="1" max="10" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Soltura y Flexibilidad (1 - 10)</label>
+                <input type="number" id="ccSoltura" class="input-apex" min="1" max="10" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Fluidez Técnica (1 - 10)</label>
+                <input type="number" id="ccPreguntaCoach" class="input-apex" min="1" max="10" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">¿Te divertiste? (1 - 10)</label>
+              <div class="slider-container">
+                <div class="slider-flex">
+                  <input type="range" id="ccDivertiste" min="1" max="10" value="10" oninput="ApexCrearCheckinCoach.actualizarSlider(this.value)">
+                  <div id="coachEmojiDisplay">🤩</div>
+                </div>
+                <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">Nivel: <span id="ccValDivertiste">10</span> / 10</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Bitácora Personal (Opcional)</label>
+              <textarea id="ccBitacora" class="input-apex" placeholder="Notas de la sesión del Striker..."></textarea>
+            </div>
+
+            <button type="submit" id="btnCoachCreateCheckin" class="btn-main">Registrar Check-in del Striker</button>
+          </form>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title">Sesiones en Espera</div>
         <div class="batch-actions-bar" id="batchBar" style="display:none;">
           <label style="font-size:0.7rem; display:flex; align-items:center; gap:6px; cursor:pointer; color:#fff; text-transform:uppercase; font-weight:800;">
             <input type="checkbox" id="selectAllCheckins" onclick="ApexCheckins.toggleSeleccionarTodos(this)"> Seleccionar Todos
           </label>
-          <button class="btn-main" style="width:auto; padding:6px 12px; font-size:0.65rem; background:var(--status-ok); color:#000;" onclick="ApexCheckins.aprobarSeleccionados()">Aprobar Seleccionados</button>
+          <button class="btn-main" style="width:auto; padding:6px 12px; font-size:0.65rem; background:#ffffff; color:#000;" onclick="ApexCheckins.aprobarSeleccionados()">Aprobar Seleccionados</button>
         </div>
         <div id="checkinsList">
-          <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; padding: 16px;">
-            Consultando registros en base de datos...
-          </div>
+          <div class="empty-state-box">Consultando registros en base de datos...</div>
         </div>
       </div>
 
       <!-- HISTORIAL DE CHECK-INS VALIDADOS -->
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="ApexHistorialCheckinsCoach.toggleHistorial()">
-          <span class="card-title" style="margin-bottom:0;">📜 Historial de Check-ins Validados</span>
+          <div>
+            <span class="card-title" style="margin-bottom:0; display:block;">Historial de Check-ins Validados</span>
+            <span style="font-size:0.62rem; color:var(--text-muted);">Toca cualquier registro para abrir el check-in completo y la nota del Striker</span>
+          </div>
           <span id="historialCheckinsChevron" style="font-size: 0.9rem; font-weight: bold; color: var(--text-muted);">▼</span>
         </div>
         
@@ -344,7 +626,7 @@
           </div>
 
           <div id="listaHistorialCheckinsCoach">
-            <div style="font-size:0.7rem; color:var(--text-muted); text-align:center; padding:10px;">Cargando historial de validación...</div>
+            <div class="empty-state-box">Cargando historial de validación...</div>
           </div>
         </div>
       </div>
@@ -359,47 +641,47 @@
 
       <div class="card">
         <div class="card-title">Métricas de Strikers Activos (Últimos 2 Meses)</div>
-        <div class="card-desc">Pulso de rendimiento y estadísticas filtradas exclusivamente para Strikers con membresía activa o vigente.</div>
+        <div class="card-desc">Pulso de rendimiento y estadísticas filtradas exclusivamente para Strikers con vigencia activa.</div>
         
         <!-- MÉTRICAS VISUALES MODERNAS -->
         <div class="metrics-visual-grid">
           <div class="metric-visual-card">
             <div class="metric-visual-header">
               <span class="metric-visual-title">Strikers Activos</span>
-              <span class="metric-visual-icon">⚡</span>
+              <span class="metric-visual-tag">Vigentes</span>
             </div>
             <div>
               <div class="metric-visual-val" id="teamTotalStrikers">-</div>
-              <div class="metric-visual-note">Con membresía vigente</div>
+              <div class="metric-visual-note">Con vigencia al día</div>
             </div>
           </div>
 
           <div class="metric-visual-card">
             <div class="metric-visual-header">
               <span class="metric-visual-title">RPE Promedio Global</span>
-              <span class="metric-visual-icon">🔥</span>
+              <span class="metric-visual-tag">1 - 10</span>
             </div>
             <div>
               <div class="metric-visual-val" id="teamAvgRpe">-</div>
-              <div class="metric-visual-note">Escala 1 - 10</div>
+              <div class="metric-visual-note">Esfuerzo percibido</div>
             </div>
           </div>
 
           <div class="metric-visual-card">
             <div class="metric-visual-header">
               <span class="metric-visual-title">Check-ins Totales</span>
-              <span class="metric-visual-icon">🥊</span>
+              <span class="metric-visual-tag">60 Días</span>
             </div>
             <div>
               <div class="metric-visual-val" id="teamTotalCheckins">-</div>
-              <div class="metric-visual-note">Sesiones registradas</div>
+              <div class="metric-visual-note">Sesiones aprobadas</div>
             </div>
           </div>
 
           <div class="metric-visual-card">
             <div class="metric-visual-header">
               <span class="metric-visual-title">Índice de Diversión</span>
-              <span class="metric-visual-icon">🎯</span>
+              <span class="metric-visual-tag">Flow</span>
             </div>
             <div>
               <div class="metric-visual-val" id="teamAvgFun">-</div>
@@ -410,42 +692,65 @@
       </div>
 
       <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
           <div class="card-title" style="margin-bottom:0;">Fichas de Strikers</div>
-          <div class="team-filter-bar" style="margin-bottom:0;">
-            <div class="filter-chip active" id="chipActivos" onclick="ApexEquipo.filtrarCarretel('activos')">Vigencia Activa</div>
-            <div class="filter-chip" id="chipInactivos" onclick="ApexEquipo.filtrarCarretel('inactivos')">Vigencia Inactiva</div>
-            <div class="filter-chip" id="chipTodos" onclick="ApexEquipo.filtrarCarretel('todos')">Todos</div>
-          </div>
+          <span class="team-count-pill" id="teamFilterTotalCount">0 Strikers</span>
         </div>
+
+        <!-- BUSCADOR INTELIGENTE DE STRIKER -->
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label class="form-label">Buscador Inteligente de Striker</label>
+          <input type="text" id="teamStrikerSearchInput" placeholder="Escribe nombre o correo del Striker..." class="input-apex" autocomplete="off" oninput="ApexEquipo.buscarStrikerInteligente(this.value)">
+          <div class="suggestions-box" id="teamStrikerSuggestionsBox"></div>
+        </div>
+
+        <!-- FILTROS UNIFICADOS DE VIGENCIA -->
+        <div class="team-filter-bar">
+          <div class="filter-chip active" id="chipActivos" onclick="ApexEquipo.filtrarCarretel('activos')">Vigencia Activa</div>
+          <div class="filter-chip" id="chipInactivos" onclick="ApexEquipo.filtrarCarretel('inactivos')">Vigencia Vencida</div>
+          <div class="filter-chip" id="chipTodos" onclick="ApexEquipo.filtrarCarretel('todos')">Todos</div>
+        </div>
+
+        <div style="font-size:0.62rem; color:var(--text-muted); margin-bottom:10px;" id="teamFilterHint">
+          Mostrando Strikers con vigencia activa al día. Aviso rojo en tarjeta si lleva más de 3 días sin entrenar.
+        </div>
+
         <div class="team-carousel" id="teamCarouselContainer">
-          <div style="font-size:0.7rem; color:var(--text-muted); padding:10px;">Cargando carretel táctico...</div>
+          <div class="empty-state-box" style="width:100%;">Cargando carretel táctico...</div>
         </div>
       </div>
 
       <!-- DESGLOSE DETALLADO INDIVIDUAL -->
       <div class="card" id="teamIndividualCard" style="display: none;">
         <div class="export-header-title" id="exportHeaderTitle">APEX BOXING - FICHA DE STRIKER</div>
-        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px;">
-          <div style="display: flex; align-items: center; gap: 10px;">
+        <div id="indAbsenceBanner" class="absence-banner"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 10px; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
             <div id="indAvatar" class="avatar-circle avatar-sm">ST</div>
-            <div>
-              <strong id="indName" style="color: #fff; font-size: 0.9rem; display: block;">-</strong>
-              <span id="indEmail" style="font-size: 0.65rem; color: var(--text-muted);">-</span>
+            <div style="min-width: 0;">
+              <strong id="indName" style="color: #fff; font-size: 0.9rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</strong>
+              <span id="indEmail" style="font-size: 0.65rem; color: var(--text-muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">-</span>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-shrink: 0;">
             <div style="text-align:right;">
-              <span id="indStatus" style="font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 3px; display:inline-block; margin-bottom:2px;">-</span>
+              <span id="indStatus" style="font-size: 0.62rem; font-weight: 800; padding: 2px 6px; border-radius: 3px; display:inline-block; margin-bottom:2px; text-transform: uppercase;">-</span>
               <div id="indVigenciaDias" style="font-size:0.58rem; font-weight:700; color:var(--text-muted);">Calculando vigencia...</div>
             </div>
-            <button class="btn-main" id="btnDescargarFicha" style="padding:4px 8px; font-size:0.6rem; background:#fff; color:#000;" onclick="ApexEquipo.descargarFichaIndividual()">📥 Descargar</button>
+            <button class="btn-main" id="btnDescargarFicha" style="width:auto; padding:6px 10px; font-size:0.6rem; background:#fff; color:#000;" onclick="ApexEquipo.descargarFichaIndividual()">Descargar</button>
           </div>
+        </div>
+
+        <!-- BOTÓN HISTORIAL DE PELEAS EN FICHA INDIVIDUAL -->
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button type="button" class="btn-main btn-outline" style="padding:8px 10px; font-size:0.65rem;" onclick="ApexPeleas.abrirModalHistorialStriker(selectedActiveStriker)">
+            Historial de Peleas (<span id="indFightsRecordTxt">0G - 0E - 0P</span>)
+          </button>
         </div>
 
         <div class="time-filter-wrap" style="background:#070709; border:1px solid var(--border); border-radius:6px; padding:8px; margin-bottom:12px;">
           <div class="filter-btn-group" style="display:flex; gap:6px;">
-            <button class="filter-btn active" id="coach_f_60" onclick="ApexEquipo.setFiltroTiempo(60, this)" style="flex:1; padding:5px; background:#e50914; color:#fff; border:1px solid var(--border); border-radius:4px; font-size:0.6rem; font-weight:800; cursor:pointer;">Bimestre (60d)</button>
+            <button class="filter-btn active" id="coach_f_60" onclick="ApexEquipo.setFiltroTiempo(60, this)" style="flex:1; padding:5px; background:#ffffff; color:#000; border:1px solid var(--border); border-radius:4px; font-size:0.6rem; font-weight:800; cursor:pointer;">Bimestre (60d)</button>
             <button class="filter-btn" id="coach_f_30" onclick="ApexEquipo.setFiltroTiempo(30, this)" style="flex:1; padding:5px; background:#111; color:#777; border:1px solid var(--border); border-radius:4px; font-size:0.6rem; font-weight:800; cursor:pointer;">30 Días</button>
             <button class="filter-btn" id="coach_f_all" onclick="ApexEquipo.setFiltroTiempo('all', this)" style="flex:1; padding:5px; background:#111; color:#777; border:1px solid var(--border); border-radius:4px; font-size:0.6rem; font-weight:800; cursor:pointer;">Todo</button>
             <button class="filter-btn" id="coach_f_custom" onclick="ApexEquipo.toggleFiltroCustom(this)" style="flex:1; padding:5px; background:#111; color:#777; border:1px solid var(--border); border-radius:4px; font-size:0.6rem; font-weight:800; cursor:pointer;">Manual</button>
@@ -485,8 +790,11 @@
       </div>
 
       <div class="card">
-        <div class="card-title">Histórico de Strikers</div>
-        <div class="card-desc">Directorio absoluto de todos los Strikers registrados históricamente en el sistema.</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+          <div class="card-title" style="margin-bottom:0;">Histórico de Strikers</div>
+          <span class="team-count-pill" id="historicoStrikersCount">0 Strikers</span>
+        </div>
+        <div class="card-desc">Directorio absoluto de todos los Strikers registrados históricamente. Toca cualquiera para ver toda su información en base de datos, primera y última visita, puntaje máximo y peleas.</div>
 
         <div class="form-group" style="margin-bottom: 12px;">
           <label class="form-label">Buscar Striker (Nombre o Correo)</label>
@@ -494,12 +802,126 @@
         </div>
 
         <div id="listaHistorialStrikers">
-          <div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; padding: 16px;">Cargando histórico...</div>
+          <div class="empty-state-box">Cargando histórico...</div>
         </div>
       </div>
     </div>
 
-    <!-- SUBMÓDULO 4: CALIFICACIONES MANUALES DEL COACH -->
+    <!-- SUBMÓDULO 4: HISTORIAL Y REGISTRO DE PELEAS -->
+    <div class="panel-view" id="modulo_peleas">
+      <div class="header">
+        <div class="title">Apex <span>Peleas</span></div>
+        <div class="badge-coach">Récord Oficial</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Registrar Pelea de Striker</div>
+        <div class="card-desc">Asigna una pelea al Striker y define su resultado oficial (Ganada, Empate o Perdida).</div>
+
+        <form id="formRegistrarPelea" onsubmit="ApexPeleas.guardar(event)">
+          <div class="form-group">
+            <label class="form-label">Buscar Striker</label>
+            <input type="text" id="fightStrikerSearch" placeholder="Escribe nombre o correo..." class="input-apex" autocomplete="off" oninput="ApexPeleas.buscarStriker(this.value)">
+            <div class="suggestions-box" id="fightStrikerSuggestions"></div>
+          </div>
+
+          <div id="fightSelectedStrikerBanner" class="selected-striker-banner">
+            <div class="selected-striker-left">
+              <div id="fightSelectedStrikerAvatar" class="avatar-circle avatar-sm">ST</div>
+              <div class="selected-striker-meta">
+                <strong id="fightSelectedStrikerName">-</strong>
+                <span id="fightSelectedStrikerEmail">-</span>
+              </div>
+            </div>
+            <button type="button" class="apex-modal-close" title="Limpiar selección" onclick="ApexPeleas.limpiarSeleccion()">✕</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label class="form-label">Resultado</label>
+              <select id="fightResultado" class="input-apex" style="height:42px;" required>
+                <option value="ganada">Ganada</option>
+                <option value="empate">Empate</option>
+                <option value="perdida">Perdida</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fecha de Pelea</label>
+              <input type="date" id="fightFecha" class="input-apex" required>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label class="form-label">Modalidad / Disciplina</label>
+              <select id="fightModalidad" class="input-apex" style="height:42px;">
+                <option value="Boxeo">Boxeo</option>
+                <option value="Kickboxing">Kickboxing</option>
+                <option value="Sparring Interclub">Sparring Interclub</option>
+                <option value="Exhibición">Exhibición</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Método / Decisión</label>
+              <select id="fightMetodo" class="input-apex" style="height:42px;">
+                <option value="Decisión Unánime">Decisión Unánime</option>
+                <option value="Decisión Dividida">Decisión Dividida</option>
+                <option value="KO / TKO">KO / TKO</option>
+                <option value="Empate Técnico">Empate Técnico</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label class="form-label">Rival (Opcional)</label>
+              <input type="text" id="fightRival" placeholder="Nombre del rival o academia..." class="input-apex">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Evento / Torneo (Opcional)</label>
+              <input type="text" id="fightEvento" placeholder="Ej: Reto Apex / Torneo..." class="input-apex">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Observaciones Técnicas (Opcional)</label>
+            <textarea id="fightNotas" class="input-apex" placeholder="Detalles del combate, asaltos, desempeño técnico..."></textarea>
+          </div>
+
+          <button type="submit" id="btnGuardarPelea" class="btn-main" disabled>Guardar Pelea en Historial</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <div class="card-title" style="margin-bottom:0;">Historial General de Peleas</div>
+          <span class="team-count-pill" id="globalFightsCount">0 Peleas</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Filtrar Striker</label>
+            <input type="text" id="filtroPeleasBusqueda" placeholder="Nombre o correo..." class="input-apex" style="padding:7px; font-size:0.72rem;" oninput="ApexPeleas.renderListadoGeneral()">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Resultado</label>
+            <select id="filtroPeleasResultado" class="input-apex" style="height:34px; padding:6px; font-size:0.72rem;" onchange="ApexPeleas.renderListadoGeneral()">
+              <option value="todos">Todos</option>
+              <option value="ganada">Ganadas</option>
+              <option value="empate">Empates</option>
+              <option value="perdida">Perdidas</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="listaGlobalPeleas">
+          <div class="empty-state-box">Cargando historial de peleas...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMÓDULO 5: CALIFICACIONES MANUALES DEL COACH -->
     <div class="panel-view" id="modulo_calificaciones">
       <div class="header">
         <div class="title">Apex <span>Calificar</span></div>
@@ -516,7 +938,7 @@
           <div class="suggestions-box" id="ratingSuggestionsBox"></div>
         </div>
 
-        <div class="striker-summary-card" id="ratingSelectedCard" style="display:block; background:#0d0d10; margin-bottom:12px;">
+        <div class="striker-summary-card" id="ratingSelectedCard" style="display:block; background:#0d0d10; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:12px;">
           <span id="ratingSelectedName" style="font-size:0.8rem; font-weight:800; color:#fff;">Ningún striker seleccionado</span>
           <span id="ratingSelectedEmail" style="font-size:0.65rem; color:var(--text-muted); display:block;">Usa el buscador superior</span>
         </div>
@@ -556,9 +978,9 @@
         </button>
 
         <div style="margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span class="card-title" style="margin-bottom:0;">📜 Historial de Calificaciones (Últimos 2 Meses)</span>
-            <span id="historialCalifChevron" style="font-size: 0.9rem; font-weight: bold; color: var(--text-muted); cursor:pointer;" onclick="ApexCalificaciones.toggleHistorial()">▼</span>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; cursor:pointer;" onclick="ApexCalificaciones.toggleHistorial()">
+            <span class="card-title" style="margin-bottom:0;">Historial de Calificaciones (Últimos 2 Meses)</span>
+            <span id="historialCalifChevron" style="font-size: 0.9rem; font-weight: bold; color: var(--text-muted);">▼</span>
           </div>
           
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
@@ -578,7 +1000,7 @@
           </div>
 
           <div id="historialCalifBox" class="historial-calif-box" style="display: none;">
-            <div id="historialCalifList"><div style="font-size:0.7rem; color:var(--text-muted); text-align:center;">Cargando historial...</div></div>
+            <div id="historialCalifList"><div class="empty-state-box">Cargando historial...</div></div>
           </div>
         </div>
       </div>
@@ -586,15 +1008,178 @@
 
   </div>
 
+  <!-- MODAL FLOTANTE: DETALLE COMPLETO DE CHECK-IN VALIDADO -->
+  <div id="modalDetalleCheckin" class="apex-modal-backdrop" onclick="if(event.target === this) ApexHistorialCheckinsCoach.cerrarModal()">
+    <div class="apex-modal-box">
+      <div class="apex-modal-header">
+        <div>
+          <div class="apex-modal-title" id="modalChkTitle">Detalle de Check-in</div>
+          <div style="font-size:0.65rem; color:var(--text-muted);" id="modalChkSubtitle">-</div>
+        </div>
+        <button class="apex-modal-close" onclick="ApexHistorialCheckinsCoach.cerrarModal()">✕</button>
+      </div>
+      <div id="modalChkBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL FLOTANTE: FICHA HISTÓRICA COMPLETA DEL STRIKER -->
+  <div id="modalHistoricoStrikerDetalle" class="apex-modal-backdrop" onclick="if(event.target === this) ApexHistoricoStrikers.cerrarModal()">
+    <div class="apex-modal-box">
+      <div class="apex-modal-header">
+        <div>
+          <div class="apex-modal-title" id="modalHistStrikerTitle">Ficha Histórica de Striker</div>
+          <div style="font-size:0.65rem; color:var(--text-muted);" id="modalHistStrikerSubtitle">-</div>
+        </div>
+        <button class="apex-modal-close" onclick="ApexHistoricoStrikers.cerrarModal()">✕</button>
+      </div>
+      <div id="modalHistStrikerBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL FLOTANTE: HISTORIAL Y DETALLE DE PELEAS DEL STRIKER -->
+  <div id="modalPeleasStriker" class="apex-modal-backdrop" onclick="if(event.target === this) ApexPeleas.cerrarModal()">
+    <div class="apex-modal-box">
+      <div class="apex-modal-header">
+        <div>
+          <div class="apex-modal-title" id="modalPeleasTitle">Historial de Peleas</div>
+          <div style="font-size:0.65rem; color:var(--text-muted);" id="modalPeleasSubtitle">-</div>
+        </div>
+        <button class="apex-modal-close" onclick="ApexPeleas.cerrarModal()">✕</button>
+      </div>
+      <div id="modalPeleasBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL FLOTANTE: CENTRO DE SUPERVISIONES RECIBIDAS (APROBADAS POR COORDINACIÓN) -->
+  <div id="modalSupervisionesCoach" class="apex-modal-backdrop" onclick="if(event.target === this) ApexSupervisionesCoach.cerrarModal()">
+    <div class="apex-modal-box">
+      <div class="apex-modal-header">
+        <div>
+          <div class="apex-modal-title" id="modalSupTitle">Supervisiones de Coordinación</div>
+          <div style="font-size:0.65rem; color:var(--text-muted);" id="modalSupSubtitle">Histórico completo de auditorías aprobadas y retroalimentación</div>
+        </div>
+        <button class="apex-modal-close" onclick="ApexSupervisionesCoach.cerrarModal()">✕</button>
+      </div>
+
+      <!-- FILTROS INTELIGENTES PARA IR A LOS DIFERENTES DÍAS -->
+      <div id="supFiltrosWrap" style="background:#050507; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:12px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+          <div>
+            <label class="form-label">Ir a Fecha Exacta</label>
+            <input type="date" id="supFiltroFechaExacta" class="input-apex" style="padding:7px; font-size:0.72rem;" onchange="ApexSupervisionesCoach.filtrar()">
+          </div>
+          <div>
+            <label class="form-label">Resultado / Puntos</label>
+            <select id="supFiltroResultado" class="input-apex" style="height:34px; padding:6px; font-size:0.72rem;" onchange="ApexSupervisionesCoach.filtrar()">
+              <option value="todos">Todas las Supervisiones</option>
+              <option value="destacado">Destacadas (+6 a +10 pts)</option>
+              <option value="positivo">Positivas (+1 a +5 pts)</option>
+              <option value="mejorar">Con Puntos a Mejorar (≤ 0 pts)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="supFiltroPeriodo" class="input-apex" style="height:32px; padding:4px 8px; font-size:0.7rem; flex:1;" onchange="ApexSupervisionesCoach.filtrar()">
+            <option value="todo" selected>Histórico Completo (Todo)</option>
+            <option value="7">Últimos 7 Días</option>
+            <option value="30">Últimos 30 Días</option>
+            <option value="60">Últimos 60 Días (Bimestre)</option>
+          </select>
+          <button class="btn-main" style="width:auto; padding:6px 10px; font-size:0.62rem; background:#141418; color:#fff; border:1px solid var(--border);" onclick="ApexSupervisionesCoach.limpiarFiltros()">Limpiar</button>
+        </div>
+      </div>
+
+      <div id="modalSupBody">
+        <div class="empty-state-box">Cargando supervisiones aprobadas...</div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL ZOOM IMAGEN EVIDENCIA -->
-  <div id="modalImagenZoom" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.9); z-index:1000; justify-content:center; align-items:center; padding:16px;" onclick="cerrarZoomImagen()">
+  <div id="modalImagenZoom" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.9); z-index:2000; justify-content:center; align-items:center; padding:16px;" onclick="cerrarZoomImagen()">
     <div style="position:relative; max-width:90%; max-height:90%;">
       <span style="position:absolute; top:-30px; right:0; color:#fff; font-size:1.5rem; cursor:pointer; font-weight:bold;">✕</span>
       <img id="imgZoomPreview" src="" style="width:100%; height:auto; max-height:85vh; object-fit:contain; border-radius:6px; border:1px solid #333;">
     </div>
   </div>
 
+  <!-- TOAST FEEDBACK -->
+  <div id="apexToast" class="apex-toast"></div>
+
   <script>
+    /* ==========================================================================
+       0. UTILIDADES DE FEEDBACK Y CRITERIOS OFICIALES DE SUPERVISIÓN
+       ========================================================================== */
+    const DESCRIPCIONES_CRITERIOS_SUP = [
+      "¿Llegó a tiempo y cumplió exactamente con el horario?",
+      "¿Siguió estrictamente todos los bloques y tiempos de la lámina de la clase?",
+      "¿Explicó los movimientos y corrigió activamente la postura?",
+      "¿Mantuvo un trato respetuoso, sin apodos y con refuerzo positivo?",
+      "¿Controló adecuadamente la música APEX y la comunicación? (voz audible para todos)",
+      "¿Produjo y envió el material audiovisual cumpliendo las métricas?",
+      "¿Cumplió con los estándares de imagen y presentación personal?",
+      "¿Verificó que los alumnos llenaran su autoevaluación y enviaran su video?",
+      "¿Supervisó el orden, la limpieza y la ubicación de los equipos?",
+      "¿Aplicó las progresiones correctas por nivel y atendió a los nuevos en el circuito de bienvenida?"
+    ];
+
+    const CRITERIOS_COLS_SUP = [
+      'c1_puntualidad',
+      'c2_bloques_lamina',
+      'c3_explicacion_postura',
+      'c4_trato_respetuoso',
+      'c5_musica_comunicacion',
+      'c6_material_audiovisual',
+      'c7_imagen_presentacion',
+      'c8_verifico_autoevaluacion',
+      'c9_orden_limpieza',
+      'c10_progresiones_nuevos'
+    ];
+
+    const SUGERENCIAS_ALINEACION_SUP = [
+      "Antes de abrir sala: alinea tu llegada y arranque exacto con la hora programada.",
+      "Durante la clase: respeta los tiempos de cada bloque de la lámina para cerrar a tiempo.",
+      "Durante la clase: refuerza la explicación técnica previa y corrige postura activamente.",
+      "Durante la clase: cuida el trato respetuoso, sin apodos y con refuerzo positivo constante.",
+      "Durante la clase: ajusta el volumen de la música APEX para que tu voz sea audible para todos.",
+      "En sala: produce y envía el material audiovisual cumpliendo las métricas acordadas.",
+      "Antes de clase: cumple con los estándares de imagen y presentación personal Apex.",
+      "Al cerrar sala: verifica que los alumnos llenen su autoevaluación y envíen su video.",
+      "Al cerrar sala: supervisa el orden, la limpieza y la ubicación de los equipos.",
+      "En clase: aplica las progresiones por nivel y atiende de cerca a los nuevos en bienvenida."
+    ];
+
+    let toastTimeout = null;
+    function mostrarToast(mensaje, tipo = 'ok') {
+      const el = document.getElementById('apexToast');
+      if (!el) return;
+      el.className = `apex-toast ${tipo === 'error' ? 'error' : (tipo === 'info' ? 'info' : '')} show`;
+      el.textContent = mensaje;
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.remove('show');
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAvatarNodeHtml(user, extraClass = 'avatar-sm') {
+      const avatarUrl = user?.photo_url || user?.avatar_url;
+      const fallback = (user?.name || user?.email || 'ST').substring(0, 2).toUpperCase();
+      if (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.startsWith('http')) {
+        return `<img src="${escapeHtml(avatarUrl)}" class="avatar-circle ${extraClass}" alt="Foto" onerror="this.outerHTML='<div class=\\'avatar-circle ${extraClass}\\'>${escapeHtml(fallback)}</div>'">`;
+      }
+      return `<div class="avatar-circle ${extraClass}">${escapeHtml(fallback)}</div>`;
+    }
+
     /* ==========================================================================
        1. NAVEGADOR AUTÓNOMO
        ========================================================================== */
@@ -616,6 +1201,9 @@
         } else if (panelId === 'modulo_historico') {
           document.getElementById('btn_nav_historico')?.classList.add('active');
           ApexHistoricoStrikers.cargar();
+        } else if (panelId === 'modulo_peleas') {
+          document.getElementById('btn_nav_peleas')?.classList.add('active');
+          ApexPeleas.inicializar();
         } else if (panelId === 'modulo_calificaciones') {
           document.getElementById('btn_nav_calificaciones')?.classList.add('active');
           ApexCalificaciones.inicializar();
@@ -663,6 +1251,16 @@
           ApexCheckins.cargar();
           ApexHistorialCheckinsCoach.cargar();
         })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_coach_supervisions' }, payload => {
+          ApexSupervisionesCoach.cargar();
+          actualizarNivelGlobalCoach();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_notifications' }, payload => {
+          ApexSupervisionesCoach.cargar();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_fighter_fights' }, payload => {
+          ApexPeleas.cargarTodas();
+        })
         .subscribe();
     }
 
@@ -694,6 +1292,7 @@
       await cargarDatosPerfilCoach();
       await actualizarNivelGlobalCoach();
       ApexHistorialCheckinsCoach.cargar();
+      ApexSupervisionesCoach.cargar();
     }
 
     function renderAvatarVisualCoach(url, fallback = 'CO') {
@@ -787,10 +1386,10 @@
 
         let nivel = 'INICIADO';
         let color = '#ffffff';
-        if (porcentaje >= 101) { nivel = 'APEX+'; color = '#ffd700'; }
-        else if (porcentaje >= 76) { nivel = 'APEX'; color = '#d4af37'; }
-        else if (porcentaje >= 36) { nivel = 'AVANZADO'; color = '#c0c0c0'; }
-        else if (porcentaje >= 11) { nivel = 'INTERMEDIO'; color = '#cd7f32'; }
+        if (porcentaje >= 101) { nivel = 'APEX+'; color = '#ffffff'; }
+        else if (porcentaje >= 76) { nivel = 'APEX'; color = '#ffffff'; }
+        else if (porcentaje >= 36) { nivel = 'AVANZADO'; color = '#e4e4e7'; }
+        else if (porcentaje >= 11) { nivel = 'INTERMEDIO'; color = '#a1a1aa'; }
 
         document.getElementById('coachPtsTxt').innerText = `${ptsTotales.toFixed(1)} / 240 PTS`;
         document.getElementById('coachTierPercent').innerText = `${porcentaje}%`;
@@ -821,10 +1420,607 @@
           `;
         } else {
           subgrid.style.display = 'none';
-          track.innerHTML = `<div class="progress-bar-fill" id="coachTierBarFill" style="width: ${Math.max(0, Math.min(100, porcentaje))}%; background: ${color}; box-shadow: 0 0 10px ${color}66;"></div>`;
+          track.innerHTML = `<div class="progress-bar-fill" id="coachTierBarFill" style="width: ${Math.max(0, Math.min(100, porcentaje))}%; background: #ffffff;"></div>`;
         }
       } catch (err) {}
     }
+
+    /* ==========================================================================
+       3.1. NOTIFICACIONES Y MODAL DE SUPERVISIONES APROBADAS POR COORDINACIÓN
+       ========================================================================== */
+    let cacheSupervisionesCoach = [];
+    let cacheNotifsSupervision = [];
+
+    const ApexSupervisionesCoach = {
+      getDismissedKey: function() {
+        return `apex_dismissed_sup_notifs_${(currentCoachEmail || '').toLowerCase()}`;
+      },
+
+      getDismissedSet: function() {
+        try {
+          const raw = localStorage.getItem(this.getDismissedKey());
+          return new Set(raw ? JSON.parse(raw) : []);
+        } catch (e) {
+          return new Set();
+        }
+      },
+
+      addDismissed: function(idStr) {
+        try {
+          const set = this.getDismissedSet();
+          set.add(String(idStr));
+          localStorage.setItem(this.getDismissedKey(), JSON.stringify(Array.from(set)));
+        } catch (e) {}
+      },
+
+      cargar: async function() {
+        if (!supabaseClient || !currentCoachEmail) return;
+        try {
+          const [supRes, notifRes] = await Promise.all([
+            supabaseClient
+              .from('apex_coach_supervisions')
+              .select('*')
+              .ilike('coach_email', currentCoachEmail)
+              .neq('coordinator_status', 'pendiente_revision')
+              .order('session_date', { ascending: false }),
+            supabaseClient
+              .from('apex_notifications')
+              .select('*')
+              .ilike('user_email', currentCoachEmail)
+              .order('created_at', { ascending: false })
+              .limit(10)
+          ]);
+
+          if (supRes.data) {
+            cacheSupervisionesCoach = supRes.data;
+          }
+
+          if (notifRes.data) {
+            cacheNotifsSupervision = notifRes.data.filter(n => {
+              const t = (n.title || '').toLowerCase();
+              const m = (n.message || '').toLowerCase();
+              return t.includes('supervis') || t.includes('auditor') || t.includes('coordinaci') || m.includes('supervis') || m.includes('auditor');
+            });
+          }
+
+          this.actualizarBadges();
+          this.renderNotificaciones();
+        } catch (e) {
+          console.warn('Error cargando supervisiones del coach:', e);
+        }
+      },
+
+      actualizarBadges: function() {
+        const total = cacheSupervisionesCoach.length;
+        const headerCount = document.getElementById('headerSupCount');
+        const navBadge = document.getElementById('navSupBadgeCount');
+        if (headerCount) headerCount.textContent = total;
+        if (navBadge) {
+          if (total > 0) {
+            navBadge.textContent = total;
+            navBadge.style.display = 'inline-block';
+          } else {
+            navBadge.style.display = 'none';
+          }
+        }
+      },
+
+      renderNotificaciones: function() {
+        const area = document.getElementById('coachSupNotifArea');
+        if (!area) return;
+        area.innerHTML = '';
+
+        const dismissed = this.getDismissedSet();
+        const items = [];
+
+        cacheNotifsSupervision.forEach(n => {
+          const key = `notif_${n.id}`;
+          if (!dismissed.has(key)) {
+            items.push({
+              key,
+              notifId: n.id,
+              supervisionId: null,
+              title: n.title || 'Supervisión Aprobada por Coordinación',
+              message: n.message || '',
+              isPositive: !String(n.title || '').toLowerCase().includes('sanci') && !String(n.message || '').includes('-'),
+              dateStr: n.created_at
+            });
+          }
+        });
+
+        const hace14Dias = new Date();
+        hace14Dias.setDate(hace14Dias.getDate() - 14);
+        cacheSupervisionesCoach.forEach(s => {
+          const key = `sup_${s.id}`;
+          if (dismissed.has(key)) return;
+          const fechaRef = new Date(s.session_date || s.created_at);
+          if (fechaRef < hace14Dias) return;
+
+          const pts = parseFloat(s.coach_points || 0);
+          const ptsFmt = pts > 0 ? `+${pts}` : `${pts}`;
+          let cumplidos = 0;
+          CRITERIOS_COLS_SUP.forEach(col => { if (s[col]) cumplidos++; });
+
+          const feedback = pts >= 6
+            ? `Has recibido ${ptsFmt} puntos (${cumplidos}/10 criterios). ¡Excelente trabajo!`
+            : pts > 0
+              ? `Has recibido ${ptsFmt} puntos (${cumplidos}/10 criterios). Buen trabajo, revisa los puntos por afinar.`
+              : `Has recibido ${ptsFmt} puntos (${cumplidos}/10 criterios). Por favor atiende mejor los puntos en los que fallaste.`;
+
+          items.push({
+            key,
+            notifId: null,
+            supervisionId: s.id,
+            title: `Supervisión Aprobada · ${ptsFmt} Pts`,
+            message: `${feedback} (${this.formatearFechaCorta(s.session_date)} · ${s.class_time || ''})`,
+            isPositive: pts > 0,
+            dateStr: s.session_date || s.created_at
+          });
+        });
+
+        if (items.length === 0) {
+          area.style.display = 'none';
+          return;
+        }
+
+        area.style.display = 'flex';
+        items.slice(0, 3).forEach(item => {
+          const card = document.createElement('div');
+          card.className = `sup-notif-card ${item.isPositive ? '' : 'warn'}`;
+          card.id = `card_${item.key}`;
+          card.onclick = async () => {
+            await this.cerrarNotificacion(item.key, item.notifId);
+            if (item.supervisionId) {
+              this.abrirModalConDetalle(item.supervisionId);
+            } else {
+              this.abrirModal();
+            }
+          };
+
+          card.innerHTML = `
+            <div class="sup-notif-top">
+              <span class="sup-notif-title">${escapeHtml(item.title)}</span>
+              <button class="sup-notif-close" title="Cerrar notificación" onclick="event.stopPropagation(); ApexSupervisionesCoach.cerrarNotificacion('${item.key}', ${item.notifId ? `'${item.notifId}'` : 'null'})">✕</button>
+            </div>
+            <div class="sup-notif-body">${escapeHtml(item.message)}</div>
+            <span class="sup-notif-cta">Toca para abrir y marcar como leída →</span>
+          `;
+          area.appendChild(card);
+        });
+      },
+
+      cerrarNotificacion: async function(key, notifId) {
+        this.addDismissed(key);
+        document.getElementById(`card_${key}`)?.remove();
+        const area = document.getElementById('coachSupNotifArea');
+        if (area && area.children.length === 0) area.style.display = 'none';
+
+        if (notifId && supabaseClient) {
+          try {
+            await supabaseClient.from('apex_notifications').delete().eq('id', notifId);
+          } catch (e) {}
+        }
+      },
+
+      formatearFechaCorta: function(fechaStr) {
+        if (!fechaStr) return 'Sin fecha';
+        try {
+          const base = String(fechaStr).includes('T') ? fechaStr : `${fechaStr}T12:00:00`;
+          const d = new Date(base);
+          return d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+        } catch (e) {
+          return String(fechaStr);
+        }
+      },
+
+      abrirModal: function() {
+        const modal = document.getElementById('modalSupervisionesCoach');
+        const filtros = document.getElementById('supFiltrosWrap');
+        if (filtros) filtros.style.display = 'block';
+        document.getElementById('modalSupTitle').textContent = 'Supervisiones de Coordinación';
+        document.getElementById('modalSupSubtitle').textContent = 'Histórico completo de auditorías aprobadas y retroalimentación';
+        if (modal) modal.style.display = 'flex';
+        this.filtrar();
+      },
+
+      abrirModalConDetalle: function(supervisionId) {
+        const modal = document.getElementById('modalSupervisionesCoach');
+        if (modal) modal.style.display = 'flex';
+        const sup = cacheSupervisionesCoach.find(s => String(s.id) === String(supervisionId));
+        if (sup) {
+          this.renderDetalleSupervision(sup);
+        } else {
+          this.abrirModal();
+        }
+      },
+
+      cerrarModal: function() {
+        const modal = document.getElementById('modalSupervisionesCoach');
+        if (modal) modal.style.display = 'none';
+      },
+
+      limpiarFiltros: function() {
+        document.getElementById('supFiltroFechaExacta').value = '';
+        document.getElementById('supFiltroResultado').value = 'todos';
+        document.getElementById('supFiltroPeriodo').value = 'todo';
+        this.filtrar();
+      },
+
+      filtrar: function() {
+        const body = document.getElementById('modalSupBody');
+        const filtrosWrap = document.getElementById('supFiltrosWrap');
+        if (filtrosWrap) filtrosWrap.style.display = 'block';
+        document.getElementById('modalSupTitle').textContent = 'Supervisiones de Coordinación';
+        document.getElementById('modalSupSubtitle').textContent = `${cacheSupervisionesCoach.length} supervisiones en tu histórico completo`;
+
+        if (!body) return;
+
+        const fechaExacta = document.getElementById('supFiltroFechaExacta')?.value || '';
+        const resultado = document.getElementById('supFiltroResultado')?.value || 'todos';
+        const periodo = document.getElementById('supFiltroPeriodo')?.value || 'todo';
+
+        const ahora = new Date();
+        const filtradas = cacheSupervisionesCoach.filter(s => {
+          const rawDate = String(s.session_date || s.created_at || '');
+          if (fechaExacta && !rawDate.startsWith(fechaExacta)) return false;
+
+          if (!fechaExacta && periodo !== 'todo') {
+            const dias = parseInt(periodo, 10);
+            const limite = new Date();
+            limite.setDate(ahora.getDate() - dias);
+            limite.setHours(0, 0, 0, 0);
+            const fSes = new Date(rawDate.includes('T') ? rawDate : `${rawDate}T00:00:00`);
+            if (fSes < limite) return false;
+          }
+
+          const pts = parseFloat(s.coach_points || 0);
+          if (resultado === 'destacado' && pts < 6) return false;
+          if (resultado === 'positivo' && (pts <= 0 || pts >= 6)) return false;
+          if (resultado === 'mejorar' && pts > 0) return false;
+
+          return true;
+        });
+
+        if (filtradas.length === 0) {
+          body.innerHTML = '<div class="empty-state-box">No se encontraron supervisiones con los filtros seleccionados.</div>';
+          return;
+        }
+
+        // Resumen de tendencia y promedio en la cabecera del listado
+        let sumaPts = 0;
+        const conteoFallas = new Array(10).fill(0);
+        filtradas.forEach(s => {
+          sumaPts += parseFloat(s.coach_points || 0);
+          CRITERIOS_COLS_SUP.forEach((col, idx) => {
+            if (!s[col]) conteoFallas[idx]++;
+          });
+        });
+        const promedioPts = (sumaPts / filtradas.length).toFixed(1);
+        let maxFallas = 0;
+        let idxCritico = -1;
+        conteoFallas.forEach((cnt, idx) => {
+          if (cnt > maxFallas) { maxFallas = cnt; idxCritico = idx; }
+        });
+
+        body.innerHTML = `
+          <div class="modal-detail-grid" style="margin-top:0; margin-bottom:10px;">
+            <div class="modal-detail-cell">
+              <span>Supervisiones (Filtro)</span>
+              <strong>${filtradas.length} Clases</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Promedio Obtenido</span>
+              <strong style="color:${parseFloat(promedioPts) > 0 ? '#ffffff' : 'var(--accent)'};">${parseFloat(promedioPts) > 0 ? '+' + promedioPts : promedioPts} Pts</strong>
+            </div>
+          </div>
+          ${idxCritico !== -1 ? `<div style="font-size:0.64rem; color:#ccc; background:#050507; border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:5px; padding:7px 10px; margin-bottom:10px;"><strong style="color:#fff;">Hábito más recurrente a reforzar (${maxFallas}x):</strong> ${escapeHtml(DESCRIPCIONES_CRITERIOS_SUP[idxCritico])}</div>` : ''}
+        `;
+
+        filtradas.forEach(s => {
+          const pts = parseFloat(s.coach_points || 0);
+          const ptsFmt = pts > 0 ? `+${pts} Pts` : `${pts} Pts`;
+          const ptsColor = pts > 0 ? '#ffffff' : 'var(--accent)';
+          let cumplidos = 0;
+          CRITERIOS_COLS_SUP.forEach(col => { if (s[col]) cumplidos++; });
+
+          const card = document.createElement('div');
+          card.className = 'evidencia-item clickable';
+          card.onclick = () => this.renderDetalleSupervision(s);
+
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; gap:8px;">
+              <strong style="font-size:0.78rem; color:#fff;">${this.formatearFechaCorta(s.session_date)} · ${escapeHtml(s.class_time || 'Clase')}</strong>
+              <span style="font-size:0.76rem; font-weight:900; color:${ptsColor};">${ptsFmt}</span>
+            </div>
+            <div style="font-size:0.65rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+              <span>Criterios cumplidos: <strong style="color:#fff;">${cumplidos}/10</strong> · Estado: <strong style="color:#fff; text-transform:uppercase;">${escapeHtml(s.coordinator_status || 'Aprobado')}</strong></span>
+              <span style="color:var(--accent-blue); font-weight:800;">Ver detalle →</span>
+            </div>
+            ${s.coordinator_notes ? `<div style="font-size:0.66rem; color:#ccc; margin-top:6px; border-top:1px solid var(--border); padding-top:5px;">"${escapeHtml(s.coordinator_notes)}"</div>` : ''}
+          `;
+          body.appendChild(card);
+        });
+      },
+
+      renderDetalleSupervision: function(s) {
+        const body = document.getElementById('modalSupBody');
+        const filtrosWrap = document.getElementById('supFiltrosWrap');
+        if (filtrosWrap) filtrosWrap.style.display = 'none';
+
+        const pts = parseFloat(s.coach_points || 0);
+        const ptsFmt = pts > 0 ? `+${pts} Pts` : `${pts} Pts`;
+        let cumplidos = 0;
+        const fallidosIndices = [];
+        CRITERIOS_COLS_SUP.forEach((col, idx) => {
+          if (s[col]) cumplidos++;
+          else fallidosIndices.push(idx);
+        });
+
+        document.getElementById('modalSupTitle').textContent = `Supervisión · ${this.formatearFechaCorta(s.session_date)}`;
+        document.getElementById('modalSupSubtitle').textContent = `${s.class_time || 'Clase'} · Desglose de Auditoría`;
+
+        const mensajeRetro = pts >= 6
+          ? `Has recibido ${ptsFmt}. ¡Excelente trabajo manteniendo los estándares de la clase!`
+          : pts > 0
+            ? `Has recibido ${ptsFmt}. Buen desempeño general; revisa los criterios marcados como fallidos para alcanzar el máximo.`
+            : `Has recibido ${ptsFmt}. Por favor atiende mejor los puntos en los que fallaste durante esta sesión.`;
+
+        const notaSupervisora = s.supervisor_notes || s.supervisor_observation || s.notes || '';
+        const notaCoordinacion = s.coordinator_notes || '';
+
+        let sugerenciasHtml = '';
+        if (fallidosIndices.length > 0) {
+          const tips = fallidosIndices.map(i => `• ${SUGERENCIAS_ALINEACION_SUP[i]}`).join('<br>');
+          sugerenciasHtml = `
+            <div class="modal-note-box align-tip">
+              <strong style="display:block; font-size:0.64rem; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; color:#fff;">Sugerencias del Sistema para Alinear al Coach</strong>
+              <div style="font-size:0.7rem; color:#e5e5ea;">${tips}</div>
+            </div>
+          `;
+        } else {
+          sugerenciasHtml = `
+            <div class="modal-note-box align-tip">
+              <strong style="display:block; font-size:0.64rem; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:3px; color:#fff;">Alineación Confirmada</strong>
+              <div style="font-size:0.7rem; color:#e5e5ea;">Todos los criterios de la clase fueron cumplidos. Mantén esta misma ejecución y ritmo.</div>
+            </div>
+          `;
+        }
+
+        let criteriosHtml = '';
+        for (let i = 0; i < 10; i++) {
+          const ok = !!s[CRITERIOS_COLS_SUP[i]];
+          criteriosHtml += `
+            <div class="sup-criteria-row ${ok ? 'ok' : 'fail'}">
+              <div><strong style="color:#fff;">${i + 1}.</strong> <span style="color:#ddd;">${escapeHtml(DESCRIPCIONES_CRITERIOS_SUP[i])}</span></div>
+              <span class="sup-criteria-badge ${ok ? 'ok' : 'fail'}">${ok ? 'Cumple' : 'Falló'}</span>
+            </div>
+          `;
+        }
+
+        body.innerHTML = `
+          <button class="btn-main" style="width:auto; padding:6px 10px; font-size:0.62rem; background:#141418; color:#fff; border:1px solid var(--border); margin-bottom:10px;" onclick="ApexSupervisionesCoach.filtrar()">← Volver al histórico completo</button>
+
+          <div class="modal-detail-grid">
+            <div class="modal-detail-cell">
+              <span>Puntaje Recibido</span>
+              <strong style="color:${pts > 0 ? '#ffffff' : 'var(--accent)'};">${ptsFmt}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Criterios Cumplidos</span>
+              <strong>${cumplidos} / 10</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Supervisor</span>
+              <strong style="font-size:0.72rem; word-break:break-all;">${escapeHtml(s.supervisor_email || 'No registrado')}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Estado Coordinación</span>
+              <strong style="text-transform:uppercase;">${escapeHtml(s.coordinator_status || 'Aprobado')}</strong>
+            </div>
+          </div>
+
+          <div class="modal-note-box ${pts > 0 ? '' : 'warn'}">
+            <strong style="display:block; font-size:0.64rem; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:3px; color:#fff;">Veredicto y Observaciones</strong>
+            ${escapeHtml(mensajeRetro)}
+            ${notaSupervisora ? `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.12);"><strong>Nota de Supervisión:</strong> ${escapeHtml(notaSupervisora)}</div>` : ''}
+            ${notaCoordinacion ? `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.12);"><strong>Nota de Coordinación:</strong> ${escapeHtml(notaCoordinacion)}</div>` : ''}
+          </div>
+
+          ${sugerenciasHtml}
+
+          <div style="margin-top:12px;">
+            <div class="card-title" style="margin-bottom:6px;">Evaluación por Criterio (10 Puntos)</div>
+            <div class="sup-criteria-list">${criteriosHtml}</div>
+          </div>
+        `;
+      }
+    };
+
+    /* ==========================================================================
+       3.2. REGISTRAR CHECK-IN DE STRIKER DESDE EL COACH (CON FOTO DE PERFIL)
+       ========================================================================== */
+    const ApexCrearCheckinCoach = {
+      selectedUser: null,
+
+      toggleFormulario: function() {
+        const box = document.getElementById('crearCheckinCoachBox');
+        const chevron = document.getElementById('crearCheckinChevron');
+        if (!box) return;
+        if (box.style.display === 'none') {
+          box.style.display = 'block';
+          if (chevron) chevron.textContent = '▲';
+        } else {
+          box.style.display = 'none';
+          if (chevron) chevron.textContent = '▼';
+        }
+      },
+
+      aplicarIdentificacionVisual: function(user) {
+        this.selectedUser = user;
+        const banner = document.getElementById('ccSelectedStrikerBanner');
+        const avatarEl = document.getElementById('ccSelectedStrikerAvatar');
+        const nameEl = document.getElementById('ccSelectedStrikerName');
+        const emailEl = document.getElementById('ccSelectedStrikerEmail');
+        if (!banner || !avatarEl || !nameEl || !emailEl) return;
+
+        if (!user) {
+          banner.style.display = 'none';
+          return;
+        }
+
+        const displayName = user.name || 'Striker Apex';
+        const email = user.email || '';
+        const avatarUrl = user.photo_url || user.avatar_url;
+        const initials = (displayName || email || 'ST').substring(0, 2).toUpperCase();
+
+        if (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.startsWith('http')) {
+          avatarEl.outerHTML = `<img id="ccSelectedStrikerAvatar" src="${escapeHtml(avatarUrl)}" class="avatar-circle avatar-sm" alt="Foto" onerror="this.outerHTML='<div id=\\'ccSelectedStrikerAvatar\\' class=\\'avatar-circle avatar-sm\\'>${escapeHtml(initials)}</div>'">`;
+        } else {
+          avatarEl.outerHTML = `<div id="ccSelectedStrikerAvatar" class="avatar-circle avatar-sm">${escapeHtml(initials)}</div>`;
+        }
+
+        nameEl.textContent = displayName;
+        emailEl.textContent = email;
+        banner.style.display = 'flex';
+      },
+
+      limpiarSeleccion: function() {
+        this.aplicarIdentificacionVisual(null);
+        document.getElementById('ccStrikerSearch').value = '';
+        document.getElementById('ccEmail').value = '';
+      },
+
+      sincronizarPorCorreo: function(emailVal) {
+        const clean = (emailVal || '').trim().toLowerCase();
+        if (!clean) {
+          this.aplicarIdentificacionVisual(null);
+          return;
+        }
+        const match = registeredUsersCache.find(u => (u.email || '').toLowerCase() === clean);
+        if (match) {
+          this.aplicarIdentificacionVisual(match);
+        } else {
+          this.aplicarIdentificacionVisual(null);
+        }
+      },
+
+      buscarStriker: function(query) {
+        const q = (query || '').trim().toLowerCase();
+        const box = document.getElementById('ccStrikerSuggestions');
+        if (!box) return;
+        box.innerHTML = '';
+
+        if (q.length < 1) {
+          box.style.display = 'none';
+          return;
+        }
+
+        const matches = registeredUsersCache.filter(u => {
+          const emailMatch = u.email ? u.email.toLowerCase().includes(q) : false;
+          const nameMatch = u.name ? u.name.toLowerCase().includes(q) : false;
+          return emailMatch || nameMatch;
+        });
+
+        if (matches.length === 0) {
+          box.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:#777;">Sin coincidencias</div>';
+          box.style.display = 'block';
+          return;
+        }
+
+        matches.slice(0, 10).forEach(user => {
+          const item = document.createElement('div');
+          item.className = 'suggestion-item';
+          const displayName = user.name || 'Sin nombre registrado';
+          const avatarHtml = renderAvatarNodeHtml(user, 'avatar-sm');
+          item.innerHTML = `
+            ${avatarHtml}
+            <div>
+              <strong style="color:#fff; display:block;">${escapeHtml(displayName)}</strong>
+              <span style="color:var(--text-muted); font-size:0.68rem;">${escapeHtml(user.email || '')}</span>
+            </div>
+          `;
+          item.onclick = () => {
+            document.getElementById('ccStrikerSearch').value = displayName;
+            document.getElementById('ccEmail').value = user.email || '';
+            this.aplicarIdentificacionVisual(user);
+            box.style.display = 'none';
+          };
+          box.appendChild(item);
+        });
+        box.style.display = 'block';
+      },
+
+      actualizarSlider: function(valor) {
+        document.getElementById('ccValDivertiste').innerText = valor;
+        const emojiEl = document.getElementById('coachEmojiDisplay');
+        const v = parseInt(valor, 10);
+        if (v <= 2) emojiEl.innerText = "😞";
+        else if (v <= 4) emojiEl.innerText = "😐";
+        else if (v <= 7) emojiEl.innerText = "🙂";
+        else if (v <= 9) emojiEl.innerText = "😄";
+        else emojiEl.innerText = "🤩";
+      },
+
+      enviar: async function(event) {
+        event.preventDefault();
+        if (!supabaseClient) {
+          mostrarToast('Sin conexión a la base de datos.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('btnCoachCreateCheckin');
+        btn.disabled = true;
+        btn.textContent = 'Registrando...';
+
+        try {
+          const emailInput = document.getElementById('ccEmail').value.trim();
+          let resolvedUserId = this.selectedUser?.id || null;
+
+          if (!resolvedUserId) {
+            const cachedMatch = registeredUsersCache.find(u => (u.email || '').toLowerCase() === emailInput.toLowerCase());
+            if (cachedMatch) {
+              resolvedUserId = cachedMatch.id;
+            } else {
+              const { data: userLookup } = await supabaseClient
+                .from('apex_users')
+                .select('id')
+                .eq('email', emailInput)
+                .maybeSingle();
+              if (userLookup) resolvedUserId = userLookup.id;
+            }
+          }
+
+          const payload = {
+            user_id: resolvedUserId,
+            user_email: emailInput,
+            focus: document.getElementById('ccEnfoque').value,
+            rendimiento: parseFloat(document.getElementById('ccRendimiento').value),
+            rpe: parseFloat(document.getElementById('ccRpe').value),
+            soltura: parseFloat(document.getElementById('ccSoltura').value),
+            preguntacoach: parseFloat(document.getElementById('ccPreguntaCoach').value),
+            student_tech_score: parseFloat(document.getElementById('ccPreguntaCoach').value),
+            ram: parseFloat(document.getElementById('ccPreguntaCoach').value),
+            divertiste: parseFloat(document.getElementById('ccDivertiste').value),
+            bitacora: document.getElementById('ccBitacora').value.trim() || null,
+            status: 'pendiente_coach'
+          };
+
+          const { error } = await supabaseClient.from('apex_checkins').insert([payload]);
+          if (error) throw error;
+
+          mostrarToast(`Check-in registrado para ${emailInput}.`);
+          document.getElementById('coachCreateCheckinForm').reset();
+          this.aplicarIdentificacionVisual(null);
+          this.actualizarSlider(10);
+          await ApexCheckins.cargar();
+        } catch (err) {
+          mostrarToast('Error al registrar check-in: ' + err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Registrar Check-in del Striker';
+        }
+      }
+    };
 
     /* ==========================================================================
        4. GESTIÓN DE CHECK-INS
@@ -845,7 +2041,7 @@
       cargar: async function() {
         const container = document.getElementById('checkinsList');
         if (!supabaseClient) {
-          container.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding:16px;">Conectando a base de datos...</div>';
+          container.innerHTML = '<div class="empty-state-box">Conectando a base de datos...</div>';
           return;
         }
 
@@ -853,7 +2049,7 @@
           if (registeredUsersCache.length === 0) {
             const { data: usersData } = await supabaseClient
               .from('apex_users')
-              .select('id, email, name, photo_url, role, is_active, subscription_status, subscription_expires_at');
+              .select('*');
             if (usersData) registeredUsersCache = usersData;
           }
 
@@ -864,12 +2060,12 @@
             .order('created_at', { ascending: false });
 
           if (error) {
-            container.innerHTML = `<div style="font-size:0.75rem; color:var(--accent); text-align:center; padding:16px;">Error: ${error.message}</div>`;
+            container.innerHTML = `<div class="empty-state-box" style="color:var(--accent);">Error: ${escapeHtml(error.message)}</div>`;
             return;
           }
 
           if (!data || data.length === 0) {
-            container.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding:16px;">No hay check-ins pendientes por validar.</div>';
+            container.innerHTML = '<div class="empty-state-box">No hay check-ins pendientes por validar.</div>';
             document.getElementById('batchBar').style.display = 'none';
             return;
           }
@@ -902,7 +2098,7 @@
 
           this.render();
         } catch (err) {
-          container.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding:16px;">Error consultando registros.</div>';
+          container.innerHTML = '<div class="empty-state-box">Error consultando registros.</div>';
         }
       },
 
@@ -914,7 +2110,7 @@
       aprobarSeleccionados: async function() {
         const checkboxes = document.querySelectorAll('.checkin-select:checked');
         if (checkboxes.length === 0) {
-          alert('Por favor selecciona al menos un check-in.');
+          mostrarToast('Selecciona al menos un check-in para aprobar.', 'error');
           return;
         }
 
@@ -959,7 +2155,7 @@
           } catch(e){}
         }
 
-        alert('¡Check-ins seleccionados aprobados con éxito!');
+        mostrarToast(`${checkboxes.length} check-ins aprobados con éxito.`);
         document.getElementById('selectAllCheckins').checked = false;
         await this.cargar();
         await ApexHistorialCheckinsCoach.cargar();
@@ -1025,7 +2221,9 @@
           const nombreMostrado = rec.userName || 'Striker';
           const emailMostrado = rec.user_email || 'Sin correo';
           const fechaMostrada = this.formatearFecha(rec.created_at);
-          const focusTag = rec.focus ? `<div style="font-size:0.65rem; color:var(--accent); text-transform:uppercase; font-weight:800; margin-top:2px;">Enfoque: ${rec.focus}</div>` : '';
+          const focusTag = rec.focus ? `<div style="font-size:0.65rem; color:var(--accent); text-transform:uppercase; font-weight:800; margin-top:2px;">Enfoque: ${escapeHtml(rec.focus)}</div>` : '';
+          const notaStriker = rec.bitacora || rec.notes || rec.note || rec.observation || rec.observacion || rec.comentario || rec.comments || '';
+          const notaHtml = notaStriker ? `<div style="font-size:0.68rem; color:#ccc; background:#050507; border:1px solid var(--border); padding:7px 9px; border-radius:5px; margin-bottom:10px;"><strong style="color:#fff;">Nota del Striker:</strong> ${escapeHtml(notaStriker)}</div>` : '';
           const avatarHtml = this.renderAvatar(rec.userName, rec.user_email, rec.userAvatar);
 
           card.innerHTML = `
@@ -1034,9 +2232,9 @@
                 <input type="checkbox" class="checkin-select" data-id="${rec.id}" style="width:16px; height:16px; cursor:pointer;">
                 ${avatarHtml}
                 <div>
-                  <strong style="font-size:0.9rem; color:#fff; display:block;">${nombreMostrado}</strong>
-                  <div style="font-size:0.85rem; font-weight:900; color:#fff; display:block; margin: 2px 0; letter-spacing: 0.3px;">${fechaMostrada}</div>
-                  <span style="font-size:0.62rem; color:var(--text-muted); display:block;">${emailMostrado}</span>
+                  <strong style="font-size:0.9rem; color:#fff; display:block;">${escapeHtml(nombreMostrado)}</strong>
+                  <div style="font-size:0.85rem; font-weight:900; color:#fff; display:block; margin: 2px 0; letter-spacing: 0.3px;">${escapeHtml(fechaMostrada)}</div>
+                  <span style="font-size:0.62rem; color:var(--text-muted); display:block;">${escapeHtml(emailMostrado)}</span>
                   ${focusTag}
                 </div>
               </div>
@@ -1044,6 +2242,7 @@
                 ${totalPenalty > 0 ? `-${totalPenalty} pts` : 'Sin penalización'}
               </span>
             </div>
+            ${notaHtml}
             <div class="metrics-grid">${metricsHtml}</div>
             <div style="display:flex; gap:8px;">
               <button class="btn-main btn-danger" style="flex:1;" onclick="ApexCheckins.resolver('${rec.id}', 'rechazado')">Rechazar</button>
@@ -1110,7 +2309,7 @@
         if (supabaseClient) {
           const { error } = await supabaseClient.from('apex_checkins').update(updates).eq('id', rec.id);
           if (error) { 
-            alert('Error guardando en base de datos: ' + error.message); 
+            mostrarToast('Error guardando en base de datos: ' + error.message, 'error'); 
             return;
           }
 
@@ -1129,13 +2328,16 @@
           } catch (notifErr) {}
         }
 
-        alert(status === 'aprobado' ? `Check-in aprobado con éxito (Penalización: -${penalty} pts).` : 'Check-in desestimado.');
+        mostrarToast(
+          status === 'aprobado' ? `Check-in aprobado (Penalización: -${penalty} pts).` : 'Check-in desestimado.',
+          status === 'aprobado' ? 'ok' : 'error'
+        );
         
         document.getElementById(`rec_${rec.id}`)?.remove();
         pendingRecords = pendingRecords.filter(r => r.id !== recId);
 
         if (pendingRecords.length === 0) {
-          document.getElementById('checkinsList').innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding:16px;">No hay check-ins pendientes por validar.</div>';
+          document.getElementById('checkinsList').innerHTML = '<div class="empty-state-box">No hay check-ins pendientes por validar.</div>';
           document.getElementById('batchBar').style.display = 'none';
         }
 
@@ -1145,7 +2347,7 @@
     };
 
     /* ==========================================================================
-       4.1. HISTORIAL DE CHECK-INS VALIDADOS POR EL COACH
+       4.1. HISTORIAL DE CHECK-INS VALIDADOS POR EL COACH (CON MODAL COMPLETO)
        ========================================================================== */
     let cacheHistorialCheckinsCoach = [];
 
@@ -1199,6 +2401,128 @@
         } catch (e) {}
       },
 
+      extraerNotaStriker: function(r) {
+        const posibles = [
+          r.bitacora,
+          r.notes,
+          r.note,
+          r.observation,
+          r.observacion,
+          r.comentario,
+          r.comments,
+          r.student_notes,
+          r.striker_notes,
+          r.descripcion,
+          r.detalle
+        ];
+        for (const val of posibles) {
+          if (val !== null && val !== undefined && String(val).trim() !== '') {
+            return String(val).trim();
+          }
+        }
+        return '';
+      },
+
+      extraerUrlEvidencia: function(r) {
+        const posibles = [r.video_url, r.evidence_url, r.photo_url, r.media_url, r.url_evidencia];
+        for (const val of posibles) {
+          if (val && typeof val === 'string' && val.startsWith('http')) {
+            return val;
+          }
+        }
+        return '';
+      },
+
+      abrirDetalleCompleto: function(recordId) {
+        const r = cacheHistorialCheckinsCoach.find(item => String(item.id) === String(recordId));
+        if (!r) return;
+
+        const user = registeredUsersCache.find(u =>
+          (u.id && u.id === r.user_id) ||
+          (u.email && u.email.toLowerCase() === (r.user_email || '').toLowerCase())
+        );
+        const nombreStriker = user?.name || r.user_email || 'Striker';
+        const fechaCompleta = ApexCheckins.formatearFecha(r.created_at);
+        const esAprobado = (r.status || '').toLowerCase() === 'aprobado';
+        const notaStriker = this.extraerNotaStriker(r);
+        const evidenciaUrl = this.extraerUrlEvidencia(r);
+        const tecnicaVal = r.student_tech_score ?? r.preguntacoach ?? '-';
+        const penaltyVal = parseFloat(r.coach_point_mod || 0);
+        const finalScoreVal = r.final_score !== null && r.final_score !== undefined ? r.final_score : (r.rendimiento || 0);
+
+        document.getElementById('modalChkTitle').textContent = nombreStriker;
+        document.getElementById('modalChkSubtitle').textContent = `${r.user_email || ''} · ${fechaCompleta}`;
+
+        let evidenciaHtml = '';
+        if (evidenciaUrl) {
+          const esVideo = /\.(mp4|webm|ogg|mov)(\?|$)/i.test(evidenciaUrl);
+          evidenciaHtml = esVideo
+            ? `<div style="margin-top:10px;"><span class="form-label">Evidencia Audiovisual</span><video src="${escapeHtml(evidenciaUrl)}" controls playsinline style="width:100%; max-height:240px; border-radius:6px; border:1px solid var(--border); background:#000;"></video></div>`
+            : `<div style="margin-top:10px;"><span class="form-label">Evidencia Adjunta</span><img src="${escapeHtml(evidenciaUrl)}" alt="Evidencia" style="width:100%; max-height:220px; object-fit:contain; border-radius:6px; border:1px solid var(--border); background:#000; cursor:pointer;" onclick="abrirZoomImagen('${escapeHtml(evidenciaUrl)}')"></div>`;
+        }
+
+        document.getElementById('modalChkBody').innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#050507; border:1px solid var(--border); border-radius:6px; padding:10px 12px; margin-bottom:10px;">
+            <div>
+              <span style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; font-weight:800; display:block;">Enfoque de Sesión</span>
+              <strong style="font-size:0.85rem; color:#fff; text-transform:uppercase;">${escapeHtml(r.focus || 'Entrenamiento General')}</strong>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.65rem; font-weight:900; padding:3px 8px; border-radius:4px; text-transform:uppercase; background:${esAprobado ? '#ffffff' : 'var(--accent)'}; color:${esAprobado ? '#000000' : '#ffffff'};">
+                ${esAprobado ? 'Aprobado' : 'Rechazado'}
+              </span>
+              <div style="font-size:0.65rem; color:var(--text-muted); margin-top:3px;">Score Final: <strong style="color:#fff;">${finalScoreVal} pts</strong></div>
+            </div>
+          </div>
+
+          <div class="modal-detail-grid">
+            <div class="modal-detail-cell">
+              <span>Rendimiento</span>
+              <strong>${r.rendimiento ?? '-'} / 10</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>RPE / Esfuerzo</span>
+              <strong>${r.rpe ?? '-'} / 10</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Soltura y Flexibilidad</span>
+              <strong>${r.soltura ?? '-'} / 10</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Fluidez Técnica</span>
+              <strong>${tecnicaVal} / 10</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>RAM / Asimilación</span>
+              <strong>${r.ram ?? '-'} / 10</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Disfrute / Flow</span>
+              <strong>${r.divertiste ?? '-'} / 10</strong>
+            </div>
+          </div>
+
+          <div style="font-size:0.65rem; color:var(--text-muted); display:flex; justify-content:space-between; padding:4px 2px;">
+            <span>Ajuste / Penalización aplicada: <strong style="color:${penaltyVal > 0 ? 'var(--accent)' : '#fff'};">${penaltyVal > 0 ? `-${penaltyVal} pts` : '0 pts'}</strong></span>
+            <span>ID Registro: #${escapeHtml(String(r.id).slice(0, 8))}</span>
+          </div>
+
+          <div class="modal-note-box">
+            <strong style="display:block; font-size:0.64rem; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; color:#fff;">Nota del Striker al llenar el Check-in</strong>
+            ${notaStriker ? escapeHtml(notaStriker) : '<span style="color:var(--text-muted); font-style:italic;">El Striker no escribió ninguna nota en esta sesión.</span>'}
+          </div>
+
+          ${evidenciaHtml}
+        `;
+
+        document.getElementById('modalDetalleCheckin').style.display = 'flex';
+      },
+
+      cerrarModal: function() {
+        const modal = document.getElementById('modalDetalleCheckin');
+        if (modal) modal.style.display = 'none';
+      },
+
       filtrar: function() {
         const container = document.getElementById('listaHistorialCheckinsCoach');
         if (!container) return;
@@ -1247,7 +2571,7 @@
         });
 
         if (filtrados.length === 0) {
-          container.innerHTML = '<div style="font-size:0.7rem; color:var(--text-muted); text-align:center; padding:10px;">No hay registros validados tuyos en este filtro.</div>';
+          container.innerHTML = '<div class="empty-state-box">No hay registros validados tuyos en este filtro.</div>';
           return;
         }
 
@@ -1257,23 +2581,27 @@
           const fechaStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
           const user = registeredUsersCache.find(u => u.email.toLowerCase() === (r.user_email || '').toLowerCase());
           const nombreStriker = user?.name || r.user_email;
+          const notaStriker = this.extraerNotaStriker(r);
 
           const esAprobado = (r.status || '').toLowerCase() === 'aprobado';
           const estadoBadge = esAprobado 
-            ? '<span style="color:var(--status-ok); font-weight:800;">Aprobado</span>' 
+            ? '<span style="color:#ffffff; font-weight:800;">Aprobado</span>' 
             : '<span style="color:var(--accent); font-weight:800;">Rechazado</span>';
 
           const item = document.createElement('div');
-          item.className = 'evidencia-item';
+          item.className = 'evidencia-item clickable';
+          item.onclick = () => this.abrirDetalleCompleto(r.id);
           item.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-              <strong style="font-size:0.78rem; color:#fff;">${nombreStriker}</strong>
+              <strong style="font-size:0.78rem; color:#fff;">${escapeHtml(nombreStriker)}</strong>
               ${estadoBadge}
             </div>
             <div style="font-size:0.65rem; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
-              <span>Enfoque: <strong style="color:#fff;">${r.focus || 'General'}</strong> (Rend: ${r.rendimiento}/10)</span>
+              <span>Enfoque: <strong style="color:#fff;">${escapeHtml(r.focus || 'General')}</strong> (Rend: ${r.rendimiento}/10)</span>
               <span style="font-size:0.58rem; color:#777;">${fechaStr}</span>
             </div>
+            ${notaStriker ? `<div style="font-size:0.64rem; color:#bbb; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Nota: "${escapeHtml(notaStriker)}"</div>` : ''}
+            <div style="font-size:0.58rem; color:var(--accent-blue); font-weight:800; text-transform:uppercase; margin-top:4px;">Toca para ver completo →</div>
           `;
           container.appendChild(item);
         });
@@ -1281,7 +2609,7 @@
     };
 
     /* ==========================================================================
-       5. MÓDULO DE EQUIPO Y ANALÍTICA (VIGENCIA ACTIVA / INACTIVA / TODOS)
+       5. MÓDULO DE EQUIPO Y ANALÍTICA (VIGENCIA ACTIVA / VENCIDA / TODOS + BUSCADOR)
        ========================================================================== */
     let globalTeamUsers = [];
     let globalTeamCheckins = [];
@@ -1297,22 +2625,46 @@
     let carouselRadarInstances = {};
 
     const ApexEquipo = {
-      esStrikerActivo: function(user, hoy) {
+      esStaff: function(user) {
         const rol = (user.role || '').toLowerCase();
         const perfil = (user.profile_id || '').toLowerCase();
-        const esStaff = ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(rol) || 
-                        ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(perfil);
-        if (esStaff) return true;
+        return ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(rol) ||
+               ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(perfil);
+      },
 
-        if (user.subscription_status === 'activo' && user.is_active !== false) {
-          if (user.subscription_expires_at) {
-            const expDate = new Date(user.subscription_expires_at.includes('T') ? user.subscription_expires_at : user.subscription_expires_at + 'T00:00:00');
-            if (expDate >= hoy) return true;
-          } else {
-            return true;
-          }
+      obtenerEstadoVigencia: function(user, hoy) {
+        if (user.subscription_expires_at) {
+          const expStr = String(user.subscription_expires_at);
+          const expDate = new Date(expStr.includes('T') ? expStr : `${expStr}T00:00:00`);
+          expDate.setHours(0, 0, 0, 0);
+          const diffMs = expDate.getTime() - hoy.getTime();
+          const dias = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+          const activa = dias >= 0 && user.is_active !== false && user.subscription_status !== 'inactivo' && user.subscription_status !== 'vencido';
+          return {
+            activa,
+            dias,
+            tieneFecha: true
+          };
         }
-        return false;
+        const activa = user.subscription_status === 'activo' && user.is_active !== false;
+        return {
+          activa,
+          dias: null,
+          tieneFecha: false
+        };
+      },
+
+      esStrikerActivo: function(user, hoy) {
+        if (this.esStaff(user)) return false;
+        return this.obtenerEstadoVigencia(user, hoy).activa;
+      },
+
+      obtenerDiasSinEntrenar: function(emailUser, hoy) {
+        const userCheckinsAll = globalTeamCheckins.filter(c => (c.user_email || '').toLowerCase() === emailUser && c.status === 'aprobado');
+        if (userCheckinsAll.length === 0) return null;
+        const fechas = userCheckinsAll.map(c => new Date(c.created_at).getTime());
+        const ultimaFecha = Math.max(...fechas);
+        return Math.max(0, Math.floor((hoy.getTime() - ultimaFecha) / (1000 * 60 * 60 * 24)));
       },
 
       cargarAnaliticaGlobal: async function() {
@@ -1330,6 +2682,7 @@
           if (!usersRes.data) return;
 
           globalTeamUsers = usersRes.data;
+          if (registeredUsersCache.length === 0) registeredUsersCache = usersRes.data;
           globalTeamCheckins = checkinsRes.data || [];
           globalTeamRatings = ratingsRes.data || [];
           globalTeamSupervisions = supervisionsRes.data || [];
@@ -1371,6 +2724,83 @@
         } catch (err) {}
       },
 
+      buscarStrikerInteligente: function(query) {
+        const q = (query || '').trim().toLowerCase();
+        const box = document.getElementById('teamStrikerSuggestionsBox');
+        if (!box) return;
+        box.innerHTML = '';
+
+        if (q.length < 1) {
+          box.style.display = 'none';
+          return;
+        }
+
+        const hoy = new Date();
+        hoy.setHours(0,0,0,0);
+
+        const matches = globalTeamUsers.filter(u => {
+          if (this.esStaff(u)) return false;
+          const name = (u.name || '').toLowerCase();
+          const email = (u.email || '').toLowerCase();
+          return name.includes(q) || email.includes(q);
+        });
+
+        if (matches.length === 0) {
+          box.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:var(--text-muted);">Sin coincidencias en la base de datos</div>';
+          box.style.display = 'block';
+          return;
+        }
+
+        matches.slice(0, 12).forEach(user => {
+          const vig = this.obtenerEstadoVigencia(user, hoy);
+          const diasSinEntrenar = this.obtenerDiasSinEntrenar((user.email || '').toLowerCase(), hoy);
+          const displayName = user.name || 'Sin nombre registrado';
+          const avatarUrl = user.photo_url || user.avatar_url;
+          const avatarImg = (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.startsWith('http'))
+            ? `<img src="${avatarUrl}" class="avatar-circle avatar-sm" alt="Foto">`
+            : `<div class="avatar-circle avatar-sm">${displayName.substring(0,2).toUpperCase()}</div>`;
+
+          const badgeVig = vig.activa
+            ? `<span style="font-size:0.56rem; font-weight:800; color:#fff; border:1px solid #fff; padding:1px 5px; border-radius:3px;">VIGENCIA ACTIVA</span>`
+            : `<span style="font-size:0.56rem; font-weight:800; color:var(--accent); border:1px solid var(--accent); padding:1px 5px; border-radius:3px;">VIGENCIA VENCIDA</span>`;
+
+          const avisoAusencia = (diasSinEntrenar !== null && diasSinEntrenar > 3)
+            ? `<span style="font-size:0.56rem; font-weight:800; color:var(--accent); margin-left:4px;">· ${diasSinEntrenar}d sin entrenar</span>`
+            : '';
+
+          const item = document.createElement('div');
+          item.className = 'suggestion-item';
+          item.style.justifyContent = 'space-between';
+          item.innerHTML = `
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              ${avatarImg}
+              <div style="min-width:0;">
+                <strong style="color:#fff; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(displayName)}</strong>
+                <span style="color:var(--text-muted); font-size:0.68rem; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(user.email || '')}</span>
+                <div style="margin-top:3px;">${badgeVig}${avisoAusencia}</div>
+              </div>
+            </div>
+          `;
+          item.onclick = () => {
+            const emailKey = (user.email || '').toLowerCase();
+            document.getElementById('teamStrikerSearchInput').value = displayName;
+            box.style.display = 'none';
+            if (currentTeamFilter !== 'todos') {
+              this.filtrarCarretel('todos');
+            }
+            const cardEl = document.querySelector(`.carousel-card-item[data-email="${emailKey}"]`);
+            if (cardEl) {
+              cardEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+            this.seleccionarStriker(user, cardEl || null);
+            document.getElementById('teamIndividualCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          };
+          box.appendChild(item);
+        });
+
+        box.style.display = 'block';
+      },
+
       filtrarCarretel: function(tipo) {
         currentTeamFilter = tipo;
         document.getElementById('chipActivos').classList.toggle('active', tipo === 'activos');
@@ -1382,6 +2812,7 @@
       renderCarretel: function() {
         const carousel = document.getElementById('teamCarouselContainer');
         if (!carousel) return;
+        Object.values(carouselRadarInstances).forEach(inst => { try { inst.destroy(); } catch (e) {} });
         carousel.innerHTML = '';
         carouselRadarInstances = {};
 
@@ -1391,48 +2822,55 @@
         haceSesentaDias.setDate(haceSesentaDias.getDate() - 60);
         haceSesentaDias.setHours(0, 0, 0, 0);
 
-        const filteredUsers = globalTeamUsers.filter(user => {
+        const soloStrikers = globalTeamUsers.filter(u => !this.esStaff(u));
+
+        const filteredUsers = soloStrikers.filter(user => {
           const emailUser = (user.email || '').toLowerCase();
-          const userCheckinsAll = globalTeamCheckins.filter(c => (c.user_email || '').toLowerCase() === emailUser && c.status === 'aprobado');
-
-          let diasInactivo = 999;
-          if (userCheckinsAll.length > 0) {
-            const fechas = userCheckinsAll.map(c => new Date(c.created_at).getTime());
-            const ultimaFecha = Math.max(...fechas);
-            diasInactivo = Math.floor((hoy.getTime() - ultimaFecha) / (1000 * 60 * 60 * 24));
-          }
-
-          const esActivo = this.esStrikerActivo(user, hoy);
+          const diasSinEntrenar = this.obtenerDiasSinEntrenar(emailUser, hoy);
+          const vig = this.obtenerEstadoVigencia(user, hoy);
 
           if (currentTeamFilter === 'activos') {
-            return esActivo && diasInactivo <= 15;
+            return vig.activa;
           } else if (currentTeamFilter === 'inactivos') {
-            return !esActivo && diasInactivo <= 30;
+            return !vig.activa && diasSinEntrenar !== null && diasSinEntrenar < 30;
           } else {
-            return diasInactivo <= 30;
+            return true;
           }
         });
 
+        const countPill = document.getElementById('teamFilterTotalCount');
+        const hintEl = document.getElementById('teamFilterHint');
+        if (currentTeamFilter === 'activos') {
+          if (countPill) countPill.textContent = `Total Vigencia Activa: ${filteredUsers.length}`;
+          if (hintEl) hintEl.textContent = 'Strikers con vigencia al día. Etiqueta roja si lleva más de 3 días sin entrenar.';
+        } else if (currentTeamFilter === 'inactivos') {
+          if (countPill) countPill.textContent = `Total Vigencia Vencida (<30d): ${filteredUsers.length}`;
+          if (hintEl) hintEl.textContent = 'Strikers con vigencia vencida e inactividad menor a 30 días.';
+        } else {
+          if (countPill) countPill.textContent = `Total Registrados: ${filteredUsers.length}`;
+          if (hintEl) hintEl.textContent = 'Todos los Strikers registrados históricamente en la base de datos.';
+        }
+
         if (filteredUsers.length === 0) {
-          carousel.innerHTML = '<div style="font-size:0.7rem; color:var(--text-muted); padding:10px;">No hay strikers en este filtro.</div>';
+          carousel.innerHTML = '<div class="empty-state-box" style="width:100%;">No hay Strikers en este filtro.</div>';
           return;
         }
 
         filteredUsers.forEach((user, index) => {
           const emailUser = (user.email || '').toLowerCase();
           const userCheckinsAll = globalTeamCheckins.filter(c => (c.user_email || '').toLowerCase() === emailUser && c.status === 'aprobado');
+          const diasSinEntrenar = this.obtenerDiasSinEntrenar(emailUser, hoy);
+          const vig = this.obtenerEstadoVigencia(user, hoy);
 
-          let diasInactivo = 999;
-          if (userCheckinsAll.length > 0) {
-            const fechas = userCheckinsAll.map(c => new Date(c.created_at).getTime());
-            const ultimaFecha = Math.max(...fechas);
-            diasInactivo = Math.floor((hoy.getTime() - ultimaFecha) / (1000 * 60 * 60 * 24));
-          }
-
-          const tieneAlertaInactividad = diasInactivo >= 7 && diasInactivo <= 30;
+          const tieneAlertaParpadeo = diasSinEntrenar !== null && diasSinEntrenar >= 7 && diasSinEntrenar <= 30;
+          const tieneAviso3Dias = diasSinEntrenar !== null && diasSinEntrenar > 3;
 
           const item = document.createElement('div');
-          item.className = tieneAlertaInactividad ? 'carousel-card-item inactivo-alerta' : 'carousel-card-item';
+          item.className = tieneAlertaParpadeo ? 'carousel-card-item inactivo-alerta' : 'carousel-card-item';
+          item.setAttribute('data-email', emailUser);
+          if (selectedActiveStriker && (selectedActiveStriker.email || '').toLowerCase() === emailUser) {
+            item.classList.add('active');
+          }
           item.onclick = (e) => ApexEquipo.seleccionarStriker(user, e.currentTarget);
 
           const avatarUrl = user.photo_url || user.avatar_url;
@@ -1500,6 +2938,9 @@
           }
 
           const canvasId = `miniRadar_${index}_${Math.random().toString(36).substring(2,7)}`;
+          const ausenciaBadgeHtml = tieneAviso3Dias
+            ? `<span class="absence-tag" title="Lleva ${diasSinEntrenar} días sin registrar entrenamiento">${diasSinEntrenar}d sin venir</span>`
+            : '';
 
           item.innerHTML = `
             ${mediaHtml}
@@ -1507,10 +2948,11 @@
               <div class="carousel-avatar-area">
                 ${avatarHtml}
                 <div class="carousel-title">
-                  <strong>${user.name || 'Striker'}</strong>
-                  <span>Clases: ${userCheckinsBimestre.length}</span>
+                  <strong>${escapeHtml(user.name || 'Striker')}</strong>
+                  <span>Clases: ${userCheckinsBimestre.length} · ${vig.activa ? 'Activa' : 'Vencida'}</span>
                 </div>
               </div>
+              ${ausenciaBadgeHtml}
             </div>
             <div class="carousel-radar-mini">
               <canvas id="${canvasId}"></canvas>
@@ -1565,36 +3007,53 @@
       seleccionarStriker: function(user, elementNode) {
         selectedActiveStriker = user;
         document.querySelectorAll('.carousel-card-item').forEach(el => el.classList.remove('active'));
-        elementNode.classList.add('active');
+        if (elementNode) elementNode.classList.add('active');
 
         const card = document.getElementById('teamIndividualCard');
         card.style.display = 'block';
 
         document.getElementById('indName').innerText = user.name || 'Striker';
         document.getElementById('indEmail').innerText = user.email;
-        
-        const statusBadge = document.getElementById('indStatus');
-        statusBadge.innerText = user.subscription_status === 'activo' ? 'ACTIVO' : 'INACTIVO';
-        statusBadge.style.background = user.subscription_status === 'activo' ? 'rgba(34, 197, 94, 0.2)' : 'var(--accent-dim)';
-        statusBadge.style.color = user.subscription_status === 'activo' ? 'var(--status-ok)' : 'var(--accent)';
+
+        const recFights = ApexPeleas.obtenerRecordStriker(user.email);
+        const fightsTxtEl = document.getElementById('indFightsRecordTxt');
+        if (fightsTxtEl) fightsTxtEl.textContent = `${recFights.ganadas}G - ${recFights.empates}E - ${recFights.perdidas}P`;
 
         const hoy = new Date();
         hoy.setHours(0,0,0,0);
-        const vigenciaEl = document.getElementById('indVigenciaDias');
-        if (user.subscription_expires_at) {
-          const expDate = new Date(user.subscription_expires_at.includes('T') ? user.subscription_expires_at : user.subscription_expires_at + 'T00:00:00');
-          const diffMs = expDate - hoy;
-          const dias = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-          if (dias >= 0) {
-            vigenciaEl.innerText = `Quedan ${dias} días de vigencia`;
-            vigenciaEl.style.color = 'var(--status-ok)';
+        const vig = this.obtenerEstadoVigencia(user, hoy);
+        const diasSinEntrenar = this.obtenerDiasSinEntrenar((user.email || '').toLowerCase(), hoy);
+
+        const absenceBanner = document.getElementById('indAbsenceBanner');
+        if (absenceBanner) {
+          if (diasSinEntrenar !== null && diasSinEntrenar > 3) {
+            absenceBanner.style.display = 'block';
+            absenceBanner.textContent = `Atención Coach: ${user.name || 'Este Striker'} lleva ${diasSinEntrenar} días sin entrenar (última sesión aprobada hace ${diasSinEntrenar} días).`;
+          } else if (diasSinEntrenar === null) {
+            absenceBanner.style.display = 'block';
+            absenceBanner.textContent = 'Atención Coach: Este Striker aún no registra sesiones aprobadas en el sistema.';
           } else {
-            vigenciaEl.innerText = `Vencido hace ${Math.abs(dias)} días`;
+            absenceBanner.style.display = 'none';
+          }
+        }
+        
+        const statusBadge = document.getElementById('indStatus');
+        statusBadge.innerText = vig.activa ? 'VIGENCIA ACTIVA' : 'VIGENCIA VENCIDA';
+        statusBadge.style.background = vig.activa ? '#ffffff' : 'var(--accent-dim)';
+        statusBadge.style.color = vig.activa ? '#000000' : 'var(--accent)';
+
+        const vigenciaEl = document.getElementById('indVigenciaDias');
+        if (vig.tieneFecha) {
+          if (vig.activa) {
+            vigenciaEl.innerText = vig.dias === 0 ? 'Vence hoy' : `Quedan ${vig.dias} días de vigencia`;
+            vigenciaEl.style.color = '#ffffff';
+          } else {
+            vigenciaEl.innerText = vig.dias < 0 ? `Vencida hace ${Math.abs(vig.dias)} días` : 'Vigencia inactiva';
             vigenciaEl.style.color = 'var(--accent)';
           }
         } else {
-          vigenciaEl.innerText = 'Sin fecha de vencimiento';
-          vigenciaEl.style.color = 'var(--text-muted)';
+          vigenciaEl.innerText = vig.activa ? 'Vigencia activa sin fecha límite' : 'Sin fecha de vigencia activa';
+          vigenciaEl.style.color = vig.activa ? '#ffffff' : 'var(--text-muted)';
         }
 
         const avatarContainer = document.getElementById('indAvatar');
@@ -1612,7 +3071,7 @@
         coachFiltroTiempo = dias;
         coachFechaDesde = null; coachFechaHasta = null;
         document.querySelectorAll('.coach-viewport .filter-btn').forEach(b => { b.style.color = '#777'; b.style.background = '#111'; });
-        btnEl.style.color = '#fff'; btnEl.style.background = 'var(--accent)';
+        btnEl.style.color = '#000'; btnEl.style.background = '#ffffff';
         document.getElementById('coachCustomRangeBox').style.display = 'none';
         if (selectedActiveStriker) this.renderizarDesglosesIndividuales();
       },
@@ -1620,7 +3079,7 @@
       toggleFiltroCustom: function(btnEl) {
         coachFiltroTiempo = 'custom';
         document.querySelectorAll('.coach-viewport .filter-btn').forEach(b => { b.style.color = '#777'; b.style.background = '#111'; });
-        btnEl.style.color = '#fff'; btnEl.style.background = 'var(--accent)';
+        btnEl.style.color = '#000'; btnEl.style.background = '#ffffff';
         document.getElementById('coachCustomRangeBox').style.display = 'grid';
         this.aplicarFiltroCustom();
       },
@@ -1720,8 +3179,9 @@
           link.download = `Apex_Boxing_Ficha_${(selectedActiveStriker?.name || 'Striker').replace(/\s+/g, '_')}.png`;
           link.href = canvas.toDataURL('image/png');
           link.click();
+          mostrarToast('Ficha de Striker descargada.');
         } catch(err) {
-          alert('Error al exportar ficha: ' + err.message);
+          mostrarToast('Error al exportar ficha: ' + err.message, 'error');
         } finally {
           btnDescargar.style.display = 'inline-block';
           exportTitle.style.display = 'none';
@@ -1730,11 +3190,171 @@
     };
 
     /* ==========================================================================
-       6. MÓDULO HISTÓRICO DE STRIKERS
+       6. MÓDULO HISTÓRICO DE STRIKERS (FICHA COMPLETA, VISITAS Y PUNTAJE MÁXIMO)
        ========================================================================== */
     const ApexHistoricoStrikers = {
-      cargar: function() {
+      cargar: async function() {
+        if (globalTeamUsers.length === 0 && supabaseClient) {
+          await ApexEquipo.cargarAnaliticaGlobal();
+        }
         this.filtrar();
+      },
+
+      formatearFechaSoloDia: function(fechaStr) {
+        if (!fechaStr) return 'Sin registro';
+        try {
+          const base = String(fechaStr).includes('T') ? fechaStr : `${fechaStr}T12:00:00`;
+          const d = new Date(base);
+          return d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+        } catch (e) {
+          return String(fechaStr);
+        }
+      },
+
+      calcularTrazabilidadStriker: function(user) {
+        const emailUser = (user.email || '').toLowerCase();
+        const chksAprobados = globalTeamCheckins
+          .filter(c => (c.user_email || '').toLowerCase() === emailUser && (c.status || '').toLowerCase() === 'aprobado')
+          .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+        const fechaRegistro = user.created_at ? new Date(user.created_at) : null;
+        const primerCheckin = chksAprobados.length > 0 ? new Date(chksAprobados[0].created_at) : null;
+        const ultimoCheckin = chksAprobados.length > 0 ? new Date(chksAprobados[chksAprobados.length - 1].created_at) : null;
+
+        let primeraVez = primerCheckin || fechaRegistro;
+        if (primerCheckin && fechaRegistro && fechaRegistro < primerCheckin) {
+          primeraVez = fechaRegistro;
+        }
+
+        // Puntaje máximo alcanzado en alguna ventana móvil de 60 días (escala global Apex) y mejor sesión
+        let maxPtsBimestral = 0;
+        let maxPtsSesion = 0;
+
+        chksAprobados.forEach(c => {
+          const val = parseFloat(c.rendimiento || 0);
+          if (val > maxPtsSesion) maxPtsSesion = val;
+        });
+
+        // Consolidar todos los eventos de puntos históricos del Striker para hallar su pico máximo de 60 días
+        const eventosPts = [];
+        chksAprobados.forEach(c => {
+          eventosPts.push({ fecha: new Date(c.created_at).getTime(), pts: parseFloat(c.rendimiento || 0) });
+        });
+        globalTeamRatings
+          .filter(r => (r.user_email || '').toLowerCase() === emailUser)
+          .forEach(r => eventosPts.push({ fecha: new Date(r.created_at).getTime(), pts: parseFloat(r.note || 0) }));
+        globalTeamSupervisions
+          .filter(s => (s.user_email || '').toLowerCase() === emailUser)
+          .forEach(s => eventosPts.push({ fecha: new Date(s.created_at).getTime(), pts: parseFloat(s.score || 0) }));
+        globalTeamAdjustments
+          .filter(a => (a.user_email || '').toLowerCase() === emailUser)
+          .forEach(a => eventosPts.push({ fecha: new Date(a.created_at).getTime(), pts: parseFloat(a.note || 0) }));
+
+        eventosPts.sort((a, b) => a.fecha - b.fecha);
+        const ventana60dMs = 60 * 24 * 60 * 60 * 1000;
+        for (let i = 0; i < eventosPts.length; i++) {
+          const finVentana = eventosPts[i].fecha;
+          const iniVentana = finVentana - ventana60dMs;
+          let sumaVentana = 0;
+          for (let j = i; j >= 0 && eventosPts[j].fecha >= iniVentana; j--) {
+            sumaVentana += eventosPts[j].pts;
+          }
+          if (sumaVentana > maxPtsBimestral) maxPtsBimestral = sumaVentana;
+        }
+
+        return {
+          totalClases: chksAprobados.length,
+          primeraVez,
+          primerCheckin,
+          ultimaVez: ultimoCheckin,
+          maxPtsBimestral: +maxPtsBimestral.toFixed(1),
+          maxPtsSesion: +maxPtsSesion.toFixed(1)
+        };
+      },
+
+      abrirDetalleStriker: function(email) {
+        const user = globalTeamUsers.find(u => (u.email || '').toLowerCase() === (email || '').toLowerCase());
+        if (!user) return;
+
+        const hoy = new Date();
+        hoy.setHours(0,0,0,0);
+        const vig = ApexEquipo.obtenerEstadoVigencia(user, hoy);
+        const diasSinEntrenar = ApexEquipo.obtenerDiasSinEntrenar((user.email || '').toLowerCase(), hoy);
+        const traz = this.calcularTrazabilidadStriker(user);
+        const recPeleas = ApexPeleas.obtenerRecordStriker(user.email);
+
+        document.getElementById('modalHistStrikerTitle').textContent = user.name || 'Striker Apex';
+        document.getElementById('modalHistStrikerSubtitle').textContent = `${user.email || ''} · ${vig.activa ? 'VIGENCIA ACTIVA' : 'VIGENCIA VENCIDA'}`;
+
+        // Construir filas dinámicas con todos los campos que existan en apex_users
+        const filasUsuarioHtml = Object.keys(user)
+          .filter(key => user[key] !== null && user[key] !== undefined && String(user[key]).trim() !== '' && key !== 'password' && key !== 'encrypted_password')
+          .map(key => {
+            let val = user[key];
+            if (typeof val === 'object') val = JSON.stringify(val);
+            return `
+              <div class="user-meta-row">
+                <span class="user-meta-key">${escapeHtml(key)}</span>
+                <span class="user-meta-val">${escapeHtml(String(val))}</span>
+              </div>
+            `;
+          }).join('');
+
+        const ultimaVisitaTxt = traz.ultimaVez
+          ? `${this.formatearFechaSoloDia(traz.ultimaVez.toISOString())} (hace ${diasSinEntrenar ?? 0}d)`
+          : 'Sin entrenamientos registrados';
+
+        document.getElementById('modalHistStrikerBody').innerHTML = `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#050507; border:1px solid var(--border); border-radius:6px; padding:10px 12px; margin-bottom:10px;">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              ${renderAvatarNodeHtml(user, '')}
+              <div style="min-width:0;">
+                <strong style="font-size:0.88rem; color:#fff; display:block;">${escapeHtml(user.name || 'Striker')}</strong>
+                <span style="font-size:0.65rem; color:var(--text-muted); display:block;">${escapeHtml(user.email || '')}</span>
+              </div>
+            </div>
+            <span style="font-size:0.6rem; font-weight:900; padding:3px 7px; border-radius:4px; background:${vig.activa ? '#ffffff' : 'var(--accent-dim)'}; color:${vig.activa ? '#000000' : 'var(--accent)'};">
+              ${vig.activa ? 'VIGENCIA ACTIVA' : 'VIGENCIA VENCIDA'}
+            </span>
+          </div>
+
+          <div class="modal-detail-grid">
+            <div class="modal-detail-cell">
+              <span>Primera vez en Apex</span>
+              <strong>${traz.primeraVez ? this.formatearFechaSoloDia(traz.primeraVez.toISOString()) : 'Sin fecha'}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Última vez que vino</span>
+              <strong>${ultimaVisitaTxt}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Puntaje Máximo Alcanzado</span>
+              <strong>${traz.maxPtsBimestral} Pts <span style="font-size:0.6rem; color:var(--text-muted); font-weight:600;">(Pico 60d)</span></strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Clases Totales / Mejor Día</span>
+              <strong>${traz.totalClases} clases · ${traz.maxPtsSesion} pts</strong>
+            </div>
+          </div>
+
+          <div style="margin:10px 0;">
+            <button type="button" class="btn-main btn-outline" style="padding:9px 12px; font-size:0.68rem;" onclick="ApexPeleas.abrirModalHistorialStriker(${JSON.stringify({ email: user.email, name: user.name || user.email }).replace(/"/g, '&quot;')})">
+              Ver Historial de Peleas (${recPeleas.ganadas}G - ${recPeleas.empates}E - ${recPeleas.perdidas}P)
+            </button>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div class="card-title" style="margin-bottom:4px;">Datos Completos en Tabla Usuarios</div>
+            <div class="user-meta-list">${filasUsuarioHtml || '<div style="font-size:0.7rem; color:var(--text-muted);">Sin datos adicionales.</div>'}</div>
+          </div>
+        `;
+
+        document.getElementById('modalHistoricoStrikerDetalle').style.display = 'flex';
+      },
+
+      cerrarModal: function() {
+        const modal = document.getElementById('modalHistoricoStrikerDetalle');
+        if (modal) modal.style.display = 'none';
       },
 
       filtrar: function() {
@@ -1742,45 +3362,476 @@
         if (!container) return;
 
         const q = (document.getElementById('historialStrikersBusqueda').value || '').trim().toLowerCase();
+        const hoy = new Date();
+        hoy.setHours(0,0,0,0);
 
         const filtrados = globalTeamUsers.filter(user => {
+          if (ApexEquipo.esStaff(user)) return false;
           if (!q) return true;
           const name = (user.name || '').toLowerCase();
           const email = (user.email || '').toLowerCase();
           return name.includes(q) || email.includes(q);
         });
 
+        const countEl = document.getElementById('historicoStrikersCount');
+        if (countEl) countEl.textContent = `${filtrados.length} Strikers`;
+
         if (filtrados.length === 0) {
-          container.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding:12px;">No se encontraron Strikers en el histórico.</div>';
+          container.innerHTML = '<div class="empty-state-box">No se encontraron Strikers en el histórico.</div>';
           return;
         }
 
         container.innerHTML = '';
         filtrados.forEach(user => {
-          const avatarUrl = user.photo_url || user.avatar_url;
-          const avatarHtml = (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.startsWith('http')) 
-            ? `<img src="${avatarUrl}" class="avatar-circle avatar-sm" alt="Foto">`
-            : `<div class="avatar-circle avatar-sm">${(user.name || 'ST').substring(0,2).toUpperCase()}</div>`;
+          const avatarHtml = renderAvatarNodeHtml(user, 'avatar-sm');
+          const vig = ApexEquipo.obtenerEstadoVigencia(user, hoy);
+          const estatusTxt = vig.activa ? 'VIGENCIA ACTIVA' : 'VIGENCIA VENCIDA';
+          const estatusColor = vig.activa ? '#ffffff' : 'var(--accent)';
+          const traz = this.calcularTrazabilidadStriker(user);
 
-          const estatusTxt = user.subscription_status === 'activo' ? 'ACTIVO' : 'INACTIVO';
-          const estatusColor = user.subscription_status === 'activo' ? 'var(--status-ok)' : 'var(--accent)';
+          const primeraTxt = traz.primeraVez ? this.formatearFechaSoloDia(traz.primeraVez.toISOString()) : 'Sin fecha';
+          const ultimaTxt = traz.ultimaVez ? this.formatearFechaSoloDia(traz.ultimaVez.toISOString()) : 'Sin visitas';
 
           const item = document.createElement('div');
-          item.className = 'evidencia-item';
+          item.className = 'evidencia-item clickable';
+          item.onclick = () => this.abrirDetalleStriker(user.email);
           item.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <div style="display:flex; align-items:center; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                 ${avatarHtml}
-                <div>
-                  <strong style="font-size:0.8rem; color:#fff; display:block;">${user.name || 'Striker'}</strong>
-                  <span style="font-size:0.65rem; color:var(--text-muted);">${user.email}</span>
+                <div style="min-width:0;">
+                  <strong style="font-size:0.8rem; color:#fff; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(user.name || 'Striker')}</strong>
+                  <span style="font-size:0.65rem; color:var(--text-muted); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(user.email || '')}</span>
                 </div>
               </div>
-              <span style="font-size:0.6rem; font-weight:800; color:${estatusColor};">${estatusTxt}</span>
+              <span style="font-size:0.58rem; font-weight:800; color:${estatusColor}; white-space:nowrap;">${estatusTxt}</span>
             </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:7px; padding-top:6px; border-top:1px solid var(--border); font-size:0.62rem; color:var(--text-muted);">
+              <span>1ra vez: <strong style="color:#fff;">${primeraTxt}</strong></span>
+              <span>Última: <strong style="color:#fff;">${ultimaTxt}</strong></span>
+              <span>Máx: <strong style="color:#fff;">${traz.maxPtsBimestral} pts</strong></span>
+            </div>
+            <div style="font-size:0.58rem; color:var(--accent-blue); font-weight:800; text-transform:uppercase; margin-top:4px;">Toca para ver ficha completa →</div>
           `;
           container.appendChild(item);
         });
+      }
+    };
+
+    /* ==========================================================================
+       6.1. MÓDULO DE HISTORIAL Y REGISTRO DE PELEAS (apex_fighter_fights)
+       ========================================================================== */
+    let cachePeleasGlobales = [];
+    let selectedFightStriker = null;
+
+    const ApexPeleas = {
+      STORAGE_FALLBACK_KEY: 'apex_fighter_fights_local_fallback',
+
+      inicializar: async function() {
+        const fechaEl = document.getElementById('fightFecha');
+        if (fechaEl && !fechaEl.value) {
+          fechaEl.value = new Date().toISOString().split('T')[0];
+        }
+        if (registeredUsersCache.length === 0 && supabaseClient) {
+          const { data } = await supabaseClient.from('apex_users').select('*');
+          if (data) registeredUsersCache = data;
+        }
+        await this.cargarTodas();
+      },
+
+      cargarTodas: async function() {
+        let remotos = [];
+        if (supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient
+              .from('apex_fighter_fights')
+              .select('*')
+              .order('fight_date', { ascending: false });
+            if (!error && data) {
+              remotos = data;
+            }
+          } catch (e) {}
+        }
+
+        let locales = [];
+        try {
+          const raw = localStorage.getItem(this.STORAGE_FALLBACK_KEY);
+          if (raw) locales = JSON.parse(raw);
+        } catch (e) {}
+
+        const vistos = new Set(remotos.map(r => String(r.id)));
+        const combinados = [...remotos];
+        locales.forEach(l => {
+          if (!vistos.has(String(l.id))) combinados.push(l);
+        });
+
+        combinados.sort((a, b) => new Date(b.fight_date || b.created_at || 0) - new Date(a.fight_date || a.created_at || 0));
+        cachePeleasGlobales = combinados;
+        this.renderListadoGeneral();
+      },
+
+      obtenerPeleasStriker: function(email) {
+        const key = (email || '').toLowerCase();
+        return cachePeleasGlobales.filter(f => (f.user_email || '').toLowerCase() === key);
+      },
+
+      obtenerRecordStriker: function(email) {
+        const lista = this.obtenerPeleasStriker(email);
+        let ganadas = 0;
+        let empates = 0;
+        let perdidas = 0;
+        lista.forEach(f => {
+          const res = (f.result || '').toLowerCase();
+          if (res === 'ganada') ganadas++;
+          else if (res === 'empate') empates++;
+          else if (res === 'perdida') perdidas++;
+        });
+        return { total: lista.length, ganadas, empates, perdidas };
+      },
+
+      buscarStriker: function(query) {
+        const q = (query || '').trim().toLowerCase();
+        const box = document.getElementById('fightStrikerSuggestions');
+        if (!box) return;
+        box.innerHTML = '';
+
+        if (q.length < 1) {
+          box.style.display = 'none';
+          return;
+        }
+
+        const matches = registeredUsersCache.filter(u => {
+          const name = (u.name || '').toLowerCase();
+          const email = (u.email || '').toLowerCase();
+          return name.includes(q) || email.includes(q);
+        });
+
+        if (matches.length === 0) {
+          box.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:var(--text-muted);">Sin coincidencias</div>';
+          box.style.display = 'block';
+          return;
+        }
+
+        matches.slice(0, 10).forEach(user => {
+          const item = document.createElement('div');
+          item.className = 'suggestion-item';
+          const displayName = user.name || 'Sin nombre registrado';
+          item.innerHTML = `
+            ${renderAvatarNodeHtml(user, 'avatar-sm')}
+            <div>
+              <strong style="color:#fff; display:block;">${escapeHtml(displayName)}</strong>
+              <span style="color:var(--text-muted); font-size:0.68rem;">${escapeHtml(user.email || '')}</span>
+            </div>
+          `;
+          item.onclick = () => {
+            this.seleccionarStriker(user);
+            box.style.display = 'none';
+          };
+          box.appendChild(item);
+        });
+        box.style.display = 'block';
+      },
+
+      seleccionarStriker: function(user) {
+        selectedFightStriker = user;
+        const banner = document.getElementById('fightSelectedStrikerBanner');
+        const avatarEl = document.getElementById('fightSelectedStrikerAvatar');
+        const nameEl = document.getElementById('fightSelectedStrikerName');
+        const emailEl = document.getElementById('fightSelectedStrikerEmail');
+        const btn = document.getElementById('btnGuardarPelea');
+
+        const displayName = user.name || 'Striker Apex';
+        const avatarUrl = user.photo_url || user.avatar_url;
+        const initials = (displayName || user.email || 'ST').substring(0, 2).toUpperCase();
+
+        document.getElementById('fightStrikerSearch').value = displayName;
+        if (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.startsWith('http')) {
+          avatarEl.outerHTML = `<img id="fightSelectedStrikerAvatar" src="${escapeHtml(avatarUrl)}" class="avatar-circle avatar-sm" alt="Foto">`;
+        } else {
+          avatarEl.outerHTML = `<div id="fightSelectedStrikerAvatar" class="avatar-circle avatar-sm">${escapeHtml(initials)}</div>`;
+        }
+        nameEl.textContent = displayName;
+        emailEl.textContent = user.email || '';
+        banner.style.display = 'flex';
+        if (btn) btn.disabled = false;
+      },
+
+      limpiarSeleccion: function() {
+        selectedFightStriker = null;
+        document.getElementById('fightStrikerSearch').value = '';
+        document.getElementById('fightSelectedStrikerBanner').style.display = 'none';
+        const btn = document.getElementById('btnGuardarPelea');
+        if (btn) btn.disabled = true;
+      },
+
+      guardar: async function(event) {
+        event.preventDefault();
+        if (!selectedFightStriker) {
+          mostrarToast('Selecciona primero un Striker.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('btnGuardarPelea');
+        btn.disabled = true;
+        btn.textContent = 'Guardando Pelea...';
+
+        const resultado = document.getElementById('fightResultado').value;
+        const fechaPelea = document.getElementById('fightFecha').value;
+        const modalidad = document.getElementById('fightModalidad').value;
+        const metodo = document.getElementById('fightMetodo').value;
+        const rival = document.getElementById('fightRival').value.trim();
+        const evento = document.getElementById('fightEvento').value.trim();
+        const notas = document.getElementById('fightNotas').value.trim();
+
+        const payload = {
+          user_id: selectedFightStriker.id || null,
+          user_email: selectedFightStriker.email,
+          coach_email: currentCoachEmail,
+          result: resultado,
+          fight_date: fechaPelea,
+          modality: modalidad,
+          method: metodo,
+          opponent: rival || null,
+          event_name: evento || null,
+          notes: notas || null
+        };
+
+        try {
+          let guardadoEnNube = false;
+          if (supabaseClient) {
+            const { data, error } = await supabaseClient
+              .from('apex_fighter_fights')
+              .insert([payload])
+              .select();
+            if (error) {
+              throw error;
+            }
+            guardadoEnNube = true;
+            if (data && data[0]) {
+              cachePeleasGlobales.unshift(data[0]);
+            }
+          }
+
+          if (!guardadoEnNube) {
+            const localItem = { ...payload, id: `local_${Date.now()}`, created_at: new Date().toISOString() };
+            const raw = localStorage.getItem(this.STORAGE_FALLBACK_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            arr.unshift(localItem);
+            localStorage.setItem(this.STORAGE_FALLBACK_KEY, JSON.stringify(arr));
+          }
+
+          // Notificar al Striker
+          if (supabaseClient) {
+            try {
+              const labelRes = resultado === 'ganada' ? 'Victoria' : (resultado === 'empate' ? 'Empate' : 'Derrota');
+              await supabaseClient.from('apex_notifications').insert([{
+                user_email: selectedFightStriker.email,
+                title: `Pelea Registrada · ${labelRes}`,
+                message: `Se registró tu combate de ${modalidad} (${labelRes})${rival ? ` frente a ${rival}` : ''}. Revisa tu historial de peleas en tu ficha.`
+              }]);
+            } catch (e) {}
+          }
+
+          mostrarToast(`Pelea (${resultado.toUpperCase()}) registrada para ${selectedFightStriker.name || selectedFightStriker.email}.`);
+          document.getElementById('formRegistrarPelea').reset();
+          document.getElementById('fightFecha').value = new Date().toISOString().split('T')[0];
+          this.limpiarSeleccion();
+          await this.cargarTodas();
+        } catch (err) {
+          mostrarToast('Error al guardar en Supabase (verifica que exista la tabla apex_fighter_fights): ' + err.message, 'error');
+        } finally {
+          btn.disabled = !selectedFightStriker;
+          btn.textContent = 'Guardar Pelea en Historial';
+        }
+      },
+
+      formatearResultadoLabel: function(res) {
+        const r = (res || '').toLowerCase();
+        if (r === 'ganada') return 'GANADA';
+        if (r === 'empate') return 'EMPATE';
+        return 'PERDIDA';
+      },
+
+      renderListadoGeneral: function() {
+        const container = document.getElementById('listaGlobalPeleas');
+        if (!container) return;
+
+        const q = (document.getElementById('filtroPeleasBusqueda')?.value || '').trim().toLowerCase();
+        const resFiltro = document.getElementById('filtroPeleasResultado')?.value || 'todos';
+
+        const filtradas = cachePeleasGlobales.filter(f => {
+          const r = (f.result || '').toLowerCase();
+          if (resFiltro !== 'todos' && r !== resFiltro) return false;
+          if (q) {
+            const email = (f.user_email || '').toLowerCase();
+            const user = registeredUsersCache.find(u => (u.email || '').toLowerCase() === email);
+            const nombre = (user?.name || '').toLowerCase();
+            const rival = (f.opponent || '').toLowerCase();
+            if (!email.includes(q) && !nombre.includes(q) && !rival.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const countEl = document.getElementById('globalFightsCount');
+        if (countEl) countEl.textContent = `${filtradas.length} Peleas`;
+
+        if (filtradas.length === 0) {
+          container.innerHTML = '<div class="empty-state-box">No hay peleas registradas con estos filtros.</div>';
+          return;
+        }
+
+        container.innerHTML = '';
+        filtradas.forEach(f => {
+          const user = registeredUsersCache.find(u => (u.email || '').toLowerCase() === (f.user_email || '').toLowerCase());
+          const nombreStriker = user?.name || f.user_email;
+          const resLower = (f.result || 'ganada').toLowerCase();
+          const fechaTxt = ApexHistoricoStrikers.formatearFechaSoloDia(f.fight_date || f.created_at);
+
+          const card = document.createElement('div');
+          card.className = 'evidencia-item clickable';
+          card.onclick = () => this.abrirDetallePeleaUnica(f);
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+              <strong style="font-size:0.8rem; color:#fff;">${escapeHtml(nombreStriker)}</strong>
+              <span class="fight-result-tag ${escapeHtml(resLower)}">${this.formatearResultadoLabel(resLower)}</span>
+            </div>
+            <div style="font-size:0.65rem; color:var(--text-muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+              <span>${escapeHtml(f.modality || 'Boxeo')}${f.opponent ? ` vs <strong style="color:#fff;">${escapeHtml(f.opponent)}</strong>` : ''}</span>
+              <span>${fechaTxt}</span>
+            </div>
+            <div style="font-size:0.58rem; color:var(--accent-blue); font-weight:800; text-transform:uppercase; margin-top:4px;">Toca para ver detalles del combate →</div>
+          `;
+          container.appendChild(card);
+        });
+      },
+
+      abrirModalHistorialStriker: async function(strikerRef) {
+        if (!strikerRef || !strikerRef.email) return;
+        if (cachePeleasGlobales.length === 0) {
+          await this.cargarTodas();
+        }
+
+        const email = strikerRef.email;
+        const nombre = strikerRef.name || email;
+        const peleas = this.obtenerPeleasStriker(email);
+        const rec = this.obtenerRecordStriker(email);
+
+        document.getElementById('modalPeleasTitle').textContent = `Peleas · ${nombre}`;
+        document.getElementById('modalPeleasSubtitle').textContent = `${email} · ${rec.total} combates registrados`;
+
+        const body = document.getElementById('modalPeleasBody');
+        let html = `
+          <div class="fight-record-strip">
+            <div class="fight-record-pill">
+              <strong>${rec.ganadas}</strong>
+              <span>Ganadas</span>
+            </div>
+            <div class="fight-record-pill draw">
+              <strong>${rec.empates}</strong>
+              <span>Empates</span>
+            </div>
+            <div class="fight-record-pill loss">
+              <strong>${rec.perdidas}</strong>
+              <span>Perdidas</span>
+            </div>
+          </div>
+        `;
+
+        if (peleas.length === 0) {
+          html += '<div class="empty-state-box">Este Striker aún no tiene peleas registradas en su historial.</div>';
+          body.innerHTML = html;
+          document.getElementById('modalPeleasStriker').style.display = 'flex';
+          return;
+        }
+
+        html += '<div id="listaModalPeleasStriker"></div>';
+        body.innerHTML = html;
+
+        const listEl = document.getElementById('listaModalPeleasStriker');
+        peleas.forEach(f => {
+          const resLower = (f.result || 'ganada').toLowerCase();
+          const fechaTxt = ApexHistoricoStrikers.formatearFechaSoloDia(f.fight_date || f.created_at);
+          const item = document.createElement('div');
+          item.className = 'evidencia-item clickable';
+          item.onclick = () => this.abrirDetallePeleaUnica(f, strikerRef);
+          item.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+              <strong style="font-size:0.78rem; color:#fff;">${fechaTxt} · ${escapeHtml(f.modality || 'Boxeo')}</strong>
+              <span class="fight-result-tag ${escapeHtml(resLower)}">${this.formatearResultadoLabel(resLower)}</span>
+            </div>
+            <div style="font-size:0.65rem; color:var(--text-muted);">
+              ${f.opponent ? `Rival: <strong style="color:#fff;">${escapeHtml(f.opponent)}</strong> · ` : ''}Método: <strong style="color:#fff;">${escapeHtml(f.method || 'Decisión')}</strong>
+            </div>
+            <div style="font-size:0.58rem; color:var(--accent-blue); font-weight:800; text-transform:uppercase; margin-top:4px;">Toca para ver todos los datos →</div>
+          `;
+          listEl.appendChild(item);
+        });
+
+        document.getElementById('modalPeleasStriker').style.display = 'flex';
+      },
+
+      abrirDetallePeleaUnica: function(f, volverAStriker = null) {
+        const user = registeredUsersCache.find(u => (u.email || '').toLowerCase() === (f.user_email || '').toLowerCase());
+        const nombreStriker = user?.name || f.user_email || 'Striker';
+        const resLower = (f.result || 'ganada').toLowerCase();
+        const fechaTxt = ApexHistoricoStrikers.formatearFechaSoloDia(f.fight_date || f.created_at);
+
+        document.getElementById('modalPeleasTitle').textContent = `Detalle de Pelea · ${this.formatearResultadoLabel(resLower)}`;
+        document.getElementById('modalPeleasSubtitle').textContent = `${nombreStriker} · ${fechaTxt}`;
+
+        const backBtnHtml = volverAStriker
+          ? `<button type="button" class="btn-main" style="width:auto; padding:6px 10px; font-size:0.62rem; background:#141418; color:#fff; border:1px solid var(--border); margin-bottom:10px;" onclick="ApexPeleas.abrirModalHistorialStriker(${JSON.stringify(volverAStriker).replace(/"/g, '&quot;')})">← Volver al historial del Striker</button>`
+          : '';
+
+        document.getElementById('modalPeleasBody').innerHTML = `
+          ${backBtnHtml}
+          <div style="display:flex; justify-content:space-between; align-items:center; background:#050507; border:1px solid var(--border); border-radius:6px; padding:10px 12px; margin-bottom:10px;">
+            <div>
+              <span style="font-size:0.58rem; color:var(--text-muted); text-transform:uppercase; font-weight:800; display:block;">Striker</span>
+              <strong style="font-size:0.86rem; color:#fff;">${escapeHtml(nombreStriker)}</strong>
+            </div>
+            <span class="fight-result-tag ${escapeHtml(resLower)}">${this.formatearResultadoLabel(resLower)}</span>
+          </div>
+
+          <div class="modal-detail-grid">
+            <div class="modal-detail-cell">
+              <span>Fecha del Combate</span>
+              <strong>${fechaTxt}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Modalidad</span>
+              <strong>${escapeHtml(f.modality || 'Boxeo')}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Método / Decisión</span>
+              <strong>${escapeHtml(f.method || 'No especificado')}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Rival</span>
+              <strong>${escapeHtml(f.opponent || 'No registrado')}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Evento / Torneo</span>
+              <strong>${escapeHtml(f.event_name || 'No registrado')}</strong>
+            </div>
+            <div class="modal-detail-cell">
+              <span>Registrado por Coach</span>
+              <strong style="font-size:0.72rem;">${escapeHtml(f.coach_email || 'Coach Apex')}</strong>
+            </div>
+          </div>
+
+          <div class="modal-note-box ${resLower === 'perdida' ? 'warn' : ''}">
+            <strong style="display:block; font-size:0.64rem; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; color:#fff;">Observaciones del Combate</strong>
+            ${f.notes ? escapeHtml(f.notes) : '<span style="color:var(--text-muted); font-style:italic;">Sin observaciones técnicas registradas para esta pelea.</span>'}
+          </div>
+        `;
+
+        document.getElementById('modalPeleasStriker').style.display = 'flex';
+      },
+
+      cerrarModal: function() {
+        const modal = document.getElementById('modalPeleasStriker');
+        if (modal) modal.style.display = 'none';
       }
     };
 
@@ -1803,17 +3854,20 @@
 
       toggleHistorial: function() {
         const box = document.getElementById('historialCalifBox');
+        const chevron = document.getElementById('historialCalifChevron');
         if (box.style.display === 'none') {
           box.style.display = 'block';
+          if (chevron) chevron.textContent = '▲';
           this.cargarHistorial();
         } else {
           box.style.display = 'none';
+          if (chevron) chevron.textContent = '▼';
         }
       },
 
       cargarHistorial: async function() {
         const container = document.getElementById('historialCalifList');
-        if (!supabaseClient) { container.innerHTML = 'Sin conexión'; return; }
+        if (!supabaseClient) { container.innerHTML = '<div class="empty-state-box">Sin conexión</div>'; return; }
 
         const query = (document.getElementById('hCalifBusqueda').value || '').trim().toLowerCase();
         const periodoFiltro = document.getElementById('hCalifPeriodo').value;
@@ -1839,7 +3893,7 @@
             .order('created_at', { ascending: false });
 
           if (error || !data || data.length === 0) {
-            container.innerHTML = '<div style="font-size:0.7rem; color:var(--text-muted); text-align:center; padding:6px;">No hay calificaciones en este periodo.</div>';
+            container.innerHTML = '<div class="empty-state-box">No hay calificaciones en este periodo.</div>';
             return;
           }
 
@@ -1852,26 +3906,26 @@
           });
 
           if (filtrados.length === 0) {
-            container.innerHTML = '<div style="font-size:0.7rem; color:var(--text-muted); text-align:center; padding:6px;">Sin coincidencias para ese striker.</div>';
+            container.innerHTML = '<div class="empty-state-box">Sin coincidencias para ese striker.</div>';
             return;
           }
 
           container.innerHTML = filtrados.map(r => {
             const d = new Date(r.created_at);
             const fechaStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
-            const colorNota = r.note >= 0 ? 'var(--status-ok)' : 'var(--accent)';
+            const colorNota = r.note >= 0 ? '#ffffff' : 'var(--accent)';
             return `
               <div class="historial-calif-item">
                 <div>
-                  <strong style="color:#fff; display:block;">${r.user_email}</strong>
-                  <span style="font-size:0.6rem; color:var(--text-muted);">${r.category} • ${r.observation || 'Sin nota'} • ${fechaStr}</span>
+                  <strong style="color:#fff; display:block;">${escapeHtml(r.user_email)}</strong>
+                  <span style="font-size:0.6rem; color:var(--text-muted);">${escapeHtml(r.category)} • ${escapeHtml(r.observation || 'Sin nota')} • ${fechaStr}</span>
                 </div>
                 <span style="font-weight:900; color:${colorNota}; font-size:0.78rem;">${r.note > 0 ? '+' + r.note : r.note} pts</span>
               </div>
             `;
           }).join('');
         } catch(e) {
-          container.innerHTML = '<div style="font-size:0.7rem; color:var(--accent);">Error cargando historial.</div>';
+          container.innerHTML = '<div class="empty-state-box" style="color:var(--accent);">Error cargando historial.</div>';
         }
       },
 
@@ -1906,8 +3960,8 @@
           item.innerHTML = `
             ${avatarImg}
             <div>
-              <strong style="color:#fff;">${displayName}</strong>
-              <span style="color:var(--text-muted); font-size:0.7rem;">${user.email}</span>
+              <strong style="color:#fff;">${escapeHtml(displayName)}</strong>
+              <span style="color:var(--text-muted); font-size:0.7rem;">${escapeHtml(user.email)}</span>
             </div>
           `;
           item.onclick = () => this.seleccionar(user);
@@ -1932,7 +3986,7 @@
         const dateInputVal = document.getElementById('ratingDateInput').value;
         const observation = document.getElementById('ratingObservation').value.trim();
 
-        if (isNaN(noteVal)) { alert('Por favor ingresa una nota numérica válida.'); return; }
+        if (isNaN(noteVal)) { mostrarToast('Ingresa una nota numérica válida.', 'error'); return; }
 
         let fechaFinalISO = new Date().toISOString();
         if (dateInputVal) {
@@ -1942,8 +3996,8 @@
           const hace60Dias = new Date();
           hace60Dias.setDate(hace60Dias.getDate() - 60);
 
-          if (fechaSeleccionada > hoy) { alert('No puedes asignar calificaciones con fechas futuras.'); return; }
-          if (fechaSeleccionada < hace60Dias) { alert('La fecha no puede exceder los 2 meses atrás (60 días).'); return; }
+          if (fechaSeleccionada > hoy) { mostrarToast('No puedes asignar calificaciones con fechas futuras.', 'error'); return; }
+          if (fechaSeleccionada < hace60Dias) { mostrarToast('La fecha no puede exceder los 2 meses atrás (60 días).', 'error'); return; }
           fechaFinalISO = fechaSeleccionada.toISOString();
         }
 
@@ -1973,11 +4027,12 @@
             });
           }
 
-          alert(`Calificación guardada con éxito para ${selectedRatingStriker.name || selectedRatingStriker.email}`);
+          mostrarToast(`Calificación guardada para ${selectedRatingStriker.name || selectedRatingStriker.email}.`);
           this.inicializar();
+          this.cargarHistorial();
           await actualizarNivelGlobalCoach();
         } catch (err) {
-          alert('Error al guardar la calificación: ' + err.message);
+          mostrarToast('Error al guardar la calificación: ' + err.message, 'error');
           btn.disabled = false;
           btn.textContent = 'Guardar Calificación';
         }
@@ -1985,7 +4040,7 @@
     };
 
     /* ==========================================================================
-       8. FUNCIONES DE ZOOM MODAL
+       8. FUNCIONES DE ZOOM MODAL & CIERRE DE SUGERENCIAS
        ========================================================================== */
     function abrirZoomImagen(url) {
       document.getElementById('imgZoomPreview').src = url;
@@ -1996,13 +4051,34 @@
       document.getElementById('modalImagenZoom').style.display = 'none';
     }
 
+    document.addEventListener('click', (e) => {
+      const searchInput = document.getElementById('teamStrikerSearchInput');
+      const searchBox = document.getElementById('teamStrikerSuggestionsBox');
+      if (searchInput && searchBox && !searchInput.contains(e.target) && !searchBox.contains(e.target)) {
+        searchBox.style.display = 'none';
+      }
+
+      const ccInput = document.getElementById('ccStrikerSearch');
+      const ccBox = document.getElementById('ccStrikerSuggestions');
+      if (ccInput && ccBox && !ccInput.contains(e.target) && !ccBox.contains(e.target)) {
+        ccBox.style.display = 'none';
+      }
+
+      const fightInput = document.getElementById('fightStrikerSearch');
+      const fightBox = document.getElementById('fightStrikerSuggestions');
+      if (fightInput && fightBox && !fightInput.contains(e.target) && !fightBox.contains(e.target)) {
+        fightBox.style.display = 'none';
+      }
+    });
+
     /* ==========================================================================
        9. ARRANQUE
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', async () => {
       initSupabase();
       await initPerfilCoach();
-      ApexCheckins.cargar();
+      await ApexCheckins.cargar();
+      await ApexPeleas.cargarTodas();
     });
   </script>
 </body>
