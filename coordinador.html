@@ -197,6 +197,49 @@
       border: 1px dashed rgba(255,255,255,0.08);
       border-radius: 6px;
     }
+    
+    .profile-data-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.72rem;
+    }
+    @media (min-width: 520px) {
+      .profile-data-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .profile-data-item {
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .profile-data-lbl {
+      display: block;
+      font-size: 0.58rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .profile-data-val {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #f5f5f7;
+      word-break: break-word;
+    }
+    .edit-profile-form {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .edit-profile-form.open {
+      display: block;
+    }
+
     .suspension-box {
       background: #050507;
       border: 1px solid var(--border);
@@ -498,6 +541,66 @@
         <div id="indivVigenciaPill" class="vigencia-pill">-</div>
       </div>
 
+      <!-- DATOS DE IDENTIDAD, EPS / PREPAGADA, SEGURO Y EMERGENCIA -->
+      <div class="card" id="indivDatosAdicionalesCard">
+        <div class="card-title">
+          <span>Identidad, Salud, Seguro y Emergencia</span>
+          <button type="button" class="btn-small btn-secondary" style="border-radius:4px; cursor:pointer;" onclick="toggleEditarDatosPerfil()">✏️ Editar Perfil</button>
+        </div>
+
+        <div class="profile-data-grid" id="indivDatosAdicionalesView">
+          <div class="profile-data-item">
+            <span class="profile-data-lbl">Número de Documento</span>
+            <span class="profile-data-val" id="viewNumDoc">—</span>
+          </div>
+          <div class="profile-data-item">
+            <span class="profile-data-lbl">EPS o Medicina Prepagada</span>
+            <span class="profile-data-val" id="viewEpsPrepagada">—</span>
+          </div>
+          <div class="profile-data-item">
+            <span class="profile-data-lbl">Número de Seguro / Convenio</span>
+            <span class="profile-data-val" id="viewNumSeguro">—</span>
+          </div>
+          <div class="profile-data-item">
+            <span class="profile-data-lbl">Contacto de Emergencia</span>
+            <span class="profile-data-val" id="viewEmergenciaCompleta">—</span>
+          </div>
+        </div>
+
+        <div class="edit-profile-form" id="indivDatosAdicionalesForm">
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Nombre Completo</label>
+              <input type="text" id="editPerfilNombre" class="form-control" placeholder="Nombre del usuario">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Número de Documento</label>
+              <input type="text" id="editNumeroDocumento" class="form-control" placeholder="Ej: 1144000111">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">EPS o Seguridad Prepagada</label>
+              <input type="text" id="editEpsPrepagada" class="form-control" placeholder="Ej: Sura EPS / Colsanitas Prepagada">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Número de Seguro / Convenio</label>
+              <input type="text" id="editNumeroSeguro" class="form-control" placeholder="Código o número de seguro">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Teléfono de Emergencias</label>
+              <input type="tel" id="editTelefonoEmergencia" class="form-control" placeholder="Ej: 3001234567">
+            </div>
+            <div>
+              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Nombre de Quien Responde la Llamada</label>
+              <input type="text" id="editContactoEmergenciaNombre" class="form-control" placeholder="Ej: María Mosquera (Mamá)">
+            </div>
+            <div style="display:flex; gap:8px; margin-top:4px;">
+              <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="toggleEditarDatosPerfil(false)">Cancelar</button>
+              <button type="button" class="btn" id="btnGuardarDatosPerfil" style="margin-top:0; flex:1; background:var(--status-ok); color:#000;" onclick="guardarDatosAdicionalesPerfil()">Guardar Perfil</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-box" style="cursor:default;">
           <div class="kpi-num" id="indivSesionesBimestre">0</div>
@@ -639,6 +742,7 @@
 
     let rolFiltroStaff = 'all';
     let usuarioStaffSeleccionado = null;
+    let usuarioPerfilIndividualActual = null;
     let emailCoordinadorActivo = 'victor@apexboxing.com';
 
     async function init() {
@@ -850,6 +954,7 @@
       const user = cachedUsers.find(u => u.email === email);
       if (!user) return;
 
+      usuarioPerfilIndividualActual = user;
       const workspace = document.getElementById('workspaceIndividual');
       const nombreEl = document.getElementById('indivNombre');
       const emailEl = document.getElementById('indivEmailRole');
@@ -857,6 +962,8 @@
       if (workspace) workspace.style.display = 'block';
       if (nombreEl) nombreEl.innerText = user.name || 'Sin Nombre Registrado';
       if (emailEl) emailEl.innerText = `${user.email} · Rol: ${(user.role || 'Striker').toUpperCase()}`;
+      renderizarDatosAdicionalesPerfil(user);
+      toggleEditarDatosPerfil(false);
 
       const fCreacion = new Date(user.created_at || Date.now());
       if (antiguedadEl) antiguedadEl.innerText = `Miembro desde: ${fCreacion.toLocaleDateString()}`;
@@ -896,6 +1003,104 @@
         renderizarIndividualSupervisor(user);
       } else {
         renderizarIndividualStriker(user);
+      }
+    }
+
+    function renderizarDatosAdicionalesPerfil(user) {
+      if (!user) return;
+      const docVal = user.numero_documento || '—';
+      const epsVal = user.eps_seguridad_prepagada || '—';
+      const seguroVal = user.numero_seguro || '—';
+      const telVal = (user.telefono_emergencia || '').trim();
+      const respVal = (user.contacto_emergencia_nombre || '').trim();
+
+      let emergTexto = '—';
+      if (respVal && telVal) emergTexto = `${respVal} · ${telVal}`;
+      else if (respVal) emergTexto = respVal;
+      else if (telVal) emergTexto = telVal;
+
+      const elDoc = document.getElementById('viewNumDoc');
+      const elEps = document.getElementById('viewEpsPrepagada');
+      const elSeg = document.getElementById('viewNumSeguro');
+      const elEmg = document.getElementById('viewEmergenciaCompleta');
+      if (elDoc) elDoc.innerText = docVal;
+      if (elEps) elEps.innerText = epsVal;
+      if (elSeg) elSeg.innerText = seguroVal;
+      if (elEmg) elEmg.innerText = emergTexto;
+
+      const inpNom = document.getElementById('editPerfilNombre');
+      const inpDoc = document.getElementById('editNumeroDocumento');
+      const inpEps = document.getElementById('editEpsPrepagada');
+      const inpSeg = document.getElementById('editNumeroSeguro');
+      const inpTel = document.getElementById('editTelefonoEmergencia');
+      const inpResp = document.getElementById('editContactoEmergenciaNombre');
+
+      if (inpNom) inpNom.value = user.name || '';
+      if (inpDoc) inpDoc.value = user.numero_documento || '';
+      if (inpEps) inpEps.value = user.eps_seguridad_prepagada || '';
+      if (inpSeg) inpSeg.value = user.numero_seguro || '';
+      if (inpTel) inpTel.value = user.telefono_emergencia || '';
+      if (inpResp) inpResp.value = user.contacto_emergencia_nombre || '';
+    }
+
+    function toggleEditarDatosPerfil(forzarEstado) {
+      const formEl = document.getElementById('indivDatosAdicionalesForm');
+      if (!formEl) return;
+      if (typeof forzarEstado === 'boolean') {
+        formEl.classList.toggle('open', forzarEstado);
+      } else {
+        formEl.classList.toggle('open');
+      }
+      if (formEl.classList.contains('open') && usuarioPerfilIndividualActual) {
+        renderizarDatosAdicionalesPerfil(usuarioPerfilIndividualActual);
+      }
+    }
+
+    async function guardarDatosAdicionalesPerfil() {
+      if (!sb || !usuarioPerfilIndividualActual) return;
+      const btn = document.getElementById('btnGuardarDatosPerfil');
+      if (btn) { btn.disabled = true; btn.innerText = 'Guardando...'; }
+
+      const nuevoNombre = (document.getElementById('editPerfilNombre')?.value || '').trim();
+      const numDoc = (document.getElementById('editNumeroDocumento')?.value || '').trim();
+      const epsPrep = (document.getElementById('editEpsPrepagada')?.value || '').trim();
+      const numSeg = (document.getElementById('editNumeroSeguro')?.value || '').trim();
+      const telEmg = (document.getElementById('editTelefonoEmergencia')?.value || '').trim();
+      const respEmg = (document.getElementById('editContactoEmergenciaNombre')?.value || '').trim();
+
+      const payload = {
+        name: nuevoNombre || usuarioPerfilIndividualActual.name || 'Usuario Apex',
+        numero_documento: numDoc || null,
+        eps_seguridad_prepagada: epsPrep || null,
+        numero_seguro: numSeg || null,
+        telefono_emergencia: telEmg || null,
+        contacto_emergencia_nombre: respEmg || null
+      };
+
+      try {
+        const target = usuarioPerfilIndividualActual;
+        const query = target.id
+          ? sb.from('apex_users').update(payload).eq('id', target.id)
+          : sb.from('apex_users').update(payload).eq('email', target.email);
+
+        const { error } = await query;
+        if (error) throw error;
+
+        Object.assign(target, payload);
+        const idx = cachedUsers.findIndex(u => (target.id && u.id === target.id) || (target.email && u.email === target.email));
+        if (idx !== -1) {
+          cachedUsers[idx] = { ...cachedUsers[idx], ...payload };
+        }
+
+        const nombreHero = document.getElementById('indivNombre');
+        if (nombreHero) nombreHero.innerText = target.name;
+        renderizarDatosAdicionalesPerfil(target);
+        toggleEditarDatosPerfil(false);
+        alert('¡Datos del perfil actualizados con éxito!');
+      } catch (err) {
+        alert('Error al guardar los datos del perfil: ' + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = 'Guardar Perfil'; }
       }
     }
 
