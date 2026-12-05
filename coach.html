@@ -28,6 +28,28 @@
     html, body { background: var(--bg); color: var(--text-main); width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
     /* NAVEGACIÓN SUPERIOR */
+    
+    .collapsible-body.collapsed {
+      display: none !important;
+    }
+    .collapsible-chevron {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      user-select: none;
+    }
+    .mini-notif-dot {
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.56rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 8px;
+      line-height: 1.2;
+      display: none;
+    }
+
     .coach-nav-bar {
       display: flex; height: 50px; background: var(--card-bg); border-bottom: 1px solid var(--border);
       align-items: center; padding: 0 12px; gap: 6px; flex-shrink: 0; z-index: 100; overflow-x: auto; scrollbar-width: none;
@@ -424,15 +446,12 @@
 
   <!-- PESTAÑAS -->
   <nav class="coach-nav-bar">
-    <button class="nav-tab-btn active" id="btn_nav_checkins" onclick="ApexNav.irA('modulo_checkins')">Validación</button>
-    <button class="nav-tab-btn" id="btn_nav_equipo" onclick="ApexNav.irA('modulo_equipo')">Equipo</button>
+    <button class="nav-tab-btn" id="btn_nav_checkins" onclick="ApexNav.irA('modulo_checkins')">Validación</button>
+    <button class="nav-tab-btn active" id="btn_nav_equipo" onclick="ApexNav.irA('modulo_equipo')">Equipo</button>
     <button class="nav-tab-btn" id="btn_nav_metricas" onclick="ApexNav.irA('modulo_metricas')">Métricas</button>
     <button class="nav-tab-btn" id="btn_nav_historico" onclick="ApexNav.irA('modulo_historico')">Histórico</button>
     <button class="nav-tab-btn" id="btn_nav_peleas" onclick="ApexNav.irA('modulo_peleas')">Peleas</button>
     <button class="nav-tab-btn" id="btn_nav_calificaciones" onclick="ApexNav.irA('modulo_calificaciones')">Calificar</button>
-    <button class="nav-tab-btn" id="btn_nav_supervisiones" onclick="ApexSupervisionesCoach.abrirModal()">
-      Supervisiones <span class="nav-badge-count" id="navSupBadgeCount" style="display:none;">0</span>
-    </button>
   </nav>
 
   <div class="coach-viewport">
@@ -449,8 +468,8 @@
         </div>
       </div>
       <div class="profile-actions">
-        <button class="sup-pill-btn" onclick="ApexSupervisionesCoach.abrirModal()" title="Ver supervisiones aprobadas por Coordinación">
-          Auditorías <span id="headerSupCount" style="color:var(--accent-blue); font-weight:900;">0</span>
+        <button class="sup-pill-btn" id="btnHeaderAuditorias" onclick="ApexSupervisionesCoach.abrirModal()" title="Auditorías de Coordinación">
+          Auditorías <span class="mini-notif-dot" id="headerSupUnreadBadge">0</span>
         </button>
         <div class="role-pill">COACH</div>
       </div>
@@ -459,35 +478,36 @@
     <!-- NOTIFICACIONES DE SUPERVISIONES APROBADAS POR COORDINACIÓN -->
     <div id="coachSupNotifArea" class="sup-notif-area"></div>
 
-    <!-- TARJETA DE NIVEL GLOBAL UNIFICADA -->
-    <div class="progress-card">
-      <div class="progress-header">
-        <div>
-          <span style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800;">Nivel Bimestral Global</span>
-          <div class="progress-tier-title" id="coachTierLabel">INICIADO</div>
+    <!-- TARJETA DE NIVEL GLOBAL MINIMIZADA -->
+    <div class="progress-card" style="padding: 8px 12px; margin-bottom: 10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ApexCoachUI.toggleProgress()">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:0.56rem; color:var(--text-muted); text-transform:uppercase; font-weight:800;">Nivel:</span>
+          <span class="progress-tier-title" id="coachTierLabel" style="font-size:0.7rem;">INICIADO</span>
+          <span class="progress-percent-val" id="coachTierPercent" style="font-size:0.76rem;">0%</span>
+          <span id="coachPtsTxt" style="font-size:0.62rem; color:var(--text-muted); font-weight:700;">0 / 240 PTS</span>
         </div>
-        <div class="progress-percent-val" id="coachTierPercent">0%</div>
-      </div>
-      
-      <div class="progress-bar-track" id="coachProgressBarTrack">
-        <div class="progress-bar-fill" id="coachTierBarFill"></div>
+        <span class="collapsible-chevron" id="coachProgressChevron">▼</span>
       </div>
 
-      <div class="progress-meta-grid">
-        <span id="coachPtsTxt">0 / 240 PTS</span>
-        <span id="coachMetaTxt">Escala Global Apex</span>
-      </div>
-
-      <div class="staff-subgrid" id="coachStaffSubgrid" style="display:none;">
-        <div>Check-ins: <b id="coachSubPtsCheckins">0</b></div>
-        <div>Coach: <b id="coachSubPtsCoach">0</b></div>
-        <div>Supervisión: <b id="coachSubPtsSupervision">0</b></div>
-        <div>Ajustes: <b id="coachSubPtsAdjustments">0</b></div>
+      <div class="collapsible-body collapsed" id="coachProgressBody" style="margin-top:8px;">
+        <div class="progress-bar-track" id="coachProgressBarTrack">
+          <div class="progress-bar-fill" id="coachTierBarFill"></div>
+        </div>
+        <div class="progress-meta-grid">
+          <span id="coachMetaTxt">Escala Global Apex</span>
+        </div>
+        <div class="staff-subgrid" id="coachStaffSubgrid" style="display:none;">
+          <div>Check-ins: <b id="coachSubPtsCheckins">0</b></div>
+          <div>Coach: <b id="coachSubPtsCoach">0</b></div>
+          <div>Supervisión: <b id="coachSubPtsSupervision">0</b></div>
+          <div>Ajustes: <b id="coachSubPtsAdjustments">0</b></div>
+        </div>
       </div>
     </div>
     
     <!-- SUBMÓDULO 1: VALIDACIÓN CHECK-INS -->
-    <div class="panel-view is-visible" id="modulo_checkins">
+    <div class="panel-view" id="modulo_checkins">
       <div class="header">
         <div class="title">Apex <span>Check-ins</span></div>
         <div class="badge-coach">Antifraude</div>
@@ -579,15 +599,20 @@
       </div>
 
       <div class="card">
-        <div class="card-title">Sesiones en Espera</div>
-        <div class="batch-actions-bar" id="batchBar" style="display:none;">
-          <label style="font-size:0.7rem; display:flex; align-items:center; gap:6px; cursor:pointer; color:#fff; text-transform:uppercase; font-weight:800;">
-            <input type="checkbox" id="selectAllCheckins" onclick="ApexCheckins.toggleSeleccionarTodos(this)"> Seleccionar Todos
-          </label>
-          <button class="btn-main" style="width:auto; padding:6px 12px; font-size:0.65rem; background:#ffffff; color:#000;" onclick="ApexCheckins.aprobarSeleccionados()">Aprobar Seleccionados</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ApexCoachUI.toggleCollapse('sesionesEsperaBody', 'sesionesEsperaChevron')">
+          <div class="card-title" style="margin-bottom:0;">Sesiones en Espera</div>
+          <span class="collapsible-chevron" id="sesionesEsperaChevron">▼</span>
         </div>
-        <div id="checkinsList">
-          <div class="empty-state-box">Consultando registros en base de datos...</div>
+        <div class="collapsible-body collapsed" id="sesionesEsperaBody" style="margin-top:10px;">
+          <div class="batch-actions-bar" id="batchBar" style="display:none;">
+            <label style="font-size:0.7rem; display:flex; align-items:center; gap:6px; cursor:pointer; color:#fff; text-transform:uppercase; font-weight:800;">
+              <input type="checkbox" id="selectAllCheckins" onclick="ApexCheckins.toggleSeleccionarTodos(this)"> Seleccionar Todos
+            </label>
+            <button class="btn-main" style="width:auto; padding:6px 12px; font-size:0.65rem; background:#ffffff; color:#000;" onclick="ApexCheckins.aprobarSeleccionados()">Aprobar Seleccionados</button>
+          </div>
+          <div id="checkinsList">
+            <div class="empty-state-box">Consultando registros en base de datos...</div>
+          </div>
         </div>
       </div>
 
@@ -641,18 +666,21 @@
     </div>
 
     <!-- SUBMÓDULO 2: EQUIPO & ANALÍTICA UNIFICADA -->
-    <div class="panel-view" id="modulo_equipo">
+    <div class="panel-view is-visible" id="modulo_equipo">
       <div class="header">
         <div class="title">Apex <span>Equipo</span></div>
         <div class="badge-coach">Analítica Global</div>
       </div>
 
-      <div class="card">
-        <div class="card-title">Métricas de Strikers Activos (Últimos 2 Meses)</div>
-        <div class="card-desc">Pulso de rendimiento y estadísticas filtradas exclusivamente para Strikers con vigencia activa.</div>
-        
-        <!-- MÉTRICAS VISUALES MODERNAS -->
-        <div class="metrics-visual-grid">
+      <div class="card" style="padding: 10px 14px; margin-bottom: 10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="ApexCoachUI.toggleCollapse('metricasActivasBody', 'metricasActivasChevron')">
+          <div class="card-title" style="margin-bottom:0; font-size:0.68rem;">Métricas de Strikers Activos (Últimos 2 Meses)</div>
+          <span class="collapsible-chevron" id="metricasActivasChevron">▼</span>
+        </div>
+        <div class="collapsible-body collapsed" id="metricasActivasBody" style="margin-top:8px;">
+          <div class="card-desc" style="margin-bottom:8px;">Pulso de rendimiento y estadísticas filtradas exclusivamente para Strikers con vigencia activa.</div>
+          <!-- MÉTRICAS VISUALES MODERNAS -->
+          <div class="metrics-visual-grid">
           <div class="metric-visual-card">
             <div class="metric-visual-header">
               <span class="metric-visual-title">Strikers Activos</span>
@@ -695,6 +723,7 @@
               <div class="metric-visual-val" id="teamAvgFun">-</div>
               <div class="metric-visual-note">Flujo / Disfrute</div>
             </div>
+          </div>
           </div>
         </div>
       </div>
@@ -1052,9 +1081,14 @@
           <div class="suggestions-box" id="ratingSuggestionsBox"></div>
         </div>
 
-        <div class="striker-summary-card" id="ratingSelectedCard" style="display:block; background:#0d0d10; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:12px;">
-          <span id="ratingSelectedName" style="font-size:0.8rem; font-weight:800; color:#fff;">Ningún striker seleccionado</span>
-          <span id="ratingSelectedEmail" style="font-size:0.65rem; color:var(--text-muted); display:block;">Usa el buscador superior</span>
+        <div class="selected-striker-banner" id="ratingSelectedCard" style="display:flex; background:#0d0d10; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:12px;">
+          <div class="selected-striker-left">
+            <div id="ratingSelectedAvatar" class="avatar-circle avatar-sm">ST</div>
+            <div class="selected-striker-meta">
+              <strong id="ratingSelectedName" style="font-size:0.8rem; font-weight:800; color:#fff;">Ningún striker seleccionado</strong>
+              <span id="ratingSelectedEmail" style="font-size:0.65rem; color:var(--text-muted); display:block;">Usa el buscador superior</span>
+            </div>
+          </div>
         </div>
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -1338,6 +1372,19 @@
     /* ==========================================================================
        1. NAVEGADOR AUTÓNOMO
        ========================================================================== */
+        const ApexCoachUI = {
+      toggleCollapse: function(bodyId, chevronId) {
+        const body = document.getElementById(bodyId);
+        const chev = document.getElementById(chevronId);
+        if (!body) return;
+        const isCollapsed = body.classList.toggle('collapsed');
+        if (chev) chev.textContent = isCollapsed ? '▼' : '▲';
+      },
+      toggleProgress: function() {
+        this.toggleCollapse('coachProgressBody', 'coachProgressChevron');
+      }
+    };
+
     const ApexNav = {
       irA: function(panelId) {
         document.querySelectorAll('.panel-view').forEach(p => p.classList.remove('is-visible'));
@@ -1651,17 +1698,42 @@
         }
       },
 
+      obtenerNoVistasIds: function() {
+        const dismissed = this.getDismissedSet();
+        const unseen = [];
+        cacheNotifsSupervision.forEach(n => {
+          const k = `notif_${n.id}`;
+          if (!dismissed.has(k)) unseen.push({ key: k, notifId: n.id });
+        });
+        cacheSupervisionesCoach.forEach(s => {
+          const k = `sup_${s.id}`;
+          if (!dismissed.has(k)) unseen.push({ key: k, notifId: null });
+        });
+        return unseen;
+      },
+
+      marcarTodasComoVistas: async function() {
+        const unseen = this.obtenerNoVistasIds();
+        for (const u of unseen) {
+          this.addDismissed(u.key);
+          if (u.notifId && supabaseClient) {
+            try { await supabaseClient.from('apex_notifications').delete().eq('id', u.notifId); } catch (e) {}
+          }
+        }
+        this.actualizarBadges();
+        this.renderNotificaciones();
+      },
+
       actualizarBadges: function() {
-        const total = cacheSupervisionesCoach.length;
-        const headerCount = document.getElementById('headerSupCount');
-        const navBadge = document.getElementById('navSupBadgeCount');
-        if (headerCount) headerCount.textContent = total;
-        if (navBadge) {
-          if (total > 0) {
-            navBadge.textContent = total;
-            navBadge.style.display = 'inline-block';
+        const noVistas = this.obtenerNoVistasIds().length;
+        const badgeEl = document.getElementById('headerSupUnreadBadge');
+        if (badgeEl) {
+          if (noVistas > 0) {
+            badgeEl.textContent = noVistas;
+            badgeEl.style.display = 'inline-block';
           } else {
-            navBadge.style.display = 'none';
+            badgeEl.textContent = '0';
+            badgeEl.style.display = 'none';
           }
         }
       },
@@ -1781,6 +1853,7 @@
         document.getElementById('modalSupTitle').textContent = 'Supervisiones de Coordinación';
         document.getElementById('modalSupSubtitle').textContent = 'Histórico completo de auditorías aprobadas y retroalimentación';
         if (modal) modal.style.display = 'flex';
+        this.marcarTodasComoVistas();
         this.filtrar();
       },
 
@@ -4364,6 +4437,10 @@
         document.getElementById('ratingStudentSearch').value = '';
         document.getElementById('ratingSelectedName').textContent = 'Ningún striker seleccionado';
         document.getElementById('ratingSelectedEmail').textContent = 'Usa el buscador superior';
+        const avEl = document.getElementById('ratingSelectedAvatar');
+        if (avEl) {
+          avEl.outerHTML = '<div id="ratingSelectedAvatar" class="avatar-circle avatar-sm">ST</div>';
+        }
         document.getElementById('ratingNoteVal').value = '';
         document.getElementById('ratingDateInput').value = '';
         document.getElementById('ratingObservation').value = '';
@@ -4490,9 +4567,20 @@
 
       seleccionar: function(user) {
         selectedRatingStriker = user;
+        const displayName = user.name || 'Striker';
+        const avatarUrl = user.photo_url || user.avatar_url;
+        const initials = (displayName || user.email || 'ST').substring(0, 2).toUpperCase();
+        const avEl = document.getElementById('ratingSelectedAvatar');
+        if (avEl) {
+          if (avatarUrl && typeof avatarUrl === 'string' && avatarUrl.startsWith('http')) {
+            avEl.outerHTML = `<img id="ratingSelectedAvatar" src="${escapeHtml(avatarUrl)}" class="avatar-circle avatar-sm" alt="Foto" onerror="this.outerHTML='<div id=\'ratingSelectedAvatar\' class=\'avatar-circle avatar-sm\'>${escapeHtml(initials)}</div>'">`;
+          } else {
+            avEl.outerHTML = `<div id="ratingSelectedAvatar" class="avatar-circle avatar-sm">${escapeHtml(initials)}</div>`;
+          }
+        }
         document.getElementById('ratingStudentSearch').value = user.email;
         document.getElementById('ratingSuggestionsBox').style.display = 'none';
-        document.getElementById('ratingSelectedName').textContent = user.name || 'Striker';
+        document.getElementById('ratingSelectedName').textContent = displayName;
         document.getElementById('ratingSelectedEmail').textContent = user.email;
         document.getElementById('btnSubmitRating').disabled = false;
       },
@@ -4601,6 +4689,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       initSupabase();
       await initPerfilCoach();
+      await ApexEquipo.cargarAnaliticaGlobal();
       await ApexCheckins.cargar();
       await ApexPeleas.cargarTodas();
       await ApexMetricasCoach.cargarTodas();
