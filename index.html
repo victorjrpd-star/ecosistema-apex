@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0c0c0c">
+  <meta name="theme-color" content="#000000">
   <title>Ecosistema Apex</title>
   
   <!-- CONFIGURACIÓN PWA & ICONOS OFICIALES -->
@@ -19,81 +19,169 @@
 
   <style>
     :root {
-      --bg: #050507;
-      --card-bg: rgba(18, 18, 22, 0.75);
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #000000;
+      --card-bg: rgba(8, 8, 10, 0.84);
+      --border: rgba(255, 255, 255, 0.14);
       --accent: #e50914;
       --text-main: #ffffff;
-      --text-muted: #888888;
+      --text-muted: #8e8e98;
       --status-ok: #22c55e;
       --status-warn: #eab308;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { background: var(--bg); color: var(--text-main); width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
-    @keyframes pulseGlow {
-      0% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.03), inset 0 0 15px rgba(255, 255, 255, 0.02); }
-      50% { box-shadow: 0 0 35px rgba(255, 255, 255, 0.08), inset 0 0 25px rgba(255, 255, 255, 0.05); }
-      100% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.03), inset 0 0 15px rgba(255, 255, 255, 0.02); }
+    @keyframes pulseGlowApex {
+      0% {
+        box-shadow:
+          0 0 28px rgba(255, 255, 255, 0.08),
+          0 0 48px rgba(229, 9, 20, 0.12),
+          inset 0 0 22px rgba(255, 255, 255, 0.05);
+      }
+      50% {
+        box-shadow:
+          0 0 46px rgba(255, 255, 255, 0.18),
+          0 0 72px rgba(229, 9, 20, 0.24),
+          inset 0 0 34px rgba(255, 255, 255, 0.11);
+      }
+      100% {
+        box-shadow:
+          0 0 28px rgba(255, 255, 255, 0.08),
+          0 0 48px rgba(229, 9, 20, 0.12),
+          inset 0 0 22px rgba(255, 255, 255, 0.05);
+      }
     }
 
-    /* PORTAL DE ACCESO (LOGIN / REGISTRO) - EFECTO CRISTAL 3D */
+    @keyframes floatExoticShadow {
+      0%, 100% {
+        transform: translateY(0px);
+        text-shadow:
+          0 4px 16px rgba(0, 0, 0, 0.95),
+          0 0 22px rgba(255, 255, 255, 0.24),
+          0 0 38px rgba(229, 9, 20, 0.28);
+      }
+      50% {
+        transform: translateY(-3px);
+        text-shadow:
+          0 10px 26px rgba(0, 0, 0, 0.98),
+          0 0 30px rgba(255, 255, 255, 0.38),
+          0 0 52px rgba(229, 9, 20, 0.42);
+      }
+    }
+
+    @keyframes unlockSweep {
+      0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+      100% { opacity: 0; transform: scale(1.03); filter: blur(6px); }
+    }
+
+    /* PORTAL DE ACCESO (LOGIN / REGISTRO) - NEGRO ABSOLUTO APEX */
     .login-overlay {
       position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-      background: radial-gradient(circle at center, #111116 0%, #050507 100%);
+      background: #000000;
       z-index: 2000; display: flex; justify-content: center; align-items: center; padding: 20px; overflow-y: auto;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .login-overlay.unlocking {
+      animation: unlockSweep 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
     }
     .login-box {
+      position: relative;
       background: var(--card-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 14px;
       padding: 26px;
-      max-width: 380px;
+      max-width: 386px;
       width: 100%;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.1);
-      animation: pulseGlow 4s infinite ease-in-out;
+      animation: pulseGlowApex 3.2s infinite ease-in-out;
       transform: perspective(1000px);
     }
-    .login-title { font-size: 1.2rem; font-weight: 900; text-transform: uppercase; text-align: center; margin-bottom: 6px; letter-spacing: 1px; }
+    .login-kicker {
+      text-align: center;
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 2.6px;
+      text-transform: uppercase;
+      color: #b8b8c2;
+      margin-bottom: 6px;
+    }
+    .login-title { font-size: 1.24rem; font-weight: 900; text-transform: uppercase; text-align: center; margin-bottom: 6px; letter-spacing: 1.2px; }
     .login-title span { color: var(--accent); }
-    .login-sub { font-size: 0.75rem; color: #888888; text-align: center; margin-bottom: 16px; text-transform: uppercase; font-weight: 700; }
+    .login-sub { font-size: 0.72rem; color: #8e8e98; text-align: center; margin-bottom: 16px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.8px; }
 
     /* IDENTIFICACIÓN PREVIA DE FOTO Y ROL DINÁMICO */
     .login-identity-preview {
-      display: flex; align-items: center; gap: 12px; background: rgba(10, 10, 14, 0.6); border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px; margin-bottom: 14px; display: none;
+      display: none; align-items: center; gap: 12px; background: rgba(12, 12, 16, 0.85); border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px; padding: 10px; margin-bottom: 14px; transition: border-color 0.25s ease;
+    }
+    .login-identity-preview.visible {
+      display: flex;
     }
     .identity-avatar {
-      width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #222;
-      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #16161c;
+      border: 1px solid rgba(255, 255, 255, 0.24); display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 0.8rem; color: #fff; flex-shrink: 0; overflow: hidden;
     }
     .identity-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .identity-text { flex: 1; min-width: 0; }
     .identity-text strong { font-size: 0.85rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-    .identity-text span { font-size: 0.62rem; color: #888888; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+    .identity-text span { font-size: 0.62rem; color: #9c9ca8; display: block; text-transform: uppercase; letter-spacing: 0.6px; margin-top: 2px; }
 
     /* BANNER DE MENSAJES / ALERTAS SOBRIO */
     .login-message-banner {
-      background: rgba(15, 15, 20, 0.8); border: 1px solid var(--border); border-radius: 6px;
-      padding: 10px 12px; margin-bottom: 14px; font-size: 0.73rem; color: #ccc; line-height: 1.4;
+      background: rgba(14, 14, 18, 0.9); border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px 12px; margin-bottom: 14px; font-size: 0.73rem; color: #d4d4dc; line-height: 1.4;
       display: none;
     }
-    .login-message-banner.error { border-color: rgba(229,9,20,0.4); background: rgba(229,9,20,0.08); color: #fca5a5; }
-    .login-message-banner.success { border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.08); color: #86efac; }
+    .login-message-banner.error { border-color: rgba(229,9,20,0.45); background: rgba(229,9,20,0.1); color: #fca5a5; }
+    .login-message-banner.success { border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.1); color: #86efac; }
 
     .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; color: #888888; margin-bottom: 6px; }
-    .form-control { width: 100%; padding: 10px 12px; background: rgba(10, 10, 14, 0.7); border: 1px solid var(--border); color: #fff; border-radius: 6px; font-weight: 700; outline: none; font-size: 0.85rem; color-scheme: dark; }
-    .form-control:focus { border-color: var(--accent); }
+    .form-group label { display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: #8e8e98; margin-bottom: 6px; letter-spacing: 0.5px; }
+    .form-control { width: 100%; padding: 10px 12px; background: rgba(8, 8, 11, 0.92); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; border-radius: 6px; font-weight: 700; outline: none; font-size: 0.85rem; color-scheme: dark; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    .form-control:focus { border-color: rgba(255, 255, 255, 0.45); box-shadow: 0 0 14px rgba(255, 255, 255, 0.08); }
+
+    .password-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-input-wrap .form-control {
+      padding-right: 42px;
+    }
+    .btn-eye-toggle {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: #9e9ea8;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+    .btn-eye-toggle:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .btn-eye-toggle svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      display: block;
+    }
     
     /* BOTÓN ESTILO APEX */
     .btn {
-      background: #141418;
+      background: #121216;
       color: #fff;
-      border: 1px solid rgba(229, 9, 20, 0.4);
+      border: 1px solid rgba(229, 9, 20, 0.45);
       padding: 12px;
       width: 100%;
       font-weight: 900;
@@ -102,24 +190,29 @@
       cursor: pointer;
       margin-top: 6px;
       font-size: 0.85rem;
+      letter-spacing: 0.6px;
       transition: all 0.2s ease;
-      box-shadow: 0 4px 12px rgba(229, 9, 20, 0.1);
+      box-shadow: 0 4px 14px rgba(229, 9, 20, 0.14);
     }
-    .btn:hover { background: #1a1a20; border-color: var(--accent); }
-    .btn:active { filter: brightness(0.85); transform: scale(0.99); }
-    .btn:disabled { background: #111; color: #555; border-color: #222; box-shadow: none; cursor: not-allowed; }
-    .btn-secondary { background: rgba(20,20,24,0.5); border: 1px solid var(--border); color: #aaa; margin-top: 8px; box-shadow: none; }
+    .btn:hover { background: #1a1a22; border-color: var(--accent); box-shadow: 0 6px 20px rgba(229, 9, 20, 0.25); }
+    .btn:active { filter: brightness(0.88); transform: scale(0.99); }
+    .btn:disabled { background: #111; color: #666; border-color: #222; box-shadow: none; cursor: not-allowed; }
+    .btn-secondary { background: rgba(18,18,22,0.7); border: 1px solid var(--border); color: #aaa; margin-top: 8px; box-shadow: none; }
 
-    .form-switch-text { text-align: center; font-size: 0.75rem; color: #888888; margin-top: 14px; font-weight: 700; cursor: pointer; }
+    .form-switch-text { text-align: center; font-size: 0.75rem; color: #8e8e98; margin-top: 14px; font-weight: 700; cursor: pointer; }
     .form-switch-text span { color: var(--accent); text-decoration: underline; }
 
     /* APLICACIÓN PRINCIPAL */
-    .app-container { display: none; width: 100%; height: 100%; flex-direction: column; }
+    .app-container {
+      display: none; width: 100%; height: 100%; flex-direction: column; position: relative;
+      opacity: 0; transform: scale(0.985); transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     .app-container.active { display: flex; }
+    .app-container.revealed { opacity: 1; transform: scale(1); }
 
     /* MARCO GENERAL: BARRA SUPERIOR */
     .apex-global-header {
-      height: 62px; background: #141414; border-bottom: 1px solid var(--border);
+      height: 62px; background: #0d0d10; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; padding: 0 14px; flex-shrink: 0; z-index: 100;
     }
     
@@ -140,7 +233,7 @@
     .apex-nav-container::-webkit-scrollbar { display: none; }
 
     .nav-tab-btn {
-      background: #1a1a1a; border: 1px solid var(--border); color: #888888;
+      background: #16161b; border: 1px solid var(--border); color: #888888;
       padding: 6px 10px; border-radius: 6px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
       cursor: pointer; white-space: nowrap; transition: 0.2s;
     }
@@ -159,13 +252,91 @@
     .block-frame { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; display: none; background: var(--bg); }
     .block-frame.active { display: block; }
 
+    /* CAPA TRASLÚCIDA BLOQUEADORA CON TEXTO FLOTANTE DE SOMBRA DINÁMICA */
+    .apex-lock-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      padding: 24px 20px;
+      cursor: not-allowed;
+    }
+    .apex-lock-backdrop.active {
+      display: flex;
+    }
+    .apex-lock-floating-stage {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      cursor: default;
+      padding: 12px 8px;
+    }
+    .apex-lock-title {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 12px;
+      line-height: 1.15;
+      animation: floatExoticShadow 3.6s ease-in-out infinite;
+    }
+    .apex-lock-subtitle {
+      font-size: 0.74rem;
+      color: #d4d4de;
+      line-height: 1.5;
+      font-weight: 600;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+    .apex-lock-detail {
+      margin-top: 12px;
+      font-size: 0.7rem;
+      color: #b8b8c4;
+      line-height: 1.45;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      display: none;
+    }
+    .apex-lock-detail b {
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .apex-lock-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .apex-lock-btn-exit {
+      background: rgba(12, 12, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .apex-lock-btn-exit:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
     /* MODAL DE AJUSTES */
     .modal-overlay {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.85); z-index: 3000; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(4px);
     }
     .modal-overlay.open { display: flex; }
-    .modal-box { background: #141414; border: 1px solid var(--border); border-radius: 12px; padding: 20px; max-width: 380px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .modal-box { background: #101014; border: 1px solid var(--border); border-radius: 12px; padding: 20px; max-width: 380px; width: 100%; max-height: 90vh; overflow-y: auto; }
     .modal-title { font-size: 1rem; font-weight: 900; text-transform: uppercase; margin-bottom: 14px; text-align: center; color: #fff; }
     
     .profile-preview-wrapper { position: relative; width: 80px; height: 80px; margin: 0 auto 10px auto; cursor: pointer; }
@@ -184,6 +355,7 @@
       
       <!-- INICIO DE SESIÓN -->
       <div id="loginFormSection">
+        <div class="login-kicker">Sistema Operativo · Acceso Táctico</div>
         <div class="login-title">Apex Boxing <span>Core</span></div>
         <div class="login-sub">Iniciar Sesión</div>
 
@@ -201,20 +373,26 @@
         
         <div class="form-group">
           <label>Correo Electrónico</label>
-          <input type="email" id="loginEmail" class="form-control" placeholder="usuario@apex.com" onblur="identificarUsuarioPorCorreo(this.value)">
+          <input type="email" id="loginEmail" class="form-control" placeholder="usuario@apex.com" oninput="programarIdentificacionCorreo(this.value)" onblur="identificarUsuarioPorCorreo(this.value)">
         </div>
 
         <div class="form-group">
           <label>Contraseña</label>
-          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+          <div class="password-input-wrap">
+            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••">
+            <button type="button" class="btn-eye-toggle" id="btnToggleLoginPassword" onclick="alternarVisibilidadPassword('loginPassword', 'btnToggleLoginPassword')" title="Mostrar u ocultar contraseña" aria-label="Mostrar u ocultar contraseña">
+              <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            </button>
+          </div>
         </div>
 
-        <button class="btn" onclick="realizarLogin()">Entrar</button>
+        <button class="btn" id="btnLoginSubmit" onclick="realizarLogin()">Entrar</button>
         <div class="form-switch-text" onclick="toggleFormMode('register')">¿No tienes cuenta? <span>Regístrate aquí</span></div>
       </div>
 
       <!-- REGISTRO PÚBLICO -->
       <div id="registerFormSection" style="display: none;">
+        <div class="login-kicker">Alta de Miembro · Ecosistema Apex</div>
         <div class="login-title">Apex Boxing <span>Core</span></div>
         <div class="login-sub">Crear Nueva Cuenta</div>
 
@@ -230,7 +408,12 @@
 
         <div class="form-group">
           <label>Contraseña</label>
-          <input type="password" id="regPassword" class="form-control" placeholder="••••••••">
+          <div class="password-input-wrap">
+            <input type="password" id="regPassword" class="form-control" placeholder="••••••••">
+            <button type="button" class="btn-eye-toggle" id="btnToggleRegPassword" onclick="alternarVisibilidadPassword('regPassword', 'btnToggleRegPassword')" title="Mostrar u ocultar contraseña" aria-label="Mostrar u ocultar contraseña">
+              <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+            </button>
+          </div>
         </div>
 
         <button class="btn" onclick="realizarRegistro()">Registrarse</button>
@@ -265,7 +448,21 @@
       </div>
     </header>
 
-    <div class="apex-viewport-container" id="apexViewportContainer"></div>
+    <div class="apex-viewport-container" id="apexViewportContainer">
+      <!-- CAPA TRASLÚCIDA BLOQUEADORA (MEMBRESÍA INACTIVADA / CUENTA SUSPENDIDA) -->
+      <div class="apex-lock-backdrop" id="apexAccessLockBackdrop" onclick="event.stopPropagation()">
+        <div class="apex-lock-floating-stage">
+          <div class="apex-lock-title" id="apexLockTitle">MEMBRESÍA INACTIVADA</div>
+          <p class="apex-lock-subtitle" id="apexLockSubtitle">
+            El acceso interactivo está pausado. Comunícate con tu coach o con facturación para renovar tu membresía y reactivar tus herramientas.
+          </p>
+          <div class="apex-lock-detail" id="apexLockDetail"></div>
+          <div class="apex-lock-actions">
+            <button type="button" class="apex-lock-btn-exit" onclick="cerrarSesionSinConfirmar()">Cambiar / Cerrar Sesión</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL DE CONFIGURACIÓN -->
@@ -325,6 +522,35 @@
     let currentSessionUser = null;
     let deferredPrompt = null;
     let intervalVigenciaId = null;
+    let debounceCorreoTimer = null;
+
+    const SVG_EYE_OPEN = '<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>';
+    const SVG_EYE_CLOSED = '<svg viewBox="0 0 24 24"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>';
+
+    function alternarVisibilidadPassword(inputId, btnId) {
+      const inputEl = document.getElementById(inputId);
+      const btnEl = document.getElementById(btnId);
+      if (!inputEl) return;
+      const mostrar = inputEl.type === 'password';
+      inputEl.type = mostrar ? 'text' : 'password';
+      if (btnEl) {
+        btnEl.innerHTML = mostrar ? SVG_EYE_CLOSED : SVG_EYE_OPEN;
+        btnEl.style.color = mostrar ? '#ffffff' : '#9e9ea8';
+      }
+    }
+
+    function programarIdentificacionCorreo(correo) {
+      clearTimeout(debounceCorreoTimer);
+      const limpio = (correo || '').trim().toLowerCase();
+      if (!limpio || !limpio.includes('@')) {
+        const previewBox = document.getElementById('loginIdentityPreview');
+        if (previewBox) previewBox.classList.remove('visible');
+        return;
+      }
+      debounceCorreoTimer = setTimeout(() => {
+        identificarUsuarioPorCorreo(limpio);
+      }, 280);
+    }
 
     /* ==========================================================================
         GESTOR DE RED Y NOTIFICACIÓN PROFESIONAL OFFLINE
@@ -372,16 +598,20 @@
       const roleSub = document.getElementById('identityRoleSub');
 
       if (!email || !email.includes('@') || !sb) {
-        if (previewBox) previewBox.style.display = 'none';
-        return;
+        if (previewBox) previewBox.classList.remove('visible');
+        return null;
       }
 
       try {
-        const { data, error } = await sb.from('apex_users').select('name, email, photo_url, avatar_url, role, profile_id').eq('email', email).maybeSingle();
+        const { data, error } = await sb
+          .from('apex_users')
+          .select('name, email, photo_url, avatar_url, role, profile_id')
+          .eq('email', email)
+          .maybeSingle();
         
         if (error || !data) {
-          if (previewBox) previewBox.style.display = 'none';
-          return;
+          if (previewBox) previewBox.classList.remove('visible');
+          return null;
         }
 
         if (nameTxt) nameTxt.innerText = data.name || 'Usuario Apex';
@@ -401,52 +631,126 @@
           }
         }
 
-        if (previewBox) previewBox.style.display = 'flex';
+        if (previewBox) previewBox.classList.add('visible');
+        return data;
       } catch (e) {
-        if (previewBox) previewBox.style.display = 'none';
+        if (previewBox) previewBox.classList.remove('visible');
+        return null;
       }
     }
 
-    window.addEventListener('fetch', (event) => {
-      if (!navigator.onLine) {
-        alert("⚠️ Estás sin conexión. Conéctate a internet para ejecutar esta acción en el Ecosistema Apex.");
-      }
-    });
-
     /* ==========================================================================
-        VALIDACIÓN DIARIA DE VIGENCIA EN TIEMPO REAL
+        EVALUACIÓN DE ESTADO: SUSPENSIÓN (CUALQUIER USUARIO EXCEPTO ADMIN)
+        Y MEMBRESÍA INACTIVADA (NO STAFF)
         ========================================================================== */
+    function esCuentaAdmin(profileData) {
+      if (!profileData) return false;
+      const rol = (profileData.role || '').toLowerCase();
+      const perfil = (profileData.profile_id || '').toLowerCase();
+      return rol === 'admin' || rol === 'administrador' || perfil === 'admin' || perfil === 'administrador';
+    }
+
+    function esCuentaStaff(profileData) {
+      if (!profileData) return false;
+      const rolActual = (profileData.role || '').toLowerCase();
+      const perfilActual = (profileData.profile_id || '').toLowerCase();
+      return ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(rolActual) || 
+             ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(perfilActual);
+    }
+
+    function estaSuspendido(profileData) {
+      if (!profileData || esCuentaAdmin(profileData)) return false;
+      if (profileData.suspendido === true) {
+        if (profileData.suspension_hasta) {
+          const hoy = new Date();
+          hoy.setHours(0, 0, 0, 0);
+          const hasta = new Date(String(profileData.suspension_hasta).includes('T') ? profileData.suspension_hasta : `${profileData.suspension_hasta}T00:00:00`);
+          if (!isNaN(hasta.getTime()) && hasta < hoy) {
+            return false;
+          }
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function tieneMembresiaInactivada(profileData) {
+      if (!profileData || esCuentaStaff(profileData)) return false;
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const fechaExpStr = profileData.subscription_expires_at || profileData.membership_end;
+      let vencido = false;
+
+      if (fechaExpStr) {
+        const expDate = new Date(fechaExpStr.includes('T') ? fechaExpStr : `${fechaExpStr}T00:00:00`);
+        if (expDate < hoy) vencido = true;
+      }
+
+      return profileData.subscription_status === 'vencido' || profileData.is_active === false || vencido;
+    }
+
+    function escaparHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function actualizarCapaBloqueoAcceso(profileData) {
+      const backdrop = document.getElementById('apexAccessLockBackdrop');
+      const titleEl = document.getElementById('apexLockTitle');
+      const subEl = document.getElementById('apexLockSubtitle');
+      const detailEl = document.getElementById('apexLockDetail');
+      if (!backdrop || !titleEl || !subEl || !detailEl) return;
+
+      if (estaSuspendido(profileData)) {
+        titleEl.textContent = 'SUSPENDIDOS';
+        subEl.textContent = 'Tu cuenta se encuentra suspendida en el ecosistema. Comunícate con coordinación para conocer los detalles y gestionar la reactivación de tus herramientas.';
+
+        const partes = [];
+        if (profileData.motivo_suspension) {
+          partes.push(`<div><b>Motivo:</b> ${escaparHtml(profileData.motivo_suspension)}</div>`);
+        }
+        if (profileData.suspension_hasta) {
+          partes.push(`<div><b>Vigente hasta:</b> ${escaparHtml(String(profileData.suspension_hasta).split('T')[0])}</div>`);
+        }
+        if (partes.length > 0) {
+          detailEl.innerHTML = partes.join('');
+          detailEl.style.display = 'block';
+        } else {
+          detailEl.innerHTML = '';
+          detailEl.style.display = 'none';
+        }
+
+        backdrop.classList.add('active');
+        return;
+      }
+
+      if (tieneMembresiaInactivada(profileData)) {
+        titleEl.textContent = 'VENCIDOS';
+        subEl.textContent = 'Tu membresía se encuentra vencida o inactiva. Comunícate con tu coach o con administración para renovar y reactivar el acceso interactivo.';
+        detailEl.innerHTML = '';
+        detailEl.style.display = 'none';
+        backdrop.classList.add('active');
+        return;
+      }
+
+      detailEl.innerHTML = '';
+      detailEl.style.display = 'none';
+      backdrop.classList.remove('active');
+    }
+
     async function verificarVigenciaAutomatica(userId) {
       if (!navigator.onLine || !sb || !userId) return;
       try {
         const { data: userCheck, error } = await sb.from('apex_users').select('*').eq('id', userId).maybeSingle();
         if (error || !userCheck) return;
-
-        const rolActual = (userCheck.role || '').toLowerCase();
-        const perfilActual = (userCheck.profile_id || '').toLowerCase();
-        const esStaff = ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(rolActual) || 
-                        ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(perfilActual);
-
-        if (!esStaff) {
-          const hoy = new Date(); 
-          hoy.setHours(0, 0, 0, 0);
-          const fechaExpStr = userCheck.subscription_expires_at || userCheck.membership_end;
-          let vencido = false;
-
-          if (fechaExpStr) {
-            const expDate = new Date(fechaExpStr.includes('T') ? fechaExpStr : fechaExpStr + 'T00:00:00');
-            if (expDate < hoy) vencido = true;
-          }
-
-          if (userCheck.subscription_status === 'vencido' || userCheck.is_active === false || vencido) {
-            if (intervalVigenciaId) clearInterval(intervalVigenciaId);
-            alert("⚠️ Tu membresía ha expirado. La sesión se cerrará automáticamente.");
-            await sb.auth.signOut();
-            currentSessionUser = null;
-            localStorage.clear();
-            window.location.reload();
-          }
-        }
+        currentSessionUser = userCheck;
+        localStorage.setItem('apex_session_user', JSON.stringify(userCheck));
+        actualizarCapaBloqueoAcceso(userCheck);
       } catch (e) {
         console.warn("Error en verificación periódica de vigencia:", e);
       }
@@ -454,7 +758,6 @@
 
     function iniciarControlVigenciaDiaria(userId) {
       if (intervalVigenciaId) clearInterval(intervalVigenciaId);
-      // Comprobación periódica cada 5 minutos
       intervalVigenciaId = setInterval(() => {
         verificarVigenciaAutomatica(userId);
       }, 5 * 60 * 1000);
@@ -544,8 +847,7 @@
         if (navigator.onLine && sb) {
           const { data: { session } } = await sb.auth.getSession();
           if (session) {
-            await verificarVigenciaAutomatica(session.user.id);
-            await cargarDatosUsuario(session.user.id);
+            await cargarDatosUsuario(session.user.id, false);
             return;
           }
         }
@@ -565,26 +867,6 @@
     }
 
     async function validarYCargarSesionOffline(profileData) {
-      const rolActual = (profileData.role || '').toLowerCase();
-      const perfilActual = (profileData.profile_id || '').toLowerCase();
-      const esStaff = ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(rolActual) || 
-                      ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(perfilActual);
-
-      if (!esStaff) {
-        const hoy = new Date(); hoy.setHours(0,0,0,0);
-        const fechaExpStr = profileData.subscription_expires_at || profileData.membership_end;
-        let vencido = false;
-
-        if (fechaExpStr) {
-          const expDate = new Date(fechaExpStr.includes('T') ? fechaExpStr : fechaExpStr + 'T00:00:00');
-          if (expDate < hoy) vencido = true;
-        }
-
-        if (profileData.subscription_status === 'vencido' || profileData.is_active === false || vencido) {
-          return;
-        }
-      }
-
       currentSessionUser = profileData;
       iniciarControlVigenciaDiaria(profileData.id);
       
@@ -593,9 +875,15 @@
         userModules = [{ id: 'b_usuario', title: 'Ficha Estudiante', url: 'usuario.html' }];
       }
 
-      document.getElementById('loginOverlay').style.display = 'none';
-      document.getElementById('appContainer').classList.add('active');
+      const overlay = document.getElementById('loginOverlay');
+      const appCont = document.getElementById('appContainer');
+      if (overlay) overlay.style.display = 'none';
+      if (appCont) {
+        appCont.classList.add('active');
+        appCont.classList.add('revealed');
+      }
       renderAppModules(userModules);
+      actualizarCapaBloqueoAcceso(profileData);
     }
 
     function toggleFormMode(mode) {
@@ -640,12 +928,13 @@
           { 
             id: data.user.id, email, name, role: 'estudiante', profile_id: 'estudiante', 
             photo_url: null, avatar_url: null, is_active: true, 
-            subscription_status: 'activo', last_active_at: new Date().toISOString()
+            subscription_status: 'activo', suspendido: false, last_active_at: new Date().toISOString()
           }
         ]);
         alert('¡Usuario registrado con éxito! Ya puedes iniciar sesión.');
         toggleFormMode('login');
         document.getElementById('loginEmail').value = email;
+        identificarUsuarioPorCorreo(email);
       }
     }
 
@@ -656,53 +945,53 @@
         return;
       }
 
-      const email = document.getElementById('loginEmail').value.trim();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const password = document.getElementById('loginPassword').value.trim();
+      const btnLogin = document.getElementById('btnLoginSubmit');
 
       if (!email || !password) {
         mostrarMensajeLogin('Por favor ingresa tu correo electrónico y tu contraseña.', 'error');
         return;
       }
 
-      const { data: userCheck } = await sb.from('apex_users').select('*').eq('email', email.toLowerCase()).maybeSingle();
-      if (!userCheck) {
-        mostrarMensajeLogin('El correo ingresado no se encuentra registrado en el ecosistema. Verifica tus datos o contacta a administración.', 'error');
-        return;
+      if (btnLogin) {
+        btnLogin.disabled = true;
+        btnLogin.innerText = 'Verificando...';
       }
 
-      const rolActual = (userCheck.role || '').toLowerCase();
-      const perfilActual = (userCheck.profile_id || '').toLowerCase();
-      const esStaff = ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(rolActual) || 
-                      ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(perfilActual);
-
-      if (!esStaff) {
-        const hoy = new Date(); hoy.setHours(0,0,0,0);
-        const fechaExpStr = userCheck.subscription_expires_at || userCheck.membership_end;
-        let vencido = false;
-
-        if (fechaExpStr) {
-          const expDate = new Date(fechaExpStr.includes('T') ? fechaExpStr : fechaExpStr + 'T00:00:00');
-          if (expDate < hoy) vencido = true;
-        }
-
-        if (userCheck.subscription_status === 'vencido' || userCheck.is_active === false || vencido) {
-          mostrarMensajeLogin('Tu membresía se encuentra inactiva o ha expirado. Consulta con tu coach o administración para gestionar tu renovación y reactivar el acceso.', 'error');
+      try {
+        const perfilIdentificado = await identificarUsuarioPorCorreo(email);
+        if (!perfilIdentificado) {
+          mostrarMensajeLogin('El correo ingresado no se encuentra registrado en el ecosistema. Verifica tus datos o contacta a administración.', 'error');
+          if (btnLogin) { btnLogin.disabled = false; btnLogin.innerText = 'Entrar'; }
           return;
         }
-      }
 
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        mostrarMensajeLogin('La contraseña es incorrecta. Por favor, vuelve a intentarlo.', 'error');
-        return;
-      }
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          mostrarMensajeLogin('La contraseña es incorrecta. Por favor, vuelve a intentarlo.', 'error');
+          if (btnLogin) { btnLogin.disabled = false; btnLogin.innerText = 'Entrar'; }
+          return;
+        }
 
-      mostrarMensajeLogin('¡Acceso autorizado! Cargando entorno Apex...', 'success');
-      await sb.from('apex_users').update({ last_active_at: new Date().toISOString() }).eq('id', data.user.id);
-      setTimeout(() => { cargarDatosUsuario(data.user.id); }, 600);
+        const nombreMostrar = perfilIdentificado.name || data.user.email;
+        mostrarMensajeLogin(`Identidad confirmada (${nombreMostrar}). Cargando tu entorno Apex...`, 'success');
+        if (btnLogin) btnLogin.innerText = 'Cargando entorno...';
+
+        try {
+          await sb.from('apex_users').update({ last_active_at: new Date().toISOString() }).eq('id', data.user.id);
+        } catch (e) {}
+
+        setTimeout(() => {
+          cargarDatosUsuario(data.user.id, true);
+        }, 520);
+      } catch (err) {
+        mostrarMensajeLogin('Ocurrió un error al intentar iniciar sesión. Intenta nuevamente.', 'error');
+        if (btnLogin) { btnLogin.disabled = false; btnLogin.innerText = 'Entrar'; }
+      }
     }
 
-    async function cargarDatosUsuario(userId) {
+    async function cargarDatosUsuario(userId, conTransicion = false) {
       if (!navigator.onLine) {
         alert('⚠️ Estás offline. No es posible sincronizar datos remotos del usuario.');
         return;
@@ -722,7 +1011,7 @@
       }
 
       if (!profileData) {
-        profileData = { id: userId, email: '', name: 'Usuario Apex', profile_id: 'estudiante', role: 'estudiante', photo_url: null, avatar_url: null, subscription_status: 'activo' };
+        profileData = { id: userId, email: '', name: 'Usuario Apex', profile_id: 'estudiante', role: 'estudiante', photo_url: null, avatar_url: null, subscription_status: 'activo', suspendido: false };
       }
 
       currentSessionUser = profileData;
@@ -761,18 +1050,42 @@
 
       localStorage.setItem('apex_user_modules', JSON.stringify(userModules));
 
-      document.getElementById('loginOverlay').style.display = 'none';
-      document.getElementById('appContainer').classList.add('active');
-
       renderAppModules(userModules);
+      actualizarCapaBloqueoAcceso(profileData);
+
+      const overlay = document.getElementById('loginOverlay');
+      const appCont = document.getElementById('appContainer');
+
+      if (conTransicion && overlay && appCont) {
+        overlay.classList.add('unlocking');
+        appCont.classList.add('active');
+        requestAnimationFrame(() => {
+          appCont.classList.add('revealed');
+        });
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          overlay.classList.remove('unlocking');
+          const btnLogin = document.getElementById('btnLoginSubmit');
+          if (btnLogin) { btnLogin.disabled = false; btnLogin.innerText = 'Entrar'; }
+        }, 480);
+      } else {
+        if (overlay) overlay.style.display = 'none';
+        if (appCont) {
+          appCont.classList.add('active');
+          appCont.classList.add('revealed');
+        }
+        const btnLogin = document.getElementById('btnLoginSubmit');
+        if (btnLogin) { btnLogin.disabled = false; btnLogin.innerText = 'Entrar'; }
+      }
     }
 
     function renderAppModules(modules) {
       const navBar = document.getElementById('apexNavBar');
       const container = document.getElementById('apexViewportContainer');
+      const backdrop = document.getElementById('apexAccessLockBackdrop');
 
       navBar.innerHTML = '';
-      container.innerHTML = '';
+      container.querySelectorAll('.block-frame').forEach(el => el.remove());
 
       modules.forEach((mod, index) => {
         const tabBtn = document.createElement('button');
@@ -785,11 +1098,19 @@
         iframe.className = `block-frame ${index === 0 ? 'active' : ''}`;
         iframe.id = `block_${mod.id}`;
         iframe.src = mod.url;
-        container.appendChild(iframe);
+        if (backdrop) {
+          container.insertBefore(iframe, backdrop);
+        } else {
+          container.appendChild(iframe);
+        }
       });
     }
 
     function switchBlock(id, btnElement) {
+      if (currentSessionUser && (estaSuspendido(currentSessionUser) || tieneMembresiaInactivada(currentSessionUser))) {
+        actualizarCapaBloqueoAcceso(currentSessionUser);
+        return;
+      }
       document.querySelectorAll('.nav-tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.block-frame').forEach(f => f.classList.remove('active'));
 
@@ -798,13 +1119,19 @@
       if (targetFrame) targetFrame.classList.add('active');
     }
 
+    async function cerrarSesionSinConfirmar() {
+      if (intervalVigenciaId) clearInterval(intervalVigenciaId);
+      if (navigator.onLine && sb) {
+        try { await sb.auth.signOut(); } catch (e) {}
+      }
+      currentSessionUser = null;
+      localStorage.clear();
+      window.location.reload();
+    }
+
     async function cerrarSesion() {
       if (confirm("¿Estás seguro de que deseas cerrar sesión?")) {
-        if (intervalVigenciaId) clearInterval(intervalVigenciaId);
-        if (navigator.onLine && sb) await sb.auth.signOut();
-        currentSessionUser = null;
-        localStorage.clear();
-        window.location.reload();
+        await cerrarSesionSinConfirmar();
       }
     }
 
