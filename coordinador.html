@@ -24,7 +24,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text-main); padding: 16px; max-width: 650px; margin: 0 auto; padding-bottom: 60px; }
+    body { background: var(--bg); color: var(--text-main); padding: 16px; max-width: 680px; margin: 0 auto; padding-bottom: 60px; }
 
     .header { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
     .title { font-size: 1.1rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
@@ -72,7 +72,7 @@
     .tab-section.active { display: block; }
 
     .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
-    .card-title { font-size: 0.75rem; font-weight: 900; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 0.75rem; font-weight: 900; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     /* FILTROS Y CONTROLES */
     .filter-btn-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -112,8 +112,54 @@
       padding: 12px; margin-bottom: 8px; cursor: pointer; transition: 0.2s;
     }
     .review-item:hover, .review-item.selected { border-color: var(--accent); background: #1f1214; }
-    .review-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.8rem; }
-    .review-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; line-height: 1.4; }
+    .review-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.8rem; gap: 8px; }
+    .review-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45; }
+    .media-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 4px;
+      background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.45); color: #60a5fa;
+      margin-top: 5px; margin-right: 4px;
+    }
+    .media-pill.empty {
+      background: rgba(115, 115, 122, 0.12); border-color: var(--border); color: var(--text-muted);
+    }
+
+    /* GALERÍA AUDIOVISUAL EN AUDITORÍA */
+    .audit-media-box {
+      background: #050507; border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-bottom: 14px;
+    }
+    .audit-media-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+      font-size: 0.7rem; font-weight: 900; text-transform: uppercase; color: #ddd;
+    }
+    .audit-media-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .media-thumb-card {
+      position: relative; background: #0d0d10; border: 1px solid var(--border);
+      border-radius: 6px; overflow: hidden; aspect-ratio: 1 / 1; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      transition: 0.15s;
+    }
+    .media-thumb-card:hover { border-color: var(--accent); }
+    .media-thumb-card img, .media-thumb-card video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .media-type-badge {
+      position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.82);
+      color: #fff; font-size: 0.56rem; font-weight: 900; padding: 2px 5px;
+      border-radius: 3px; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.14);
+    }
+    .media-time-badge {
+      position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.82);
+      color: #ccc; font-size: 0.56rem; font-weight: 800; padding: 2px 5px; border-radius: 3px;
+    }
+    .coach-note-box {
+      margin-top: 8px; background: #0c0c10; border: 1px solid var(--border);
+      border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 5px;
+      font-size: 0.72rem; color: #e4e4e7; line-height: 1.4;
+    }
 
     /* CHECKLIST INTERACTIVO */
     .checklist-container { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
@@ -145,7 +191,6 @@
     .btn-danger { background: #1a0808; border: 1px solid var(--accent); color: var(--accent); }
     .btn-small { padding: 6px 10px; font-size: 0.65rem; width: auto; margin-top: 0; display: inline-block; }
 
-    
     .metrics-grid-indiv {
       display: grid;
       grid-template-columns: 1fr;
@@ -197,7 +242,7 @@
       border: 1px dashed rgba(255,255,255,0.08);
       border-radius: 6px;
     }
-    
+
     .profile-data-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -282,19 +327,18 @@
     .autocomplete-item { padding: 8px 12px; font-size: 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border); color: #ddd; }
     .autocomplete-item:hover { background: #26262a; color: #fff; }
 
-    /* MODAL DESGLOSE / DRILL-DOWN / CUSTOM CONFIRM */
-    #drillModal, #customConfirmModal {
+    /* MODAL DESGLOSE / DRILL-DOWN / VISOR MEDIA / CUSTOM CONFIRM */
+    #drillModal, #customConfirmModal, #mediaViewerModal {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(0,0,0,0.85); backdrop-filter: blur(6px);
+      background: rgba(0,0,0,0.9); backdrop-filter: blur(6px);
       z-index: 10000; display: none; justify-content: center; align-items: center; padding: 16px;
     }
     .modal-box {
       background: var(--card-bg); border: 1px solid var(--border);
-      border-radius: 10px; padding: 18px; width: 100%; max-width: 520px; max-height: 85vh; overflow-y: auto;
+      border-radius: 10px; padding: 18px; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
     }
   </style>
 
-  <!-- DEFINICIÓN DE FUNCIONES GLOBALES PARA EVITAR ERRORES DE REFERENCIA -->
   <script>
     function switchCoordTab(tabId, btn) {
       try {
@@ -317,7 +361,7 @@
 </head>
 <body>
 
-  <!-- MODAL DINÁMICO PARA DESGLOSES Y DETALLES -->
+  <!-- MODAL DINÁMICO PARA DESGLOSES Y CREACIÓN/EDICIÓN -->
   <div id="drillModal" onclick="if(event.target === this) cerrarModalDrill()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px;">
@@ -325,6 +369,22 @@
         <button onclick="cerrarModalDrill()" style="background:none; border:none; color:var(--text-muted); font-size:1.1rem; cursor:pointer;">✕</button>
       </div>
       <div id="drillModalBody">Cargando desglose...</div>
+    </div>
+  </div>
+
+  <!-- MODAL VISOR MULTIMEDIA DE EVIDENCIA -->
+  <div id="mediaViewerModal" onclick="if(event.target === this) cerrarMediaViewer()">
+    <div class="modal-box" style="max-width: 580px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <span id="mediaViewerTitle" style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:#fff;">Evidencia Audiovisual</span>
+        <button onclick="cerrarMediaViewer()" style="background:none; border:none; color:var(--text-muted); font-size:1.1rem; cursor:pointer;">✕</button>
+      </div>
+      <div id="mediaViewerContent" style="text-align:center;"></div>
+      <div id="mediaViewerMeta" style="margin-top:10px; font-size:0.72rem; color:#ccc; line-height:1.45;"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="navegarMediaViewer(-1)">← Anterior</button>
+        <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="navegarMediaViewer(1)">Siguiente →</button>
+      </div>
     </div>
   </div>
 
@@ -354,7 +414,7 @@
       </div>
       <div class="progress-percent-val" id="coordTierPercent">0%</div>
     </div>
-    
+
     <div class="progress-bar-track" id="coordProgressBarTrack">
       <div class="progress-bar-fill" id="coordTierBarFill"></div>
     </div>
@@ -364,7 +424,6 @@
       <span id="coordMetaTxt">Escala Global Apex</span>
     </div>
 
-    <!-- DESGLOSE DE LAS 4 FUENTES -->
     <div class="staff-subgrid" id="coordStaffSubgrid">
       <div>Check-ins: <b id="coordSubPtsCheckins">0</b></div>
       <div>Coach: <b id="coordSubPtsCoach">0</b></div>
@@ -382,9 +441,10 @@
     <button class="nav-btn" onclick="switchCoordTab('tabHistorial', this)">📜 Historial</button>
   </div>
 
-  <!-- ================= SUBMÓDULO 1: REVISIÓN ACTIVA DE AUDITORÍAS ================= -->
+  <!-- ================= SUBMÓDULO 1: REVISIÓN ACTIVA DE AUDITORÍAS Y GALERÍA CRONO ================= -->
   <div id="tabPendientes" class="tab-section active">
-    <div style="margin-bottom: 12px; display: flex; justify-content: flex-end;">
+    <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+      <button class="btn btn-small btn-secondary" onclick="cargarCensoCompleto()" style="font-weight:800;">↻ Actualizar Galería</button>
       <button class="btn btn-small" onclick="abrirModalCrearSupervision()" style="background: var(--status-ok); color:#000; font-weight:900;">＋ Crear Nueva Supervisión</button>
     </div>
 
@@ -394,6 +454,18 @@
         <span id="pendientesCount" style="color: var(--accent); font-size: 0.65rem;">0 Pendientes</span>
       </div>
       <div id="colaList">Cargando cola...</div>
+    </div>
+
+    <!-- CLASES REPORTADAS DIRECTO EN CRONO SIN SUPERVISIÓN PREVIA -->
+    <div class="card" id="cardClasesSinSup">
+      <div class="card-title">
+        <span>Clases Reportadas en Crono (Sin Supervisión Previa)</span>
+        <span id="sinSupCount" style="color: #60a5fa; font-size: 0.65rem;">0 Clases</span>
+      </div>
+      <p style="font-size:0.68rem; color:var(--text-muted); margin-bottom:10px;">
+        Clases cerradas desde Crono Apex Tactical con evidencia audiovisual lista para auditar y calificar directamente por sesión.
+      </p>
+      <div id="clasesSinSupList">Buscando reportes audiovisuales...</div>
     </div>
 
     <!-- WORKSPACE DE AUDITORÍA -->
@@ -409,22 +481,34 @@
       <div class="card">
         <div class="card-title">
           <span id="lblSesionInfo">Cotejo de Sesión</span>
-          <div style="display: flex; gap: 8px; align-items: center;">
-            <button onclick="abrirModalEditarSupervision()" class="btn-small btn-secondary" style="border-radius:4px; cursor:pointer;">✏️ Editar</button>
-            <button onclick="eliminarSupervisionActual()" class="btn-small btn-danger" style="border-radius:4px; cursor:pointer;">🗑️ Eliminar</button>
+          <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+            <button id="btnEditarSupWorkspace" onclick="abrirModalEditarSupervision()" class="btn-small btn-secondary" style="border-radius:4px; cursor:pointer;">✏️ Editar</button>
+            <button id="btnEliminarSupWorkspace" onclick="eliminarSupervisionActual()" class="btn-small btn-danger" style="border-radius:4px; cursor:pointer;">🗑️ Eliminar</button>
             <button onclick="cerrarAuditoria()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:0.75rem; font-weight:800;">✕ CERRAR</button>
           </div>
         </div>
 
-        <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">
-          Verifica contra los videos de WhatsApp. Cualquier cambio sancionará automáticamente al supervisor con <strong>-10 puntos</strong>.
+        <div id="lblSesionSubmeta" style="font-size:0.68rem; color:var(--text-muted); margin-bottom:10px;"></div>
+
+        <!-- GALERÍA AUDIOVISUAL DE LA CLASE (CRONO APEX TACTICAL) -->
+        <div class="audit-media-box" id="auditMediaContainer">
+          <div class="audit-media-header">
+            <span>🎥 Galería Audiovisual de la Clase</span>
+            <span id="auditMediaCountBadge" style="color:#60a5fa;">0 archivos</span>
+          </div>
+          <div id="auditMediaGrid" class="audit-media-grid"></div>
+          <div id="auditCoachNotesBox"></div>
+        </div>
+
+        <p id="lblInstruccionAuditoria" style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">
+          Coteja la galería audiovisual de la clase contra los 10 criterios. Cualquier corrección sancionará al supervisor con <strong>-10 puntos</strong>.
         </p>
 
         <div class="checklist-container" id="checksWrapper"></div>
 
         <div style="margin-top: 14px;">
           <label style="display:block; font-size:0.68rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:5px;">Nota Corta de Retroalimentación (Opcional / Justificación)</label>
-          <input type="text" id="coordNotes" class="form-control" placeholder="Ej: En el video se observa que no se corrigió la postura en el bloque 2">
+          <input type="text" id="coordNotes" class="form-control" placeholder="Ej: En el video del bloque 2 se observa buena corrección postural">
         </div>
 
         <button type="button" id="btnSellar" class="btn" onclick="sellarAuditoria()">Aprobar y Sellar Veredicto</button>
@@ -498,7 +582,6 @@
       </div>
     </div>
 
-    <!-- KPIS GLOBALES REACTIVOS INTERACTIVOS -->
     <div class="kpi-grid" id="kpisGrupalesGrid">
       <div class="kpi-box" onclick="abrirDrillKpi('kpi1')">
         <div class="kpi-num" id="kpiG1">0</div>
@@ -510,7 +593,6 @@
       </div>
     </div>
 
-    <!-- GRÁFICA COMPARATIVA GRUPAL -->
     <div class="card">
       <div class="card-title" id="tituloGraficaGrupal">Distribución Global</div>
       <div class="chart-box">
@@ -519,7 +601,7 @@
     </div>
   </div>
 
-  <!-- ================= SUBMÓDULO 4: PERFIL INDIVIDUAL & VIGENCIAS (SIN BARRA DE NIVEL) ================= -->
+  <!-- ================= SUBMÓDULO 4: PERFIL INDIVIDUAL & VIGENCIAS ================= -->
   <div id="tabPerfilIndividual" class="tab-section">
     <div class="card">
       <div class="card-title">Auditoría Individual de Usuario</div>
@@ -530,7 +612,6 @@
       </div>
     </div>
 
-    <!-- FICHA Y VIGENCIA INDIVIDUAL -->
     <div id="workspaceIndividual" style="display: none;">
       <div class="profile-hero">
         <div>
@@ -541,7 +622,6 @@
         <div id="indivVigenciaPill" class="vigencia-pill">-</div>
       </div>
 
-      <!-- DATOS DE IDENTIDAD, EPS / PREPAGADA, SEGURO Y EMERGENCIA -->
       <div class="card" id="indivDatosAdicionalesCard">
         <div class="card-title">
           <span>Identidad, Salud, Seguro y Emergencia</span>
@@ -612,7 +692,6 @@
         </div>
       </div>
 
-      <!-- RADAR / GRÁFICA INDIVIDUAL -->
       <div class="card">
         <div class="card-title" id="indivChartTitle">Equilibrio & Desempeño</div>
         <div class="chart-box">
@@ -620,7 +699,6 @@
         </div>
       </div>
 
-      <!-- CONTROL DE SUSPENSIÓN DE USUARIO (EXCLUYE ADMIN) -->
       <div class="card" id="indivSuspensionCard">
         <div class="card-title">
           <span>Control de Suspensión de Cuenta</span>
@@ -629,7 +707,6 @@
         <div id="indivSuspensionPanel">Selecciona un usuario para gestionar su suspensión.</div>
       </div>
 
-      <!-- MÉTRICAS BIOMÉTRICAS Y RENDIMIENTO CON GRÁFICAS INDIVIDUALES -->
       <div class="card">
         <div class="card-title">
           <span>Métricas Biométricas & Rendimiento (Gráficas Individuales)</span>
@@ -639,7 +716,6 @@
         <div class="metrics-grid-indiv" id="indivMetricsChartsGrid"></div>
       </div>
 
-      <!-- TABLA DETALLE RECIENTE -->
       <div class="card">
         <div class="card-title">Registros Recientes Auditados</div>
         <div id="indivRecentList">Cargando registros...</div>
@@ -647,7 +723,7 @@
     </div>
   </div>
 
-  <!-- ================= SUBMÓDULO 5: HISTORIAL CON 4 PESTAÑAS (AUDITORÍAS, COACHES, STAFF, CHECK-INS) ================= -->
+  <!-- ================= SUBMÓDULO 5: HISTORIAL ================= -->
   <div id="tabHistorial" class="tab-section">
     <div class="card" style="padding:10px;">
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
@@ -690,7 +766,6 @@
       </div>
     </div>
 
-    <!-- 4 PESTAÑAS INTERNAS DE HISTORIAL (AUDITORÍAS, COACHES, STAFF, CHECK-INS) -->
     <div class="filter-btn-group" style="margin-bottom: 12px;">
       <button class="filter-btn active" id="btn_tipo_hist_aud" onclick="cambiarTipoHistorial('auditorias', this)">Auditorías</button>
       <button class="filter-btn" id="btn_tipo_hist_coach" onclick="cambiarTipoHistorial('coaches', this)">Coaches</button>
@@ -726,19 +801,24 @@
     ];
 
     let sessionSeleccionada = null;
+    let modoAuditoriaDirectaSinSup = false;
     let originalChecks = {};
     let cachedUsers = [];
     let cachedSupervisiones = [];
+    let cachedReportesAudiovisuales = [];
     let cachedCheckins = [];
     let cachedStaffPoints = [];
     let cachedAdjustments = [];
     let cachedBiometrics = [];
+    let viewerMediaList = [];
+    let viewerMediaIndex = 0;
+
     let chartGrupalInstance = null;
     let chartIndividualInstance = null;
     let individualMetricCharts = {};
     let diasFiltroHistorial = 60;
-    let tipoHistorialActual = 'auditorias'; 
-    let grupoAnalisisActual = 'strikers'; 
+    let tipoHistorialActual = 'auditorias';
+    let grupoAnalisisActual = 'strikers';
 
     let rolFiltroStaff = 'all';
     let usuarioStaffSeleccionado = null;
@@ -760,33 +840,33 @@
       await cargarCensoCompleto();
       await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
 
-      // SUSCRIPCIÓN SUPABASE REALTIME PARA EL PANEL DE COORDINACIÓN
       try {
         sb.channel('coordinacion-panel-realtime')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_coach_supervisions' }, payload => {
-            cargarColaPendientes();
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_coach_supervisions' }, () => {
             cargarCensoCompleto();
             actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
           })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_staff_points' }, payload => {
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'reportes_audiovisuales_coach' }, () => {
+            cargarCensoCompleto();
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_staff_points' }, () => {
             cargarCensoCompleto();
             actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
             if (document.getElementById('tabHistorial')?.classList.contains('active')) {
               cargarHistorialResuelto();
             }
           })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_checkins' }, payload => {
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_checkins' }, () => {
             cargarCensoCompleto();
             actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
           })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_users' }, payload => {
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_users' }, () => {
             cargarCensoCompleto();
           })
           .subscribe();
       } catch (e) {}
     }
 
-    /* CARGAR DATOS CENTRALES CON PROTECCIÓN AISLADA */
     async function cargarCensoCompleto() {
       try {
         const resUsers = await sb.from('apex_users').select('*').order('name', { ascending: true });
@@ -797,6 +877,11 @@
         const resSup = await sb.from('apex_coach_supervisions').select('*').order('session_date', { ascending: false });
         cachedSupervisiones = resSup.data || [];
       } catch (e) { cachedSupervisiones = []; }
+
+      try {
+        const resRep = await sb.from('reportes_audiovisuales_coach').select('*').order('creado_en', { ascending: false });
+        cachedReportesAudiovisuales = resRep.data || [];
+      } catch (e) { cachedReportesAudiovisuales = []; }
 
       try {
         const resChk = await sb.from('apex_checkins').select('*').order('created_at', { ascending: false });
@@ -826,7 +911,222 @@
 
       try {
         await cargarColaPendientes();
+        renderizarClasesSinSupervision();
       } catch (e) {}
+    }
+
+    /* ================= UTILIDADES DE GALERÍA AUDIOVISUAL POR CLASE ================= */
+    function agruparReportesPorSesion() {
+      const grupos = {};
+      cachedReportesAudiovisuales.forEach(rep => {
+        const sid = rep.sesion_id || `LEGACY-${(rep.creado_en || '').slice(0, 10)}-${(rep.coach_email || 'nn').toLowerCase()}`;
+        if (!grupos[sid]) {
+          grupos[sid] = {
+            sesion_id: sid,
+            coach_email: (rep.coach_email || '').toLowerCase(),
+            coach_nombre: rep.coach_nombre || rep.coach_email || 'NN',
+            sesion_titulo: rep.sesion_titulo || `${rep.pilar || 'Clase'} · Sem ${rep.semana || 1}`,
+            pilar: rep.pilar || '',
+            semana: rep.semana || 1,
+            foco_clase: rep.foco_clase || '',
+            creado_en: rep.creado_en,
+            items: [],
+            criteriosSet: new Set(),
+            notasCoach: []
+          };
+        }
+        grupos[sid].items.push(rep);
+        if (rep.creado_en && (!grupos[sid].creado_en || new Date(rep.creado_en) > new Date(grupos[sid].creado_en))) {
+          grupos[sid].creado_en = rep.creado_en;
+        }
+        if (Array.isArray(rep.criterios_cubiertos)) {
+          rep.criterios_cubiertos.forEach(c => {
+            const num = parseInt(c, 10);
+            if (!isNaN(num) && num >= 1 && num <= 10) grupos[sid].criteriosSet.add(num);
+          });
+        }
+        if (rep.nota_coach && String(rep.nota_coach).trim()) {
+          const txt = String(rep.nota_coach).trim();
+          if (!grupos[sid].notasCoach.includes(txt)) grupos[sid].notasCoach.push(txt);
+        }
+      });
+      return Object.values(grupos).sort((a, b) => new Date(b.creado_en || 0) - new Date(a.creado_en || 0));
+    }
+
+    function obtenerEvidenciasDeSupervision(item) {
+      if (!item) return { items: [], notas: [], criterios: [], sesion_id: null };
+      if (item.sesion_id) {
+        const exactos = cachedReportesAudiovisuales.filter(r => r.sesion_id === item.sesion_id);
+        if (exactos.length > 0) {
+          return consolidarListaEvidencias(exactos, item.sesion_id);
+        }
+      }
+      const fechaSup = String(item.session_date || '').slice(0, 10);
+      const emailSup = (item.coach_email || '').trim().toLowerCase();
+      const porFechaYEmail = cachedReportesAudiovisuales.filter(r => {
+        const fRep = String(r.creado_en || '').slice(0, 10);
+        const eRep = (r.coach_email || '').trim().toLowerCase();
+        return fechaSup && fRep === fechaSup && emailSup && eRep === emailSup;
+      });
+      return consolidarListaEvidencias(porFechaYEmail, item.sesion_id || (porFechaYEmail[0]?.sesion_id || null));
+    }
+
+    function consolidarListaEvidencias(lista, sid) {
+      const ordenados = [...lista].sort((a, b) => new Date(a.creado_en || 0) - new Date(b.creado_en || 0));
+      const criteriosSet = new Set();
+      const notas = [];
+      ordenados.forEach(r => {
+        if (Array.isArray(r.criterios_cubiertos)) {
+          r.criterios_cubiertos.forEach(c => {
+            const n = parseInt(c, 10);
+            if (!isNaN(n) && n >= 1 && n <= 10) criteriosSet.add(n);
+          });
+        }
+        if (r.nota_coach && String(r.nota_coach).trim()) {
+          const t = String(r.nota_coach).trim();
+          if (!notas.includes(t)) notas.push(t);
+        }
+      });
+      return {
+        items: ordenados,
+        notas,
+        criterios: Array.from(criteriosSet).sort((a, b) => a - b),
+        sesion_id: sid
+      };
+    }
+
+    function renderizarGaleriaEnContenedor(evidenciaObj, gridId, countId, notesId) {
+      const grid = document.getElementById(gridId);
+      const countEl = document.getElementById(countId);
+      const notesEl = document.getElementById(notesId);
+      if (!grid) return;
+
+      const items = evidenciaObj?.items || [];
+      const notas = evidenciaObj?.notas || [];
+      viewerMediaList = items;
+
+      if (countEl) countEl.innerText = `${items.length} archivo${items.length === 1 ? '' : 's'}`;
+      grid.innerHTML = '';
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; font-size:0.7rem; color:var(--text-muted); padding:8px; text-align:center; border:1px dashed var(--border); border-radius:6px;">Sin archivos audiovisuales vinculados en Crono para esta sesión.</div>`;
+      } else {
+        items.forEach((rep, idx) => {
+          const mime = (rep.tipo_mime || '').toLowerCase();
+          const modo = (rep.modo_grabacion || '').toLowerCase();
+          const url = rep.url_publica || '';
+          const tiempo = rep.tiempo_cronometro || '--:--';
+          const crits = Array.isArray(rep.criterios_cubiertos) && rep.criterios_cubiertos.length > 0
+            ? `C:${rep.criterios_cubiertos.join(',')}`
+            : '';
+
+          const card = document.createElement('div');
+          card.className = 'media-thumb-card';
+          card.onclick = () => abrirMediaViewer(idx);
+
+          if (mime.startsWith('video') || modo === 'video') {
+            card.innerHTML = `
+              <video src="${url}#t=0.5" muted playsinline preload="metadata"></video>
+              <span class="media-type-badge">▶ VIDEO</span>
+              <span class="media-time-badge">${tiempo}</span>
+            `;
+          } else if (mime.startsWith('image') || modo === 'foto') {
+            card.innerHTML = `
+              <img src="${url}" alt="Evidencia" loading="lazy">
+              <span class="media-type-badge">📷 FOTO</span>
+              <span class="media-time-badge">${tiempo}</span>
+            `;
+          } else if (mime.startsWith('audio') || modo === 'audio') {
+            card.innerHTML = `
+              <div style="font-size:1.5rem;">🎙️</div>
+              <div style="font-size:0.6rem; color:#ccc; font-weight:800; margin-top:4px;">NOTA VOZ</div>
+              <span class="media-type-badge">AUDIO</span>
+              <span class="media-time-badge">${tiempo}</span>
+            `;
+          } else {
+            card.innerHTML = `
+              <div style="font-size:1.4rem;">📝</div>
+              <div style="font-size:0.58rem; color:#ccc; font-weight:800; margin-top:4px; padding:0 6px; text-align:center;">NOTA TEXTO</div>
+              <span class="media-type-badge">NOTA</span>
+              <span class="media-time-badge">${crits || tiempo}</span>
+            `;
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      if (notesEl) {
+        if (notas.length > 0) {
+          notesEl.innerHTML = notas.map(n => `<div class="coach-note-box"><strong>Nota Coach (Punto 11):</strong> ${n}</div>`).join('');
+        } else {
+          notesEl.innerHTML = '';
+        }
+      }
+    }
+
+    function abrirMediaViewer(index) {
+      if (!viewerMediaList || viewerMediaList.length === 0) return;
+      viewerMediaIndex = Math.max(0, Math.min(viewerMediaList.length - 1, index));
+      renderizarMediaViewerActual();
+      const modal = document.getElementById('mediaViewerModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function cerrarMediaViewer() {
+      const content = document.getElementById('mediaViewerContent');
+      if (content) {
+        content.querySelectorAll('video, audio').forEach(el => {
+          try { el.pause(); el.src = ''; } catch (e) {}
+        });
+        content.innerHTML = '';
+      }
+      const modal = document.getElementById('mediaViewerModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    function navegarMediaViewer(delta) {
+      if (!viewerMediaList || viewerMediaList.length === 0) return;
+      viewerMediaIndex = (viewerMediaIndex + delta + viewerMediaList.length) % viewerMediaList.length;
+      renderizarMediaViewerActual();
+    }
+
+    function renderizarMediaViewerActual() {
+      const rep = viewerMediaList[viewerMediaIndex];
+      if (!rep) return;
+      const titleEl = document.getElementById('mediaViewerTitle');
+      const contentEl = document.getElementById('mediaViewerContent');
+      const metaEl = document.getElementById('mediaViewerMeta');
+
+      if (titleEl) {
+        titleEl.innerText = `Evidencia ${viewerMediaIndex + 1} de ${viewerMediaList.length} · ${rep.tiempo_cronometro || '--:--'}`;
+      }
+
+      const mime = (rep.tipo_mime || '').toLowerCase();
+      const modo = (rep.modo_grabacion || '').toLowerCase();
+      const url = rep.url_publica || '';
+
+      if (contentEl) {
+        if (mime.startsWith('video') || modo === 'video') {
+          contentEl.innerHTML = `<video src="${url}" controls autoplay playsinline style="width:100%; max-height:56vh; border-radius:8px; background:#000;"></video>`;
+        } else if (mime.startsWith('image') || modo === 'foto') {
+          contentEl.innerHTML = `<img src="${url}" alt="Evidencia" style="width:100%; max-height:56vh; object-fit:contain; border-radius:8px; background:#000;">`;
+        } else if (mime.startsWith('audio') || modo === 'audio') {
+          contentEl.innerHTML = `<div style="padding:20px; background:#050507; border:1px solid var(--border); border-radius:8px;"><audio src="${url}" controls autoplay style="width:100%;"></audio></div>`;
+        } else {
+          contentEl.innerHTML = `<div style="padding:16px; background:#050507; border:1px solid var(--border); border-radius:8px; text-align:left; font-size:0.82rem; color:#fff; line-height:1.5;">${rep.nota_coach || 'Sin contenido textual'}</div>`;
+        }
+      }
+
+      if (metaEl) {
+        const crits = Array.isArray(rep.criterios_cubiertos) && rep.criterios_cubiertos.length > 0
+          ? rep.criterios_cubiertos.map(c => `#${c}`).join(', ')
+          : 'Ninguno marcado en esta toma';
+        metaEl.innerHTML = `
+          <div><strong>Sesión:</strong> ${rep.sesion_titulo || rep.sesion_id || 'N/D'} ${rep.foco_clase ? `· Foco: ${rep.foco_clase}` : ''}</div>
+          <div><strong>Criterios marcados por Coach:</strong> ${crits}</div>
+          ${rep.nota_coach ? `<div style="margin-top:4px; color:#f5f5f7;"><strong>Nota:</strong> ${rep.nota_coach}</div>` : ''}
+        `;
+      }
     }
 
     /* BARRA DE PROGRESO MULTIFUENTE GENERAL (4 FUENTES) */
@@ -897,7 +1197,6 @@
       }
     }
 
-    /* ================= GESTIÓN DE MODALES Y CIERRE ("X") ================= */
     function cerrarModalDrill() {
       const modal = document.getElementById('drillModal');
       if (modal) modal.style.display = 'none';
@@ -906,6 +1205,723 @@
     function cerrarModalConfirm(result) {
       const modal = document.getElementById('customConfirmModal');
       if (modal) modal.style.display = 'none';
+    }
+
+    /* ================= COLA DE AUDITORÍAS PENDIENTES & CLASES SIN SUPERVISIÓN ================= */
+    async function cargarColaPendientes() {
+      const colaEl = document.getElementById('colaList');
+      if (!colaEl) return;
+      try {
+        const pendientes = cachedSupervisiones.filter(s => s.coordinator_status === 'pendiente_revision' && !s.is_deleted);
+        const countEl = document.getElementById('pendientesCount');
+
+        if (pendientes.length === 0) {
+          colaEl.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">No hay auditorías pendientes de revisión.</span>';
+          if (countEl) countEl.innerText = '0 Pendientes';
+          return;
+        }
+
+        if (countEl) countEl.innerText = `${pendientes.length} Pendientes`;
+        colaEl.innerHTML = '';
+
+        pendientes.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'review-item';
+          div.id = `cola_${item.id}`;
+          div.onclick = () => abrirAuditoria(item, false);
+
+          const d = new Date(item.session_date);
+          const fechaStr = `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+          const colorScore = item.coach_points >= 0 ? 'var(--status-ok)' : 'var(--accent)';
+          const ev = obtenerEvidenciasDeSupervision(item);
+          const cantEv = ev.items.length;
+
+          div.innerHTML = `
+            <div class="review-top">
+              <span>${fechaStr} · ${item.class_time}</span>
+              <span style="color:${colorScore};">${item.coach_points > 0 ? '+' : ''}${item.coach_points} Pts Propuestos</span>
+            </div>
+            <div class="review-meta">
+              Coach: <strong style="color:#eee;">${item.coach_email}</strong> · Supervisor: <span style="color:#aaa;">${item.supervisor_email}</span>
+              <div>
+                <span class="media-pill ${cantEv === 0 ? 'empty' : ''}">🎥 ${cantEv} evidencia${cantEv === 1 ? '' : 's'}</span>
+                ${ev.sesion_id ? `<span class="media-pill">${ev.sesion_id}</span>` : ''}
+              </div>
+            </div>
+          `;
+          colaEl.appendChild(div);
+        });
+      } catch (e) {
+        colaEl.innerHTML = '<span style="color:var(--text-muted);">Error al cargar cola.</span>';
+      }
+    }
+
+    function renderizarClasesSinSupervision() {
+      const cont = document.getElementById('clasesSinSupList');
+      const countEl = document.getElementById('sinSupCount');
+      if (!cont) return;
+
+      const grupos = agruparReportesPorSesion();
+      const sesionIdsConSup = new Set(
+        cachedSupervisiones
+          .filter(s => !s.is_deleted && s.sesion_id)
+          .map(s => s.sesion_id)
+      );
+
+      const pendientesDirectos = grupos.filter(g => {
+        if (sesionIdsConSup.has(g.sesion_id)) return false;
+        const fechaG = String(g.creado_en || '').slice(0, 10);
+        const yaCubiertaPorFecha = cachedSupervisiones.some(s =>
+          !s.is_deleted &&
+          String(s.session_date || '').slice(0, 10) === fechaG &&
+          (s.coach_email || '').toLowerCase() === g.coach_email
+        );
+        return !yaCubiertaPorFecha;
+      });
+
+      if (countEl) countEl.innerText = `${pendientesDirectos.length} Clases`;
+
+      if (pendientesDirectos.length === 0) {
+        cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">Todas las clases reportadas en Crono ya tienen supervisión asignada.</span>';
+        return;
+      }
+
+      cont.innerHTML = '';
+      pendientesDirectos.forEach(grupo => {
+        const div = document.createElement('div');
+        div.className = 'review-item';
+        div.id = `sinsup_${grupo.sesion_id}`;
+
+        const dt = new Date(grupo.creado_en || Date.now());
+        const fechaStr = `${dt.getDate()}/${dt.getMonth() + 1}`;
+        const horaStr = `${String(dt.getHours()).padStart(2, '0')}:00`;
+        const critsArr = Array.from(grupo.criteriosSet).sort((a, b) => a - b);
+
+        div.onclick = () => {
+          const pseudoSup = {
+            id: null,
+            sesion_id: grupo.sesion_id,
+            coach_email: grupo.coach_email || 'nn@apexboxing.com',
+            supervisor_email: null,
+            session_date: String(grupo.creado_en || new Date().toISOString()).slice(0, 10),
+            class_time: `${horaStr} · ${grupo.sesion_titulo}`,
+            coordinator_status: 'pendiente_revision',
+            coordinator_notes: '',
+            c1_puntualidad: critsArr.includes(1),
+            c2_bloques_lamina: critsArr.includes(2),
+            c3_explicacion_postura: critsArr.includes(3),
+            c4_trato_respetuoso: critsArr.includes(4),
+            c5_musica_comunicacion: critsArr.includes(5),
+            c6_material_audiovisual: critsArr.includes(6),
+            c7_imagen_presentacion: critsArr.includes(7),
+            c8_verifico_autoevaluacion: critsArr.includes(8),
+            c9_orden_limpieza: critsArr.includes(9),
+            c10_progresiones_nuevos: critsArr.includes(10)
+          };
+          abrirAuditoria(pseudoSup, true);
+        };
+
+        div.innerHTML = `
+          <div class="review-top">
+            <span>${fechaStr} · ${grupo.sesion_titulo}</span>
+            <span style="color:#60a5fa;">Auditar Directo</span>
+          </div>
+          <div class="review-meta">
+            Coach: <strong style="color:#eee;">${grupo.coach_nombre}</strong> (${grupo.coach_email || 'NN'})<br>
+            <span class="media-pill">🎥 ${grupo.items.length} evidencia${grupo.items.length === 1 ? '' : 's'}</span>
+            <span class="media-pill">${grupo.sesion_id}</span>
+            ${critsArr.length > 0 ? `<span class="media-pill">Check Coach: ${critsArr.length}/10</span>` : ''}
+          </div>
+        `;
+        cont.appendChild(div);
+      });
+    }
+
+    function abrirAuditoria(item, sinSupervisorPrevio = false) {
+      sessionSeleccionada = item;
+      modoAuditoriaDirectaSinSup = !!sinSupervisorPrevio;
+
+      document.querySelectorAll('.review-item').forEach(el => el.classList.remove('selected'));
+      if (item.id) {
+        document.getElementById(`cola_${item.id}`)?.classList.add('selected');
+      } else if (item.sesion_id) {
+        document.getElementById(`sinsup_${item.sesion_id}`)?.classList.add('selected');
+      }
+
+      const btnEditar = document.getElementById('btnEditarSupWorkspace');
+      const btnEliminar = document.getElementById('btnEliminarSupWorkspace');
+      if (btnEditar) btnEditar.style.display = modoAuditoriaDirectaSinSup ? 'none' : 'inline-block';
+      if (btnEliminar) btnEliminar.style.display = modoAuditoriaDirectaSinSup ? 'none' : 'inline-block';
+
+      const ev = obtenerEvidenciasDeSupervision(item);
+      if (!sessionSeleccionada.sesion_id && ev.sesion_id) {
+        sessionSeleccionada.sesion_id = ev.sesion_id;
+      }
+
+      renderizarGaleriaEnContenedor(ev, 'auditMediaGrid', 'auditMediaCountBadge', 'auditCoachNotesBox');
+
+      const wrapper = document.getElementById('checksWrapper');
+      if (!wrapper) return;
+      wrapper.innerHTML = '';
+
+      originalChecks = {
+        c1: item.c1_puntualidad,
+        c2: item.c2_bloques_lamina,
+        c3: item.c3_explicacion_postura,
+        c4: item.c4_trato_respetuoso,
+        c5: item.c5_musica_comunicacion,
+        c6: item.c6_material_audiovisual,
+        c7: item.c7_imagen_presentacion,
+        c8: item.c8_verifico_autoevaluacion,
+        c9: item.c9_orden_limpieza,
+        c10: item.c10_progresiones_nuevos
+      };
+
+      for (let i = 1; i <= 10; i++) {
+        const key = `c${i}`;
+        const checked = !!originalChecks[key];
+
+        const label = document.createElement('label');
+        label.className = `check-item ${checked ? 'active' : ''}`;
+        label.id = `box_coord_c${i}`;
+
+        label.innerHTML = `
+          <input type="checkbox" id="coord_c${i}" ${checked ? 'checked' : ''} onchange="verificarCambios()">
+          <span class="check-num">${i}.</span>
+          <span class="check-desc">${DESCRIPCIONES_CRITERIOS[i - 1]}</span>
+        `;
+        wrapper.appendChild(label);
+      }
+
+      const lblSesion = document.getElementById('lblSesionInfo');
+      const lblSubmeta = document.getElementById('lblSesionSubmeta');
+      const lblInstr = document.getElementById('lblInstruccionAuditoria');
+      const coordNotes = document.getElementById('coordNotes');
+      const workspace = document.getElementById('workspaceAuditoria');
+
+      if (lblSesion) lblSesion.innerText = `Cotejo: ${item.coach_email} (${item.class_time})`;
+      if (lblSubmeta) {
+        lblSubmeta.innerHTML = `
+          ${sessionSeleccionada.sesion_id ? `Sesión ID: <strong style="color:#60a5fa;">${sessionSeleccionada.sesion_id}</strong> · ` : ''}
+          ${modoAuditoriaDirectaSinSup ? 'Auditoría directa de reporte Crono (sin supervisor previo)' : `Supervisor: <strong>${item.supervisor_email}</strong>`}
+        `;
+      }
+      if (lblInstr) {
+        lblInstr.innerHTML = modoAuditoriaDirectaSinSup
+          ? 'Revisa la galería audiovisual y marca los criterios cumplidos por el coach. Al sellar, se registrará la calificación directamente para esta clase.'
+          : 'Verifica contra la galería audiovisual de la clase. Cualquier corrección sancionará automáticamente al supervisor con <strong>-10 puntos</strong>.';
+      }
+      if (coordNotes) coordNotes.value = item.coordinator_notes || '';
+      if (workspace) {
+        workspace.style.display = 'block';
+        workspace.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      verificarCambios();
+    }
+
+    function cerrarAuditoria() {
+      sessionSeleccionada = null;
+      modoAuditoriaDirectaSinSup = false;
+      const workspace = document.getElementById('workspaceAuditoria');
+      if (workspace) workspace.style.display = 'none';
+      document.querySelectorAll('.review-item').forEach(el => el.classList.remove('selected'));
+    }
+
+    function eliminarSupervisionActual() {
+      if (!sessionSeleccionada || !sessionSeleccionada.id) return;
+      mostrarConfirmacionCustom(
+        "Eliminar Supervisión",
+        `¿Estás seguro de eliminar la supervisión del coach ${sessionSeleccionada.coach_email} (${sessionSeleccionada.class_time})? Esta acción no se puede deshacer.`,
+        async () => {
+          try {
+            const { error } = await sb.from('apex_coach_supervisions').delete().eq('id', sessionSeleccionada.id);
+            if (error) throw error;
+            alert("Supervisión eliminada con éxito.");
+            cerrarAuditoria();
+            cargarCensoCompleto();
+          } catch (err) {
+            alert("Error al eliminar supervisión: " + err.message);
+          }
+        }
+      );
+    }
+
+    function mostrarConfirmacionCustom(titulo, mensaje, onOk) {
+      document.getElementById('confirmTitle').innerText = titulo;
+      document.getElementById('confirmMessage').innerText = mensaje;
+      document.getElementById('customConfirmModal').style.display = 'flex';
+      const btnOk = document.getElementById('btnConfirmOk');
+      btnOk.onclick = () => {
+        cerrarModalConfirm(true);
+        if (onOk) onOk();
+      };
+    }
+
+    function abrirModalEditarSupervision() {
+      if (!sessionSeleccionada || !sessionSeleccionada.id) return;
+      const modalTitle = document.getElementById('drillModalTitle');
+      const modalBody = document.getElementById('drillModalBody');
+      if (!modalBody || !modalTitle) return;
+
+      const grupos = agruparReportesPorSesion();
+      let optionsSesion = `<option value="">Sin vincular a sesión Crono</option>`;
+      grupos.forEach(g => {
+        const sel = sessionSeleccionada.sesion_id === g.sesion_id ? 'selected' : '';
+        optionsSesion += `<option value="${g.sesion_id}" ${sel}>${g.sesion_id} · ${g.coach_nombre} (${g.items.length} archivos)</option>`;
+      });
+
+      modalTitle.innerText = "Editar Datos de Supervisión";
+      modalBody.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Vincular Clase Crono (sesion_id)</label>
+            <select id="editSesionId" class="form-control">${optionsSesion}</select>
+          </div>
+          <div>
+            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Fecha de Sesión</label>
+            <input type="date" id="editSessionDate" class="form-control" value="${(sessionSeleccionada.session_date || '').split('T')[0]}">
+          </div>
+          <div>
+            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Hora de Clase</label>
+            <input type="text" id="editClassTime" class="form-control" value="${sessionSeleccionada.class_time || ''}">
+          </div>
+          <div>
+            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Correo del Coach</label>
+            <input type="email" id="editCoachEmail" class="form-control" value="${sessionSeleccionada.coach_email || ''}">
+          </div>
+          <button type="button" class="btn" onclick="guardarEdicionSupervision()">Guardar Cambios</button>
+        </div>
+      `;
+      document.getElementById('drillModal').style.display = 'flex';
+    }
+
+    async function guardarEdicionSupervision() {
+      if (!sessionSeleccionada || !sessionSeleccionada.id || !sb) return;
+      const nuevaSesionId = document.getElementById('editSesionId')?.value || null;
+      const nuevaFecha = document.getElementById('editSessionDate').value;
+      const nuevaHora = document.getElementById('editClassTime').value.trim();
+      const nuevoCoach = document.getElementById('editCoachEmail').value.trim();
+
+      if (!nuevaFecha || !nuevaHora || !nuevoCoach) {
+        alert("Por favor completa todos los campos.");
+        return;
+      }
+
+      try {
+        const { error } = await sb.from('apex_coach_supervisions').update({
+          sesion_id: nuevaSesionId || null,
+          session_date: nuevaFecha,
+          class_time: nuevaHora,
+          coach_email: nuevoCoach
+        }).eq('id', sessionSeleccionada.id);
+
+        if (error) throw error;
+        alert("Supervisión actualizada con éxito.");
+        cerrarModalDrill();
+        cerrarAuditoria();
+        cargarCensoCompleto();
+      } catch (err) {
+        alert("Error al actualizar: " + err.message);
+      }
+    }
+
+    function onSeleccionarSesionCronoEnCrear(sesionId) {
+      if (!sesionId) return;
+      const grupos = agruparReportesPorSesion();
+      const g = grupos.find(x => x.sesion_id === sesionId);
+      if (!g) return;
+
+      const selCoach = document.getElementById('newCoachEmail');
+      const inpFecha = document.getElementById('newSessionDate');
+      if (selCoach && g.coach_email) {
+        const optMatch = Array.from(selCoach.options).find(o => o.value.toLowerCase() === g.coach_email);
+        if (optMatch) selCoach.value = optMatch.value;
+      }
+      if (inpFecha && g.creado_en) {
+        inpFecha.value = String(g.creado_en).slice(0, 10);
+      }
+      for (let i = 1; i <= 10; i++) {
+        const chk = document.getElementById(`new_c${i}`);
+        if (chk) chk.checked = g.criteriosSet.has(i);
+      }
+    }
+
+    async function abrirModalCrearSupervision() {
+      const modalTitle = document.getElementById('drillModalTitle');
+      const modalBody = document.getElementById('drillModalBody');
+      if (!modalBody || !modalTitle) return;
+
+      const hoyStr = new Date().toISOString().split('T')[0];
+
+      const coaches = cachedUsers.filter(u => {
+        const rol = (u.role || u.profile_id || '').toLowerCase();
+        return rol.includes('coach') || rol.includes('instructor') || rol.includes('admin');
+      });
+
+      let optionsCoaches = '<option value="" disabled selected>Selecciona el coach...</option>';
+      coaches.forEach(c => {
+        optionsCoaches += `<option value="${c.email}">${c.name || c.email} (${c.email})</option>`;
+      });
+      if (coaches.length === 0) {
+        optionsCoaches += `<option value="victor@apexboxing.com">Víctor Garcés (victor@apexboxing.com)</option>`;
+      }
+
+      const grupos = agruparReportesPorSesion();
+      let optionsSesiones = '<option value="">Opcional: Vincular clase reportada en Crono...</option>';
+      grupos.forEach(g => {
+        const f = String(g.creado_en || '').slice(0, 10);
+        optionsSesiones += `<option value="${g.sesion_id}">${f} · ${g.sesion_titulo} — ${g.coach_nombre} (${g.items.length} evidencias)</option>`;
+      });
+
+      let optionsHoras = '<option value="" disabled selected>Selecciona la hora...</option>';
+      for (let h = 5; h <= 22; h++) {
+        const hh = String(h).padStart(2, '0');
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const h12 = h % 12 === 0 ? 12 : h % 12;
+        optionsHoras += `<option value="${hh}:00 (${h12}:00 ${ampm})">${hh}:00 — ${h12}:00 ${ampm}</option>`;
+      }
+
+      modalTitle.innerText = "Crear Nueva Supervisión & Cotejo";
+      modalBody.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label style="font-size:0.68rem; font-weight:800; color:#60a5fa; text-transform:uppercase;">Clase Reportada en Crono (Autocompleta)</label>
+            <select id="newSesionId" class="form-control" onchange="onSeleccionarSesionCronoEnCrear(this.value)">${optionsSesiones}</select>
+          </div>
+          <div>
+            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Coach Evaluado</label>
+            <select id="newCoachEmail" class="form-control">${optionsCoaches}</select>
+          </div>
+          <div>
+            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Fecha de la Sesión</label>
+            <input type="date" id="newSessionDate" class="form-control" value="${hoyStr}">
+          </div>
+          <div>
+            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Hora de la Clase</label>
+            <select id="newClassTime" class="form-control">${optionsHoras}</select>
+          </div>
+          <div style="margin-top:6px;">
+            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Checklist de Calidad (10 Criterios)</label>
+            <div class="checklist-container" style="max-height: 200px; overflow-y: auto;">
+              ${DESCRIPCIONES_CRITERIOS.map((desc, idx) => `
+                <label class="check-item" id="new_box_c${idx+1}">
+                  <input type="checkbox" id="new_c${idx+1}">
+                  <span class="check-num">${idx+1}.</span>
+                  <span class="check-desc">${desc}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+          <div style="margin-top:6px;">
+            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Nota / Justificación (Opcional)</label>
+            <input type="text" id="newCoordNotes" class="form-control" placeholder="Observación general...">
+          </div>
+          <button type="button" class="btn" onclick="ejecutarCreacionSupervision()" style="background:var(--status-ok); color:#000;">Registrar Supervisión</button>
+        </div>
+      `;
+      document.getElementById('drillModal').style.display = 'flex';
+    }
+
+    async function ejecutarCreacionSupervision() {
+      if (!sb) return;
+      const sesionId = document.getElementById('newSesionId')?.value || null;
+      const coachEmail = document.getElementById('newCoachEmail').value;
+      const sessionDate = document.getElementById('newSessionDate').value;
+      const classTime = document.getElementById('newClassTime').value;
+      const coordNotes = document.getElementById('newCoordNotes').value.trim();
+
+      if (!coachEmail || !sessionDate || !classTime) {
+        alert("Por favor completa el coach, la fecha y la hora.");
+        return;
+      }
+
+      let marcados = 0;
+      for (let i = 1; i <= 10; i++) {
+        if (document.getElementById(`new_c${i}`)?.checked) marcados++;
+      }
+      const coachPts = (marcados * 2) - 10;
+
+      const payload = {
+        sesion_id: sesionId || null,
+        coach_email: coachEmail,
+        supervisor_email: emailCoordinadorActivo,
+        session_date: sessionDate,
+        class_time: classTime,
+        coordinator_status: 'pendiente_revision',
+        coach_points: coachPts,
+        supervisor_points: 2,
+        coordinator_notes: coordNotes,
+        c1_puntualidad: document.getElementById('new_c1')?.checked || false,
+        c2_bloques_lamina: document.getElementById('new_c2')?.checked || false,
+        c3_explicacion_postura: document.getElementById('new_c3')?.checked || false,
+        c4_trato_respetuoso: document.getElementById('new_c4')?.checked || false,
+        c5_musica_comunicacion: document.getElementById('new_c5')?.checked || false,
+        c6_material_audiovisual: document.getElementById('new_c6')?.checked || false,
+        c7_imagen_presentacion: document.getElementById('new_c7')?.checked || false,
+        c8_verifico_autoevaluacion: document.getElementById('new_c8')?.checked || false,
+        c9_orden_limpieza: document.getElementById('new_c9')?.checked || false,
+        c10_progresiones_nuevos: document.getElementById('new_c10')?.checked || false
+      };
+
+      try {
+        const { error } = await sb.from('apex_coach_supervisions').insert([payload]);
+        if (error) throw error;
+        alert("Nueva supervisión creada con éxito y añadida a la cola de revisiones.");
+        cerrarModalDrill();
+        cargarCensoCompleto();
+      } catch (err) {
+        alert("Error al crear supervisión: " + err.message);
+      }
+    }
+
+    function verificarCambios() {
+      if (!sessionSeleccionada) return;
+
+      let marcados = 0;
+      let discrepancias = [];
+
+      for (let i = 1; i <= 10; i++) {
+        const chk = document.getElementById(`coord_c${i}`);
+        const box = document.getElementById(`box_coord_c${i}`);
+        const originalVal = !!originalChecks[`c${i}`];
+
+        if (chk && chk.checked) {
+          marcados++;
+          if (box) box.classList.add('active');
+        } else {
+          if (box) box.classList.remove('active');
+        }
+
+        if (!modoAuditoriaDirectaSinSup && chk && chk.checked !== originalVal) {
+          if (box) box.classList.add('modified');
+          discrepancias.push(i);
+        } else {
+          if (box) box.classList.remove('modified');
+        }
+      }
+
+      const scoreFinalCoach = (marcados * 2) - 10;
+      const scoreBadge = document.getElementById('displayScoreCoach');
+      if (scoreBadge) {
+        scoreBadge.innerText = scoreFinalCoach > 0 ? `+${scoreFinalCoach} Pts` : `${scoreFinalCoach} Pts`;
+        scoreBadge.style.color = scoreFinalCoach >= 0 ? 'var(--status-ok)' : 'var(--accent)';
+      }
+
+      const txtMod = document.getElementById('txtModificaciones');
+      const btnSellar = document.getElementById('btnSellar');
+
+      if (modoAuditoriaDirectaSinSup) {
+        if (txtMod) { txtMod.innerText = `Auditoría directa (${marcados}/10 criterios cumplidos)`; txtMod.style.color = "#60a5fa"; }
+        if (btnSellar) { btnSellar.innerText = `Calificar y Sellar Clase (${scoreFinalCoach > 0 ? '+' : ''}${scoreFinalCoach} Pts)`; btnSellar.style.background = "var(--status-ok)"; }
+      } else if (discrepancias.length === 0) {
+        if (txtMod) { txtMod.innerText = "Sin modificaciones (+2 Pts Supervisor)"; txtMod.style.color = "var(--status-ok)"; }
+        if (btnSellar) { btnSellar.innerText = "Aprobar Limpia (+2 Pts Supervisor)"; btnSellar.style.background = "var(--status-ok)"; }
+      } else {
+        if (txtMod) { txtMod.innerText = `⚠️ ${discrepancias.length} correcciones (Sanción -10 Pts Supervisor)`; txtMod.style.color = "var(--accent)"; }
+        if (btnSellar) { btnSellar.innerText = `Aplicar Sanción (-10 Pts) y Sellar (${discrepancias.length} errores)`; btnSellar.style.background = "var(--accent)"; }
+      }
+    }
+
+    async function sellarAuditoria() {
+      if (!sessionSeleccionada || !sb) return;
+
+      const btn = document.getElementById('btnSellar');
+      if (btn) { btn.disabled = true; btn.innerText = 'Sellando Veredicto...'; }
+
+      let marcados = 0;
+      let criteriosModificados = [];
+
+      for (let i = 1; i <= 10; i++) {
+        const chk = document.getElementById(`coord_c${i}`);
+        const val = chk ? chk.checked : false;
+        if (val) marcados++;
+        if (!modoAuditoriaDirectaSinSup && val !== !!originalChecks[`c${i}`]) {
+          criteriosModificados.push(`Criterio ${i}`);
+        }
+      }
+
+      const coachPointsReal = (marcados * 2) - 10;
+      const tieneDiscrepancias = !modoAuditoriaDirectaSinSup && criteriosModificados.length > 0;
+      const supervisorPoints = modoAuditoriaDirectaSinSup ? 0 : (tieneDiscrepancias ? -10 : 2);
+      const finalStatus = tieneDiscrepancias ? 'sancionado' : 'aprobado';
+      const coordNotesEl = document.getElementById('coordNotes');
+      const notaCoord = coordNotesEl ? coordNotesEl.value.trim() : '';
+
+      const payloadSupervision = {
+        sesion_id: sessionSeleccionada.sesion_id || null,
+        c1_puntualidad: document.getElementById('coord_c1')?.checked || false,
+        c2_bloques_lamina: document.getElementById('coord_c2')?.checked || false,
+        c3_explicacion_postura: document.getElementById('coord_c3')?.checked || false,
+        c4_trato_respetuoso: document.getElementById('coord_c4')?.checked || false,
+        c5_musica_comunicacion: document.getElementById('coord_c5')?.checked || false,
+        c6_material_audiovisual: document.getElementById('coord_c6')?.checked || false,
+        c7_imagen_presentacion: document.getElementById('coord_c7')?.checked || false,
+        c8_verifico_autoevaluacion: document.getElementById('coord_c8')?.checked || false,
+        c9_orden_limpieza: document.getElementById('coord_c9')?.checked || false,
+        c10_progresiones_nuevos: document.getElementById('coord_c10')?.checked || false,
+        coach_points: coachPointsReal,
+        supervisor_points: supervisorPoints,
+        coordinator_status: finalStatus,
+        coordinator_notes: notaCoord
+      };
+
+      try {
+        if (modoAuditoriaDirectaSinSup || !sessionSeleccionada.id) {
+          const insertPayload = {
+            ...payloadSupervision,
+            coach_email: sessionSeleccionada.coach_email,
+            supervisor_email: emailCoordinadorActivo,
+            session_date: sessionSeleccionada.session_date,
+            class_time: sessionSeleccionada.class_time
+          };
+          const { error: insErr } = await sb.from('apex_coach_supervisions').insert([insertPayload]);
+          if (insErr) throw insErr;
+        } else {
+          const { error: supError } = await sb
+            .from('apex_coach_supervisions')
+            .update(payloadSupervision)
+            .eq('id', sessionSeleccionada.id);
+
+          if (supError) throw supError;
+
+          const d = new Date(sessionSeleccionada.session_date);
+          const fechaLegible = `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+          const notifPayload = tieneDiscrepancias ? {
+            user_email: sessionSeleccionada.supervisor_email,
+            title: 'Sanción Disciplinaria (-10 Pts)',
+            message: `Discrepancia en clase del ${fechaLegible} (${sessionSeleccionada.class_time}) coach ${sessionSeleccionada.coach_email}. Corregido: ${criteriosModificados.join(', ')}.`
+          } : {
+            user_email: sessionSeleccionada.supervisor_email,
+            title: 'Auditoría Aprobada (+2 Pts)',
+            message: `Tu evaluación del ${fechaLegible} (${sessionSeleccionada.class_time}) para ${sessionSeleccionada.coach_email} fue aprobada limpia (+2 Pts).`
+          };
+
+          await sb.from('apex_notifications').insert([notifPayload]);
+        }
+
+        cerrarAuditoria();
+        alert(
+          modoAuditoriaDirectaSinSup
+            ? `¡Clase calificada directamente (${coachPointsReal > 0 ? '+' : ''}${coachPointsReal} Pts) y vinculada a su sesión!`
+            : (tieneDiscrepancias ? '¡Auditoría sellada con Sanción de -10 Pts!' : '¡Auditoría sellada y aprobada limpiamente (+2 Pts)!')
+        );
+
+        await cargarCensoCompleto();
+        await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+
+      } catch (err) {
+        alert('Error al sellar auditoría: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    /* ================= MÉTRICAS GLOBALES / GRUPALES ================= */
+    function cambiarGrupoAnalisis(grupo, btn) {
+      grupoAnalisisActual = grupo;
+      document.querySelectorAll('#tabDashboardGrupal .filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderizarGrupoStrikers();
+    }
+
+    function renderizarGrupoStrikers() {
+      const k1 = document.getElementById('kpiG1');
+      const l1 = document.getElementById('lblKpiG1');
+      const k2 = document.getElementById('kpiG2');
+      const l2 = document.getElementById('lblKpiG2');
+      const tit = document.getElementById('tituloGraficaGrupal');
+      const canvas = document.getElementById('chartGrupal');
+      if (!canvas) return;
+
+      const f60 = new Date(); f60.setDate(f60.getDate() - 60);
+      let labels = [];
+      let values = [];
+      let chartLabel = '';
+
+      if (grupoAnalisisActual === 'strikers') {
+        const chks = cachedCheckins.filter(c => new Date(c.created_at) >= f60);
+        const avgRend = chks.length ? (chks.reduce((a, b) => a + (parseFloat(b.rendimiento) || 0), 0) / chks.length).toFixed(1) : '0.0';
+        if (k1) k1.innerText = chks.length;
+        if (l1) l1.innerText = 'Check-ins (60d)';
+        if (k2) k2.innerText = `${avgRend}/10`;
+        if (l2) l2.innerText = 'Rendimiento Promedio';
+        if (tit) tit.innerText = 'Check-ins por Enfoque (60d)';
+
+        const porFoco = {};
+        chks.forEach(c => {
+          const f = c.focus || 'General';
+          porFoco[f] = (porFoco[f] || 0) + 1;
+        });
+        labels = Object.keys(porFoco);
+        values = Object.values(porFoco);
+        chartLabel = 'Sesiones';
+      } else if (grupoAnalisisActual === 'coaches') {
+        const sups = cachedSupervisiones.filter(s => s.coordinator_status !== 'pendiente_revision' && new Date(s.session_date) >= f60);
+        const avgCoach = sups.length ? (sups.reduce((a, b) => a + (parseFloat(b.coach_points) || 0), 0) / sups.length).toFixed(1) : '0.0';
+        if (k1) k1.innerText = sups.length;
+        if (l1) l1.innerText = 'Clases Auditadas (60d)';
+        if (k2) k2.innerText = `${avgCoach} Pts`;
+        if (l2) l2.innerText = 'Promedio Coach';
+        if (tit) tit.innerText = 'Puntos por Coach (60d)';
+
+        const porCoach = {};
+        sups.forEach(s => {
+          const c = (s.coach_email || 'NN').split('@')[0];
+          porCoach[c] = (porCoach[c] || 0) + (parseFloat(s.coach_points) || 0);
+        });
+        labels = Object.keys(porCoach);
+        values = Object.values(porCoach);
+        chartLabel = 'Puntos Acumulados';
+      } else {
+        const sups = cachedSupervisiones.filter(s => s.coordinator_status !== 'pendiente_revision' && new Date(s.session_date) >= f60);
+        const limpias = sups.filter(s => s.coordinator_status === 'aprobado').length;
+        const pct = sups.length ? Math.round((limpias / sups.length) * 100) : 0;
+        if (k1) k1.innerText = sups.length;
+        if (l1) l1.innerText = 'Auditorías Revisadas';
+        if (k2) k2.innerText = `${pct}%`;
+        if (l2) l2.innerText = 'Precisión Sin Sanción';
+        if (tit) tit.innerText = 'Resultado de Auditorías';
+
+        labels = ['Aprobadas (+2)', 'Sancionadas (-10)'];
+        values = [limpias, sups.length - limpias];
+        chartLabel = 'Auditorías';
+      }
+
+      try {
+        if (chartGrupalInstance) chartGrupalInstance.destroy();
+        chartGrupalInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['Sin datos'],
+            datasets: [{
+              label: chartLabel,
+              data: values.length ? values : [0],
+              backgroundColor: 'rgba(229, 9, 20, 0.75)',
+              borderColor: '#e50914',
+              borderWidth: 1,
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { ticks: { color: '#888' }, grid: { color: '#222' } },
+              x: { ticks: { color: '#aaa', font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      } catch (e) {}
+    }
+
+    function abrirDrillKpi(kpiKey) {
+      const modalTitle = document.getElementById('drillModalTitle');
+      const modalBody = document.getElementById('drillModalBody');
+      if (!modalTitle || !modalBody) return;
+      modalTitle.innerText = `Detalle de Métrica (${grupoAnalisisActual.toUpperCase()})`;
+      modalBody.innerHTML = `<p style="font-size:0.75rem; color:#ccc; line-height:1.5;">Resumen consolidado de los últimos 60 días para el estamento <strong>${grupoAnalisisActual.toUpperCase()}</strong>. Utiliza la pestaña <strong>Historial</strong> o <strong>Perfil y Vigencia</strong> para auditar registros individuales.</p>`;
+      document.getElementById('drillModal').style.display = 'flex';
     }
 
     /* ================= BUSCADOR INTELIGENTE PERFIL INDIVIDUAL ================= */
@@ -1160,11 +2176,11 @@
             <input type="date" id="suspHastaInput" class="form-control" value="${hastaVal}">
           </div>
           <div style="display:flex; gap:8px; margin-top:4px;">
-            <button type="button" class="btn btn-danger" style="margin-top:0; flex:1;" onclick="aplicarEstadoSuspension('${user.id}', '${(user.email || '').replace(/'/g, "\'")}', true)">
+            <button type="button" class="btn btn-danger" style="margin-top:0; flex:1;" onclick="aplicarEstadoSuspension('${user.id}', '${(user.email || '').replace(/'/g, "\\'")}', true)">
               ${estaSusp ? 'Actualizar Suspensión' : 'Suspender Usuario'}
             </button>
             ${estaSusp ? `
-              <button type="button" class="btn" style="margin-top:0; flex:1; background:var(--status-ok); color:#000;" onclick="aplicarEstadoSuspension('${user.id}', '${(user.email || '').replace(/'/g, "\'")}', false)">
+              <button type="button" class="btn" style="margin-top:0; flex:1; background:var(--status-ok); color:#000;" onclick="aplicarEstadoSuspension('${user.id}', '${(user.email || '').replace(/'/g, "\\'")}', false)">
                 Reactivar Cuenta
               </button>
             ` : ''}
@@ -1544,9 +2560,7 @@
             }
           }
         });
-      } catch (err) {
-        console.warn("Error chart individual radar:", err);
-      }
+      } catch (err) {}
     }
 
     function renderChartIndividualLine(labels, data) {
@@ -1580,9 +2594,7 @@
             }
           }
         });
-      } catch (err) {
-        console.warn("Error chart individual line:", err);
-      }
+      } catch (err) {}
     }
 
     /* ================= BUSCADOR INTELIGENTE STAFF & PUNTUACIÓN MANUAL ================= */
@@ -1612,11 +2624,11 @@
       }
 
       let filtrados = cachedUsers.filter(u => {
-        const cumpleRol = (rolFiltroStaff === 'all') || 
+        const cumpleRol = (rolFiltroStaff === 'all') ||
                           (rolFiltroStaff === 'striker' && (!u.role || u.role === 'striker' || u.role === 'usuario' || u.role === 'estudiante')) ||
                           (u.role === rolFiltroStaff || u.profile_id === rolFiltroStaff);
         if (!cumpleRol) return false;
-        
+
         const nombre = (u.name || '').toLowerCase();
         const email = (u.email || '').toLowerCase();
         return nombre.includes(q) || email.includes(q);
@@ -1650,7 +2662,7 @@
       const emailEl = document.getElementById('previewStaffEmail');
       if (nameEl) nameEl.innerText = user.name || 'Sin Nombre';
       if (emailEl) emailEl.innerText = `${user.email} · Rol: ${(user.role || user.profile_id || 'striker').toUpperCase()}`;
-      
+
       const emailObj = user.email;
       const hace60Dias = new Date(); hace60Dias.setDate(hace60Dias.getDate() - 60); hace60Dias.setHours(0,0,0,0);
       const hace30Dias = new Date(); hace30Dias.setDate(hace30Dias.getDate() - 30); hace30Dias.setHours(0,0,0,0);
@@ -1685,11 +2697,7 @@
     function togglePuntosManual(val) {
       const box = document.getElementById('manualPuntosBox');
       if (!box) return;
-      if (val === 'manual') {
-        box.style.display = 'block';
-      } else {
-        box.style.display = 'none';
-      }
+      box.style.display = val === 'manual' ? 'block' : 'none';
     }
 
     async function guardarPuntosStaff() {
@@ -1748,7 +2756,7 @@
         }]);
 
         alert(mensajeTopeExtra ? `¡Calificación aplicada con ajuste de tope!\n\n${mensajeTopeExtra}` : '¡Calificación aplicada con éxito al usuario!');
-        
+
         const inputBusc = document.getElementById('inputBuscadorStaff');
         const inputNota = document.getElementById('inputNotaStaff');
         const preview = document.getElementById('selectedStaffPreview');
@@ -1765,451 +2773,7 @@
       }
     }
 
-    /* ================= COLA DE AUDITORÍAS PENDIENTES & GESTIÓN DIRECTA ================= */
-    async function cargarColaPendientes() {
-      const colaEl = document.getElementById('colaList');
-      if (!colaEl) return;
-      try {
-        const { data, error } = await sb
-          .from('apex_coach_supervisions')
-          .select('*')
-          .eq('coordinator_status', 'pendiente_revision')
-          .order('session_date', { ascending: false });
-
-        const countEl = document.getElementById('pendientesCount');
-        if (error || !data || data.length === 0) {
-          colaEl.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">No hay auditorías pendientes de revisión.</span>';
-          if (countEl) countEl.innerText = '0 Pendientes';
-          return;
-        }
-
-        if (countEl) countEl.innerText = `${data.length} Pendientes`;
-        colaEl.innerHTML = '';
-
-        data.forEach(item => {
-          const div = document.createElement('div');
-          div.className = 'review-item';
-          div.id = `cola_${item.id}`;
-          div.onclick = () => abrirAuditoria(item);
-
-          const d = new Date(item.session_date);
-          const fechaStr = `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
-          const colorScore = item.coach_points >= 0 ? 'var(--status-ok)' : 'var(--accent)';
-
-          div.innerHTML = `
-            <div class="review-top">
-              <span>${fechaStr} · ${item.class_time}</span>
-              <span style="color:${colorScore};">${item.coach_points > 0 ? '+' : ''}${item.coach_points} Pts Propuestos</span>
-            </div>
-            <div class="review-meta">
-              Coach: <strong style="color:#eee;">${item.coach_email}</strong><br>
-              Supervisor: <span style="color:#aaa;">${item.supervisor_email}</span>
-            </div>
-          `;
-          colaEl.appendChild(div);
-        });
-      } catch (e) {
-        colaEl.innerHTML = '<span style="color:var(--text-muted);">Error al cargar cola.</span>';
-      }
-    }
-
-    function abrirAuditoria(item) {
-      sessionSeleccionada = item;
-      document.querySelectorAll('.review-item').forEach(el => el.classList.remove('selected'));
-      document.getElementById(`cola_${item.id}`)?.classList.add('selected');
-
-      const wrapper = document.getElementById('checksWrapper');
-      if (!wrapper) return;
-      wrapper.innerHTML = '';
-
-      originalChecks = {
-        c1: item.c1_puntualidad,
-        c2: item.c2_bloques_lamina,
-        c3: item.c3_explicacion_postura,
-        c4: item.c4_trato_respetuoso,
-        c5: item.c5_musica_comunicacion,
-        c6: item.c6_material_audiovisual,
-        c7: item.c7_imagen_presentacion,
-        c8: item.c8_verifico_autoevaluacion,
-        c9: item.c9_orden_limpieza,
-        c10: item.c10_progresiones_nuevos
-      };
-
-      for (let i = 1; i <= 10; i++) {
-        const key = `c${i}`;
-        const checked = !!originalChecks[key];
-
-        const label = document.createElement('label');
-        label.className = `check-item ${checked ? 'active' : ''}`;
-        label.id = `box_coord_c${i}`;
-
-        label.innerHTML = `
-          <input type="checkbox" id="coord_c${i}" ${checked ? 'checked' : ''} onchange="verificarCambios()">
-          <span class="check-num">${i}.</span>
-          <span class="check-desc">${DESCRIPCIONES_CRITERIOS[i - 1]}</span>
-        `;
-        wrapper.appendChild(label);
-      }
-
-      const lblSesion = document.getElementById('lblSesionInfo');
-      const coordNotes = document.getElementById('coordNotes');
-      const workspace = document.getElementById('workspaceAuditoria');
-
-      if (lblSesion) lblSesion.innerText = `Cotejo: ${item.coach_email} (${item.class_time})`;
-      if (coordNotes) coordNotes.value = item.coordinator_notes || '';
-      if (workspace) workspace.style.display = 'block';
-      verificarCambios();
-    }
-
-    function cerrarAuditoria() {
-      sessionSeleccionada = null;
-      const workspace = document.getElementById('workspaceAuditoria');
-      if (workspace) workspace.style.display = 'none';
-      document.querySelectorAll('.review-item').forEach(el => el.classList.remove('selected'));
-    }
-
-    /* ================= ACCIONES DE EDICIÓN, ELIMINACIÓN Y CREACIÓN CON CHECKLIST ================= */
-    function eliminarSupervisionActual() {
-      if (!sessionSeleccionada) return;
-      mostrarConfirmacionCustom(
-        "Eliminar Supervisión",
-        `¿Estás seguro de eliminar la supervisión del coach ${sessionSeleccionada.coach_email} (${sessionSeleccionada.class_time})? Esta acción no se puede deshacer.`,
-        async () => {
-          try {
-            const { error } = await sb.from('apex_coach_supervisions').delete().eq('id', sessionSeleccionada.id);
-            if (error) throw error;
-            alert("Supervisión eliminada con éxito.");
-            cerrarAuditoria();
-            cargarCensoCompleto();
-          } catch (err) {
-            alert("Error al eliminar supervisión: " + err.message);
-          }
-        }
-      );
-    }
-
-    function mostrarConfirmacionCustom(titulo, mensaje, onOk) {
-      document.getElementById('confirmTitle').innerText = titulo;
-      document.getElementById('confirmMessage').innerText = mensaje;
-      document.getElementById('customConfirmModal').style.display = 'flex';
-      const btnOk = document.getElementById('btnConfirmOk');
-      btnOk.onclick = () => {
-        cerrarModalConfirm(true);
-        if (onOk) onOk();
-      };
-    }
-
-    function abrirModalEditarSupervision() {
-      if (!sessionSeleccionada) return;
-      const modalTitle = document.getElementById('drillModalTitle');
-      const modalBody = document.getElementById('drillModalBody');
-      if (!modalBody || !modalTitle) return;
-
-      modalTitle.innerText = "Editar Datos de Supervisión";
-      modalBody.innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Fecha de Sesión</label>
-            <input type="date" id="editSessionDate" class="form-control" value="${(sessionSeleccionada.session_date || '').split('T')[0]}">
-          </div>
-          <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Hora de Clase</label>
-            <input type="text" id="editClassTime" class="form-control" value="${sessionSeleccionada.class_time || ''}">
-          </div>
-          <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Correo del Coach</label>
-            <input type="email" id="editCoachEmail" class="form-control" value="${sessionSeleccionada.coach_email || ''}">
-          </div>
-          <button type="button" class="btn" onclick="guardarEdicionSupervision()">Guardar Cambios</button>
-        </div>
-      `;
-      document.getElementById('drillModal').style.display = 'flex';
-    }
-
-    async function guardarEdicionSupervision() {
-      if (!sessionSeleccionada || !sb) return;
-      const nuevaFecha = document.getElementById('editSessionDate').value;
-      const nuevaHora = document.getElementById('editClassTime').value.trim();
-      const nuevoCoach = document.getElementById('editCoachEmail').value.trim();
-
-      if (!nuevaFecha || !nuevaHora || !nuevoCoach) {
-        alert("Por favor completa todos los campos.");
-        return;
-      }
-
-      try {
-        const { error } = await sb.from('apex_coach_supervisions').update({
-          session_date: nuevaFecha,
-          class_time: nuevaHora,
-          coach_email: nuevoCoach
-        }).eq('id', sessionSeleccionada.id);
-
-        if (error) throw error;
-        alert("Supervisión actualizada con éxito.");
-        cerrarModalDrill();
-        cerrarAuditoria();
-        cargarCensoCompleto();
-      } catch (err) {
-        alert("Error al actualizar: " + err.message);
-      }
-    }
-
-    async function abrirModalCrearSupervision() {
-      const modalTitle = document.getElementById('drillModalTitle');
-      const modalBody = document.getElementById('drillModalBody');
-      if (!modalBody || !modalTitle) return;
-
-      const hoyStr = new Date().toISOString().split('T')[0];
-
-      const coaches = cachedUsers.filter(u => {
-        const rol = (u.role || u.profile_id || '').toLowerCase();
-        return rol.includes('coach') || rol.includes('instructor') || rol.includes('admin');
-      });
-
-      let optionsCoaches = '<option value="" disabled selected>Selecciona el coach...</option>';
-      coaches.forEach(c => {
-        optionsCoaches += `<option value="${c.email}">${c.name || c.email} (${c.email})</option>`;
-      });
-      if (coaches.length === 0) {
-        optionsCoaches += `<option value="victor@apexboxing.com">Víctor Garcés (victor@apexboxing.com)</option>`;
-      }
-
-      let optionsHoras = '<option value="" disabled selected>Selecciona la hora...</option>';
-      for (let h = 5; h <= 22; h++) {
-        const hh = String(h).padStart(2, '0');
-        const ampm = h >= 12 ? 'PM' : 'AM';
-        const h12 = h % 12 === 0 ? 12 : h % 12;
-        optionsHoras += `<option value="${hh}:00 (${h12}:00 ${ampm})">${hh}:00 — ${h12}:00 ${ampm}</option>`;
-      }
-
-      modalTitle.innerText = "Crear Nueva Supervisión & Cotejo";
-      modalBody.innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:10px;">
-          <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Coach Evaluado</label>
-            <select id="newCoachEmail" class="form-control">${optionsCoaches}</select>
-          </div>
-          <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Fecha de la Sesión</label>
-            <input type="date" id="newSessionDate" class="form-control" value="${hoyStr}">
-          </div>
-          <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Hora de la Clase</label>
-            <select id="newClassTime" class="form-control">${optionsHoras}</select>
-          </div>
-          <div style="margin-top:6px;">
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Checklist de Calidad (10 Criterios)</label>
-            <div class="checklist-container" style="max-height: 200px; overflow-y: auto;">
-              ${DESCRIPCIONES_CRITERIOS.map((desc, idx) => `
-                <label class="check-item" id="new_box_c${idx+1}">
-                  <input type="checkbox" id="new_c${idx+1}">
-                  <span class="check-num">${idx+1}.</span>
-                  <span class="check-desc">${desc}</span>
-                </label>
-              `).join('')}
-            </div>
-          </div>
-          <div style="margin-top:6px;">
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Nota / Justificación (Opcional)</label>
-            <input type="text" id="newCoordNotes" class="form-control" placeholder="Observación general...">
-          </div>
-          <button type="button" class="btn" onclick="ejecutarCreacionSupervision()" style="background:var(--status-ok); color:#000;">Registrar Supervisión</button>
-        </div>
-      `;
-      document.getElementById('drillModal').style.display = 'flex';
-    }
-
-    async function ejecutarCreacionSupervision() {
-      if (!sb) return;
-      const coachEmail = document.getElementById('newCoachEmail').value;
-      const sessionDate = document.getElementById('newSessionDate').value;
-      const classTime = document.getElementById('newClassTime').value;
-      const coordNotes = document.getElementById('newCoordNotes').value.trim();
-
-      if (!coachEmail || !sessionDate || !classTime) {
-        alert("Por favor completa el coach, la fecha y la hora.");
-        return;
-      }
-
-      let marcados = 0;
-      for (let i = 1; i <= 10; i++) {
-        if (document.getElementById(`new_c${i}`)?.checked) marcados++;
-      }
-      const coachPts = (marcados * 2) - 10;
-
-      const payload = {
-        coach_email: coachEmail,
-        supervisor_email: emailCoordinadorActivo,
-        session_date: sessionDate,
-        class_time: classTime,
-        coordinator_status: 'pendiente_revision',
-        coach_points: coachPts,
-        supervisor_points: 2,
-        coordinator_notes: coordNotes,
-        c1_puntualidad: document.getElementById('new_c1')?.checked || false,
-        c2_bloques_lamina: document.getElementById('new_c2')?.checked || false,
-        c3_explicacion_postura: document.getElementById('new_c3')?.checked || false,
-        c4_trato_respetuoso: document.getElementById('new_c4')?.checked || false,
-        c5_musica_comunicacion: document.getElementById('new_c5')?.checked || false,
-        c6_material_audiovisual: document.getElementById('new_c6')?.checked || false,
-        c7_imagen_presentacion: document.getElementById('new_c7')?.checked || false,
-        c8_verifico_autoevaluacion: document.getElementById('new_c8')?.checked || false,
-        c9_orden_limpieza: document.getElementById('new_c9')?.checked || false,
-        c10_progresiones_nuevos: document.getElementById('new_c10')?.checked || false
-      };
-
-      try {
-        const { error } = await sb.from('apex_coach_supervisions').insert([payload]);
-        if (error) throw error;
-        alert("Nueva supervisión creada con éxito y añadida a la cola de revisiones.");
-        cerrarModalDrill();
-        cargarCensoCompleto();
-      } catch (err) {
-        alert("Error al crear supervisión: " + err.message);
-      }
-    }
-
-    function verificarCambios() {
-      if (!sessionSeleccionada) return;
-
-      let marcados = 0;
-      let discrepancias = [];
-
-      for (let i = 1; i <= 10; i++) {
-        const chk = document.getElementById(`coord_c${i}`);
-        const box = document.getElementById(`box_coord_c${i}`);
-        const originalVal = !!originalChecks[`c${i}`];
-
-        if (chk && chk.checked) {
-          marcados++;
-          if (box) box.classList.add('active');
-        } else {
-          if (box) box.classList.remove('active');
-        }
-
-        if (chk && chk.checked !== originalVal) {
-          if (box) box.classList.add('modified');
-          discrepancias.push(i);
-        } else {
-          if (box) box.classList.remove('modified');
-        }
-      }
-
-      const scoreFinalCoach = (marcados * 2) - 10;
-      const scoreBadge = document.getElementById('displayScoreCoach');
-      if (scoreBadge) {
-        scoreBadge.innerText = scoreFinalCoach > 0 ? `+${scoreFinalCoach} Pts` : `${scoreFinalCoach} Pts`;
-        scoreBadge.style.color = scoreFinalCoach >= 0 ? 'var(--status-ok)' : 'var(--accent)';
-      }
-
-      const txtMod = document.getElementById('txtModificaciones');
-      const btnSellar = document.getElementById('btnSellar');
-
-      if (discrepancias.length === 0) {
-        if (txtMod) { txtMod.innerText = "Sin modificaciones (+2 Pts Supervisor)"; txtMod.style.color = "var(--status-ok)"; }
-        if (btnSellar) { btnSellar.innerText = "Aprobar Limpia (+2 Pts Supervisor)"; btnSellar.style.background = "var(--status-ok)"; }
-      } else {
-        if (txtMod) { txtMod.innerText = `⚠️ ${discrepancias.length} correcciones (Sanción -10 Pts Supervisor)`; txtMod.style.color = "var(--accent)"; }
-        if (btnSellar) { btnSellar.innerText = `Aplicar Sanción (-10 Pts) y Sellar (${discrepancias.length} errores)`; btnSellar.style.background = "var(--accent)"; }
-      }
-    }
-
-    async function sellarAuditoria() {
-      if (!sessionSeleccionada || !sb) return;
-
-      const btn = document.getElementById('btnSellar');
-      if (btn) { btn.disabled = true; btn.innerText = 'Sellando Veredicto...'; }
-
-      let marcados = 0;
-      let criteriosModificados = [];
-
-      for (let i = 1; i <= 10; i++) {
-        const chk = document.getElementById(`coord_c${i}`);
-        const val = chk ? chk.checked : false;
-        if (val) marcados++;
-        if (val !== !!originalChecks[`c${i}`]) {
-          criteriosModificados.push(`Criterio ${i}`);
-        }
-      }
-
-      const coachPointsReal = (marcados * 2) - 10;
-      const tieneDiscrepancias = criteriosModificados.length > 0;
-      const supervisorPoints = tieneDiscrepancias ? -10 : 2;
-      const finalStatus = tieneDiscrepancias ? 'sancionado' : 'aprobado';
-      const coordNotesEl = document.getElementById('coordNotes');
-      const notaCoord = coordNotesEl ? coordNotesEl.value.trim() : '';
-
-      const payloadSupervision = {
-        c1_puntualidad: document.getElementById('coord_c1')?.checked || false,
-        c2_bloques_lamina: document.getElementById('coord_c2')?.checked || false,
-        c3_explicacion_postura: document.getElementById('coord_c3')?.checked || false,
-        c4_trato_respetuoso: document.getElementById('coord_c4')?.checked || false,
-        c5_musica_comunicacion: document.getElementById('coord_c5')?.checked || false,
-        c6_material_audiovisual: document.getElementById('coord_c6')?.checked || false,
-        c7_imagen_presentacion: document.getElementById('coord_c7')?.checked || false,
-        c8_verifico_autoevaluacion: document.getElementById('coord_c8')?.checked || false,
-        c9_orden_limpieza: document.getElementById('coord_c9')?.checked || false,
-        c10_progresiones_nuevos: document.getElementById('coord_c10')?.checked || false,
-        coach_points: coachPointsReal,
-        supervisor_points: supervisorPoints,
-        coordinator_status: finalStatus,
-        coordinator_notes: notaCoord
-      };
-
-      try {
-        const { error: supError } = await sb
-          .from('apex_coach_supervisions')
-          .update(payloadSupervision)
-          .eq('id', sessionSeleccionada.id);
-
-        if (supError) throw supError;
-
-        const d = new Date(sessionSeleccionada.session_date);
-        const fechaLegible = `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
-        const notifPayload = tieneDiscrepancias ? {
-          user_email: sessionSeleccionada.supervisor_email,
-          title: 'Sanción Disciplinaria (-10 Pts)',
-          message: `Discrepancia en clase del ${fechaLegible} (${sessionSeleccionada.class_time}) coach ${sessionSeleccionada.coach_email}. Corregido: ${criteriosModificados.join(', ')}.`
-        } : {
-          user_email: sessionSeleccionada.supervisor_email,
-          title: 'Auditoría Aprobada (+2 Pts)',
-          message: `Tu evaluación del ${fechaLegible} (${sessionSeleccionada.class_time}) para ${sessionSeleccionada.coach_email} fue aprobada limpia (+2 Pts).`
-        };
-
-        await sb.from('apex_notifications').insert([notifPayload]);
-
-        const idx = cachedSupervisiones.findIndex(s => s.id === sessionSeleccionada.id);
-        if (idx !== -1) {
-          cachedSupervisiones[idx] = { ...cachedSupervisiones[idx], ...payloadSupervision };
-        } else {
-          cachedSupervisiones.unshift({ ...sessionSeleccionada, ...payloadSupervision });
-        }
-
-        const elCola = document.getElementById(`cola_${sessionSeleccionada.id}`);
-        if (elCola) elCola.remove();
-
-        const restantes = document.querySelectorAll('#colaList .review-item').length;
-        const pendCountEl = document.getElementById('pendientesCount');
-        if (pendCountEl) pendCountEl.innerText = `${restantes} Pendientes`;
-        if (restantes === 0) {
-          const colaList = document.getElementById('colaList');
-          if (colaList) colaList.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">No hay auditorías pendientes de revisión.</span>';
-        }
-
-        cerrarAuditoria();
-        alert(tieneDiscrepancias ? '¡Auditoría sellada con Sanción de -10 Pts!' : '¡Auditoría sellada y aprobada limpiamente (+2 Pts)!');
-
-        cargarCensoCompleto();
-        actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
-
-      } catch (err) {
-        alert('Error al sellar auditoría: ' + err.message);
-      } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    /* ================= HISTORIAL CON 4 PESTAÑAS (AUDITORÍAS, COACHES, STAFF, CHECK-INS) ================= */
+    /* ================= HISTORIAL ================= */
     function cambiarTipoHistorial(tipo, btn) {
       tipoHistorialActual = tipo;
       document.querySelectorAll('#tabHistorial .filter-btn').forEach(b => b.classList.remove('active'));
@@ -2238,6 +2802,10 @@
           if (resSup.data) cachedSupervisiones = resSup.data;
         } catch (e) {}
         try {
+          const resRep = await sb.from('reportes_audiovisuales_coach').select('*').order('creado_en', { ascending: false });
+          if (resRep.data) cachedReportesAudiovisuales = resRep.data;
+        } catch (e) {}
+        try {
           const resStf = await sb.from('apex_staff_points').select('*').order('created_at', { ascending: false });
           if (resStf.data) cachedStaffPoints = resStf.data;
         } catch (e) {}
@@ -2252,7 +2820,6 @@
     function renderizarHistorial() {
       const cont = document.getElementById('historialList');
       if (!cont) return;
-      const rolSel = document.getElementById('histFiltroRol')?.value || 'all';
       const puntSel = document.getElementById('histFiltroPuntuacion')?.value || 'all';
       const personalTxt = (document.getElementById('histFiltroPersonal')?.value || '').trim().toLowerCase();
       const fechaSel = document.getElementById('histFiltroFecha')?.value || '';
@@ -2271,9 +2838,10 @@
         }
 
         if (personalTxt) {
-          filtrados = filtrados.filter(r => 
-            (r.supervisor_email || '').toLowerCase().includes(personalTxt) || 
-            (r.coach_email || '').toLowerCase().includes(personalTxt)
+          filtrados = filtrados.filter(r =>
+            (r.supervisor_email || '').toLowerCase().includes(personalTxt) ||
+            (r.coach_email || '').toLowerCase().includes(personalTxt) ||
+            (r.sesion_id || '').toLowerCase().includes(personalTxt)
           );
         }
 
@@ -2299,23 +2867,27 @@
           const fechaStr = `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
           const esAprobada = item.coordinator_status === 'aprobado';
           const colorEstado = esAprobada ? 'var(--status-ok)' : 'var(--accent)';
-          const badgeSup = esAprobada ? '+2 Pts Supervisor' : '-10 Pts Supervisor';
+          const badgeSup = item.supervisor_points === 0 ? 'Directa' : (esAprobada ? '+2 Pts Sup' : '-10 Pts Sup');
+          const ev = obtenerEvidenciasDeSupervision(item);
 
           div.innerHTML = `
             <div class="review-top">
-              <span>📅 ${fechaStr} · ${item.class_time} (Ver Detalle)</span>
+              <span>📅 ${fechaStr} · ${item.class_time}</span>
               <span style="color:${colorEstado}; font-weight:900;">${item.coordinator_status.toUpperCase()} (${badgeSup})</span>
             </div>
             <div class="review-meta">
-              Coach: <strong style="color:#eee;">${item.coach_email}</strong><br>
+              Coach: <strong style="color:#eee;">${item.coach_email}</strong> (${item.coach_points > 0 ? '+' : ''}${item.coach_points} Pts)<br>
               Supervisor: <span style="color:#aaa;">${item.supervisor_email}</span>
+              <div>
+                <span class="media-pill ${ev.items.length === 0 ? 'empty' : ''}">🎥 ${ev.items.length} evidencia${ev.items.length === 1 ? '' : 's'}</span>
+                ${item.sesion_id ? `<span class="media-pill">${item.sesion_id}</span>` : ''}
+              </div>
             </div>
           `;
           cont.appendChild(div);
         });
 
       } else if (tipoHistorialActual === 'coaches') {
-        // PESTAÑA 4ª FUENTE: HISTORIAL DE COACHES (SUPERVISIONES DE CLASE)
         let filtrados = cachedSupervisiones.filter(s => s.coordinator_status && s.coordinator_status !== 'pendiente_revision');
 
         if (diasFiltroHistorial !== 'all') {
@@ -2343,7 +2915,7 @@
         filtrados.forEach(item => {
           const div = document.createElement('div');
           div.className = 'review-item';
-          div.style.cursor = 'default';
+          div.onclick = () => abrirDesgloseAuditoriaHistorial(item);
 
           const d = new Date(item.session_date);
           const fechaStr = `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
@@ -2356,7 +2928,7 @@
               <span style="color:${colCoach}; font-weight:900;">${pCoach > 0 ? '+' : ''}${pCoach} Pts Coach</span>
             </div>
             <div class="review-meta">
-              Fecha: ${fechaStr} · Horario: ${item.class_time} · Evaluado por: ${item.supervisor_email}<br>
+              Fecha: ${fechaStr} · Horario: ${item.class_time} ${item.sesion_id ? `· ${item.sesion_id}` : ''}<br>
               Estado: <span style="text-transform:uppercase; color:#fff;">${item.coordinator_status}</span>
               ${item.coordinator_notes ? `<br><em>"${item.coordinator_notes}"</em>` : ''}
             </div>
@@ -2412,7 +2984,6 @@
         });
 
       } else {
-        // TIPO: CHECK-INS
         let filtrados = cachedCheckins;
 
         if (diasFiltroHistorial !== 'all') {
@@ -2465,8 +3036,23 @@
       if (!modalBody || !modalTitle) return;
       modalTitle.innerText = `Desglose Auditoría: ${item.coach_email} (${item.class_time})`;
 
-      let html = `<p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">Supervisor a cargo: <strong>${item.supervisor_email}</strong> · Estado: <strong style="color:${item.coordinator_status==='aprobado'?'var(--status-ok)':'var(--accent)'};">${item.coordinator_status.toUpperCase()}</strong></p>`;
-      html += `<div class="checklist-container">`;
+      const ev = obtenerEvidenciasDeSupervision(item);
+
+      let html = `
+        <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">
+          ${item.sesion_id ? `Sesión: <strong style="color:#60a5fa;">${item.sesion_id}</strong> · ` : ''}
+          Supervisor: <strong>${item.supervisor_email}</strong> · Estado: <strong style="color:${item.coordinator_status==='aprobado'?'var(--status-ok)':'var(--accent)'};">${item.coordinator_status.toUpperCase()}</strong>
+        </p>
+        <div class="audit-media-box">
+          <div class="audit-media-header">
+            <span>🎥 Galería Audiovisual de la Clase</span>
+            <span id="histMediaCountBadge" style="color:#60a5fa;">${ev.items.length} archivos</span>
+          </div>
+          <div id="histMediaGrid" class="audit-media-grid"></div>
+          <div id="histCoachNotesBox"></div>
+        </div>
+        <div class="checklist-container">
+      `;
 
       for (let i = 1; i <= 10; i++) {
         const colKeyName = ['c1_puntualidad', 'c2_bloques_lamina', 'c3_explicacion_postura', 'c4_trato_respetuoso', 'c5_musica_comunicacion', 'c6_material_audiovisual', 'c7_imagen_presentacion', 'c8_verifico_autoevaluacion', 'c9_orden_limpieza', 'c10_progresiones_nuevos'][i-1];
@@ -2487,6 +3073,7 @@
       }
 
       modalBody.innerHTML = html;
+      renderizarGaleriaEnContenedor(ev, 'histMediaGrid', 'histMediaCountBadge', 'histCoachNotesBox');
       document.getElementById('drillModal').style.display = 'flex';
     }
 
