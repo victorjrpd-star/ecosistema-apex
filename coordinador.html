@@ -16,8 +16,8 @@
       --card-bg: #0a0a0c;
       --border: #1a1a1e;
       --accent: #e50914;
-      --apex-grad: linear-gradient(135deg, #e50914 0%, #3a0407 55%, #080809 100%);
-      --apex-grad-soft: linear-gradient(135deg, rgba(229, 9, 20, 0.22) 0%, rgba(58, 4, 7, 0.28) 55%, #080809 100%);
+      --apex-grad: linear-gradient(135deg, #e50914 0%, #3a0408 55%, #080809 100%);
+      --apex-grad-soft: linear-gradient(135deg, rgba(229, 9, 20, 0.22) 0%, rgba(58, 4, 8, 0.28) 55%, #080809 100%);
       --text-main: #f5f5f7;
       --text-muted: #73737a;
       --status-ok: #22c55e;
@@ -175,7 +175,7 @@
     }
     .audit-media-header {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
-      font-size: 0.68rem; font-weight: 900; text-transform: uppercase; color: #d4d4d8;
+      font-size: 0.68rem; font-weight: 900; text-transform: uppercase; color: #d4d4d8; gap: 6px;
     }
     .audit-media-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
@@ -199,6 +199,14 @@
       position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.85);
       color: #ccc; font-size: 0.54rem; font-weight: 800; padding: 2px 5px; border-radius: 3px;
     }
+    .media-del-btn {
+      position: absolute; top: 4px; right: 4px; width: 21px; height: 21px;
+      border-radius: 50%; background: rgba(14, 14, 18, 0.92); border: 1px solid rgba(229, 9, 20, 0.78);
+      color: #ff6b72; font-size: 0.64rem; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 3; transition: 0.15s;
+    }
+    .media-del-btn:hover { background: var(--accent); color: #fff; }
     .coach-note-box {
       margin-top: 8px; background: #0a0a0d; border: 1px solid var(--border);
       border-left: 3px solid var(--accent); padding: 7px 10px; border-radius: 5px;
@@ -238,6 +246,7 @@
     .btn-secondary { background: #101014; border: 1px solid var(--border); color: #e4e4e7; }
     .btn-secondary:hover { border-color: #32323a; }
     .btn-danger { background: #160608; border: 1px solid var(--accent); color: #ff6b72; }
+    .btn-danger:hover { background: #260a0d; color: #fff; }
     .btn-ok { background: linear-gradient(135deg, #16a34a 0%, #062b14 65%, #080809 100%); border: 1px solid #22c55e; color: #ffffff; }
     .btn-small { padding: 6px 10px; font-size: 0.62rem; width: auto; margin-top: 0; display: inline-block; }
 
@@ -296,7 +305,7 @@
     .autocomplete-item:hover { background: var(--apex-grad-soft); color: #fff; }
 
     /* MODALES */
-    #drillModal, #customConfirmModal, #mediaViewerModal, #retentionModal {
+    #drillModal, #customConfirmModal, #mediaViewerModal, #retentionModal, #rejectReportModal {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
       background: rgba(0,0,0,0.92); backdrop-filter: blur(6px);
       z-index: 10000; display: none; justify-content: center; align-items: center; padding: 16px;
@@ -304,6 +313,16 @@
     .modal-box {
       background: var(--card-bg); border: 1px solid var(--border);
       border-radius: 10px; padding: 16px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+    }
+
+    /* CHECKBOX ESTILIZADO EN MODAL DE RECHAZO */
+    .reject-opt-row {
+      display: flex; align-items: flex-start; gap: 9px;
+      background: #050507; border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px; margin-top: 10px; cursor: pointer; user-select: none;
+    }
+    .reject-opt-row input[type="checkbox"] {
+      width: 17px; height: 17px; accent-color: var(--accent); margin-top: 1px; flex-shrink: 0;
     }
 
     /* TOAST EJECUTIVO */
@@ -363,6 +382,7 @@
       <div id="mediaViewerMeta" style="margin-top:10px; font-size:0.7rem; color:#ccc; line-height:1.45;"></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
         <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="navegarMediaViewer(-1)">Anterior</button>
+        <button type="button" class="btn btn-danger" id="btnDeleteMediaViewer" style="margin-top:0; flex:1; display:none;" onclick="solicitarEliminarMediaViewerActual()">Eliminar Archivo</button>
         <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="navegarMediaViewer(1)">Siguiente</button>
       </div>
     </div>
@@ -370,12 +390,46 @@
 
   <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
   <div id="customConfirmModal">
-    <div class="modal-box" style="max-width: 380px; text-align: center;">
+    <div class="modal-box" style="max-width: 390px; text-align: center;">
       <div style="font-size: 0.9rem; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; color: var(--accent);" id="confirmTitle">Confirmar Acción</div>
       <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45;" id="confirmMessage">¿Confirmas esta operación?</div>
       <div style="display: flex; gap: 8px;">
-        <button type="button" class="btn btn-secondary" onclick="cerrarModalConfirm(false)" style="margin-top:0;">Cancelar</button>
+        <button type="button" class="btn btn-secondary" onclick="cerrarModalConfirm()" style="margin-top:0;">Cancelar</button>
         <button type="button" class="btn" id="btnConfirmOk" style="margin-top:0;">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RECHAZAR REPORTE TOTAL -->
+  <div id="rejectReportModal" onclick="if(event.target === this) cerrarModalRechazo()">
+    <div class="modal-box" style="max-width: 440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+        <span style="font-size:0.82rem; font-weight:900; text-transform:uppercase; color:var(--accent);">Rechazar Reporte Total</span>
+        <button onclick="cerrarModalRechazo()" style="background:none; border:none; color:var(--text-muted); font-size:1rem; cursor:pointer;">✕</button>
+      </div>
+
+      <p id="rejectReportSummary" style="font-size:0.72rem; color:#a1a1aa; line-height:1.45; margin-bottom:10px;">
+        Al rechazar este reporte, su puntaje para el coach quedará anulado (<strong>0 Pts</strong>) y se registrará como rechazado en el historial.
+      </p>
+
+      <div>
+        <label class="form-label">Motivo del Rechazo (Obligatorio)</label>
+        <input type="text" id="rejectReasonInput" class="form-control" placeholder="Ej: Reporte inconsistente con la clase ejecutada / Datos incorrectos...">
+      </div>
+
+      <label class="reject-opt-row">
+        <input type="checkbox" id="rejectRecreateCheck" checked>
+        <div style="font-size:0.72rem; color:#e4e4e7; line-height:1.35;">
+          <strong>Crear nueva supervisión limpia para esta misma clase tras rechazar</strong>
+          <span style="display:block; font-size:0.64rem; color:var(--text-muted); margin-top:2px;">
+            Abrirá inmediatamente el formulario precargado con esta sesión para que construyas tu propia evaluación desde cero.
+          </span>
+        </div>
+      </label>
+
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="cerrarModalRechazo()">Cancelar</button>
+        <button type="button" class="btn" id="btnConfirmarRechazoTotal" style="margin-top:0; flex:1;" onclick="ejecutarRechazoReporteTotal()">Rechazar Reporte</button>
       </div>
     </div>
   </div>
@@ -443,7 +497,7 @@
   <div id="tabPendientes" class="tab-section active">
     <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
       <button class="btn btn-small btn-secondary" onclick="cargarCensoCompleto()" style="font-weight:800;">Actualizar Galería</button>
-      <button class="btn btn-small" onclick="abrirModalCrearSupervision()">Crear Supervisión</button>
+      <button class="btn btn-small" onclick="abrirModalCrearSupervision()">Crear Nueva Supervisión</button>
     </div>
 
     <div class="card" id="cardCola">
@@ -477,19 +531,23 @@
         <div class="card-title">
           <span id="lblSesionInfo">Cotejo de Sesión</span>
           <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+            <button id="btnRechazarReporteTotal" onclick="abrirModalRechazoReporte()" class="btn-small btn-danger" style="border-radius:4px; cursor:pointer; font-weight:900;">Rechazar Reporte Total</button>
             <button id="btnEditarSupWorkspace" onclick="abrirModalEditarSupervision()" class="btn-small btn-secondary" style="border-radius:4px; cursor:pointer;">Editar</button>
-            <button id="btnEliminarSupWorkspace" onclick="eliminarSupervisionActual()" class="btn-small btn-danger" style="border-radius:4px; cursor:pointer;">Eliminar</button>
+            <button id="btnEliminarSupWorkspace" onclick="eliminarSupervisionActual()" class="btn-small btn-secondary" style="border-radius:4px; cursor:pointer;">Eliminar</button>
             <button onclick="cerrarAuditoria()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:0.72rem; font-weight:800; padding:4px;">✕</button>
           </div>
         </div>
 
         <div id="lblSesionSubmeta" style="font-size:0.66rem; color:var(--text-muted); margin-bottom:10px;"></div>
 
-        <!-- GALERÍA AUDIOVISUAL DE LA CLASE -->
+        <!-- GALERÍA AUDIOVISUAL DE LA CLASE CON BORRADO DIRECTO -->
         <div class="audit-media-box" id="auditMediaContainer">
           <div class="audit-media-header">
             <span>Galería Audiovisual de la Clase</span>
-            <span id="auditMediaCountBadge" style="color:var(--accent);">0 archivos</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="auditMediaCountBadge" style="color:var(--accent);">0 archivos</span>
+              <button type="button" id="btnVaciarGaleriaAuditoria" class="btn-small btn-danger" style="display:none; border-radius:4px; cursor:pointer; padding:3px 7px; font-size:0.58rem;" onclick="vaciarGaleriaAuditoriaActiva()">Vaciar Galería de Clase</button>
+            </div>
           </div>
           <div id="auditMediaGrid" class="audit-media-grid"></div>
           <div id="auditCoachNotesBox"></div>
@@ -740,13 +798,14 @@
             </select>
           </div>
           <div>
-            <label class="form-label">Puntuación</label>
+            <label class="form-label">Puntuación / Estado</label>
             <select id="histFiltroPuntuacion" class="form-control" style="font-size:0.74rem; padding:7px;" onchange="renderizarHistorial()">
               <option value="all">Todas</option>
               <option value="positivo">Positivos (+)</option>
               <option value="negativo">Negativos (-)</option>
               <option value="aprobado">Aprobadas (+2)</option>
               <option value="sancionado">Sancionadas (-10)</option>
+              <option value="rechazado">Rechazadas</option>
             </select>
           </div>
         </div>
@@ -826,6 +885,8 @@
     let cachedBiometrics = [];
     let viewerMediaList = [];
     let viewerMediaIndex = 0;
+    let viewerAllowDelete = false;
+    let currentHistSupervisionItem = null;
     let pendingRetentionEvidencias = [];
 
     let chartGrupalInstance = null;
@@ -1113,15 +1174,17 @@
       };
     }
 
-    function renderizarGaleriaEnContenedor(evidenciaObj, gridId, countId, notesId) {
+    function renderizarGaleriaEnContenedor(evidenciaObj, gridId, countId, notesId, opciones = {}) {
       const grid = document.getElementById(gridId);
       const countEl = document.getElementById(countId);
       const notesEl = document.getElementById(notesId);
       if (!grid) return;
 
+      const allowDelete = opciones.allowDelete !== undefined ? !!opciones.allowDelete : true;
       const items = evidenciaObj?.items || [];
       const notas = evidenciaObj?.notas || [];
       viewerMediaList = items;
+      viewerAllowDelete = allowDelete;
 
       if (countEl) countEl.innerText = `${items.length} archivo${items.length === 1 ? '' : 's'}`;
       grid.innerHTML = '';
@@ -1140,7 +1203,7 @@
 
           const card = document.createElement('div');
           card.className = 'media-thumb-card';
-          card.onclick = () => abrirMediaViewer(idx);
+          card.onclick = () => abrirMediaViewer(idx, allowDelete);
 
           if (mime.startsWith('video') || modo === 'video') {
             card.innerHTML = `
@@ -1169,6 +1232,20 @@
               <span class="media-time-badge">${crits || tiempo}</span>
             `;
           }
+
+          if (allowDelete) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'media-del-btn';
+            delBtn.title = 'Eliminar archivo';
+            delBtn.textContent = '✕';
+            delBtn.onclick = (e) => {
+              e.stopPropagation();
+              confirmarEliminarEvidenciaDesdeGaleria([rep]);
+            };
+            card.appendChild(delBtn);
+          }
+
           grid.appendChild(card);
         });
       }
@@ -1182,8 +1259,9 @@
       }
     }
 
-    function abrirMediaViewer(index) {
+    function abrirMediaViewer(index, allowDelete = viewerAllowDelete) {
       if (!viewerMediaList || viewerMediaList.length === 0) return;
+      viewerAllowDelete = !!allowDelete;
       viewerMediaIndex = Math.max(0, Math.min(viewerMediaList.length - 1, index));
       renderizarMediaViewerActual();
       const modal = document.getElementById('mediaViewerModal');
@@ -1214,6 +1292,9 @@
       const titleEl = document.getElementById('mediaViewerTitle');
       const contentEl = document.getElementById('mediaViewerContent');
       const metaEl = document.getElementById('mediaViewerMeta');
+      const delBtn = document.getElementById('btnDeleteMediaViewer');
+
+      if (delBtn) delBtn.style.display = viewerAllowDelete ? 'block' : 'none';
 
       if (titleEl) {
         titleEl.innerText = `Evidencia ${viewerMediaIndex + 1} de ${viewerMediaList.length} · ${rep.tiempo_cronometro || '--:--'}`;
@@ -1247,6 +1328,85 @@
       }
     }
 
+    function solicitarEliminarMediaViewerActual() {
+      if (!viewerAllowDelete || !viewerMediaList || !viewerMediaList[viewerMediaIndex]) return;
+      confirmarEliminarEvidenciaDesdeGaleria([viewerMediaList[viewerMediaIndex]]);
+    }
+
+    function vaciarGaleriaAuditoriaActiva() {
+      if (!sessionSeleccionada) return;
+      const ev = obtenerEvidenciasDeSupervision(sessionSeleccionada);
+      if (ev.items.length > 0) {
+        confirmarEliminarEvidenciaDesdeGaleria(ev.items);
+      }
+    }
+
+    function confirmarEliminarEvidenciaDesdeGaleria(listaEvidencias) {
+      const lista = (listaEvidencias || []).filter(Boolean);
+      if (lista.length === 0) return;
+
+      const msg = lista.length === 1
+        ? '¿Confirmas la eliminación definitiva de esta evidencia audiovisual? Se borrará del almacenamiento y de la tabla de reportes, manteniendo intacta la supervisión y sus puntos.'
+        : `¿Confirmas la eliminación definitiva de las ${lista.length} evidencias audiovisuales de esta clase? Se borrarán del almacenamiento y de la tabla de reportes, manteniendo intacta la supervisión y sus puntos.`;
+
+      mostrarConfirmacionCustom('Eliminar Evidencia Audiovisual', msg, async () => {
+        await purgarListaEvidenciasStorageYTabla(lista);
+      });
+    }
+
+    async function purgarListaEvidenciasStorageYTabla(lista) {
+      try {
+        if (sb && lista.length > 0) {
+          for (const item of lista) {
+            const ruta = item.ruta_archivo;
+            const bucket = item.bucket_storage || BUCKET_VIDEOS;
+            if (ruta && !String(ruta).startsWith('nota_texto_')) {
+              await sb.storage.from(bucket).remove([ruta]).catch(() => {});
+            }
+          }
+
+          const ids = lista.map(r => r.id).filter(Boolean);
+          if (ids.length > 0) {
+            const { error } = await sb.from('reportes_audiovisuales_coach').delete().in('id', ids);
+            if (error) throw error;
+          }
+        }
+
+        const idsSet = new Set(lista.map(r => r.id));
+        cachedReportesAudiovisuales = cachedReportesAudiovisuales.filter(r => !idsSet.has(r.id));
+
+        if (document.getElementById('mediaViewerModal')?.style.display === 'flex') {
+          if (viewerMediaList.length <= lista.length) {
+            cerrarMediaViewer();
+          } else {
+            viewerMediaList = viewerMediaList.filter(r => !idsSet.has(r.id));
+            viewerMediaIndex = Math.min(viewerMediaIndex, viewerMediaList.length - 1);
+            renderizarMediaViewerActual();
+          }
+        }
+
+        if (sessionSeleccionada && document.getElementById('workspaceAuditoria')?.style.display === 'block') {
+          const evActiva = obtenerEvidenciasDeSupervision(sessionSeleccionada);
+          renderizarGaleriaEnContenedor(evActiva, 'auditMediaGrid', 'auditMediaCountBadge', 'auditCoachNotesBox', { allowDelete: true });
+          const btnVaciar = document.getElementById('btnVaciarGaleriaAuditoria');
+          if (btnVaciar) btnVaciar.style.display = evActiva.items.length > 0 ? 'inline-block' : 'none';
+        }
+
+        if (currentHistSupervisionItem && document.getElementById('drillModal')?.style.display === 'flex') {
+          abrirDesgloseAuditoriaHistorial(currentHistSupervisionItem);
+        }
+
+        await cargarColaPendientes();
+        renderizarClasesSinSupervision();
+        if (document.getElementById('tabHistorial')?.classList.contains('active')) {
+          renderizarHistorial();
+        }
+        showToast(lista.length === 1 ? 'Evidencia eliminada correctamente.' : 'Galería de clase vaciada.');
+      } catch (err) {
+        showToast('Error al eliminar evidencia: ' + err.message);
+      }
+    }
+
     /* BARRA DE PROGRESO MULTIFUENTE GENERAL */
     async function actualizarBarraProgresoCoordinador(email) {
       if (!email) return;
@@ -1263,7 +1423,7 @@
         let ptsAdjustments = cachedStaffPoints.filter(p => p.user_email === email).reduce((a,b)=>a+(parseFloat(b.points)||0), 0);
 
         cachedSupervisiones.forEach(s => {
-          if (s.coordinator_status !== 'pendiente_revision') {
+          if (s.coordinator_status !== 'pendiente_revision' && s.coordinator_status !== 'rechazado') {
             const fechaSesion = new Date(s.session_date || s.created_at);
             if (fechaSesion >= hace60Dias) {
               if ((s.coach_email || '').toLowerCase() === email.toLowerCase()) {
@@ -1380,7 +1540,7 @@
       const grupos = agruparReportesPorSesion();
       const sesionIdsConSup = new Set(
         cachedSupervisiones
-          .filter(s => !s.is_deleted && s.sesion_id)
+          .filter(s => !s.is_deleted && s.sesion_id && s.coordinator_status !== 'rechazado')
           .map(s => s.sesion_id)
       );
 
@@ -1389,6 +1549,7 @@
         const fechaG = String(g.creado_en || '').slice(0, 10);
         const yaCubiertaPorFecha = cachedSupervisiones.some(s =>
           !s.is_deleted &&
+          s.coordinator_status !== 'rechazado' &&
           String(s.session_date || '').slice(0, 10) === fechaG &&
           (s.coach_email || '').toLowerCase() === g.coach_email
         );
@@ -1464,8 +1625,10 @@
         document.getElementById(`sinsup_${item.sesion_id}`)?.classList.add('selected');
       }
 
+      const btnRechazar = document.getElementById('btnRechazarReporteTotal');
       const btnEditar = document.getElementById('btnEditarSupWorkspace');
       const btnEliminar = document.getElementById('btnEliminarSupWorkspace');
+      if (btnRechazar) btnRechazar.style.display = 'inline-block';
       if (btnEditar) btnEditar.style.display = modoAuditoriaDirectaSinSup ? 'none' : 'inline-block';
       if (btnEliminar) btnEliminar.style.display = modoAuditoriaDirectaSinSup ? 'none' : 'inline-block';
 
@@ -1474,7 +1637,9 @@
         sessionSeleccionada.sesion_id = ev.sesion_id;
       }
 
-      renderizarGaleriaEnContenedor(ev, 'auditMediaGrid', 'auditMediaCountBadge', 'auditCoachNotesBox');
+      renderizarGaleriaEnContenedor(ev, 'auditMediaGrid', 'auditMediaCountBadge', 'auditCoachNotesBox', { allowDelete: true });
+      const btnVaciar = document.getElementById('btnVaciarGaleriaAuditoria');
+      if (btnVaciar) btnVaciar.style.display = ev.items.length > 0 ? 'inline-block' : 'none';
 
       const wrapper = document.getElementById('checksWrapper');
       if (!wrapper) return;
@@ -1524,8 +1689,8 @@
       }
       if (lblInstr) {
         lblInstr.innerHTML = modoAuditoriaDirectaSinSup
-          ? 'Revisa la galería audiovisual y marca los criterios cumplidos por el coach. Al sellar, se registrará la calificación directamente para esta clase.'
-          : 'Verifica contra la galería audiovisual de la clase. Cualquier corrección sancionará automáticamente al supervisor con <strong>-10 puntos</strong>.';
+          ? 'Revisa la galería audiovisual y marca los criterios cumplidos por el coach. Si el reporte no es válido, puedes usar <strong>Rechazar Reporte Total</strong>.'
+          : 'Verifica contra la galería audiovisual de la clase. Cualquier corrección sancionará al supervisor con <strong>-10 puntos</strong>, o puedes usar <strong>Rechazar Reporte Total</strong> para anularlo y crear uno nuevo.';
       }
       if (coordNotes) coordNotes.value = item.coordinator_notes || '';
       if (workspace) {
@@ -1541,6 +1706,135 @@
       const workspace = document.getElementById('workspaceAuditoria');
       if (workspace) workspace.style.display = 'none';
       document.querySelectorAll('.review-item').forEach(el => el.classList.remove('selected'));
+    }
+
+    /* ================= RECHAZO DE REPORTE TOTAL + RECREACIÓN LIMPIA ================= */
+    function abrirModalRechazoReporte() {
+      if (!sessionSeleccionada) return;
+      const summaryEl = document.getElementById('rejectReportSummary');
+      const reasonInp = document.getElementById('rejectReasonInput');
+      const recreateChk = document.getElementById('rejectRecreateCheck');
+
+      if (summaryEl) {
+        summaryEl.innerHTML = `Vas a rechazar el reporte completo de <strong>${sessionSeleccionada.coach_email}</strong> (${sessionSeleccionada.class_time}). Su puntaje quedará anulado (<strong>0 Pts</strong> para el coach${modoAuditoriaDirectaSinSup ? '' : ' y <strong>-10 Pts</strong> para el supervisor'}).`;
+      }
+      if (reasonInp) {
+        reasonInp.value = document.getElementById('coordNotes')?.value.trim() || '';
+      }
+      if (recreateChk) recreateChk.checked = true;
+
+      document.getElementById('rejectReportModal').style.display = 'flex';
+    }
+
+    function cerrarModalRechazo() {
+      const modal = document.getElementById('rejectReportModal');
+      if (modal) modal.style.display = 'none';
+    }
+
+    async function ejecutarRechazoReporteTotal() {
+      if (!sessionSeleccionada) return;
+      const motivo = (document.getElementById('rejectReasonInput')?.value || '').trim();
+      if (!motivo) {
+        showToast('Ingresa el motivo del rechazo antes de continuar.');
+        return;
+      }
+
+      const recrearDespues = !!document.getElementById('rejectRecreateCheck')?.checked;
+      const btn = document.getElementById('btnConfirmarRechazoTotal');
+      if (btn) { btn.disabled = true; btn.textContent = 'Rechazando...'; }
+
+      const datosClasePrellenados = {
+        sesion_id: sessionSeleccionada.sesion_id || null,
+        coach_email: sessionSeleccionada.coach_email || '',
+        session_date: (sessionSeleccionada.session_date || new Date().toISOString()).split('T')[0],
+        class_time: sessionSeleccionada.class_time || ''
+      };
+
+      const supPointsRechazo = modoAuditoriaDirectaSinSup ? 0 : -10;
+      const payloadRechazo = {
+        sesion_id: sessionSeleccionada.sesion_id || null,
+        c1_puntualidad: false,
+        c2_bloques_lamina: false,
+        c3_explicacion_postura: false,
+        c4_trato_respetuoso: false,
+        c5_musica_comunicacion: false,
+        c6_material_audiovisual: false,
+        c7_imagen_presentacion: false,
+        c8_verifico_autoevaluacion: false,
+        c9_orden_limpieza: false,
+        c10_progresiones_nuevos: false,
+        coach_points: 0,
+        supervisor_points: supPointsRechazo,
+        coordinator_status: 'rechazado',
+        coordinator_notes: `REPORTE RECHAZADO: ${motivo}`
+      };
+
+      try {
+        if (sb) {
+          if (modoAuditoriaDirectaSinSup || !sessionSeleccionada.id) {
+            const { error: insErr } = await sb.from('apex_coach_supervisions').insert([{
+              ...payloadRechazo,
+              coach_email: sessionSeleccionada.coach_email,
+              supervisor_email: emailCoordinadorActivo,
+              session_date: datosClasePrellenados.session_date,
+              class_time: datosClasePrellenados.class_time
+            }]);
+            if (insErr) throw insErr;
+          } else {
+            const { error: updErr } = await sb
+              .from('apex_coach_supervisions')
+              .update(payloadRechazo)
+              .eq('id', sessionSeleccionada.id);
+            if (updErr) throw updErr;
+          }
+
+          const destinatarios = new Set();
+          if (!modoAuditoriaDirectaSinSup && sessionSeleccionada.supervisor_email) {
+            destinatarios.add(sessionSeleccionada.supervisor_email);
+          }
+          if (sessionSeleccionada.coach_email && !sessionSeleccionada.coach_email.startsWith('nn@')) {
+            destinatarios.add(sessionSeleccionada.coach_email);
+          }
+
+          for (const emailDest of destinatarios) {
+            await sb.from('apex_notifications').insert([{
+              user_email: emailDest,
+              title: 'Reporte de Supervisión Rechazado',
+              message: `Coordinación rechazó el reporte de la sesión (${datosClasePrellenados.class_time}). Motivo: ${motivo}`
+            }]).catch(() => {});
+          }
+        } else {
+          if (modoAuditoriaDirectaSinSup || !sessionSeleccionada.id) {
+            cachedSupervisiones.unshift({
+              id: `sup-rej-${Date.now()}`,
+              ...payloadRechazo,
+              coach_email: sessionSeleccionada.coach_email,
+              supervisor_email: emailCoordinadorActivo,
+              session_date: datosClasePrellenados.session_date,
+              class_time: datosClasePrellenados.class_time
+            });
+          } else {
+            const idx = cachedSupervisiones.findIndex(s => s.id === sessionSeleccionada.id);
+            if (idx !== -1) cachedSupervisiones[idx] = { ...cachedSupervisiones[idx], ...payloadRechazo };
+          }
+        }
+
+        cerrarModalRechazo();
+        cerrarAuditoria();
+        await cargarCensoCompleto();
+        await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+
+        if (recrearDespues) {
+          showToast('Reporte rechazado. Configura la nueva supervisión limpia.');
+          await abrirModalCrearSupervision(datosClasePrellenados);
+        } else {
+          showToast('Reporte rechazado y registrado en historial.');
+        }
+      } catch (err) {
+        showToast('Error al rechazar reporte: ' + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Rechazar Reporte'; }
+      }
     }
 
     function eliminarSupervisionActual() {
@@ -1667,12 +1961,12 @@
       }
     }
 
-    async function abrirModalCrearSupervision() {
+    async function abrirModalCrearSupervision(prefill = null) {
       const modalTitle = document.getElementById('drillModalTitle');
       const modalBody = document.getElementById('drillModalBody');
       if (!modalBody || !modalTitle) return;
 
-      const hoyStr = new Date().toISOString().split('T')[0];
+      const hoyStr = (prefill && prefill.session_date) ? prefill.session_date : new Date().toISOString().split('T')[0];
       const coaches = cachedUsers.filter(u => {
         const rol = (u.role || u.profile_id || '').toLowerCase();
         return rol.includes('coach') || rol.includes('instructor') || rol.includes('admin');
@@ -1682,7 +1976,10 @@
       coaches.forEach(c => {
         optionsCoaches += `<option value="${c.email}">${c.name || c.email} (${c.email})</option>`;
       });
-      if (coaches.length === 0) {
+      if (prefill && prefill.coach_email && !coaches.some(c => (c.email || '').toLowerCase() === prefill.coach_email.toLowerCase())) {
+        optionsCoaches += `<option value="${prefill.coach_email}">${prefill.coach_email}</option>`;
+      }
+      if (coaches.length === 0 && (!prefill || !prefill.coach_email)) {
         optionsCoaches += `<option value="victor@apexboxing.com">Víctor Garcés (victor@apexboxing.com)</option>`;
       }
 
@@ -1692,6 +1989,9 @@
         const f = String(g.creado_en || '').slice(0, 10);
         optionsSesiones += `<option value="${g.sesion_id}">${f} · ${g.sesion_titulo} — ${g.coach_nombre} (${g.items.length} evidencias)</option>`;
       });
+      if (prefill && prefill.sesion_id && !grupos.some(g => g.sesion_id === prefill.sesion_id)) {
+        optionsSesiones += `<option value="${prefill.sesion_id}">${prefill.sesion_id}</option>`;
+      }
 
       let optionsHoras = '<option value="" disabled selected>Selecciona la hora...</option>';
       for (let h = 5; h <= 22; h++) {
@@ -1700,8 +2000,11 @@
         const h12 = h % 12 === 0 ? 12 : h % 12;
         optionsHoras += `<option value="${hh}:00 (${h12}:00 ${ampm})">${hh}:00 — ${h12}:00 ${ampm}</option>`;
       }
+      if (prefill && prefill.class_time) {
+        optionsHoras += `<option value="${prefill.class_time}">${prefill.class_time}</option>`;
+      }
 
-      modalTitle.innerText = "Crear Nueva Supervisión";
+      modalTitle.innerText = prefill ? "Nueva Supervisión Limpia (Sustitución)" : "Crear Nueva Supervisión & Cotejo";
       modalBody.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:10px;">
           <div>
@@ -1739,6 +2042,29 @@
           <button type="button" class="btn" onclick="ejecutarCreacionSupervision()">Registrar Supervisión</button>
         </div>
       `;
+
+      if (prefill) {
+        if (prefill.sesion_id) {
+          const selSes = document.getElementById('newSesionId');
+          if (selSes) selSes.value = prefill.sesion_id;
+        }
+        if (prefill.coach_email) {
+          const selCoach = document.getElementById('newCoachEmail');
+          if (selCoach) {
+            const match = Array.from(selCoach.options).find(o => o.value.toLowerCase() === prefill.coach_email.toLowerCase());
+            if (match) selCoach.value = match.value;
+          }
+        }
+        if (prefill.class_time) {
+          const selHora = document.getElementById('newClassTime');
+          if (selHora) {
+            const hourPrefix = prefill.class_time.slice(0, 5);
+            const matchH = Array.from(selHora.options).find(o => o.value === prefill.class_time || o.value.startsWith(hourPrefix));
+            if (matchH) selHora.value = matchH.value;
+          }
+        }
+      }
+
       document.getElementById('drillModal').style.display = 'flex';
     }
 
@@ -1786,6 +2112,8 @@
         if (sb) {
           const { error } = await sb.from('apex_coach_supervisions').insert([payload]);
           if (error) throw error;
+        } else {
+          cachedSupervisiones.unshift({ id: `sup-new-${Date.now()}`, ...payload });
         }
         showToast("Supervisión registrada en cola.");
         cerrarModalDrill();
@@ -1981,12 +2309,12 @@
       if (btnPurga) { btnPurga.disabled = true; btnPurga.textContent = 'Eliminando...'; }
       try {
         if (sb && lista.length > 0) {
-          const rutasStorage = lista
-            .map(r => r.ruta_archivo)
-            .filter(p => p && !String(p).startsWith('nota_texto_'));
-
-          if (rutasStorage.length > 0) {
-            await sb.storage.from(BUCKET_VIDEOS).remove(rutasStorage).catch(() => {});
+          for (const item of lista) {
+            const ruta = item.ruta_archivo;
+            const bucket = item.bucket_storage || BUCKET_VIDEOS;
+            if (ruta && !String(ruta).startsWith('nota_texto_')) {
+              await sb.storage.from(bucket).remove([ruta]).catch(() => {});
+            }
           }
 
           const ids = lista.map(r => r.id).filter(Boolean);
@@ -2056,7 +2384,7 @@
         values = Object.values(porFoco);
         chartLabel = 'Sesiones';
       } else if (grupoAnalisisActual === 'coaches') {
-        const sups = cachedSupervisiones.filter(s => s.coordinator_status !== 'pendiente_revision' && new Date(s.session_date) >= f60);
+        const sups = cachedSupervisiones.filter(s => s.coordinator_status !== 'pendiente_revision' && s.coordinator_status !== 'rechazado' && new Date(s.session_date) >= f60);
         const avgCoach = sups.length ? (sups.reduce((a, b) => a + (parseFloat(b.coach_points) || 0), 0) / sups.length).toFixed(1) : '0.0';
         if (k1) k1.innerText = sups.length;
         if (l1) l1.innerText = 'Clases Auditadas (60d)';
@@ -2082,7 +2410,7 @@
         if (l2) l2.innerText = 'Precisión Sin Sanción';
         if (tit) tit.innerText = 'Resultado de Auditorías';
 
-        labels = ['Aprobadas (+2)', 'Sancionadas (-10)'];
+        labels = ['Aprobadas (+2)', 'Sancionadas / Rech. (-10)'];
         values = [limpias, sups.length - limpias];
         chartLabel = 'Auditorías';
       }
@@ -2638,7 +2966,7 @@
       if (lbl) lbl.innerText = "Clases Impartidas (60d)";
       if (title) title.innerText = "Puntos Obtenidos en Auditorías (-10 a +10)";
 
-      const clases = cachedSupervisiones.filter(s => s.coach_email === user.email || s.coach_id === user.id);
+      const clases = cachedSupervisiones.filter(s => (s.coach_email === user.email || s.coach_id === user.id) && s.coordinator_status !== 'rechazado');
       const totalEl = document.getElementById('indivSesionesTotal');
       if (totalEl) totalEl.innerText = clases.length;
 
@@ -2716,7 +3044,7 @@
           <div class="review-item" style="cursor:default;">
             <div class="review-top">
               <span>${fechaStr} · ${c.class_time}</span>
-              <span style="color:${esAprobada ? 'var(--status-ok)' : 'var(--accent)'};">${esAprobada ? '+2 Pts (Limpia)' : '-10 Pts (Sanción)'}</span>
+              <span style="color:${esAprobada ? 'var(--status-ok)' : 'var(--accent)'};">${esAprobada ? '+2 Pts (Limpia)' : (c.supervisor_points === 0 ? '0 Pts' : '-10 Pts (Sanción)')}</span>
             </div>
             <div class="review-meta">Coach Evaluado: ${c.coach_email} ${c.coordinator_notes ? '· Nota: ' + c.coordinator_notes : ''}</div>
           </div>
@@ -3048,7 +3376,8 @@
 
         if (puntSel === 'aprobado') filtrados = filtrados.filter(r => r.coordinator_status === 'aprobado');
         if (puntSel === 'sancionado') filtrados = filtrados.filter(r => r.coordinator_status === 'sancionado');
-        if (puntSel === 'positivo') filtrados = filtrados.filter(r => r.coach_points >= 0);
+        if (puntSel === 'rechazado') filtrados = filtrados.filter(r => r.coordinator_status === 'rechazado');
+        if (puntSel === 'positivo') filtrados = filtrados.filter(r => r.coach_points >= 0 && r.coordinator_status !== 'rechazado');
         if (puntSel === 'negativo') filtrados = filtrados.filter(r => r.coach_points < 0);
 
         const countTxt = document.getElementById('histCountTxt');
@@ -3067,7 +3396,8 @@
           const d = new Date(item.session_date);
           const fechaStr = `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${String(d.getUTCFullYear()).slice(-2)}`;
           const esAprobada = item.coordinator_status === 'aprobado';
-          const colorEstado = esAprobada ? 'var(--status-ok)' : 'var(--accent)';
+          const esRechazada = item.coordinator_status === 'rechazado';
+          const colorEstado = esAprobada ? 'var(--status-ok)' : (esRechazada ? '#f97316' : 'var(--accent)');
           const badgeSup = item.supervisor_points === 0 ? 'Directa' : (esAprobada ? '+2 Sup' : '-10 Sup');
           const ev = obtenerEvidenciasDeSupervision(item);
 
@@ -3078,14 +3408,14 @@
             </div>
             <div class="hist-compact-right">
               <span style="color:${colorEstado};">${item.coordinator_status.toUpperCase()}</span>
-              <span style="color:#a1a1aa; font-size:0.58rem;">${item.coach_points > 0 ? '+' : ''}${item.coach_points} Coach · ${badgeSup}</span>
+              <span style="color:#a1a1aa; font-size:0.58rem;">${esRechazada ? 'Anulado' : `${item.coach_points > 0 ? '+' : ''}${item.coach_points} Coach`} · ${badgeSup}</span>
             </div>
           `;
           cont.appendChild(div);
         });
 
       } else if (tipoHistorialActual === 'coaches') {
-        let filtrados = cachedSupervisiones.filter(s => s.coordinator_status && s.coordinator_status !== 'pendiente_revision');
+        let filtrados = cachedSupervisiones.filter(s => s.coordinator_status && s.coordinator_status !== 'pendiente_revision' && s.coordinator_status !== 'rechazado');
 
         if (diasFiltroHistorial !== 'all') {
           const fLim = new Date();
@@ -3226,22 +3556,29 @@
     }
 
     function abrirDesgloseAuditoriaHistorial(item) {
+      currentHistSupervisionItem = item;
       const modalTitle = document.getElementById('drillModalTitle');
       const modalBody = document.getElementById('drillModalBody');
       if (!modalBody || !modalTitle) return;
       modalTitle.innerText = `Desglose: ${item.coach_email} (${item.class_time})`;
 
       const ev = obtenerEvidenciasDeSupervision(item);
+      const estaResuelta = item.coordinator_status === 'aprobado' || item.coordinator_status === 'sancionado' || item.coordinator_status === 'rechazado';
+      const puedePurgar = estaResuelta && ev.items.length > 0;
+      const colorEstado = item.coordinator_status === 'aprobado' ? 'var(--status-ok)' : (item.coordinator_status === 'rechazado' ? '#f97316' : 'var(--accent)');
 
       let html = `
         <p style="font-size:0.68rem; color:var(--text-muted); margin-bottom:10px;">
           ${item.sesion_id ? `Sesión: <strong style="color:#fff;">${item.sesion_id}</strong> · ` : ''}
-          Supervisor: <strong>${item.supervisor_email}</strong> · Estado: <strong style="color:${item.coordinator_status==='aprobado'?'var(--status-ok)':'var(--accent)'};">${item.coordinator_status.toUpperCase()}</strong>
+          Supervisor: <strong>${item.supervisor_email}</strong> · Estado: <strong style="color:${colorEstado};">${item.coordinator_status.toUpperCase()}</strong>
         </p>
         <div class="audit-media-box">
           <div class="audit-media-header">
             <span>Galería Audiovisual de la Clase</span>
-            <span id="histMediaCountBadge" style="color:var(--accent);">${ev.items.length} archivos</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="histMediaCountBadge" style="color:var(--accent);">${ev.items.length} archivos</span>
+              ${puedePurgar ? `<button type="button" class="btn-small btn-danger" style="border-radius:4px; cursor:pointer; padding:3px 7px; font-size:0.58rem;" onclick="purgarTodaGaleriaSupervisionSellada()">Vaciar Galería de Clase</button>` : ''}
+            </div>
           </div>
           <div id="histMediaGrid" class="audit-media-grid"></div>
           <div id="histCoachNotesBox"></div>
@@ -3268,8 +3605,16 @@
       }
 
       modalBody.innerHTML = html;
-      renderizarGaleriaEnContenedor(ev, 'histMediaGrid', 'histMediaCountBadge', 'histCoachNotesBox');
+      renderizarGaleriaEnContenedor(ev, 'histMediaGrid', 'histMediaCountBadge', 'histCoachNotesBox', { allowDelete: estaResuelta });
       document.getElementById('drillModal').style.display = 'flex';
+    }
+
+    function purgarTodaGaleriaSupervisionSellada() {
+      if (!currentHistSupervisionItem) return;
+      const ev = obtenerEvidenciasDeSupervision(currentHistSupervisionItem);
+      if (ev.items.length > 0) {
+        confirmarEliminarEvidenciaDesdeGaleria(ev.items);
+      }
     }
 
     window.onload = init;
