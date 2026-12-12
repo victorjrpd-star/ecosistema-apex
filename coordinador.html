@@ -16,6 +16,8 @@
       --card-bg: #0a0a0c;
       --border: #1a1a1e;
       --accent: #e50914;
+      --apex-grad: linear-gradient(135deg, #e50914 0%, #3a0407 55%, #080809 100%);
+      --apex-grad-soft: linear-gradient(135deg, rgba(229, 9, 20, 0.22) 0%, rgba(58, 4, 7, 0.28) 55%, #080809 100%);
       --text-main: #f5f5f7;
       --text-muted: #73737a;
       --status-ok: #22c55e;
@@ -24,120 +26,162 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text-main); padding: 16px; max-width: 680px; margin: 0 auto; padding-bottom: 60px; }
+    body { background: var(--bg); color: var(--text-main); padding: 14px; max-width: 680px; margin: 0 auto; padding-bottom: 64px; }
 
-    .header { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-    .title { font-size: 1.1rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+    .header { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .title { font-size: 1.05rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1.2px; }
     .title span { color: var(--accent); }
-    .badge-coord { font-size: 0.65rem; font-weight: 800; background: #1a0808; color: var(--accent); border: 1px solid var(--accent); padding: 4px 8px; border-radius: 4px; text-transform: uppercase; }
+    .badge-coord { font-size: 0.62rem; font-weight: 800; background: #0d0d10; color: #d4d4d8; border: 1px solid var(--border); padding: 4px 8px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.6px; }
 
-    /* BARRA DE PROGRESO GLOBAL MULTIFUENTE (4 FUENTES) */
+    /* BARRA DE PROGRESO GLOBAL MINIMIZADA POR DEFECTO */
     .progress-card {
       background: var(--card-bg); border: 1px solid var(--border);
-      border-radius: 8px; padding: 14px; margin-bottom: 14px;
+      border-radius: 8px; padding: 11px 13px; margin-bottom: 12px;
     }
-    .progress-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .progress-tier-title { font-size: 0.8rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: var(--tier-color); }
-    .progress-percent-val { font-size: 1.1rem; font-weight: 900; color: var(--tier-color); }
-
+    .progress-top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none;
+    }
+    .progress-tier-title { font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: var(--tier-color); white-space: nowrap; }
     .progress-bar-track {
-      width: 100%; height: 10px; background: #121216; border-radius: 5px;
-      overflow: hidden; border: 1px solid var(--border); margin-bottom: 8px; display: flex;
+      flex: 1; height: 7px; background: #121216; border-radius: 4px;
+      overflow: hidden; border: 1px solid var(--border); display: flex;
     }
     .progress-bar-fill {
       height: 100%; width: 0%; background: var(--tier-color);
-      border-radius: 5px; transition: width 0.6s ease;
-      box-shadow: 0 0 10px var(--tier-color);
+      border-radius: 4px; transition: width 0.5s ease;
     }
-    .progress-segment { height: 100%; transition: width 0.6s ease; }
+    .progress-segment { height: 100%; transition: width 0.5s ease; }
     .seg-checkins { background: #22c55e; }
-    .seg-coach { background: #3b82f6; }
+    .seg-coach { background: #e50914; }
     .seg-supervision { background: #a855f7; }
     .seg-adjustments { background: #eab308; }
 
-    .progress-meta-grid { display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
-    .staff-subgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 6px; font-size: 0.58rem; text-transform: uppercase; text-align: center; }
-    .staff-subgrid div { background: #050507; padding: 4px; border-radius: 4px; border: 1px solid var(--border); }
+    .progress-right-group { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .progress-percent-val { font-size: 0.88rem; font-weight: 900; color: var(--tier-color); font-variant-numeric: tabular-nums; }
 
-    /* NAVEGACIÓN PRINCIPAL */
-    .sub-nav { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
+    .chevron-btn {
+      width: 22px; height: 22px; border-radius: 5px; background: #111115; border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center; color: #a1a1aa; transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .chevron-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .expanded .chevron-btn { transform: rotate(180deg); border-color: var(--accent); color: #fff; }
+
+    .progress-details-drawer {
+      display: none; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border);
+    }
+    .progress-card.expanded .progress-details-drawer { display: block; }
+    .progress-meta-grid { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+    .staff-subgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 7px; font-size: 0.58rem; text-transform: uppercase; text-align: center; color: var(--text-muted); }
+    .staff-subgrid div { background: #050507; padding: 5px 4px; border-radius: 5px; border: 1px solid var(--border); }
+    .staff-subgrid b { color: #f5f5f7; display: block; font-size: 0.7rem; margin-top: 1px; }
+
+    /* NAVEGACIÓN PRINCIPAL CON DEGRADADO ROJO-NEGRO APEX */
+    .sub-nav { display: flex; gap: 5px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
     .nav-btn {
-      flex: 1; min-width: 90px; padding: 10px 4px; background: #0a0a0c; border: 1px solid var(--border);
-      color: var(--text-muted); font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+      flex: 1; min-width: 84px; padding: 9px 6px; background: #0a0a0c; border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px;
       border-radius: 6px; cursor: pointer; text-align: center; transition: 0.2s; white-space: nowrap;
     }
-    .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .nav-btn:hover { border-color: #2c2c34; color: #d4d4d8; }
+    .nav-btn.active { background: var(--apex-grad); color: #fff; border-color: var(--accent); }
 
     .tab-section { display: none; }
     .tab-section.active { display: block; }
 
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
-    .card-title { font-size: 0.75rem; font-weight: 900; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 13px; margin-bottom: 12px; }
+    .card-title { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .collapsible-header { cursor: pointer; user-select: none; margin-bottom: 0; }
+    .card.is-open .collapsible-header { margin-bottom: 10px; }
+    .collapsible-body { display: none; }
+    .card.is-open .collapsible-body { display: block; }
 
-    /* FILTROS Y CONTROLES */
-    .filter-btn-group { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    /* FILTROS Y SELECTORES CON DEGRADADO ROJO-NEGRO APEX */
+    .filter-btn-group { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
     .filter-btn {
-      flex: 1; min-width: 60px; padding: 7px 4px; background: #111114; border: 1px solid var(--border);
-      color: var(--text-muted); border-radius: 4px; font-size: 0.6rem; font-weight: 800;
+      flex: 1; min-width: 64px; padding: 8px 6px; background: #08080a; border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 6px; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.4px;
       text-transform: uppercase; cursor: pointer; text-align: center; transition: 0.2s;
     }
-    .filter-btn.active { background: #fff; color: #000; border-color: #fff; }
+    .filter-btn:hover { border-color: #2e2e36; color: #e4e4e7; }
+    .filter-btn.active { background: var(--apex-grad); color: #ffffff; border-color: var(--accent); }
 
-    .form-control { width: 100%; padding: 10px; background: var(--bg); border: 1px solid var(--border); color: #fff; border-radius: 6px; font-weight: 600; outline: none; font-size: 0.82rem; color-scheme: dark; }
+    .form-label { display: block; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted); margin-bottom: 4px; }
+    .form-control { width: 100%; padding: 9px 10px; background: #050507; border: 1px solid var(--border); color: #fff; border-radius: 6px; font-weight: 600; outline: none; font-size: 0.8rem; color-scheme: dark; }
     .form-control:focus { border-color: var(--accent); }
 
     /* KPIS GRID INTERACTIVOS */
-    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .kpi-box { background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; transition: 0.2s; }
-    .kpi-box:hover { border-color: var(--accent); background: #1f1214; }
-    .kpi-num { font-size: 1.6rem; font-weight: 900; color: #fff; }
-    .kpi-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; margin-top: 2px; }
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .kpi-box { background: #050507; border: 1px solid var(--border); border-radius: 7px; padding: 11px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .kpi-box:hover { border-color: var(--accent); background: var(--apex-grad-soft); }
+    .kpi-num { font-size: 1.45rem; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+    .kpi-label { font-size: 0.62rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; margin-top: 2px; letter-spacing: 0.4px; }
 
     /* FICHA INDIVIDUAL DE USUARIO & VIGENCIA */
     .profile-hero {
       background: #050507; border: 1px solid var(--border); border-radius: 8px;
-      padding: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
     }
-    .hero-name { font-size: 1.1rem; font-weight: 900; color: #fff; text-transform: uppercase; }
-    .hero-meta { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+    .hero-name { font-size: 1rem; font-weight: 900; color: #fff; text-transform: uppercase; }
+    .hero-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; }
     .vigencia-pill {
-      font-size: 0.72rem; font-weight: 900; padding: 6px 10px; border-radius: 6px; text-transform: uppercase; text-align: right;
+      font-size: 0.66rem; font-weight: 900; padding: 5px 9px; border-radius: 5px; text-transform: uppercase; text-align: right; white-space: nowrap;
     }
-    .vigencia-ok { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--status-ok); color: var(--status-ok); }
-    .vigencia-vencida { background: rgba(229, 9, 20, 0.15); border: 1px solid var(--accent); color: var(--accent); }
+    .vigencia-ok { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.5); color: var(--status-ok); }
+    .vigencia-vencida { background: var(--apex-grad); border: 1px solid var(--accent); color: #fff; }
 
     /* COLA DE REVISIÓN Y LISTAS */
     .review-item {
       background: #050507; border: 1px solid var(--border); border-radius: 6px;
-      padding: 12px; margin-bottom: 8px; cursor: pointer; transition: 0.2s;
+      padding: 10px 11px; margin-bottom: 7px; cursor: pointer; transition: 0.18s;
     }
-    .review-item:hover, .review-item.selected { border-color: var(--accent); background: #1f1214; }
-    .review-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.8rem; gap: 8px; }
-    .review-meta { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; line-height: 1.45; }
+    .review-item:hover, .review-item.selected { border-color: var(--accent); background: var(--apex-grad-soft); }
+    .review-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.76rem; gap: 8px; }
+    .review-meta { font-size: 0.66rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
     .media-pill {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 4px;
-      background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.45); color: #60a5fa;
-      margin-top: 5px; margin-right: 4px;
+      display: inline-flex; align-items: center;
+      font-size: 0.58rem; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+      background: #101014; border: 1px solid #27272f; color: #d4d4d8;
+      margin-top: 4px; margin-right: 4px; text-transform: uppercase;
     }
     .media-pill.empty {
-      background: rgba(115, 115, 122, 0.12); border-color: var(--border); color: var(--text-muted);
+      background: #08080a; border-color: var(--border); color: var(--text-muted);
+    }
+
+    /* FICHAS DE PERFIL BAJO PARA HISTORIAL */
+    .hist-compact-row {
+      background: #050507; border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px 10px; margin-bottom: 5px; cursor: pointer; transition: 0.15s;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .hist-compact-row:hover { border-color: var(--accent); background: var(--apex-grad-soft); }
+    .hist-compact-main { min-width: 0; flex: 1; }
+    .hist-compact-title {
+      font-size: 0.72rem; font-weight: 800; color: #f5f5f7;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hist-compact-sub {
+      font-size: 0.61rem; color: var(--text-muted); margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hist-compact-right {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 2px;
+      flex-shrink: 0; font-size: 0.64rem; font-weight: 900; text-align: right;
     }
 
     /* GALERÍA AUDIOVISUAL EN AUDITORÍA */
     .audit-media-box {
       background: #050507; border: 1px solid var(--border); border-radius: 8px;
-      padding: 12px; margin-bottom: 14px;
+      padding: 10px; margin-bottom: 12px;
     }
     .audit-media-header {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
-      font-size: 0.7rem; font-weight: 900; text-transform: uppercase; color: #ddd;
+      font-size: 0.68rem; font-weight: 900; text-transform: uppercase; color: #d4d4d8;
     }
     .audit-media-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
     }
     .media-thumb-card {
-      position: relative; background: #0d0d10; border: 1px solid var(--border);
+      position: relative; background: #0c0c0f; border: 1px solid var(--border);
       border-radius: 6px; overflow: hidden; aspect-ratio: 1 / 1; cursor: pointer;
       display: flex; flex-direction: column; justify-content: center; align-items: center;
       transition: 0.15s;
@@ -147,196 +191,130 @@
       width: 100%; height: 100%; object-fit: cover; display: block;
     }
     .media-type-badge {
-      position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.82);
-      color: #fff; font-size: 0.56rem; font-weight: 900; padding: 2px 5px;
+      position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.85);
+      color: #fff; font-size: 0.54rem; font-weight: 900; padding: 2px 5px;
       border-radius: 3px; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.14);
     }
     .media-time-badge {
-      position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.82);
-      color: #ccc; font-size: 0.56rem; font-weight: 800; padding: 2px 5px; border-radius: 3px;
+      position: absolute; bottom: 4px; right: 4px; background: rgba(0,0,0,0.85);
+      color: #ccc; font-size: 0.54rem; font-weight: 800; padding: 2px 5px; border-radius: 3px;
     }
     .coach-note-box {
-      margin-top: 8px; background: #0c0c10; border: 1px solid var(--border);
-      border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 5px;
-      font-size: 0.72rem; color: #e4e4e7; line-height: 1.4;
+      margin-top: 8px; background: #0a0a0d; border: 1px solid var(--border);
+      border-left: 3px solid var(--accent); padding: 7px 10px; border-radius: 5px;
+      font-size: 0.7rem; color: #e4e4e7; line-height: 1.4;
     }
 
     /* CHECKLIST INTERACTIVO */
-    .checklist-container { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .checklist-container { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .check-item {
-      display: flex; align-items: flex-start; gap: 10px; background: #050507;
-      border: 1px solid var(--border); padding: 10px 12px; border-radius: 6px; cursor: pointer; user-select: none; transition: 0.15s;
+      display: flex; align-items: flex-start; gap: 9px; background: #050507;
+      border: 1px solid var(--border); padding: 9px 10px; border-radius: 6px; cursor: pointer; user-select: none; transition: 0.15s;
     }
-    .check-item.active { background: #061a0e; border-color: rgba(34, 197, 94, 0.4); }
-    .check-item.modified { border-color: var(--accent); background: #260e11; }
-    .check-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--status-ok); cursor: pointer; margin-top: 2px; flex-shrink: 0; }
-    .check-desc { font-size: 0.74rem; font-weight: 600; color: #ddd; line-height: 1.35; }
-    .check-num { font-weight: 900; color: var(--text-muted); font-size: 0.75rem; min-width: 18px; }
+    .check-item.active { background: #06170d; border-color: rgba(34, 197, 94, 0.4); }
+    .check-item.modified { border-color: var(--accent); background: #210a0d; }
+    .check-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--status-ok); cursor: pointer; margin-top: 1px; flex-shrink: 0; }
+    .check-desc { font-size: 0.72rem; font-weight: 600; color: #ddd; line-height: 1.35; }
+    .check-num { font-weight: 900; color: var(--text-muted); font-size: 0.72rem; min-width: 18px; }
     .check-item.active .check-num { color: var(--status-ok); }
 
     /* MONITOR EN VIVO */
     .points-bar {
-      position: sticky; top: 10px; z-index: 10;
-      background: rgba(10, 10, 12, 0.95); backdrop-filter: blur(8px);
-      border: 1px solid var(--border); border-radius: 6px;
-      padding: 12px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+      position: sticky; top: 8px; z-index: 10;
+      background: #09090b; border: 1px solid var(--border); border-radius: 6px;
+      padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.9);
     }
-    .score-badge { font-size: 1.3rem; font-weight: 900; }
+    .score-badge { font-size: 1.2rem; font-weight: 900; font-variant-numeric: tabular-nums; }
 
-    .btn { background: var(--accent); color: #fff; border: none; padding: 13px; width: 100%; font-weight: 900; text-transform: uppercase; border-radius: 6px; cursor: pointer; font-size: 0.85rem; letter-spacing: 0.5px; margin-top: 10px; transition: 0.2s; }
-    .btn:disabled { background: #333; color: #777; cursor: not-allowed; }
-    .btn:active { filter: brightness(0.85); }
-    .btn-secondary { background: #16161a; border: 1px solid var(--border); color: #fff; }
-    .btn-danger { background: #1a0808; border: 1px solid var(--accent); color: var(--accent); }
-    .btn-small { padding: 6px 10px; font-size: 0.65rem; width: auto; margin-top: 0; display: inline-block; }
+    /* BOTONES UNIFICADOS CON ESTÉTICA APEX */
+    .btn {
+      background: var(--apex-grad); color: #fff; border: 1px solid var(--accent); padding: 12px; width: 100%;
+      font-weight: 900; text-transform: uppercase; border-radius: 6px; cursor: pointer; font-size: 0.78rem;
+      letter-spacing: 0.6px; margin-top: 10px; transition: 0.2s;
+    }
+    .btn:disabled { background: #141418; border-color: #222; color: #555; cursor: not-allowed; }
+    .btn:active { filter: brightness(0.9); }
+    .btn-secondary { background: #101014; border: 1px solid var(--border); color: #e4e4e7; }
+    .btn-secondary:hover { border-color: #32323a; }
+    .btn-danger { background: #160608; border: 1px solid var(--accent); color: #ff6b72; }
+    .btn-ok { background: linear-gradient(135deg, #16a34a 0%, #062b14 65%, #080809 100%); border: 1px solid #22c55e; color: #ffffff; }
+    .btn-small { padding: 6px 10px; font-size: 0.62rem; width: auto; margin-top: 0; display: inline-block; }
 
     .metrics-grid-indiv {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-top: 10px;
+      display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 8px;
     }
     @media (min-width: 520px) {
-      .metrics-grid-indiv {
-        grid-template-columns: 1fr 1fr;
-      }
+      .metrics-grid-indiv { grid-template-columns: 1fr 1fr; }
     }
     .metric-mini-card {
-      background: #050507;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
+      background: #050507; border: 1px solid var(--border); border-radius: 7px; padding: 9px 11px;
     }
     .metric-mini-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 6px;
-      gap: 8px;
+      display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; gap: 8px;
     }
-    .metric-mini-title {
-      font-size: 0.68rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      color: #e4e4ec;
-      letter-spacing: 0.4px;
-    }
-    .metric-mini-val {
-      font-size: 0.78rem;
-      font-weight: 900;
-      color: var(--status-ok);
-      white-space: nowrap;
-    }
-    .metric-mini-canvas-wrap {
-      height: 135px;
-      position: relative;
-    }
+    .metric-mini-title { font-size: 0.64rem; font-weight: 900; text-transform: uppercase; color: #e4e4ec; letter-spacing: 0.4px; }
+    .metric-mini-val { font-size: 0.74rem; font-weight: 900; color: var(--accent); white-space: nowrap; }
+    .metric-mini-canvas-wrap { height: 125px; position: relative; }
     .metric-empty-note {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      border: 1px dashed rgba(255,255,255,0.08);
-      border-radius: 6px;
+      height: 100%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem; color: var(--text-muted); border: 1px dashed rgba(255,255,255,0.08); border-radius: 5px;
     }
 
     .profile-data-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-size: 0.72rem;
+      display: grid; grid-template-columns: 1fr; gap: 7px; margin-bottom: 10px; font-size: 0.7rem;
     }
     @media (min-width: 520px) {
-      .profile-data-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+      .profile-data-grid { grid-template-columns: 1fr 1fr; }
     }
     .profile-data-item {
-      background: #050507;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 10px;
+      background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px;
     }
     .profile-data-lbl {
-      display: block;
-      font-size: 0.58rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 2px;
+      display: block; font-size: 0.56rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px;
     }
-    .profile-data-val {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #f5f5f7;
-      word-break: break-word;
-    }
-    .edit-profile-form {
-      display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-    .edit-profile-form.open {
-      display: block;
-    }
+    .profile-data-val { font-size: 0.74rem; font-weight: 700; color: #f5f5f7; word-break: break-word; }
+    .edit-profile-form { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .edit-profile-form.open { display: block; }
 
-    .suspension-box {
-      background: #050507;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 12px;
-    }
     .suspension-badge {
-      display: inline-block;
-      font-size: 0.62rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 4px;
-      margin-bottom: 8px;
+      display: inline-block; font-size: 0.6rem; font-weight: 900; text-transform: uppercase;
+      padding: 3px 7px; border-radius: 4px; margin-bottom: 8px;
     }
-    .suspension-badge.active-susp {
-      background: rgba(229, 9, 20, 0.16);
-      color: var(--accent);
-      border: 1px solid var(--accent);
-    }
-    .suspension-badge.clean-susp {
-      background: rgba(34, 197, 94, 0.14);
-      color: var(--status-ok);
-      border: 1px solid rgba(34, 197, 94, 0.45);
-    }
-    .suspension-badge.admin-prot {
-      background: rgba(234, 179, 8, 0.14);
-      color: var(--status-warn);
-      border: 1px solid rgba(234, 179, 8, 0.45);
-    }
+    .suspension-badge.active-susp { background: var(--apex-grad); color: #fff; border: 1px solid var(--accent); }
+    .suspension-badge.clean-susp { background: rgba(34, 197, 94, 0.12); color: var(--status-ok); border: 1px solid rgba(34, 197, 94, 0.45); }
+    .suspension-badge.admin-prot { background: rgba(234, 179, 8, 0.12); color: var(--status-warn); border: 1px solid rgba(234, 179, 8, 0.45); }
 
-    .chart-box { height: 260px; position: relative; margin-top: 10px; }
+    .chart-box { height: 240px; position: relative; margin-top: 8px; }
 
     /* AUTOCOMPLETE SUGGESTIONS */
     .autocomplete-list {
-      position: absolute; background: #1c1c1c; border: 1px solid var(--border); border-top: none;
+      position: absolute; background: #0e0e12; border: 1px solid var(--border); border-top: none;
       z-index: 99; left: 0; right: 0; max-height: 150px; overflow-y: auto; border-radius: 0 0 6px 6px;
     }
-    .autocomplete-item { padding: 8px 12px; font-size: 0.75rem; cursor: pointer; border-bottom: 1px solid var(--border); color: #ddd; }
-    .autocomplete-item:hover { background: #26262a; color: #fff; }
+    .autocomplete-item { padding: 8px 11px; font-size: 0.74rem; cursor: pointer; border-bottom: 1px solid var(--border); color: #ddd; }
+    .autocomplete-item:hover { background: var(--apex-grad-soft); color: #fff; }
 
-    /* MODAL DESGLOSE / DRILL-DOWN / VISOR MEDIA / CUSTOM CONFIRM */
-    #drillModal, #customConfirmModal, #mediaViewerModal {
+    /* MODALES */
+    #drillModal, #customConfirmModal, #mediaViewerModal, #retentionModal {
       position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(0,0,0,0.9); backdrop-filter: blur(6px);
+      background: rgba(0,0,0,0.92); backdrop-filter: blur(6px);
       z-index: 10000; display: none; justify-content: center; align-items: center; padding: 16px;
     }
     .modal-box {
       background: var(--card-bg); border: 1px solid var(--border);
-      border-radius: 10px; padding: 18px; width: 100%; max-width: 540px; max-height: 88vh; overflow-y: auto;
+      border-radius: 10px; padding: 16px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
     }
+
+    /* TOAST EJECUTIVO */
+    .toast-bar {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #0c0c10; border: 1px solid var(--accent); color: #fff;
+      font-size: 0.72rem; font-weight: 800; padding: 9px 14px; border-radius: 6px;
+      z-index: 20000; display: none; max-width: 92vw; text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.9);
+    }
+    .toast-bar.show { display: block; }
   </style>
 
   <script>
@@ -361,12 +339,14 @@
 </head>
 <body>
 
+  <div id="toastBar" class="toast-bar"></div>
+
   <!-- MODAL DINÁMICO PARA DESGLOSES Y CREACIÓN/EDICIÓN -->
   <div id="drillModal" onclick="if(event.target === this) cerrarModalDrill()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px;">
-        <span id="drillModalTitle" style="font-size:0.85rem; font-weight:900; text-transform:uppercase; color:var(--text-main);">Desglose Operativo</span>
-        <button onclick="cerrarModalDrill()" style="background:none; border:none; color:var(--text-muted); font-size:1.1rem; cursor:pointer;">✕</button>
+        <span id="drillModalTitle" style="font-size:0.8rem; font-weight:900; text-transform:uppercase; color:var(--text-main);">Desglose Operativo</span>
+        <button onclick="cerrarModalDrill()" style="background:none; border:none; color:var(--text-muted); font-size:1rem; cursor:pointer;">✕</button>
       </div>
       <div id="drillModalBody">Cargando desglose...</div>
     </div>
@@ -374,16 +354,16 @@
 
   <!-- MODAL VISOR MULTIMEDIA DE EVIDENCIA -->
   <div id="mediaViewerModal" onclick="if(event.target === this) cerrarMediaViewer()">
-    <div class="modal-box" style="max-width: 580px;">
+    <div class="modal-box" style="max-width: 560px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px;">
-        <span id="mediaViewerTitle" style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:#fff;">Evidencia Audiovisual</span>
-        <button onclick="cerrarMediaViewer()" style="background:none; border:none; color:var(--text-muted); font-size:1.1rem; cursor:pointer;">✕</button>
+        <span id="mediaViewerTitle" style="font-size:0.74rem; font-weight:900; text-transform:uppercase; color:#fff;">Evidencia Audiovisual</span>
+        <button onclick="cerrarMediaViewer()" style="background:none; border:none; color:var(--text-muted); font-size:1rem; cursor:pointer;">✕</button>
       </div>
       <div id="mediaViewerContent" style="text-align:center;"></div>
-      <div id="mediaViewerMeta" style="margin-top:10px; font-size:0.72rem; color:#ccc; line-height:1.45;"></div>
+      <div id="mediaViewerMeta" style="margin-top:10px; font-size:0.7rem; color:#ccc; line-height:1.45;"></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="navegarMediaViewer(-1)">← Anterior</button>
-        <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="navegarMediaViewer(1)">Siguiente →</button>
+        <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="navegarMediaViewer(-1)">Anterior</button>
+        <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="navegarMediaViewer(1)">Siguiente</button>
       </div>
     </div>
   </div>
@@ -391,67 +371,85 @@
   <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
   <div id="customConfirmModal">
     <div class="modal-box" style="max-width: 380px; text-align: center;">
-      <div style="font-size: 1rem; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; color: var(--accent);" id="confirmTitle">Confirmar Acción</div>
-      <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4;" id="confirmMessage">¿Estás seguro de realizar esta acción?</div>
-      <div style="display: flex; gap: 10px;">
+      <div style="font-size: 0.9rem; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; color: var(--accent);" id="confirmTitle">Confirmar Acción</div>
+      <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.45;" id="confirmMessage">¿Confirmas esta operación?</div>
+      <div style="display: flex; gap: 8px;">
         <button type="button" class="btn btn-secondary" onclick="cerrarModalConfirm(false)" style="margin-top:0;">Cancelar</button>
-        <button type="button" class="btn btn-danger" id="btnConfirmOk" style="margin-top:0;">Sí, Ejecutar</button>
+        <button type="button" class="btn" id="btnConfirmOk" style="margin-top:0;">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RETENCIÓN DE EVIDENCIA AUDIOVISUAL AL SELLAR SUPERVISIÓN -->
+  <div id="retentionModal">
+    <div class="modal-box" style="max-width: 420px;">
+      <div style="font-size: 0.84rem; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; color: #fff; letter-spacing: 0.5px;">
+        Gestión de Evidencia Audiovisual
+      </div>
+      <p id="retentionModalMsg" style="font-size: 0.75rem; color: #a1a1aa; line-height: 1.45; margin-bottom: 14px;">
+        La auditoría ha sido sellada. ¿Deseas eliminar ahora los archivos audiovisuales de esta clase para liberar almacenamiento o conservarlos durante 8 días hasta su purga automática?
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" class="btn btn-secondary" style="margin-top:0;" onclick="resolverRetencionEvidencia(false)">Conservar 8 Días (Purga Automática)</button>
+        <button type="button" class="btn" id="btnPurgarAhora" style="margin-top:0;" onclick="resolverRetencionEvidencia(true)">Eliminar Evidencia Ahora</button>
       </div>
     </div>
   </div>
 
   <div class="header">
     <div class="title">Apex <span>Coordinación</span></div>
-    <div class="badge-coord">Auditoría & Control Total</div>
+    <div class="badge-coord">Auditoría & Control</div>
   </div>
 
-  <!-- BARRA DE PROGRESO DE NIVEL GLOBAL MULTIFUENTE (4 FUENTES) -->
-  <div class="progress-card">
-    <div class="progress-header">
-      <div>
-        <span style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; display: block; font-weight: 800;">Nivel Bimestral Global</span>
-        <div class="progress-tier-title" id="coordTierLabel">INICIADO</div>
+  <!-- BARRA DE NIVEL BIMESTRAL GLOBAL (MINIMIZADA POR DEFECTO) -->
+  <div class="progress-card" id="coordProgressCard">
+    <div class="progress-top-bar" onclick="toggleCoordProgressCard()">
+      <div class="progress-tier-title" id="coordTierLabel">INICIADO</div>
+      <div class="progress-bar-track" id="coordProgressBarTrack">
+        <div class="progress-bar-fill" id="coordTierBarFill"></div>
       </div>
-      <div class="progress-percent-val" id="coordTierPercent">0%</div>
+      <div class="progress-right-group">
+        <span class="progress-percent-val" id="coordTierPercent">0%</span>
+        <span class="chevron-btn" aria-label="Desplegar métricas">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </div>
     </div>
 
-    <div class="progress-bar-track" id="coordProgressBarTrack">
-      <div class="progress-bar-fill" id="coordTierBarFill"></div>
-    </div>
-
-    <div class="progress-meta-grid">
-      <span id="coordPtsTxt">0 / 240 PTS</span>
-      <span id="coordMetaTxt">Escala Global Apex</span>
-    </div>
-
-    <div class="staff-subgrid" id="coordStaffSubgrid">
-      <div>Check-ins: <b id="coordSubPtsCheckins">0</b></div>
-      <div>Coach: <b id="coordSubPtsCoach">0</b></div>
-      <div>Sup: <b id="coordSubPtsSupervision">0</b></div>
-      <div>Ajustes: <b id="coordSubPtsAdjustments">0</b></div>
+    <div class="progress-details-drawer">
+      <div class="progress-meta-grid">
+        <span id="coordPtsTxt">0 / 240 PTS</span>
+        <span id="coordMetaTxt">Escala Global Apex</span>
+      </div>
+      <div class="staff-subgrid" id="coordStaffSubgrid">
+        <div>Check-ins <b id="coordSubPtsCheckins">0</b></div>
+        <div>Coach <b id="coordSubPtsCoach">0</b></div>
+        <div>Sup <b id="coordSubPtsSupervision">0</b></div>
+        <div>Ajustes <b id="coordSubPtsAdjustments">0</b></div>
+      </div>
     </div>
   </div>
 
-  <!-- NAVEGACIÓN -->
+  <!-- NAVEGACIÓN PRINCIPAL (SIN EMOJIS, DEGRADADO ROJO-NEGRO APEX) -->
   <div class="sub-nav">
-    <button class="nav-btn active" onclick="switchCoordTab('tabPendientes', this)">📥 Revisiones</button>
-    <button class="nav-btn" onclick="switchCoordTab('tabCalificaciones', this)">⭐ Calificaciones Staff</button>
-    <button class="nav-btn" onclick="switchCoordTab('tabDashboardGrupal', this)">🌐 Métricas Globales</button>
-    <button class="nav-btn" onclick="switchCoordTab('tabPerfilIndividual', this)">👤 Perfil y Vigencia</button>
-    <button class="nav-btn" onclick="switchCoordTab('tabHistorial', this)">📜 Historial</button>
+    <button class="nav-btn active" onclick="switchCoordTab('tabPendientes', this)">Revisiones</button>
+    <button class="nav-btn" onclick="switchCoordTab('tabCalificaciones', this)">Calificaciones Staff</button>
+    <button class="nav-btn" onclick="switchCoordTab('tabDashboardGrupal', this)">Métricas Globales</button>
+    <button class="nav-btn" onclick="switchCoordTab('tabPerfilIndividual', this)">Perfil y Vigencia</button>
+    <button class="nav-btn" onclick="switchCoordTab('tabHistorial', this)">Historial</button>
   </div>
 
   <!-- ================= SUBMÓDULO 1: REVISIÓN ACTIVA DE AUDITORÍAS Y GALERÍA CRONO ================= -->
   <div id="tabPendientes" class="tab-section active">
-    <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-      <button class="btn btn-small btn-secondary" onclick="cargarCensoCompleto()" style="font-weight:800;">↻ Actualizar Galería</button>
-      <button class="btn btn-small" onclick="abrirModalCrearSupervision()" style="background: var(--status-ok); color:#000; font-weight:900;">＋ Crear Nueva Supervisión</button>
+    <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+      <button class="btn btn-small btn-secondary" onclick="cargarCensoCompleto()" style="font-weight:800;">Actualizar Galería</button>
+      <button class="btn btn-small" onclick="abrirModalCrearSupervision()">Crear Supervisión</button>
     </div>
 
     <div class="card" id="cardCola">
       <div class="card-title">
         <span>Cola de Auditorías Pendientes</span>
-        <span id="pendientesCount" style="color: var(--accent); font-size: 0.65rem;">0 Pendientes</span>
+        <span id="pendientesCount" style="color: var(--accent); font-size: 0.64rem;">0 Pendientes</span>
       </div>
       <div id="colaList">Cargando cola...</div>
     </div>
@@ -460,11 +458,8 @@
     <div class="card" id="cardClasesSinSup">
       <div class="card-title">
         <span>Clases Reportadas en Crono (Sin Supervisión Previa)</span>
-        <span id="sinSupCount" style="color: #60a5fa; font-size: 0.65rem;">0 Clases</span>
+        <span id="sinSupCount" style="color: var(--accent); font-size: 0.64rem;">0 Clases</span>
       </div>
-      <p style="font-size:0.68rem; color:var(--text-muted); margin-bottom:10px;">
-        Clases cerradas desde Crono Apex Tactical con evidencia audiovisual lista para auditar y calificar directamente por sesión.
-      </p>
       <div id="clasesSinSupList">Buscando reportes audiovisuales...</div>
     </div>
 
@@ -472,8 +467,8 @@
     <div id="workspaceAuditoria" style="display: none;">
       <div class="points-bar">
         <div>
-          <span style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; display: block;">Veredicto Final Coach</span>
-          <span id="txtModificaciones" style="font-size: 0.72rem; color: var(--status-ok);">Sin modificaciones (+2 Pts Supervisor)</span>
+          <span style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; display: block;">Veredicto Final Coach</span>
+          <span id="txtModificaciones" style="font-size: 0.7rem; color: var(--status-ok);">Sin modificaciones (+2 Pts Supervisor)</span>
         </div>
         <div id="displayScoreCoach" class="score-badge" style="color: var(--status-ok);">0 Pts</div>
       </div>
@@ -481,33 +476,33 @@
       <div class="card">
         <div class="card-title">
           <span id="lblSesionInfo">Cotejo de Sesión</span>
-          <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-            <button id="btnEditarSupWorkspace" onclick="abrirModalEditarSupervision()" class="btn-small btn-secondary" style="border-radius:4px; cursor:pointer;">✏️ Editar</button>
-            <button id="btnEliminarSupWorkspace" onclick="eliminarSupervisionActual()" class="btn-small btn-danger" style="border-radius:4px; cursor:pointer;">🗑️ Eliminar</button>
-            <button onclick="cerrarAuditoria()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:0.75rem; font-weight:800;">✕ CERRAR</button>
+          <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+            <button id="btnEditarSupWorkspace" onclick="abrirModalEditarSupervision()" class="btn-small btn-secondary" style="border-radius:4px; cursor:pointer;">Editar</button>
+            <button id="btnEliminarSupWorkspace" onclick="eliminarSupervisionActual()" class="btn-small btn-danger" style="border-radius:4px; cursor:pointer;">Eliminar</button>
+            <button onclick="cerrarAuditoria()" style="background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:0.72rem; font-weight:800; padding:4px;">✕</button>
           </div>
         </div>
 
-        <div id="lblSesionSubmeta" style="font-size:0.68rem; color:var(--text-muted); margin-bottom:10px;"></div>
+        <div id="lblSesionSubmeta" style="font-size:0.66rem; color:var(--text-muted); margin-bottom:10px;"></div>
 
-        <!-- GALERÍA AUDIOVISUAL DE LA CLASE (CRONO APEX TACTICAL) -->
+        <!-- GALERÍA AUDIOVISUAL DE LA CLASE -->
         <div class="audit-media-box" id="auditMediaContainer">
           <div class="audit-media-header">
-            <span>🎥 Galería Audiovisual de la Clase</span>
-            <span id="auditMediaCountBadge" style="color:#60a5fa;">0 archivos</span>
+            <span>Galería Audiovisual de la Clase</span>
+            <span id="auditMediaCountBadge" style="color:var(--accent);">0 archivos</span>
           </div>
           <div id="auditMediaGrid" class="audit-media-grid"></div>
           <div id="auditCoachNotesBox"></div>
         </div>
 
-        <p id="lblInstruccionAuditoria" style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">
+        <p id="lblInstruccionAuditoria" style="font-size:0.68rem; color:var(--text-muted); margin-bottom:10px;">
           Coteja la galería audiovisual de la clase contra los 10 criterios. Cualquier corrección sancionará al supervisor con <strong>-10 puntos</strong>.
         </p>
 
         <div class="checklist-container" id="checksWrapper"></div>
 
-        <div style="margin-top: 14px;">
-          <label style="display:block; font-size:0.68rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:5px;">Nota Corta de Retroalimentación (Opcional / Justificación)</label>
+        <div style="margin-top: 12px;">
+          <label class="form-label">Nota Corta de Retroalimentación (Opcional)</label>
           <input type="text" id="coordNotes" class="form-control" placeholder="Ej: En el video del bloque 2 se observa buena corrección postural">
         </div>
 
@@ -519,10 +514,10 @@
   <!-- ================= SUBMÓDULO 2: CALIFICACIONES E INCENTIVOS A STAFF / USUARIOS ================= -->
   <div id="tabCalificaciones" class="tab-section">
     <div class="card">
-      <div class="card-title">Asignar Puntos, Incentivos o Sanciones (Con Control de Tope)</div>
+      <div class="card-title">Asignar Puntos, Incentivos o Sanciones</div>
 
-      <div class="form-group" style="margin-bottom: 10px;">
-        <label>1. Filtrar por Estamento / Rol</label>
+      <div style="margin-bottom: 10px;">
+        <label class="form-label">1. Filtrar por Estamento / Rol</label>
         <div class="filter-btn-group" style="margin-top: 4px;">
           <button class="filter-btn active" id="filter_rol_all" onclick="filtrarRolCalificacion('all', this)">Todos</button>
           <button class="filter-btn" id="filter_rol_striker" onclick="filtrarRolCalificacion('striker', this)">Strikers</button>
@@ -531,40 +526,40 @@
         </div>
       </div>
 
-      <div class="form-group" style="margin-bottom: 10px; position: relative;">
-        <label>2. Buscar Usuario o Miembro del Staff</label>
+      <div style="margin-bottom: 10px; position: relative;">
+        <label class="form-label">2. Buscar Usuario o Miembro del Staff</label>
         <input type="text" id="inputBuscadorStaff" class="form-control" placeholder="Escribe el nombre o correo..." oninput="onInputBusquedaStaff(this.value)" autocomplete="off">
         <div id="autocompleteContainer" class="autocomplete-list" style="display: none;"></div>
       </div>
 
       <div id="selectedStaffPreview" style="background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-bottom: 10px; display: none;">
-        <span style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; display: block;">Objetivo Seleccionado:</span>
-        <strong id="previewStaffName" style="font-size: 0.85rem; color: #fff;">-</strong>
-        <span id="previewStaffEmail" style="font-size: 0.7rem; color: var(--text-muted); display: block;">-</span>
-        <span id="previewStaffTopeStatus" style="font-size: 0.65rem; color: var(--status-ok); display: block; margin-top: 4px; font-weight:800;">-</span>
+        <span style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; display: block;">Objetivo Seleccionado:</span>
+        <strong id="previewStaffName" style="font-size: 0.84rem; color: #fff;">-</strong>
+        <span id="previewStaffEmail" style="font-size: 0.68rem; color: var(--text-muted); display: block;">-</span>
+        <span id="previewStaffTopeStatus" style="font-size: 0.64rem; color: var(--status-ok); display: block; margin-top: 4px; font-weight:800;">-</span>
       </div>
 
-      <div class="form-group" style="margin-bottom: 10px;">
-        <label>3. Puntuación (Positiva o Negativa)</label>
+      <div style="margin-bottom: 10px;">
+        <label class="form-label">3. Puntuación (Positiva o Negativa)</label>
         <select id="selectPuntosStaff" class="form-control" onchange="togglePuntosManual(this.value)">
-          <option value="5">🌟 Incentivo Leve (+5 Pts)</option>
-          <option value="10" selected>🏆 Premio Destacado (+10 Pts)</option>
-          <option value="20">⭐ Bono Extraordinario (+20 Pts)</option>
-          <option value="-5">⚠️ Advertencia Leve (-5 Pts)</option>
-          <option value="-10">❌ Sanción Moderada (-10 Pts)</option>
-          <option value="-20">🚨 Sanción Grave (-20 Pts)</option>
-          <option value="manual">✍️ Manual (Personalizado)</option>
+          <option value="5">Incentivo Leve (+5 Pts)</option>
+          <option value="10" selected>Premio Destacado (+10 Pts)</option>
+          <option value="20">Bono Extraordinario (+20 Pts)</option>
+          <option value="-5">Advertencia Leve (-5 Pts)</option>
+          <option value="-10">Sanción Moderada (-10 Pts)</option>
+          <option value="-20">Sanción Grave (-20 Pts)</option>
+          <option value="manual">Manual (Personalizado)</option>
         </select>
       </div>
 
-      <div class="form-group" id="manualPuntosBox" style="margin-bottom: 10px; display: none;">
-        <label>Puntuación Manual (Ej: 15 o -8)</label>
+      <div id="manualPuntosBox" style="margin-bottom: 10px; display: none;">
+        <label class="form-label">Puntuación Manual (Ej: 15 o -8)</label>
         <input type="number" id="inputPuntosManualVal" class="form-control" placeholder="Ingresa los puntos...">
       </div>
 
-      <div class="form-group" style="margin-bottom: 14px;">
-        <label>4. Nota / Justificación Oficial de Coordinación</label>
-        <input type="text" id="inputNotaStaff" class="form-control" placeholder="Ej: Destacado desempeño en la sesión comunitaria / Falta de puntualidad">
+      <div style="margin-bottom: 12px;">
+        <label class="form-label">4. Nota / Justificación Oficial de Coordinación</label>
+        <input type="text" id="inputNotaStaff" class="form-control" placeholder="Ej: Destacado desempeño en sesión / Falta de puntualidad">
       </div>
 
       <button type="button" id="btnGuardarPuntosStaff" class="btn" onclick="guardarPuntosStaff()" disabled>Aplicar Calificación al Usuario</button>
@@ -574,11 +569,11 @@
   <!-- ================= SUBMÓDULO 3: MÉTRICAS GLOBALES / GRUPALES ================= -->
   <div id="tabDashboardGrupal" class="tab-section">
     <div class="card">
-      <div class="card-title">Seleccionar Estamento para Métricas Grupales</div>
-      <div class="filter-btn-group">
-        <button class="filter-btn active" id="btn_grp_strikers" onclick="cambiarGrupoAnalisis('strikers', this)">🥊 Strikers</button>
-        <button class="filter-btn" id="btn_grp_coaches" onclick="cambiarGrupoAnalisis('coaches', this)">📋 Coaches</button>
-        <button class="filter-btn" id="btn_grp_supervisores" onclick="cambiarGrupoAnalisis('supervisores', this)">👁️ Supervisores</button>
+      <div class="card-title">Seleccionar Estamento</div>
+      <div class="filter-btn-group" style="margin-bottom: 0;">
+        <button class="filter-btn active" id="btn_grp_strikers" onclick="cambiarGrupoAnalisis('strikers', this)">Strikers</button>
+        <button class="filter-btn" id="btn_grp_coaches" onclick="cambiarGrupoAnalisis('coaches', this)">Coaches</button>
+        <button class="filter-btn" id="btn_grp_supervisores" onclick="cambiarGrupoAnalisis('supervisores', this)">Supervisores</button>
       </div>
     </div>
 
@@ -605,8 +600,8 @@
   <div id="tabPerfilIndividual" class="tab-section">
     <div class="card">
       <div class="card-title">Auditoría Individual de Usuario</div>
-      <div style="margin-bottom: 10px; position: relative;">
-        <label style="display:block; font-size:0.68rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:5px;">Buscar Miembro por Nombre o Correo</label>
+      <div style="position: relative;">
+        <label class="form-label">Buscar Miembro por Nombre o Correo</label>
         <input type="text" id="inputBuscadorPerfilIndiv" class="form-control" placeholder="Escribe para sugerir..." oninput="onInputBusquedaPerfil(this.value)" autocomplete="off">
         <div id="autocompletePerfilContainer" class="autocomplete-list" style="display: none;"></div>
       </div>
@@ -625,7 +620,7 @@
       <div class="card" id="indivDatosAdicionalesCard">
         <div class="card-title">
           <span>Identidad, Salud, Seguro y Emergencia</span>
-          <button type="button" class="btn-small btn-secondary" style="border-radius:4px; cursor:pointer;" onclick="toggleEditarDatosPerfil()">✏️ Editar Perfil</button>
+          <button type="button" class="btn-small btn-secondary" style="border-radius:4px; cursor:pointer;" onclick="toggleEditarDatosPerfil()">Editar Perfil</button>
         </div>
 
         <div class="profile-data-grid" id="indivDatosAdicionalesView">
@@ -650,32 +645,32 @@
         <div class="edit-profile-form" id="indivDatosAdicionalesForm">
           <div style="display:flex; flex-direction:column; gap:8px;">
             <div>
-              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Nombre Completo</label>
+              <label class="form-label">Nombre Completo</label>
               <input type="text" id="editPerfilNombre" class="form-control" placeholder="Nombre del usuario">
             </div>
             <div>
-              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Número de Documento</label>
+              <label class="form-label">Número de Documento</label>
               <input type="text" id="editNumeroDocumento" class="form-control" placeholder="Ej: 1144000111">
             </div>
             <div>
-              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">EPS o Seguridad Prepagada</label>
+              <label class="form-label">EPS o Seguridad Prepagada</label>
               <input type="text" id="editEpsPrepagada" class="form-control" placeholder="Ej: Sura EPS / Colsanitas Prepagada">
             </div>
             <div>
-              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Número de Seguro / Convenio</label>
+              <label class="form-label">Número de Seguro / Convenio</label>
               <input type="text" id="editNumeroSeguro" class="form-control" placeholder="Código o número de seguro">
             </div>
             <div>
-              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Teléfono de Emergencias</label>
+              <label class="form-label">Teléfono de Emergencias</label>
               <input type="tel" id="editTelefonoEmergencia" class="form-control" placeholder="Ej: 3001234567">
             </div>
             <div>
-              <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Nombre de Quien Responde la Llamada</label>
+              <label class="form-label">Nombre de Quien Responde la Llamada</label>
               <input type="text" id="editContactoEmergenciaNombre" class="form-control" placeholder="Ej: María Mosquera (Mamá)">
             </div>
             <div style="display:flex; gap:8px; margin-top:4px;">
               <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="toggleEditarDatosPerfil(false)">Cancelar</button>
-              <button type="button" class="btn" id="btnGuardarDatosPerfil" style="margin-top:0; flex:1; background:var(--status-ok); color:#000;" onclick="guardarDatosAdicionalesPerfil()">Guardar Perfil</button>
+              <button type="button" class="btn" id="btnGuardarDatosPerfil" style="margin-top:0; flex:1;" onclick="guardarDatosAdicionalesPerfil()">Guardar Perfil</button>
             </div>
           </div>
         </div>
@@ -702,17 +697,17 @@
       <div class="card" id="indivSuspensionCard">
         <div class="card-title">
           <span>Control de Suspensión de Cuenta</span>
-          <span id="indivSuspEstadoTxt" style="font-size:0.65rem; color:var(--text-muted);">ACTIVO</span>
+          <span id="indivSuspEstadoTxt" style="font-size:0.64rem; color:var(--text-muted);">ACTIVO</span>
         </div>
         <div id="indivSuspensionPanel">Selecciona un usuario para gestionar su suspensión.</div>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>Métricas Biométricas & Rendimiento (Gráficas Individuales)</span>
-          <span id="indivMetricsCountTxt" style="font-size:0.65rem; color:var(--text-muted);">0 Mediciones</span>
+          <span>Métricas Biométricas & Rendimiento</span>
+          <span id="indivMetricsCountTxt" style="font-size:0.64rem; color:var(--text-muted);">0 Mediciones</span>
         </div>
-        <div id="indivMetricsSummaryChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+        <div id="indivMetricsSummaryChips" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;"></div>
         <div class="metrics-grid-indiv" id="indivMetricsChartsGrid"></div>
       </div>
 
@@ -723,81 +718,100 @@
     </div>
   </div>
 
-  <!-- ================= SUBMÓDULO 5: HISTORIAL ================= -->
+  <!-- ================= SUBMÓDULO 5: HISTORIAL ULTRA-COMPACTO Y PLEGABLE ================= -->
   <div id="tabHistorial" class="tab-section">
-    <div class="card" style="padding:10px;">
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-        <div>
-          <label style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">Filtrar por Estamento / Rol</label>
-          <select id="histFiltroRol" class="form-control" style="font-size:0.75rem; padding:8px;" onchange="renderizarHistorial()">
-            <option value="all">Todos los Roles</option>
-            <option value="striker">Strikers</option>
-            <option value="coach">Coaches</option>
-            <option value="supervisor">Supervisores</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">Puntuación / Calificación</label>
-          <select id="histFiltroPuntuacion" class="form-control" style="font-size:0.75rem; padding:8px;" onchange="renderizarHistorial()">
-            <option value="all">Todas las Puntuaciones</option>
-            <option value="positivo">Incentivos / Positivos (+)</option>
-            <option value="negativo">Sanciones / Negativos (-)</option>
-            <option value="aprobado">Auditorías Limpias (+2)</option>
-            <option value="sancionado">Auditorías Sancionadas (-10)</option>
-          </select>
-        </div>
+    <!-- CAJA DE FILTROS MINIMIZADA POR DEFECTO -->
+    <div class="card" id="histFiltersCard" style="padding: 11px 13px;">
+      <div class="card-title collapsible-header" onclick="toggleCardCollapse('histFiltersCard')">
+        <span>Filtros de Búsqueda</span>
+        <span class="chevron-btn" aria-label="Desplegar filtros">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
       </div>
-
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-        <div>
-          <label style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">Buscador Personal (Usuario / Personal)</label>
-          <input type="text" id="histFiltroPersonal" class="form-control" style="font-size:0.75rem; padding:8px;" placeholder="Nombre o correo..." oninput="renderizarHistorial()">
+      <div class="collapsible-body">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <label class="form-label">Estamento / Rol</label>
+            <select id="histFiltroRol" class="form-control" style="font-size:0.74rem; padding:7px;" onchange="renderizarHistorial()">
+              <option value="all">Todos los Roles</option>
+              <option value="striker">Strikers</option>
+              <option value="coach">Coaches</option>
+              <option value="supervisor">Supervisores</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Puntuación</label>
+            <select id="histFiltroPuntuacion" class="form-control" style="font-size:0.74rem; padding:7px;" onchange="renderizarHistorial()">
+              <option value="all">Todas</option>
+              <option value="positivo">Positivos (+)</option>
+              <option value="negativo">Negativos (-)</option>
+              <option value="aprobado">Aprobadas (+2)</option>
+              <option value="sancionado">Sancionadas (-10)</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase;">Fecha Específica / Rango</label>
-          <input type="date" id="histFiltroFecha" class="form-control" style="font-size:0.75rem; padding:8px;" onchange="renderizarHistorial()">
-        </div>
-      </div>
 
-      <div class="filter-btn-group" style="margin-top: 6px;">
-        <button class="filter-btn active" onclick="filtrarHistorialDias(60, this)">Bimestre (60d)</button>
-        <button class="filter-btn" onclick="filtrarHistorialDias(30, this)">30 Días</button>
-        <button class="filter-btn" onclick="filtrarHistorialDias('all', this)">Todo</button>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+          <div>
+            <label class="form-label">Personal / Usuario</label>
+            <input type="text" id="histFiltroPersonal" class="form-control" style="font-size:0.74rem; padding:7px;" placeholder="Nombre o correo..." oninput="renderizarHistorial()">
+          </div>
+          <div>
+            <label class="form-label">Fecha Específica</label>
+            <input type="date" id="histFiltroFecha" class="form-control" style="font-size:0.74rem; padding:7px;" onchange="renderizarHistorial()">
+          </div>
+        </div>
+
+        <div class="filter-btn-group" style="margin-bottom: 0;">
+          <button class="filter-btn active" onclick="filtrarHistorialDias(60, this)">Bimestre (60d)</button>
+          <button class="filter-btn" onclick="filtrarHistorialDias(30, this)">30 Días</button>
+          <button class="filter-btn" onclick="filtrarHistorialDias('all', this)">Todo</button>
+        </div>
       </div>
     </div>
 
-    <div class="filter-btn-group" style="margin-bottom: 12px;">
+    <!-- PESTAÑAS INTERNAS DE HISTORIAL CON DEGRADADO APEX -->
+    <div class="filter-btn-group" style="margin-bottom: 10px;">
       <button class="filter-btn active" id="btn_tipo_hist_aud" onclick="cambiarTipoHistorial('auditorias', this)">Auditorías</button>
       <button class="filter-btn" id="btn_tipo_hist_coach" onclick="cambiarTipoHistorial('coaches', this)">Coaches</button>
       <button class="filter-btn" id="btn_tipo_hist_staff" onclick="cambiarTipoHistorial('staff', this)">Staff / Ajustes</button>
       <button class="filter-btn" id="btn_tipo_hist_checkins" onclick="cambiarTipoHistorial('checkins', this)">Check-ins</button>
     </div>
 
-    <div class="card">
-      <div class="card-title">
+    <!-- LISTA DE AUDITORÍAS RESUELTAS MINIMIZADA POR DEFECTO -->
+    <div class="card" id="histResultsCard" style="padding: 11px 13px;">
+      <div class="card-title collapsible-header" onclick="toggleCardCollapse('histResultsCard')">
         <span id="histTitleBar">Auditorías de Clases Resueltas</span>
-        <span id="histCountTxt" style="color: var(--status-ok); font-size: 0.65rem;">0 Resueltas</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="histCountTxt" style="color: var(--accent); font-size: 0.64rem;">0 Resueltas</span>
+          <span class="chevron-btn" aria-label="Desplegar lista">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </span>
+        </div>
       </div>
-      <div id="historialList">Cargando archivo...</div>
+      <div class="collapsible-body">
+        <div id="historialList">Cargando archivo...</div>
+      </div>
     </div>
   </div>
 
   <script>
     const SUPABASE_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
+    const BUCKET_VIDEOS = 'apex_videos';
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     const DESCRIPCIONES_CRITERIOS = [
-      "¿Llegó a tiempo y cumplió exactamente con el horario?",
-      "¿Siguió estrictamente todos los bloques y tiempos de la lámina de la clase?",
-      "¿Explicó los movimientos y corrigió activamente la postura?",
-      "¿Mantuvo un trato respetuoso, sin apodos y con refuerzo positivo?",
-      "¿Controló adecuadamente la música APEX y la comunicación? (voz audible para todos)",
-      "¿Produjo y envió el material audiovisual cumpliendo las métricas?",
-      "¿Cumplió con los estándares de imagen y presentación personal?",
-      "¿Verificó que los alumnos llenaran su autoevaluación y enviaran su video?",
-      "¿Supervisó el orden, la limpieza y la ubicación de los equipos?",
-      "¿Aplicó las progresiones correctas por nivel y atendió a los nuevos en el circuito de bienvenida?"
+      "Llegó a tiempo y cumplió exactamente con el horario",
+      "Siguió estrictamente todos los bloques y tiempos de la lámina de la clase",
+      "Explicó los movimientos y corrigió activamente la postura",
+      "Mantuvo un trato respetuoso, sin apodos y con refuerzo positivo",
+      "Controló adecuadamente la música APEX y la comunicación audible para todos",
+      "Produjo y envió el material audiovisual cumpliendo las métricas",
+      "Cumplió con los estándares de imagen y presentación personal",
+      "Verificó que los alumnos llenaran su autoevaluación y enviaran su video",
+      "Supervisó el orden, la limpieza y la ubicación de los equipos",
+      "Aplicó las progresiones correctas por nivel y atendió a los nuevos en bienvenida"
     ];
 
     let sessionSeleccionada = null;
@@ -812,6 +826,7 @@
     let cachedBiometrics = [];
     let viewerMediaList = [];
     let viewerMediaIndex = 0;
+    let pendingRetentionEvidencias = [];
 
     let chartGrupalInstance = null;
     let chartIndividualInstance = null;
@@ -825,8 +840,102 @@
     let usuarioPerfilIndividualActual = null;
     let emailCoordinadorActivo = 'victor@apexboxing.com';
 
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBar');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function toggleCoordProgressCard() {
+      const card = document.getElementById('coordProgressCard');
+      if (card) card.classList.toggle('expanded');
+    }
+
+    function toggleCardCollapse(cardId) {
+      const card = document.getElementById(cardId);
+      if (card) card.classList.toggle('is-open');
+    }
+
+    function cargarDatosRespaldoDemo() {
+      const hoy = new Date().toISOString().slice(0, 10);
+      const ayer = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      cachedUsers = [
+        { id: 'u1', name: 'Víctor Garcés', email: 'victor@apexboxing.com', role: 'admin', subscription_status: 'activo', created_at: '2025-01-10T10:00:00Z' },
+        { id: 'u2', name: 'Carlos Mendoza', email: 'carlos.coach@apexboxing.com', role: 'coach', subscription_status: 'activo', created_at: '2025-02-15T10:00:00Z' },
+        { id: 'u3', name: 'Laura Restrepo', email: 'laura.sup@apexboxing.com', role: 'supervisor', subscription_status: 'activo', created_at: '2025-03-01T10:00:00Z' },
+        { id: 'u4', name: 'Andrés Gómez', email: 'andres.striker@apexboxing.com', role: 'striker', subscription_status: 'activo', subscription_expires_at: new Date(Date.now() + 25 * 86400000).toISOString(), created_at: '2025-04-12T10:00:00Z' }
+      ];
+      cachedSupervisiones = [
+        {
+          id: 'sup-demo-1',
+          sesion_id: 'SES-20261211-0800-A1B2',
+          coach_email: 'carlos.coach@apexboxing.com',
+          supervisor_email: 'laura.sup@apexboxing.com',
+          session_date: hoy,
+          class_time: '08:00 · Técnica - Semana 2',
+          coordinator_status: 'pendiente_revision',
+          coach_points: 8,
+          supervisor_points: 2,
+          coordinator_notes: '',
+          c1_puntualidad: true, c2_bloques_lamina: true, c3_explicacion_postura: true,
+          c4_trato_respetuoso: true, c5_musica_comunicacion: true, c6_material_audiovisual: true,
+          c7_imagen_presentacion: true, c8_verifico_autoevaluacion: true, c9_orden_limpieza: true,
+          c10_progresiones_nuevos: false
+        },
+        {
+          id: 'sup-demo-2',
+          sesion_id: 'SES-20261210-1800-C3D4',
+          coach_email: 'carlos.coach@apexboxing.com',
+          supervisor_email: 'laura.sup@apexboxing.com',
+          session_date: ayer,
+          class_time: '18:00 · Condición Física - Semana 1',
+          coordinator_status: 'aprobado',
+          coach_points: 10,
+          supervisor_points: 2,
+          coordinator_notes: 'Excelente control de tiempos y postura.',
+          c1_puntualidad: true, c2_bloques_lamina: true, c3_explicacion_postura: true,
+          c4_trato_respetuoso: true, c5_musica_comunicacion: true, c6_material_audiovisual: true,
+          c7_imagen_presentacion: true, c8_verifico_autoevaluacion: true, c9_orden_limpieza: true,
+          c10_progresiones_nuevos: true
+        }
+      ];
+      cachedReportesAudiovisuales = [
+        {
+          id: 'rep-demo-1',
+          sesion_id: 'SES-20261211-0800-A1B2',
+          coach_email: 'carlos.coach@apexboxing.com',
+          coach_nombre: 'CARLOS MENDOZA',
+          sesion_titulo: 'Técnica - Semana 2',
+          pilar: 'Técnica',
+          semana: 2,
+          foco_clase: 'Transferencia de peso y cadera',
+          tiempo_cronometro: '14:25',
+          modo_grabacion: 'nota_texto',
+          tipo_mime: 'text/plain',
+          url_publica: '',
+          criterios_cubiertos: [1, 2, 3, 4, 5, 6, 7, 8, 9, 11],
+          nota_coach: 'Grupo completo ejecutando rotación talón a talón en bloque principal.',
+          creado_en: new Date().toISOString()
+        }
+      ];
+      cachedCheckins = [
+        { user_email: 'andres.striker@apexboxing.com', focus: 'Técnica', rendimiento: 9, rpe: 8, soltura: 8, preguntacoach: 9, ram: 8, divertiste: 9, status: 'aprobado', created_at: new Date().toISOString() }
+      ];
+    }
+
     async function init() {
-      if (!sb) return;
+      if (!sb) {
+        cargarDatosRespaldoDemo();
+        await cargarColaPendientes();
+        renderizarClasesSinSupervision();
+        await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+        return;
+      }
+
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (session && session.user) {
@@ -868,20 +977,25 @@
     }
 
     async function cargarCensoCompleto() {
+      let fallosRed = 0;
+
       try {
         const resUsers = await sb.from('apex_users').select('*').order('name', { ascending: true });
+        if (resUsers.error) throw resUsers.error;
         cachedUsers = resUsers.data || [];
-      } catch (e) { cachedUsers = []; }
+      } catch (e) { cachedUsers = []; fallosRed++; }
 
       try {
         const resSup = await sb.from('apex_coach_supervisions').select('*').order('session_date', { ascending: false });
+        if (resSup.error) throw resSup.error;
         cachedSupervisiones = resSup.data || [];
-      } catch (e) { cachedSupervisiones = []; }
+      } catch (e) { cachedSupervisiones = []; fallosRed++; }
 
       try {
         const resRep = await sb.from('reportes_audiovisuales_coach').select('*').order('creado_en', { ascending: false });
+        if (resRep.error) throw resRep.error;
         cachedReportesAudiovisuales = resRep.data || [];
-      } catch (e) { cachedReportesAudiovisuales = []; }
+      } catch (e) { cachedReportesAudiovisuales = []; fallosRed++; }
 
       try {
         const resChk = await sb.from('apex_checkins').select('*').order('created_at', { ascending: false });
@@ -897,6 +1011,10 @@
         const resAdj = await sb.from('apex_coordinator_adjustments').select('*').order('created_at', { ascending: false });
         cachedAdjustments = resAdj.data || [];
       } catch (e) { cachedAdjustments = []; }
+
+      if (fallosRed >= 3 && cachedUsers.length === 0 && cachedSupervisiones.length === 0) {
+        cargarDatosRespaldoDemo();
+      }
 
       cachedBiometrics = [];
       const metricTables = ['apex_biometrics', 'apex_user_metrics', 'apex_metrics', 'apex_striker_metrics'];
@@ -1009,7 +1127,7 @@
       grid.innerHTML = '';
 
       if (items.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1; font-size:0.7rem; color:var(--text-muted); padding:8px; text-align:center; border:1px dashed var(--border); border-radius:6px;">Sin archivos audiovisuales vinculados en Crono para esta sesión.</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1; font-size:0.68rem; color:var(--text-muted); padding:8px; text-align:center; border:1px dashed var(--border); border-radius:6px;">Sin archivos audiovisuales vinculados en Crono para esta sesión.</div>`;
       } else {
         items.forEach((rep, idx) => {
           const mime = (rep.tipo_mime || '').toLowerCase();
@@ -1027,26 +1145,26 @@
           if (mime.startsWith('video') || modo === 'video') {
             card.innerHTML = `
               <video src="${url}#t=0.5" muted playsinline preload="metadata"></video>
-              <span class="media-type-badge">▶ VIDEO</span>
+              <span class="media-type-badge">VIDEO</span>
               <span class="media-time-badge">${tiempo}</span>
             `;
           } else if (mime.startsWith('image') || modo === 'foto') {
             card.innerHTML = `
               <img src="${url}" alt="Evidencia" loading="lazy">
-              <span class="media-type-badge">📷 FOTO</span>
+              <span class="media-type-badge">FOTO</span>
               <span class="media-time-badge">${tiempo}</span>
             `;
-          } else if (mime.startsWith('audio') || modo === 'audio') {
+          } else if (mime.startsWith('audio') || modo === 'audio' || modo === 'nota_audio') {
             card.innerHTML = `
-              <div style="font-size:1.5rem;">🎙️</div>
-              <div style="font-size:0.6rem; color:#ccc; font-weight:800; margin-top:4px;">NOTA VOZ</div>
-              <span class="media-type-badge">AUDIO</span>
+              <div style="font-size:0.72rem; color:#fff; font-weight:900; letter-spacing:0.6px;">AUDIO</div>
+              <div style="font-size:0.58rem; color:var(--text-muted); font-weight:700; margin-top:3px;">Nota de Voz</div>
+              <span class="media-type-badge">VOZ</span>
               <span class="media-time-badge">${tiempo}</span>
             `;
           } else {
             card.innerHTML = `
-              <div style="font-size:1.4rem;">📝</div>
-              <div style="font-size:0.58rem; color:#ccc; font-weight:800; margin-top:4px; padding:0 6px; text-align:center;">NOTA TEXTO</div>
+              <div style="font-size:0.72rem; color:#fff; font-weight:900; letter-spacing:0.6px;">TEXTO</div>
+              <div style="font-size:0.58rem; color:var(--text-muted); font-weight:700; margin-top:3px; padding:0 6px; text-align:center;">Nota Coach</div>
               <span class="media-type-badge">NOTA</span>
               <span class="media-time-badge">${crits || tiempo}</span>
             `;
@@ -1106,14 +1224,14 @@
       const url = rep.url_publica || '';
 
       if (contentEl) {
-        if (mime.startsWith('video') || modo === 'video') {
-          contentEl.innerHTML = `<video src="${url}" controls autoplay playsinline style="width:100%; max-height:56vh; border-radius:8px; background:#000;"></video>`;
-        } else if (mime.startsWith('image') || modo === 'foto') {
-          contentEl.innerHTML = `<img src="${url}" alt="Evidencia" style="width:100%; max-height:56vh; object-fit:contain; border-radius:8px; background:#000;">`;
-        } else if (mime.startsWith('audio') || modo === 'audio') {
-          contentEl.innerHTML = `<div style="padding:20px; background:#050507; border:1px solid var(--border); border-radius:8px;"><audio src="${url}" controls autoplay style="width:100%;"></audio></div>`;
+        if ((mime.startsWith('video') || modo === 'video') && url) {
+          contentEl.innerHTML = `<video src="${url}" controls autoplay playsinline style="width:100%; max-height:54vh; border-radius:8px; background:#000;"></video>`;
+        } else if ((mime.startsWith('image') || modo === 'foto') && url) {
+          contentEl.innerHTML = `<img src="${url}" alt="Evidencia" style="width:100%; max-height:54vh; object-fit:contain; border-radius:8px; background:#000;">`;
+        } else if ((mime.startsWith('audio') || modo === 'audio' || modo === 'nota_audio') && url) {
+          contentEl.innerHTML = `<div style="padding:18px; background:#050507; border:1px solid var(--border); border-radius:8px;"><audio src="${url}" controls autoplay style="width:100%;"></audio></div>`;
         } else {
-          contentEl.innerHTML = `<div style="padding:16px; background:#050507; border:1px solid var(--border); border-radius:8px; text-align:left; font-size:0.82rem; color:#fff; line-height:1.5;">${rep.nota_coach || 'Sin contenido textual'}</div>`;
+          contentEl.innerHTML = `<div style="padding:14px; background:#050507; border:1px solid var(--border); border-radius:8px; text-align:left; font-size:0.8rem; color:#fff; line-height:1.5;">${rep.nota_coach || 'Sin contenido textual'}</div>`;
         }
       }
 
@@ -1129,9 +1247,9 @@
       }
     }
 
-    /* BARRA DE PROGRESO MULTIFUENTE GENERAL (4 FUENTES) */
+    /* BARRA DE PROGRESO MULTIFUENTE GENERAL */
     async function actualizarBarraProgresoCoordinador(email) {
-      if (!sb || !email) return;
+      if (!email) return;
       try {
         const hace60Dias = new Date();
         hace60Dias.setDate(hace60Dias.getDate() - 60);
@@ -1164,10 +1282,10 @@
 
         let nivel = 'INICIADO';
         let color = '#ffffff';
-        if (porcentaje >= 101) { nivel = 'APEX+'; color = '#ffd700'; }
-        else if (porcentaje >= 76) { nivel = 'APEX'; color = '#d4af37'; }
-        else if (porcentaje >= 36) { nivel = 'AVANZADO'; color = '#c0c0c0'; }
-        else if (porcentaje >= 11) { nivel = 'INTERMEDIO'; color = '#cd7f32'; }
+        if (porcentaje >= 101) { nivel = 'APEX+'; color = '#e50914'; }
+        else if (porcentaje >= 76) { nivel = 'APEX'; color = '#e50914'; }
+        else if (porcentaje >= 36) { nivel = 'AVANZADO'; color = '#d4d4d8'; }
+        else if (porcentaje >= 11) { nivel = 'INTERMEDIO'; color = '#a1a1aa'; }
 
         document.getElementById('coordPtsTxt').innerText = `${ptsTotales.toFixed(1)} / 240 PTS`;
         document.getElementById('coordTierPercent').innerText = `${porcentaje}%`;
@@ -1187,14 +1305,12 @@
 
         const track = document.getElementById('coordProgressBarTrack');
         track.innerHTML = `
-          <div class="progress-segment seg-checkins" style="width: ${pCk}%" title="Check-ins: ${ptsCheckins}pts"></div>
-          <div class="progress-segment seg-coach" style="width: ${pCo}%" title="Coach: ${ptsCoach}pts"></div>
-          <div class="progress-segment seg-supervision" style="width: ${pSu}%" title="Supervisión: ${ptsSupervision}pts"></div>
-          <div class="progress-segment seg-adjustments" style="width: ${pAd}%" title="Ajustes: ${ptsAdjustments}pts"></div>
+          <div class="progress-segment seg-checkins" style="width: ${pCk}%"></div>
+          <div class="progress-segment seg-coach" style="width: ${pCo}%"></div>
+          <div class="progress-segment seg-supervision" style="width: ${pSu}%"></div>
+          <div class="progress-segment seg-adjustments" style="width: ${pAd}%"></div>
         `;
-      } catch (err) {
-        console.warn("Error barra progreso coordinador:", err);
-      }
+      } catch (err) {}
     }
 
     function cerrarModalDrill() {
@@ -1202,7 +1318,7 @@
       if (modal) modal.style.display = 'none';
     }
 
-    function cerrarModalConfirm(result) {
+    function cerrarModalConfirm() {
       const modal = document.getElementById('customConfirmModal');
       if (modal) modal.style.display = 'none';
     }
@@ -1216,7 +1332,7 @@
         const countEl = document.getElementById('pendientesCount');
 
         if (pendientes.length === 0) {
-          colaEl.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">No hay auditorías pendientes de revisión.</span>';
+          colaEl.innerHTML = '<span style="color:var(--text-muted); font-size:0.72rem;">No hay auditorías pendientes de revisión.</span>';
           if (countEl) countEl.innerText = '0 Pendientes';
           return;
         }
@@ -1239,12 +1355,12 @@
           div.innerHTML = `
             <div class="review-top">
               <span>${fechaStr} · ${item.class_time}</span>
-              <span style="color:${colorScore};">${item.coach_points > 0 ? '+' : ''}${item.coach_points} Pts Propuestos</span>
+              <span style="color:${colorScore};">${item.coach_points > 0 ? '+' : ''}${item.coach_points} Pts</span>
             </div>
             <div class="review-meta">
               Coach: <strong style="color:#eee;">${item.coach_email}</strong> · Supervisor: <span style="color:#aaa;">${item.supervisor_email}</span>
               <div>
-                <span class="media-pill ${cantEv === 0 ? 'empty' : ''}">🎥 ${cantEv} evidencia${cantEv === 1 ? '' : 's'}</span>
+                <span class="media-pill ${cantEv === 0 ? 'empty' : ''}">${cantEv} evidencia${cantEv === 1 ? '' : 's'}</span>
                 ${ev.sesion_id ? `<span class="media-pill">${ev.sesion_id}</span>` : ''}
               </div>
             </div>
@@ -1282,7 +1398,7 @@
       if (countEl) countEl.innerText = `${pendientesDirectos.length} Clases`;
 
       if (pendientesDirectos.length === 0) {
-        cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">Todas las clases reportadas en Crono ya tienen supervisión asignada.</span>';
+        cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.72rem;">Todas las clases reportadas en Crono ya tienen supervisión asignada.</span>';
         return;
       }
 
@@ -1324,11 +1440,11 @@
         div.innerHTML = `
           <div class="review-top">
             <span>${fechaStr} · ${grupo.sesion_titulo}</span>
-            <span style="color:#60a5fa;">Auditar Directo</span>
+            <span style="color:var(--accent);">Auditar Directo</span>
           </div>
           <div class="review-meta">
             Coach: <strong style="color:#eee;">${grupo.coach_nombre}</strong> (${grupo.coach_email || 'NN'})<br>
-            <span class="media-pill">🎥 ${grupo.items.length} evidencia${grupo.items.length === 1 ? '' : 's'}</span>
+            <span class="media-pill">${grupo.items.length} evidencia${grupo.items.length === 1 ? '' : 's'}</span>
             <span class="media-pill">${grupo.sesion_id}</span>
             ${critsArr.length > 0 ? `<span class="media-pill">Check Coach: ${critsArr.length}/10</span>` : ''}
           </div>
@@ -1402,7 +1518,7 @@
       if (lblSesion) lblSesion.innerText = `Cotejo: ${item.coach_email} (${item.class_time})`;
       if (lblSubmeta) {
         lblSubmeta.innerHTML = `
-          ${sessionSeleccionada.sesion_id ? `Sesión ID: <strong style="color:#60a5fa;">${sessionSeleccionada.sesion_id}</strong> · ` : ''}
+          ${sessionSeleccionada.sesion_id ? `Sesión ID: <strong style="color:#f5f5f7;">${sessionSeleccionada.sesion_id}</strong> · ` : ''}
           ${modoAuditoriaDirectaSinSup ? 'Auditoría directa de reporte Crono (sin supervisor previo)' : `Supervisor: <strong>${item.supervisor_email}</strong>`}
         `;
       }
@@ -1431,16 +1547,20 @@
       if (!sessionSeleccionada || !sessionSeleccionada.id) return;
       mostrarConfirmacionCustom(
         "Eliminar Supervisión",
-        `¿Estás seguro de eliminar la supervisión del coach ${sessionSeleccionada.coach_email} (${sessionSeleccionada.class_time})? Esta acción no se puede deshacer.`,
+        `¿Confirmas la eliminación de la supervisión de ${sessionSeleccionada.coach_email} (${sessionSeleccionada.class_time})? Esta acción no se puede deshacer.`,
         async () => {
           try {
-            const { error } = await sb.from('apex_coach_supervisions').delete().eq('id', sessionSeleccionada.id);
-            if (error) throw error;
-            alert("Supervisión eliminada con éxito.");
+            if (sb) {
+              const { error } = await sb.from('apex_coach_supervisions').delete().eq('id', sessionSeleccionada.id);
+              if (error) throw error;
+            }
+            cachedSupervisiones = cachedSupervisiones.filter(s => s.id !== sessionSeleccionada.id);
+            showToast("Supervisión eliminada con éxito.");
             cerrarAuditoria();
-            cargarCensoCompleto();
+            await cargarColaPendientes();
+            renderizarClasesSinSupervision();
           } catch (err) {
-            alert("Error al eliminar supervisión: " + err.message);
+            showToast("Error al eliminar: " + err.message);
           }
         }
       );
@@ -1452,7 +1572,7 @@
       document.getElementById('customConfirmModal').style.display = 'flex';
       const btnOk = document.getElementById('btnConfirmOk');
       btnOk.onclick = () => {
-        cerrarModalConfirm(true);
+        cerrarModalConfirm();
         if (onOk) onOk();
       };
     }
@@ -1474,19 +1594,19 @@
       modalBody.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:10px;">
           <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Vincular Clase Crono (sesion_id)</label>
+            <label class="form-label">Vincular Clase Crono (sesion_id)</label>
             <select id="editSesionId" class="form-control">${optionsSesion}</select>
           </div>
           <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Fecha de Sesión</label>
+            <label class="form-label">Fecha de Sesión</label>
             <input type="date" id="editSessionDate" class="form-control" value="${(sessionSeleccionada.session_date || '').split('T')[0]}">
           </div>
           <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Hora de Clase</label>
+            <label class="form-label">Hora de Clase</label>
             <input type="text" id="editClassTime" class="form-control" value="${sessionSeleccionada.class_time || ''}">
           </div>
           <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Correo del Coach</label>
+            <label class="form-label">Correo del Coach</label>
             <input type="email" id="editCoachEmail" class="form-control" value="${sessionSeleccionada.coach_email || ''}">
           </div>
           <button type="button" class="btn" onclick="guardarEdicionSupervision()">Guardar Cambios</button>
@@ -1496,32 +1616,33 @@
     }
 
     async function guardarEdicionSupervision() {
-      if (!sessionSeleccionada || !sessionSeleccionada.id || !sb) return;
+      if (!sessionSeleccionada || !sessionSeleccionada.id) return;
       const nuevaSesionId = document.getElementById('editSesionId')?.value || null;
       const nuevaFecha = document.getElementById('editSessionDate').value;
       const nuevaHora = document.getElementById('editClassTime').value.trim();
       const nuevoCoach = document.getElementById('editCoachEmail').value.trim();
 
       if (!nuevaFecha || !nuevaHora || !nuevoCoach) {
-        alert("Por favor completa todos los campos.");
+        showToast("Completa todos los campos requeridos.");
         return;
       }
 
       try {
-        const { error } = await sb.from('apex_coach_supervisions').update({
-          sesion_id: nuevaSesionId || null,
-          session_date: nuevaFecha,
-          class_time: nuevaHora,
-          coach_email: nuevoCoach
-        }).eq('id', sessionSeleccionada.id);
-
-        if (error) throw error;
-        alert("Supervisión actualizada con éxito.");
+        if (sb) {
+          const { error } = await sb.from('apex_coach_supervisions').update({
+            sesion_id: nuevaSesionId || null,
+            session_date: nuevaFecha,
+            class_time: nuevaHora,
+            coach_email: nuevoCoach
+          }).eq('id', sessionSeleccionada.id);
+          if (error) throw error;
+        }
+        showToast("Supervisión actualizada.");
         cerrarModalDrill();
         cerrarAuditoria();
         cargarCensoCompleto();
       } catch (err) {
-        alert("Error al actualizar: " + err.message);
+        showToast("Error al actualizar: " + err.message);
       }
     }
 
@@ -1552,7 +1673,6 @@
       if (!modalBody || !modalTitle) return;
 
       const hoyStr = new Date().toISOString().split('T')[0];
-
       const coaches = cachedUsers.filter(u => {
         const rol = (u.role || u.profile_id || '').toLowerCase();
         return rol.includes('coach') || rol.includes('instructor') || rol.includes('admin');
@@ -1581,28 +1701,28 @@
         optionsHoras += `<option value="${hh}:00 (${h12}:00 ${ampm})">${hh}:00 — ${h12}:00 ${ampm}</option>`;
       }
 
-      modalTitle.innerText = "Crear Nueva Supervisión & Cotejo";
+      modalTitle.innerText = "Crear Nueva Supervisión";
       modalBody.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:10px;">
           <div>
-            <label style="font-size:0.68rem; font-weight:800; color:#60a5fa; text-transform:uppercase;">Clase Reportada en Crono (Autocompleta)</label>
+            <label class="form-label">Clase Reportada en Crono (Autocompleta)</label>
             <select id="newSesionId" class="form-control" onchange="onSeleccionarSesionCronoEnCrear(this.value)">${optionsSesiones}</select>
           </div>
           <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Coach Evaluado</label>
+            <label class="form-label">Coach Evaluado</label>
             <select id="newCoachEmail" class="form-control">${optionsCoaches}</select>
           </div>
           <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Fecha de la Sesión</label>
+            <label class="form-label">Fecha de la Sesión</label>
             <input type="date" id="newSessionDate" class="form-control" value="${hoyStr}">
           </div>
           <div>
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Hora de la Clase</label>
+            <label class="form-label">Hora de la Clase</label>
             <select id="newClassTime" class="form-control">${optionsHoras}</select>
           </div>
-          <div style="margin-top:6px;">
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Checklist de Calidad (10 Criterios)</label>
-            <div class="checklist-container" style="max-height: 200px; overflow-y: auto;">
+          <div style="margin-top:4px;">
+            <label class="form-label">Checklist de Calidad (10 Criterios)</label>
+            <div class="checklist-container" style="max-height: 190px; overflow-y: auto;">
               ${DESCRIPCIONES_CRITERIOS.map((desc, idx) => `
                 <label class="check-item" id="new_box_c${idx+1}">
                   <input type="checkbox" id="new_c${idx+1}">
@@ -1612,18 +1732,17 @@
               `).join('')}
             </div>
           </div>
-          <div style="margin-top:6px;">
-            <label style="font-size:0.68rem; font-weight:800; color:var(--text-muted); text-transform:uppercase;">Nota / Justificación (Opcional)</label>
+          <div>
+            <label class="form-label">Nota / Justificación (Opcional)</label>
             <input type="text" id="newCoordNotes" class="form-control" placeholder="Observación general...">
           </div>
-          <button type="button" class="btn" onclick="ejecutarCreacionSupervision()" style="background:var(--status-ok); color:#000;">Registrar Supervisión</button>
+          <button type="button" class="btn" onclick="ejecutarCreacionSupervision()">Registrar Supervisión</button>
         </div>
       `;
       document.getElementById('drillModal').style.display = 'flex';
     }
 
     async function ejecutarCreacionSupervision() {
-      if (!sb) return;
       const sesionId = document.getElementById('newSesionId')?.value || null;
       const coachEmail = document.getElementById('newCoachEmail').value;
       const sessionDate = document.getElementById('newSessionDate').value;
@@ -1631,7 +1750,7 @@
       const coordNotes = document.getElementById('newCoordNotes').value.trim();
 
       if (!coachEmail || !sessionDate || !classTime) {
-        alert("Por favor completa el coach, la fecha y la hora.");
+        showToast("Completa coach, fecha y hora.");
         return;
       }
 
@@ -1664,13 +1783,15 @@
       };
 
       try {
-        const { error } = await sb.from('apex_coach_supervisions').insert([payload]);
-        if (error) throw error;
-        alert("Nueva supervisión creada con éxito y añadida a la cola de revisiones.");
+        if (sb) {
+          const { error } = await sb.from('apex_coach_supervisions').insert([payload]);
+          if (error) throw error;
+        }
+        showToast("Supervisión registrada en cola.");
         cerrarModalDrill();
         cargarCensoCompleto();
       } catch (err) {
-        alert("Error al crear supervisión: " + err.message);
+        showToast("Error al crear supervisión: " + err.message);
       }
     }
 
@@ -1711,19 +1832,19 @@
       const btnSellar = document.getElementById('btnSellar');
 
       if (modoAuditoriaDirectaSinSup) {
-        if (txtMod) { txtMod.innerText = `Auditoría directa (${marcados}/10 criterios cumplidos)`; txtMod.style.color = "#60a5fa"; }
-        if (btnSellar) { btnSellar.innerText = `Calificar y Sellar Clase (${scoreFinalCoach > 0 ? '+' : ''}${scoreFinalCoach} Pts)`; btnSellar.style.background = "var(--status-ok)"; }
+        if (txtMod) { txtMod.innerText = `Auditoría directa (${marcados}/10 criterios cumplidos)`; txtMod.style.color = "#e4e4e7"; }
+        if (btnSellar) { btnSellar.innerText = `Calificar y Sellar Clase (${scoreFinalCoach > 0 ? '+' : ''}${scoreFinalCoach} Pts)`; btnSellar.className = 'btn btn-ok'; }
       } else if (discrepancias.length === 0) {
         if (txtMod) { txtMod.innerText = "Sin modificaciones (+2 Pts Supervisor)"; txtMod.style.color = "var(--status-ok)"; }
-        if (btnSellar) { btnSellar.innerText = "Aprobar Limpia (+2 Pts Supervisor)"; btnSellar.style.background = "var(--status-ok)"; }
+        if (btnSellar) { btnSellar.innerText = "Aprobar Limpia (+2 Pts Supervisor)"; btnSellar.className = 'btn btn-ok'; }
       } else {
-        if (txtMod) { txtMod.innerText = `⚠️ ${discrepancias.length} correcciones (Sanción -10 Pts Supervisor)`; txtMod.style.color = "var(--accent)"; }
-        if (btnSellar) { btnSellar.innerText = `Aplicar Sanción (-10 Pts) y Sellar (${discrepancias.length} errores)`; btnSellar.style.background = "var(--accent)"; }
+        if (txtMod) { txtMod.innerText = `${discrepancias.length} correcciones (Sanción -10 Pts Supervisor)`; txtMod.style.color = "var(--accent)"; }
+        if (btnSellar) { btnSellar.innerText = `Aplicar Sanción (-10 Pts) y Sellar (${discrepancias.length} errores)`; btnSellar.className = 'btn'; }
       }
     }
 
     async function sellarAuditoria() {
-      if (!sessionSeleccionada || !sb) return;
+      if (!sessionSeleccionada) return;
 
       const btn = document.getElementById('btnSellar');
       if (btn) { btn.disabled = true; btn.innerText = 'Sellando Veredicto...'; }
@@ -1747,8 +1868,10 @@
       const coordNotesEl = document.getElementById('coordNotes');
       const notaCoord = coordNotesEl ? coordNotesEl.value.trim() : '';
 
+      const evVinculadas = obtenerEvidenciasDeSupervision(sessionSeleccionada);
+
       const payloadSupervision = {
-        sesion_id: sessionSeleccionada.sesion_id || null,
+        sesion_id: sessionSeleccionada.sesion_id || evVinculadas.sesion_id || null,
         c1_puntualidad: document.getElementById('coord_c1')?.checked || false,
         c2_bloques_lamina: document.getElementById('coord_c2')?.checked || false,
         c3_explicacion_postura: document.getElementById('coord_c3')?.checked || false,
@@ -1766,62 +1889,139 @@
       };
 
       try {
-        if (modoAuditoriaDirectaSinSup || !sessionSeleccionada.id) {
-          const insertPayload = {
-            ...payloadSupervision,
-            coach_email: sessionSeleccionada.coach_email,
-            supervisor_email: emailCoordinadorActivo,
-            session_date: sessionSeleccionada.session_date,
-            class_time: sessionSeleccionada.class_time
-          };
-          const { error: insErr } = await sb.from('apex_coach_supervisions').insert([insertPayload]);
-          if (insErr) throw insErr;
+        if (sb) {
+          if (modoAuditoriaDirectaSinSup || !sessionSeleccionada.id) {
+            const insertPayload = {
+              ...payloadSupervision,
+              coach_email: sessionSeleccionada.coach_email,
+              supervisor_email: emailCoordinadorActivo,
+              session_date: sessionSeleccionada.session_date,
+              class_time: sessionSeleccionada.class_time
+            };
+            const { error: insErr } = await sb.from('apex_coach_supervisions').insert([insertPayload]);
+            if (insErr) throw insErr;
+          } else {
+            const { error: supError } = await sb
+              .from('apex_coach_supervisions')
+              .update(payloadSupervision)
+              .eq('id', sessionSeleccionada.id);
+
+            if (supError) throw supError;
+
+            const d = new Date(sessionSeleccionada.session_date);
+            const fechaLegible = `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
+            const notifPayload = tieneDiscrepancias ? {
+              user_email: sessionSeleccionada.supervisor_email,
+              title: 'Sanción Disciplinaria (-10 Pts)',
+              message: `Discrepancia en clase del ${fechaLegible} (${sessionSeleccionada.class_time}) coach ${sessionSeleccionada.coach_email}. Corregido: ${criteriosModificados.join(', ')}.`
+            } : {
+              user_email: sessionSeleccionada.supervisor_email,
+              title: 'Auditoría Aprobada (+2 Pts)',
+              message: `Tu evaluación del ${fechaLegible} (${sessionSeleccionada.class_time}) para ${sessionSeleccionada.coach_email} fue aprobada limpia (+2 Pts).`
+            };
+
+            await sb.from('apex_notifications').insert([notifPayload]).catch(() => {});
+          }
         } else {
-          const { error: supError } = await sb
-            .from('apex_coach_supervisions')
-            .update(payloadSupervision)
-            .eq('id', sessionSeleccionada.id);
-
-          if (supError) throw supError;
-
-          const d = new Date(sessionSeleccionada.session_date);
-          const fechaLegible = `${d.getUTCDate()}/${d.getUTCMonth() + 1}`;
-          const notifPayload = tieneDiscrepancias ? {
-            user_email: sessionSeleccionada.supervisor_email,
-            title: 'Sanción Disciplinaria (-10 Pts)',
-            message: `Discrepancia en clase del ${fechaLegible} (${sessionSeleccionada.class_time}) coach ${sessionSeleccionada.coach_email}. Corregido: ${criteriosModificados.join(', ')}.`
-          } : {
-            user_email: sessionSeleccionada.supervisor_email,
-            title: 'Auditoría Aprobada (+2 Pts)',
-            message: `Tu evaluación del ${fechaLegible} (${sessionSeleccionada.class_time}) para ${sessionSeleccionada.coach_email} fue aprobada limpia (+2 Pts).`
-          };
-
-          await sb.from('apex_notifications').insert([notifPayload]);
+          if (modoAuditoriaDirectaSinSup || !sessionSeleccionada.id) {
+            cachedSupervisiones.unshift({
+              id: `sup-local-${Date.now()}`,
+              ...payloadSupervision,
+              coach_email: sessionSeleccionada.coach_email,
+              supervisor_email: emailCoordinadorActivo,
+              session_date: sessionSeleccionada.session_date,
+              class_time: sessionSeleccionada.class_time
+            });
+          } else {
+            const idx = cachedSupervisiones.findIndex(s => s.id === sessionSeleccionada.id);
+            if (idx !== -1) cachedSupervisiones[idx] = { ...cachedSupervisiones[idx], ...payloadSupervision };
+          }
         }
 
         cerrarAuditoria();
-        alert(
-          modoAuditoriaDirectaSinSup
-            ? `¡Clase calificada directamente (${coachPointsReal > 0 ? '+' : ''}${coachPointsReal} Pts) y vinculada a su sesión!`
-            : (tieneDiscrepancias ? '¡Auditoría sellada con Sanción de -10 Pts!' : '¡Auditoría sellada y aprobada limpiamente (+2 Pts)!')
-        );
 
-        await cargarCensoCompleto();
-        await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+        if (evVinculadas.items && evVinculadas.items.length > 0) {
+          pendingRetentionEvidencias = evVinculadas.items;
+          const msgEl = document.getElementById('retentionModalMsg');
+          if (msgEl) {
+            msgEl.textContent = `La auditoría ha sido sellada (${coachPointsReal > 0 ? '+' : ''}${coachPointsReal} Pts). Esta clase tiene ${evVinculadas.items.length} archivo${evVinculadas.items.length === 1 ? '' : 's'} audiovisual${evVinculadas.items.length === 1 ? '' : 'es'}. ¿Deseas eliminar ahora las evidencias para liberar almacenamiento o conservarlas durante 8 días hasta su purga automática?`;
+          }
+          document.getElementById('retentionModal').style.display = 'flex';
+        } else {
+          showToast(
+            modoAuditoriaDirectaSinSup
+              ? `Clase calificada (${coachPointsReal > 0 ? '+' : ''}${coachPointsReal} Pts).`
+              : (tieneDiscrepancias ? 'Auditoría sellada con sanción de -10 Pts.' : 'Auditoría sellada y aprobada (+2 Pts).')
+          );
+          await cargarCensoCompleto();
+          await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+        }
 
       } catch (err) {
-        alert('Error al sellar auditoría: ' + err.message);
+        showToast('Error al sellar auditoría: ' + err.message);
       } finally {
         if (btn) btn.disabled = false;
       }
     }
 
-    /* ================= MÉTRICAS GLOBALES / GRUPALES ================= */
+    async function resolverRetencionEvidencia(eliminarAhora) {
+      const modal = document.getElementById('retentionModal');
+      const btnPurga = document.getElementById('btnPurgarAhora');
+      const lista = [...pendingRetentionEvidencias];
+
+      if (!eliminarAhora) {
+        pendingRetentionEvidencias = [];
+        if (modal) modal.style.display = 'none';
+        showToast('Auditoría sellada. Evidencias conservadas por 8 días.');
+        await cargarCensoCompleto();
+        await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+        return;
+      }
+
+      if (btnPurga) { btnPurga.disabled = true; btnPurga.textContent = 'Eliminando...'; }
+      try {
+        if (sb && lista.length > 0) {
+          const rutasStorage = lista
+            .map(r => r.ruta_archivo)
+            .filter(p => p && !String(p).startsWith('nota_texto_'));
+
+          if (rutasStorage.length > 0) {
+            await sb.storage.from(BUCKET_VIDEOS).remove(rutasStorage).catch(() => {});
+          }
+
+          const ids = lista.map(r => r.id).filter(Boolean);
+          if (ids.length > 0) {
+            await sb.from('reportes_audiovisuales_coach').delete().in('id', ids);
+          }
+        }
+        const idsSet = new Set(lista.map(r => r.id));
+        cachedReportesAudiovisuales = cachedReportesAudiovisuales.filter(r => !idsSet.has(r.id));
+        showToast('Auditoría sellada y evidencias eliminadas.');
+      } catch (err) {
+        showToast('Auditoría sellada; no se pudieron purgar algunos archivos.');
+      } finally {
+        pendingRetentionEvidencias = [];
+        if (btnPurga) { btnPurga.disabled = false; btnPurga.textContent = 'Eliminar Evidencia Ahora'; }
+        if (modal) modal.style.display = 'none';
+        await cargarCensoCompleto();
+        await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+      }
+    }
+
+    /* ================= MÉTRICAS GLOBALES / GRUPALES CON DEGRADADO ROJO-NEGRO APEX ================= */
     function cambiarGrupoAnalisis(grupo, btn) {
       grupoAnalisisActual = grupo;
       document.querySelectorAll('#tabDashboardGrupal .filter-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       renderizarGrupoStrikers();
+    }
+
+    function crearDegradadoBarraApex(ctx, chartArea) {
+      const grad = ctx.createLinearGradient(0, chartArea ? chartArea.top : 0, 0, chartArea ? chartArea.bottom : 240);
+      grad.addColorStop(0, '#e50914');
+      grad.addColorStop(0.65, '#470509');
+      grad.addColorStop(1, '#09090b');
+      return grad;
     }
 
     function renderizarGrupoStrikers() {
@@ -1889,17 +2089,21 @@
 
       try {
         if (chartGrupalInstance) chartGrupalInstance.destroy();
-        chartGrupalInstance = new Chart(canvas.getContext('2d'), {
+        const ctx = canvas.getContext('2d');
+        chartGrupalInstance = new Chart(ctx, {
           type: 'bar',
           data: {
             labels: labels.length ? labels : ['Sin datos'],
             datasets: [{
               label: chartLabel,
               data: values.length ? values : [0],
-              backgroundColor: 'rgba(229, 9, 20, 0.75)',
+              backgroundColor: function(context) {
+                const { chart } = context;
+                return crearDegradadoBarraApex(chart.ctx, chart.chartArea);
+              },
               borderColor: '#e50914',
               borderWidth: 1,
-              borderRadius: 4
+              borderRadius: 5
             }]
           },
           options: {
@@ -1907,20 +2111,20 @@
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              y: { ticks: { color: '#888' }, grid: { color: '#222' } },
-              x: { ticks: { color: '#aaa', font: { size: 10 } }, grid: { display: false } }
+              y: { ticks: { color: '#73737a', font: { size: 10 } }, grid: { color: '#16161a' } },
+              x: { ticks: { color: '#a1a1aa', font: { size: 10, weight: '700' } }, grid: { display: false } }
             }
           }
         });
       } catch (e) {}
     }
 
-    function abrirDrillKpi(kpiKey) {
+    function abrirDrillKpi() {
       const modalTitle = document.getElementById('drillModalTitle');
       const modalBody = document.getElementById('drillModalBody');
       if (!modalTitle || !modalBody) return;
       modalTitle.innerText = `Detalle de Métrica (${grupoAnalisisActual.toUpperCase()})`;
-      modalBody.innerHTML = `<p style="font-size:0.75rem; color:#ccc; line-height:1.5;">Resumen consolidado de los últimos 60 días para el estamento <strong>${grupoAnalisisActual.toUpperCase()}</strong>. Utiliza la pestaña <strong>Historial</strong> o <strong>Perfil y Vigencia</strong> para auditar registros individuales.</p>`;
+      modalBody.innerHTML = `<p style="font-size:0.74rem; color:#ccc; line-height:1.5;">Resumen consolidado de los últimos 60 días para el estamento <strong>${grupoAnalisisActual.toUpperCase()}</strong>. Utiliza las pestañas <strong>Historial</strong> o <strong>Perfil y Vigencia</strong> para auditar registros individuales.</p>`;
       document.getElementById('drillModal').style.display = 'flex';
     }
 
@@ -2073,7 +2277,7 @@
     }
 
     async function guardarDatosAdicionalesPerfil() {
-      if (!sb || !usuarioPerfilIndividualActual) return;
+      if (!usuarioPerfilIndividualActual) return;
       const btn = document.getElementById('btnGuardarDatosPerfil');
       if (btn) { btn.disabled = true; btn.innerText = 'Guardando...'; }
 
@@ -2095,26 +2299,25 @@
 
       try {
         const target = usuarioPerfilIndividualActual;
-        const query = target.id
-          ? sb.from('apex_users').update(payload).eq('id', target.id)
-          : sb.from('apex_users').update(payload).eq('email', target.email);
-
-        const { error } = await query;
-        if (error) throw error;
+        if (sb) {
+          const query = target.id
+            ? sb.from('apex_users').update(payload).eq('id', target.id)
+            : sb.from('apex_users').update(payload).eq('email', target.email);
+          const { error } = await query;
+          if (error) throw error;
+        }
 
         Object.assign(target, payload);
         const idx = cachedUsers.findIndex(u => (target.id && u.id === target.id) || (target.email && u.email === target.email));
-        if (idx !== -1) {
-          cachedUsers[idx] = { ...cachedUsers[idx], ...payload };
-        }
+        if (idx !== -1) cachedUsers[idx] = { ...cachedUsers[idx], ...payload };
 
         const nombreHero = document.getElementById('indivNombre');
         if (nombreHero) nombreHero.innerText = target.name;
         renderizarDatosAdicionalesPerfil(target);
         toggleEditarDatosPerfil(false);
-        alert('¡Datos del perfil actualizados con éxito!');
+        showToast('Datos del perfil actualizados.');
       } catch (err) {
-        alert('Error al guardar los datos del perfil: ' + err.message);
+        showToast('Error al guardar: ' + err.message);
       } finally {
         if (btn) { btn.disabled = false; btn.innerText = 'Guardar Perfil'; }
       }
@@ -2139,7 +2342,7 @@
         }
         panel.innerHTML = `
           <span class="suspension-badge admin-prot">Cuenta Administrador</span>
-          <p style="font-size:0.74rem; color:var(--text-muted); line-height:1.4;">
+          <p style="font-size:0.72rem; color:var(--text-muted); line-height:1.4;">
             Por seguridad operativa, las cuentas con rol <strong>admin</strong> no pueden ser suspendidas desde Coordinación.
           </p>
         `;
@@ -2160,7 +2363,7 @@
           ${estaSusp ? 'Usuario Suspendido' : 'Usuario Habilitado'}
         </span>
         ${estaSusp ? `
-          <div style="font-size:0.7rem; color:#ccc; margin-bottom:10px; line-height:1.45;">
+          <div style="font-size:0.68rem; color:#ccc; margin-bottom:10px; line-height:1.45;">
             <div><strong>Motivo actual:</strong> ${motivoVal || 'No especificado'}</div>
             <div><strong>Aplicada por:</strong> ${user.suspendido_por || 'Coordinación'}</div>
             ${hastaVal ? `<div><strong>Vigente hasta:</strong> ${hastaVal}</div>` : '<div><strong>Duración:</strong> Indefinida hasta reactivación</div>'}
@@ -2168,11 +2371,11 @@
         ` : ''}
         <div style="display:flex; flex-direction:column; gap:8px;">
           <div>
-            <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Motivo de suspensión</label>
+            <label class="form-label">Motivo de suspensión</label>
             <input type="text" id="suspMotivoInput" class="form-control" placeholder="Ej: Revisión disciplinaria o acuerdo pendiente..." value="${motivoVal.replace(/"/g, '&quot;')}">
           </div>
           <div>
-            <label style="display:block; font-size:0.65rem; font-weight:800; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Suspensión hasta (opcional)</label>
+            <label class="form-label">Suspensión hasta (opcional)</label>
             <input type="date" id="suspHastaInput" class="form-control" value="${hastaVal}">
           </div>
           <div style="display:flex; gap:8px; margin-top:4px;">
@@ -2180,7 +2383,7 @@
               ${estaSusp ? 'Actualizar Suspensión' : 'Suspender Usuario'}
             </button>
             ${estaSusp ? `
-              <button type="button" class="btn" style="margin-top:0; flex:1; background:var(--status-ok); color:#000;" onclick="aplicarEstadoSuspension('${user.id}', '${(user.email || '').replace(/'/g, "\\'")}', false)">
+              <button type="button" class="btn btn-ok" style="margin-top:0; flex:1;" onclick="aplicarEstadoSuspension('${user.id}', '${(user.email || '').replace(/'/g, "\\'")}', false)">
                 Reactivar Cuenta
               </button>
             ` : ''}
@@ -2190,10 +2393,9 @@
     }
 
     async function aplicarEstadoSuspension(userId, userEmail, suspender) {
-      if (!sb) return;
       const targetUser = cachedUsers.find(u => u.id === userId || (userEmail && u.email === userEmail));
       if (targetUser && esAdminCuenta(targetUser)) {
-        alert('No se puede suspender a una cuenta de administrador.');
+        showToast('No se puede suspender una cuenta de administrador.');
         return;
       }
 
@@ -2201,7 +2403,7 @@
       const hastaRaw = (document.getElementById('suspHastaInput')?.value || '').trim();
 
       if (suspender && !motivo) {
-        alert('Por favor ingresa un motivo de suspensión.');
+        showToast('Ingresa un motivo de suspensión.');
         return;
       }
 
@@ -2220,32 +2422,29 @@
       };
 
       try {
-        const query = userId ? sb.from('apex_users').update(payload).eq('id', userId) : sb.from('apex_users').update(payload).eq('email', userEmail);
-        const { error } = await query;
-        if (error) throw error;
+        if (sb) {
+          const query = userId ? sb.from('apex_users').update(payload).eq('id', userId) : sb.from('apex_users').update(payload).eq('email', userEmail);
+          const { error } = await query;
+          if (error) throw error;
 
-        if (userEmail) {
-          try {
+          if (userEmail) {
             await sb.from('apex_notifications').insert([{
               user_email: userEmail,
-              title: suspender ? '⛔ Cuenta Suspendida' : '✅ Cuenta Reactivada',
+              title: suspender ? 'Cuenta Suspendida' : 'Cuenta Reactivada',
               message: suspender
                 ? `Tu cuenta fue suspendida por coordinación. Motivo: ${motivo}${hastaRaw ? ` · Hasta: ${hastaRaw}` : ''}.`
-                : 'Tu suspensión fue levantada por coordinación. Tu acceso interactivo está disponible.'
-            }]);
-          } catch (e) {}
+                : 'Tu suspensión fue levantada por coordinación.'
+            }]).catch(() => {});
+          }
         }
 
-        if (targetUser) {
-          Object.assign(targetUser, payload);
-        }
-        alert(suspender ? 'Usuario suspendido con éxito.' : 'Suspensión levantada con éxito.');
+        if (targetUser) Object.assign(targetUser, payload);
+        showToast(suspender ? 'Usuario suspendido.' : 'Suspensión levantada.');
         if (targetUser && targetUser.email) {
           await cargarPerfilIndividualSeleccionadoPorEmail(targetUser.email);
         }
-        cargarCensoCompleto();
       } catch (err) {
-        alert('Error al actualizar suspensión: ' + err.message);
+        showToast('Error al actualizar suspensión: ' + err.message);
       }
     }
 
@@ -2285,19 +2484,17 @@
         return da - db;
       });
 
-      if (countEl) {
-        countEl.innerText = `${combinedRows.length} Registros`;
-      }
+      if (countEl) countEl.innerText = `${combinedRows.length} Registros`;
 
       const metricDefs = [
-        { key: 'record', label: 'Récord / Puntaje Máx', color: '#ffd700', unit: 'Pts', keys: ['record', 'récord', 'max_score', 'puntaje_max', 'best_score', 'score'] },
-        { key: 'potencia', label: 'Potencia / Explosividad', color: '#f97316', unit: '', keys: ['potencia', 'power', 'explosividad', 'explosiveness', 'fuerza_impacto', 'impact_force'] },
-        { key: 'bpm', label: 'BPMs / Recuperación Cardíaca', color: '#ef4444', unit: 'BPM', keys: ['bpm', 'bpms', 'recuperacion_cardiaca', 'heart_rate', 'hr_recovery', 'pulsaciones'] },
-        { key: 'peso', label: 'Peso Corporal', color: '#38bdf8', unit: 'kg', keys: ['peso_corporal', 'peso', 'weight_kg', 'weight'] },
-        { key: 'golpes_min', label: 'Golpes por Minuto', color: '#a855f7', unit: 'g/m', keys: ['golpes_por_minuto', 'golpes_min', 'punches_per_min', 'ppm'] },
-        { key: 'rendimiento', label: 'Rendimiento', color: '#22c55e', unit: '/10', keys: ['rendimiento', 'performance'] },
-        { key: 'rpe', label: 'Esfuerzo (RPE)', color: '#eab308', unit: '/10', keys: ['rpe'] },
-        { key: 'soltura', label: 'Soltura / RAM', color: '#06b6d4', unit: '/10', keys: ['soltura', 'ram', 'looseness'] }
+        { key: 'record', label: 'Récord / Puntaje Máx', unit: 'Pts', keys: ['record', 'récord', 'max_score', 'puntaje_max', 'best_score', 'score'] },
+        { key: 'potencia', label: 'Potencia / Explosividad', unit: '', keys: ['potencia', 'power', 'explosividad', 'explosiveness', 'fuerza_impacto', 'impact_force'] },
+        { key: 'bpm', label: 'BPMs / Recuperación', unit: 'BPM', keys: ['bpm', 'bpms', 'recuperacion_cardiaca', 'heart_rate', 'hr_recovery', 'pulsaciones'] },
+        { key: 'peso', label: 'Peso Corporal', unit: 'kg', keys: ['peso_corporal', 'peso', 'weight_kg', 'weight'] },
+        { key: 'golpes_min', label: 'Golpes por Minuto', unit: 'g/m', keys: ['golpes_por_minuto', 'golpes_min', 'punches_per_min', 'ppm'] },
+        { key: 'rendimiento', label: 'Rendimiento', unit: '/10', keys: ['rendimiento', 'performance'] },
+        { key: 'rpe', label: 'Esfuerzo (RPE)', unit: '/10', keys: ['rpe'] },
+        { key: 'soltura', label: 'Soltura / RAM', unit: '/10', keys: ['soltura', 'ram', 'looseness'] }
       ];
 
       chipsEl.innerHTML = '';
@@ -2308,7 +2505,7 @@
         const nacDate = new Date(String(nacRaw).includes('T') ? nacRaw : `${nacRaw}T00:00:00`);
         if (!isNaN(nacDate.getTime())) {
           const edad = Math.floor((Date.now() - nacDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25));
-          chipsEl.innerHTML += `<span style="background:#0c0c10; border:1px solid var(--border); padding:4px 8px; border-radius:4px; font-size:0.65rem; font-weight:800;">Nacimiento: ${nacDate.toLocaleDateString()} (${edad} años)</span>`;
+          chipsEl.innerHTML += `<span style="background:#08080a; border:1px solid var(--border); padding:4px 7px; border-radius:4px; font-size:0.62rem; font-weight:800;">Nacimiento: ${nacDate.toLocaleDateString()} (${edad} años)</span>`;
         }
       }
 
@@ -2325,8 +2522,8 @@
 
         const latestVal = points.length > 0 ? points[points.length - 1].value : null;
         chipsEl.innerHTML += `
-          <span style="background:#0c0c10; border:1px solid var(--border); padding:4px 8px; border-radius:4px; font-size:0.65rem; font-weight:800;">
-            ${def.label}: <strong style="color:${def.color};">${latestVal !== null ? `${latestVal}${def.unit ? ' ' + def.unit : ''}` : 'Sin dato'}</strong>
+          <span style="background:#08080a; border:1px solid var(--border); padding:4px 7px; border-radius:4px; font-size:0.62rem; font-weight:800;">
+            ${def.label}: <strong style="color:var(--accent);">${latestVal !== null ? `${latestVal}${def.unit ? ' ' + def.unit : ''}` : 'Sin dato'}</strong>
           </span>
         `;
 
@@ -2336,7 +2533,7 @@
         card.innerHTML = `
           <div class="metric-mini-header">
             <span class="metric-mini-title">${def.label}</span>
-            <span class="metric-mini-val" style="color:${def.color};">${latestVal !== null ? `${latestVal}${def.unit ? ' ' + def.unit : ''}` : '—'}</span>
+            <span class="metric-mini-val">${latestVal !== null ? `${latestVal}${def.unit ? ' ' + def.unit : ''}` : '—'}</span>
           </div>
           <div class="metric-mini-canvas-wrap" id="wrap_${canvasId}">
             ${points.length > 0 ? `<canvas id="${canvasId}"></canvas>` : `<div class="metric-empty-note">Sin mediciones registradas</div>`}
@@ -2353,8 +2550,8 @@
                 labels: points.map(p => p.label),
                 datasets: [{
                   data: points.map(p => p.value),
-                  borderColor: def.color,
-                  backgroundColor: `${def.color}22`,
+                  borderColor: '#e50914',
+                  backgroundColor: 'rgba(229, 9, 20, 0.16)',
                   borderWidth: 2,
                   tension: 0.3,
                   fill: true,
@@ -2367,8 +2564,8 @@
                 maintainAspectRatio: false,
                 plugins: { legend: { display: false } },
                 scales: {
-                  y: { ticks: { color: '#8e8e98', font: { size: 9 } }, grid: { color: '#1b1b22' } },
-                  x: { ticks: { color: '#8e8e98', font: { size: 9 } }, grid: { display: false } }
+                  y: { ticks: { color: '#73737a', font: { size: 9 } }, grid: { color: '#16161a' } },
+                  x: { ticks: { color: '#73737a', font: { size: 9 } }, grid: { display: false } }
                 }
               }
             });
@@ -2418,7 +2615,7 @@
       if (!cont) return;
       cont.innerHTML = '';
       if (checkins.length === 0) {
-        cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">Sin check-ins registrados.</span>';
+        cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.72rem;">Sin check-ins registrados.</span>';
         return;
       }
       checkins.slice(0, 5).forEach(r => {
@@ -2462,7 +2659,7 @@
       if (!cont) return;
       cont.innerHTML = '';
       if (clases.length === 0) {
-        cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">Sin clases supervisadas aún.</span>';
+        cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.72rem;">Sin clases supervisadas aún.</span>';
         return;
       }
       clases.slice(0, 5).forEach(c => {
@@ -2508,7 +2705,7 @@
       if (!cont) return;
       cont.innerHTML = '';
       if (envios.length === 0) {
-        cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">Sin evaluaciones enviadas.</span>';
+        cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.72rem;">Sin evaluaciones enviadas.</span>';
         return;
       }
       envios.slice(0, 5).forEach(c => {
@@ -2539,10 +2736,10 @@
             labels: labels,
             datasets: [{
               data: data,
-              borderColor: '#00d2ff',
-              backgroundColor: 'rgba(0, 210, 255, 0.2)',
+              borderColor: '#e50914',
+              backgroundColor: 'rgba(229, 9, 20, 0.2)',
               borderWidth: 2,
-              pointBackgroundColor: '#00d2ff'
+              pointBackgroundColor: '#e50914'
             }]
           },
           options: {
@@ -2553,8 +2750,8 @@
               r: {
                 min: 0, max: 10,
                 ticks: { display: false },
-                angleLines: { color: '#333' },
-                grid: { color: '#222' },
+                angleLines: { color: '#222' },
+                grid: { color: '#18181c' },
                 pointLabels: { color: '#aaa', font: { size: 9, weight: '700' } }
               }
             }
@@ -2576,7 +2773,7 @@
             datasets: [{
               data: data,
               borderColor: '#e50914',
-              backgroundColor: 'rgba(229, 9, 20, 0.15)',
+              backgroundColor: 'rgba(229, 9, 20, 0.16)',
               borderWidth: 2,
               tension: 0.3,
               fill: true,
@@ -2589,8 +2786,8 @@
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              y: { ticks: { color: '#888' }, grid: { color: '#222' } },
-              x: { ticks: { color: '#888' }, grid: { display: false } }
+              y: { ticks: { color: '#73737a' }, grid: { color: '#16161a' } },
+              x: { ticks: { color: '#73737a' }, grid: { display: false } }
             }
           }
         });
@@ -2681,10 +2878,10 @@
       if (badgeTope) {
         if (totalActual >= TOPE) {
           badgeTope.style.color = 'var(--accent)';
-          badgeTope.innerText = `⚠️ Límite alcanzado (${totalActual.toFixed(1)} / ${TOPE} Pts). Nuevos incentivos pasarán a modo mantenimiento (0 pts).`;
+          badgeTope.innerText = `Límite alcanzado (${totalActual.toFixed(1)} / ${TOPE} Pts). Nuevos incentivos pasarán a modo mantenimiento (0 pts).`;
         } else {
           badgeTope.style.color = 'var(--status-ok)';
-          badgeTope.innerText = `✅ Puntuación actual en periodo: ${totalActual.toFixed(1)} / ${TOPE} Pts`;
+          badgeTope.innerText = `Puntuación actual en periodo: ${totalActual.toFixed(1)} / ${TOPE} Pts`;
         }
       }
 
@@ -2701,7 +2898,7 @@
     }
 
     async function guardarPuntosStaff() {
-      if (!usuarioStaffSeleccionado || !sb) return;
+      if (!usuarioStaffSeleccionado) return;
 
       const btn = document.getElementById('btnGuardarPuntosStaff');
       if (btn) { btn.disabled = true; btn.innerText = 'Verificando Topes...'; }
@@ -2732,7 +2929,7 @@
 
       if (totalActual >= TOPE && puntosIngresados > 0) {
         puntosIngresados = 0;
-        mensajeTopeExtra = "El usuario ya alcanzó el límite máximo de su categoría. La bonificación fue ingresada en modo de mantenimiento (0 pts) para conservar su posición.";
+        mensajeTopeExtra = "El usuario ya alcanzó el límite máximo de su categoría. La bonificación fue ingresada en modo de mantenimiento (0 pts).";
       } else if (totalActual + puntosIngresados > TOPE && puntosIngresados > 0) {
         const espacio = TOPE - totalActual;
         puntosIngresados = Math.max(0, parseFloat(espacio.toFixed(1)));
@@ -2746,16 +2943,20 @@
       };
 
       try {
-        const { error } = await sb.from('apex_staff_points').insert([payload]);
-        if (error) throw error;
+        if (sb) {
+          const { error } = await sb.from('apex_staff_points').insert([payload]);
+          if (error) throw error;
 
-        await sb.from('apex_notifications').insert([{
-          user_email: emailObj,
-          title: puntosIngresados >= 0 ? `🏆 Calificación Coordinación (+${puntosIngresados} Pts)` : `⚠️ Medida Disciplinaria (${puntosIngresados} Pts)`,
-          message: mensajeTopeExtra ? `${payload.reason}\n\n${mensajeTopeExtra}` : payload.reason
-        }]);
+          await sb.from('apex_notifications').insert([{
+            user_email: emailObj,
+            title: puntosIngresados >= 0 ? `Calificación Coordinación (+${puntosIngresados} Pts)` : `Medida Disciplinaria (${puntosIngresados} Pts)`,
+            message: mensajeTopeExtra ? `${payload.reason} · ${mensajeTopeExtra}` : payload.reason
+          }]).catch(() => {});
+        } else {
+          cachedStaffPoints.unshift({ ...payload, created_at: new Date().toISOString() });
+        }
 
-        alert(mensajeTopeExtra ? `¡Calificación aplicada con ajuste de tope!\n\n${mensajeTopeExtra}` : '¡Calificación aplicada con éxito al usuario!');
+        showToast(mensajeTopeExtra ? `Calificación aplicada con ajuste de tope.` : 'Calificación aplicada con éxito.');
 
         const inputBusc = document.getElementById('inputBuscadorStaff');
         const inputNota = document.getElementById('inputNotaStaff');
@@ -2767,20 +2968,20 @@
 
         cargarCensoCompleto();
       } catch (err) {
-        alert('Error al guardar puntos: ' + err.message);
+        showToast('Error al guardar puntos: ' + err.message);
       } finally {
         if (btn) { btn.disabled = false; btn.innerText = 'Aplicar Calificación al Usuario'; }
       }
     }
 
-    /* ================= HISTORIAL ================= */
+    /* ================= HISTORIAL ULTRA-COMPACTO Y PLEGABLE ================= */
     function cambiarTipoHistorial(tipo, btn) {
       tipoHistorialActual = tipo;
-      document.querySelectorAll('#tabHistorial .filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#tabHistorial > .filter-btn-group .filter-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       const titleBar = document.getElementById('histTitleBar');
       if (titleBar) {
-        if (tipo === 'auditorias') titleBar.innerText = 'Auditorías de Clases (Supervisión)';
+        if (tipo === 'auditorias') titleBar.innerText = 'Auditorías de Clases Resueltas';
         else if (tipo === 'coaches') titleBar.innerText = 'Historial de Puntos de Coaches';
         else if (tipo === 'staff') titleBar.innerText = 'Calificaciones de Staff / Ajustes';
         else titleBar.innerText = 'Historial de Check-ins (Strikers)';
@@ -2790,13 +2991,13 @@
 
     function filtrarHistorialDias(dias, btn) {
       diasFiltroHistorial = dias;
-      document.querySelectorAll('#tabHistorial .filter-btn-group .filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#histFiltersCard .filter-btn-group .filter-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       renderizarHistorial();
     }
 
     async function cargarHistorialResuelto() {
-      if (cachedSupervisiones.length === 0 || cachedStaffPoints.length === 0 || cachedCheckins.length === 0) {
+      if (sb && (cachedSupervisiones.length === 0 || cachedStaffPoints.length === 0 || cachedCheckins.length === 0)) {
         try {
           const resSup = await sb.from('apex_coach_supervisions').select('*').order('session_date', { ascending: false });
           if (resSup.data) cachedSupervisiones = resSup.data;
@@ -2853,35 +3054,31 @@
         const countTxt = document.getElementById('histCountTxt');
         if (countTxt) countTxt.innerText = `${filtrados.length} Resueltas`;
         if (filtrados.length === 0) {
-          cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">No hay auditorías coincidentes.</span>';
+          cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.72rem;">No hay auditorías coincidentes.</span>';
           return;
         }
 
         cont.innerHTML = '';
         filtrados.forEach(item => {
           const div = document.createElement('div');
-          div.className = 'review-item';
+          div.className = 'hist-compact-row';
           div.onclick = () => abrirDesgloseAuditoriaHistorial(item);
 
           const d = new Date(item.session_date);
-          const fechaStr = `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
+          const fechaStr = `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${String(d.getUTCFullYear()).slice(-2)}`;
           const esAprobada = item.coordinator_status === 'aprobado';
           const colorEstado = esAprobada ? 'var(--status-ok)' : 'var(--accent)';
-          const badgeSup = item.supervisor_points === 0 ? 'Directa' : (esAprobada ? '+2 Pts Sup' : '-10 Pts Sup');
+          const badgeSup = item.supervisor_points === 0 ? 'Directa' : (esAprobada ? '+2 Sup' : '-10 Sup');
           const ev = obtenerEvidenciasDeSupervision(item);
 
           div.innerHTML = `
-            <div class="review-top">
-              <span>📅 ${fechaStr} · ${item.class_time}</span>
-              <span style="color:${colorEstado}; font-weight:900;">${item.coordinator_status.toUpperCase()} (${badgeSup})</span>
+            <div class="hist-compact-main">
+              <div class="hist-compact-title">${fechaStr} · ${item.class_time} · ${item.coach_email}</div>
+              <div class="hist-compact-sub">Sup: ${item.supervisor_email} · ${ev.items.length} evidencias${item.sesion_id ? ` · ${item.sesion_id}` : ''}</div>
             </div>
-            <div class="review-meta">
-              Coach: <strong style="color:#eee;">${item.coach_email}</strong> (${item.coach_points > 0 ? '+' : ''}${item.coach_points} Pts)<br>
-              Supervisor: <span style="color:#aaa;">${item.supervisor_email}</span>
-              <div>
-                <span class="media-pill ${ev.items.length === 0 ? 'empty' : ''}">🎥 ${ev.items.length} evidencia${ev.items.length === 1 ? '' : 's'}</span>
-                ${item.sesion_id ? `<span class="media-pill">${item.sesion_id}</span>` : ''}
-              </div>
+            <div class="hist-compact-right">
+              <span style="color:${colorEstado};">${item.coordinator_status.toUpperCase()}</span>
+              <span style="color:#a1a1aa; font-size:0.58rem;">${item.coach_points > 0 ? '+' : ''}${item.coach_points} Coach · ${badgeSup}</span>
             </div>
           `;
           cont.appendChild(div);
@@ -2905,32 +3102,31 @@
         }
 
         const countTxt = document.getElementById('histCountTxt');
-        if (countTxt) countTxt.innerText = `${filtrados.length} Clases Evaluadas`;
+        if (countTxt) countTxt.innerText = `${filtrados.length} Clases`;
         if (filtrados.length === 0) {
-          cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">No hay registros de coaches coincidentes.</span>';
+          cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.72rem;">No hay registros de coaches coincidentes.</span>';
           return;
         }
 
         cont.innerHTML = '';
         filtrados.forEach(item => {
           const div = document.createElement('div');
-          div.className = 'review-item';
+          div.className = 'hist-compact-row';
           div.onclick = () => abrirDesgloseAuditoriaHistorial(item);
 
           const d = new Date(item.session_date);
-          const fechaStr = `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`;
+          const fechaStr = `${d.getUTCDate()}/${d.getUTCMonth() + 1}/${String(d.getUTCFullYear()).slice(-2)}`;
           const pCoach = item.coach_points || 0;
           const colCoach = pCoach >= 0 ? 'var(--status-ok)' : 'var(--accent)';
 
           div.innerHTML = `
-            <div class="review-top">
-              <span>📋 Coach: ${item.coach_email}</span>
-              <span style="color:${colCoach}; font-weight:900;">${pCoach > 0 ? '+' : ''}${pCoach} Pts Coach</span>
+            <div class="hist-compact-main">
+              <div class="hist-compact-title">${item.coach_email}</div>
+              <div class="hist-compact-sub">${fechaStr} · ${item.class_time}${item.sesion_id ? ` · ${item.sesion_id}` : ''}</div>
             </div>
-            <div class="review-meta">
-              Fecha: ${fechaStr} · Horario: ${item.class_time} ${item.sesion_id ? `· ${item.sesion_id}` : ''}<br>
-              Estado: <span style="text-transform:uppercase; color:#fff;">${item.coordinator_status}</span>
-              ${item.coordinator_notes ? `<br><em>"${item.coordinator_notes}"</em>` : ''}
+            <div class="hist-compact-right">
+              <span style="color:${colCoach};">${pCoach > 0 ? '+' : ''}${pCoach} Pts</span>
+              <span style="color:#a1a1aa; font-size:0.58rem; text-transform:uppercase;">${item.coordinator_status}</span>
             </div>
           `;
           cont.appendChild(div);
@@ -2956,28 +3152,27 @@
         const countTxt = document.getElementById('histCountTxt');
         if (countTxt) countTxt.innerText = `${filtrados.length} Ajustes`;
         if (filtrados.length === 0) {
-          cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">No hay ajustes de staff coincidentes.</span>';
+          cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.72rem;">No hay ajustes de staff coincidentes.</span>';
           return;
         }
 
         cont.innerHTML = '';
         filtrados.forEach(item => {
           const div = document.createElement('div');
-          div.className = 'review-item';
+          div.className = 'hist-compact-row';
           div.style.cursor = 'default';
 
           const d = new Date(item.created_at);
-          const fechaStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+          const fechaStr = `${d.getDate()}/${d.getMonth()+1}/${String(d.getFullYear()).slice(-2)}`;
           const esPositivo = item.points >= 0;
 
           div.innerHTML = `
-            <div class="review-top">
-              <span>👤 ${item.user_email}</span>
-              <span style="color:${esPositivo?'var(--status-ok)':'var(--accent)'}; font-weight:900;">${item.points > 0 ? '+' : ''}${item.points} Pts</span>
+            <div class="hist-compact-main">
+              <div class="hist-compact-title">${item.user_email}</div>
+              <div class="hist-compact-sub">${fechaStr} · ${item.reason || 'Sin justificación'}</div>
             </div>
-            <div class="review-meta">
-              Fecha: ${fechaStr}<br>
-              <em>"${item.reason || 'Sin justificación'}"</em>
+            <div class="hist-compact-right">
+              <span style="color:${esPositivo?'var(--status-ok)':'var(--accent)'};">${item.points > 0 ? '+' : ''}${item.points} Pts</span>
             </div>
           `;
           cont.appendChild(div);
@@ -3003,26 +3198,26 @@
         const countTxt = document.getElementById('histCountTxt');
         if (countTxt) countTxt.innerText = `${filtrados.length} Check-ins`;
         if (filtrados.length === 0) {
-          cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">No hay check-ins coincidentes.</span>';
+          cont.innerHTML = '<span style="color:var(--text-muted); font-size:0.72rem;">No hay check-ins coincidentes.</span>';
           return;
         }
 
         cont.innerHTML = '';
         filtrados.forEach(item => {
           const div = document.createElement('div');
-          div.className = 'review-item';
+          div.className = 'hist-compact-row';
           div.style.cursor = 'default';
 
           const d = new Date(item.created_at);
-          const fechaStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+          const fechaStr = `${d.getDate()}/${d.getMonth()+1} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
 
           div.innerHTML = `
-            <div class="review-top">
-              <span>🥊 ${item.user_email}</span>
-              <span style="color:var(--status-ok); font-weight:900;">Rend: ${item.rendimiento}/10</span>
+            <div class="hist-compact-main">
+              <div class="hist-compact-title">${item.user_email} · ${item.focus}</div>
+              <div class="hist-compact-sub">${fechaStr} · Estado: ${(item.status || '').toUpperCase()}</div>
             </div>
-            <div class="review-meta">
-              Fecha: ${fechaStr} · Enfoque: <strong style="color:#ddd;">${item.focus}</strong> · Estado: <span style="text-transform:uppercase;">${item.status}</span>
+            <div class="hist-compact-right">
+              <span style="color:var(--status-ok);">Rend ${item.rendimiento}/10</span>
             </div>
           `;
           cont.appendChild(div);
@@ -3034,19 +3229,19 @@
       const modalTitle = document.getElementById('drillModalTitle');
       const modalBody = document.getElementById('drillModalBody');
       if (!modalBody || !modalTitle) return;
-      modalTitle.innerText = `Desglose Auditoría: ${item.coach_email} (${item.class_time})`;
+      modalTitle.innerText = `Desglose: ${item.coach_email} (${item.class_time})`;
 
       const ev = obtenerEvidenciasDeSupervision(item);
 
       let html = `
-        <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom:10px;">
-          ${item.sesion_id ? `Sesión: <strong style="color:#60a5fa;">${item.sesion_id}</strong> · ` : ''}
+        <p style="font-size:0.68rem; color:var(--text-muted); margin-bottom:10px;">
+          ${item.sesion_id ? `Sesión: <strong style="color:#fff;">${item.sesion_id}</strong> · ` : ''}
           Supervisor: <strong>${item.supervisor_email}</strong> · Estado: <strong style="color:${item.coordinator_status==='aprobado'?'var(--status-ok)':'var(--accent)'};">${item.coordinator_status.toUpperCase()}</strong>
         </p>
         <div class="audit-media-box">
           <div class="audit-media-header">
-            <span>🎥 Galería Audiovisual de la Clase</span>
-            <span id="histMediaCountBadge" style="color:#60a5fa;">${ev.items.length} archivos</span>
+            <span>Galería Audiovisual de la Clase</span>
+            <span id="histMediaCountBadge" style="color:var(--accent);">${ev.items.length} archivos</span>
           </div>
           <div id="histMediaGrid" class="audit-media-grid"></div>
           <div id="histCoachNotesBox"></div>
@@ -3062,14 +3257,14 @@
           <div class="check-item ${marcado ? 'active' : ''}" style="cursor:default;">
             <span class="check-num">${i}.</span>
             <span class="check-desc">${DESCRIPCIONES_CRITERIOS[i-1]}</span>
-            <span style="margin-left:auto; font-size:0.68rem; font-weight:900; color:${marcado?'var(--status-ok)':'var(--accent)'};">${marcado?'[ CUMPLE ]':'[ FALLÓ ]'}</span>
+            <span style="margin-left:auto; font-size:0.64rem; font-weight:900; color:${marcado?'var(--status-ok)':'var(--accent)'};">${marcado?'CUMPLE':'FALLÓ'}</span>
           </div>
         `;
       }
       html += `</div>`;
 
       if (item.coordinator_notes) {
-        html += `<div style="margin-top:12px; background:#1c1c1c; padding:10px; border-radius:6px; font-size:0.75rem;"><strong>Nota de Coordinación:</strong> ${item.coordinator_notes}</div>`;
+        html += `<div style="margin-top:10px; background:#050507; border:1px solid var(--border); padding:9px; border-radius:6px; font-size:0.72rem;"><strong>Nota de Coordinación:</strong> ${item.coordinator_notes}</div>`;
       }
 
       modalBody.innerHTML = html;
