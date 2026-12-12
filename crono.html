@@ -13,7 +13,8 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Carga no bloqueante con defer para que la interfaz y barra inferior pinten al instante -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
@@ -31,7 +32,7 @@
       --warn: #f59e0b;
     }
 
-    /* MODO EFICIENCIA TÉRMICA: DESACTIVA ANIMACIONES Y DESENFOQUES PESADOS */
+    /* MODO EFICIENCIA TÉRMICA: DESACTIVA ANIMACIONES Y CAPAS PESADAS */
     body.eco-mode .clock-display.sprint-active {
       animation: none !important;
       border-color: var(--accent) !important;
@@ -40,15 +41,17 @@
     body.eco-mode .btn,
     body.eco-mode .shutter-btn,
     body.eco-mode .shutter-core,
-    body.eco-mode .shutter-icon {
+    body.eco-mode .shutter-icon,
+    body.eco-mode .cam-dot-slot,
+    body.eco-mode .cam-dot-btn {
       transition: none !important;
       animation: none !important;
     }
     body.eco-mode .btn-close-cam,
+    body.eco-mode .btn-cam-side,
     body.eco-mode .modal-overlay,
     body.eco-mode .camera-modal,
-    body.eco-mode .bottom-nav-wrap,
-    body.eco-mode .cam-dot-btn,
+    body.eco-mode .cam-dot-slot,
     body.eco-mode .cam-dot-peek {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
@@ -68,7 +71,7 @@
     html, body {
       background: var(--bg);
       color: var(--text-main);
-      padding: 10px 12px 84px 12px;
+      padding: 10px 12px calc(86px + env(safe-area-inset-bottom, 0px)) 12px;
       max-width: 600px;
       margin: 0 auto;
       user-select: none;
@@ -239,6 +242,12 @@
       font-size: 0.68rem;
       color: #b8b8c0;
       line-height: 1.3;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+    .coach-tip-bar.fading {
+      opacity: 0;
+      pointer-events: none;
     }
     .coach-tip-close {
       background: #16161a;
@@ -433,6 +442,15 @@
       color: #787880;
     }
 
+    .lanes-hint {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #6f6f78;
+      text-align: right;
+      margin: -2px 2px 5px 2px;
+      letter-spacing: 0.3px;
+    }
+
     .lanes-list {
       display: flex;
       flex-direction: column;
@@ -442,15 +460,37 @@
 
     .lane-card {
       background: var(--card-bg);
-      border: 1px solid var(--border);
+      border: 1px solid #2b2b32;
+      border-left: 3px solid var(--accent);
       border-radius: 8px;
       padding: 8px 10px;
       display: flex;
       flex-direction: column;
       gap: 3px;
       cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      touch-action: pan-y;
     }
-    .lane-card.muted { opacity: 0.32; }
+    .lane-card.muted {
+      opacity: 0.34;
+      border-color: var(--border);
+      border-left-color: #2c2c34;
+    }
+    .lane-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      pointer-events: none;
+    }
+    .lane-card.holding::after {
+      width: 100%;
+      transition: width 2s linear;
+    }
     .lane-top-row {
       display: flex;
       justify-content: space-between;
@@ -461,11 +501,17 @@
       align-items: center;
       gap: 7px;
     }
-    .lane-check {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--accent);
-      cursor: pointer;
+    .lane-state-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px rgba(229, 9, 20, 0.7);
+      flex-shrink: 0;
+    }
+    .lane-card.muted .lane-state-dot {
+      background: #44444c;
+      box-shadow: none;
     }
     .lane-name {
       font-size: 0.76rem;
@@ -598,13 +644,56 @@
     .criteria-num { font-weight: 900; color: var(--accent); flex-shrink: 0; }
     .criteria-txt { color: #ececf0; line-height: 1.25; }
 
-    /* PUNTO 11: NOTA DEL COACH MULTIFORMATO */
+    /* PUNTO 11: NOTA DEL COACH MULTIFORMATO (SIEMPRE PLEGABLE + ICONOS APEX) */
     .coach-note-box {
       background: #080809;
       border: 1px solid #26262e;
       border-radius: 8px;
       padding: 10px;
       margin-top: 8px;
+    }
+    .coach-note-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+    .note-opt-tag {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+    .note-header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .note-chevron {
+      width: 18px;
+      height: 18px;
+      stroke: #a8a8b0;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.2s ease, stroke 0.2s ease;
+    }
+    .coach-note-box.expanded .note-chevron {
+      transform: rotate(180deg);
+      stroke: #ffffff;
+    }
+    .coach-note-body {
+      display: none;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid #1a1a20;
+    }
+    .coach-note-box.expanded .coach-note-body {
+      display: block;
     }
     .note-actions-grid {
       display: grid;
@@ -613,15 +702,33 @@
       margin-top: 8px;
     }
     .note-mini-btn {
-      background: #121216;
-      border: 1px solid #292932;
-      color: #fff;
-      font-size: 0.66rem;
+      background: #0f0f13;
+      border: 1px solid #26262e;
+      color: #d4d4d8;
+      font-size: 0.6rem;
       font-weight: 800;
-      padding: 8px 4px;
-      border-radius: 7px;
+      padding: 9px 4px;
+      border-radius: 8px;
       cursor: pointer;
       text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .note-mini-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .note-mini-btn:active {
+      border-color: rgba(229, 9, 20, 0.7);
+      color: #ffffff;
     }
     .note-mini-btn.recording {
       border-color: var(--accent);
@@ -637,7 +744,127 @@
       font-size: 0.72rem;
     }
 
-    /* GALERÍA COLLAGE 3 COLUMNAS */
+    /* GALERÍA: CONMUTADOR LISTA / COLLAGE + FILAS COMPACTAS + DETALLE */
+    .gallery-mode-switch {
+      display: inline-flex;
+      background: #070709;
+      border: 1px solid #23232b;
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .gallery-mode-btn {
+      background: transparent;
+      border: none;
+      color: #7e7e88;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 5px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gallery-mode-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+    .gallery-mode-btn.active {
+      background: var(--apex-grad);
+      color: #ffffff;
+    }
+
+    .gallery-list-row {
+      background: #080809;
+      border: 1px solid #202026;
+      border-radius: 8px;
+      padding: 10px 11px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .gallery-list-row:active {
+      border-color: rgba(229, 9, 20, 0.6);
+    }
+    .gallery-list-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .gallery-list-title {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gallery-list-sub {
+      font-size: 0.66rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gallery-list-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .score-pill {
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: rgba(229, 9, 20, 0.14);
+      border: 1px solid rgba(229, 9, 20, 0.45);
+      color: #ff7a80;
+    }
+    .score-pill.unrated {
+      background: #121216;
+      border-color: #26262e;
+      color: #82828c;
+    }
+
+    .detail-back-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .btn-back-list {
+      background: #101014;
+      border: 1px solid #272730;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .coord-eval-box {
+      background: #0b0b0d;
+      border: 1px solid #23232b;
+      border-left: 3px solid var(--accent);
+      border-radius: 7px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+      font-size: 0.7rem;
+      color: #d4d4d8;
+      line-height: 1.35;
+    }
+
     .gallery-class-card {
       background: #080809;
       border: 1px solid #202026;
@@ -720,15 +947,18 @@
       z-index: 2;
     }
 
-    /* NAVEGACIÓN INFERIOR */
+    /* NAVEGACIÓN INFERIOR INSTANTÁNEA (SIN BACKDROP-FILTER + CAPA GPU + SAFE-AREA) */
     .bottom-nav-wrap {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(8, 8, 9, 0.96);
-      backdrop-filter: blur(10px);
+      background: #080809;
       border-top: 1px solid #1e1e24;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      will-change: transform;
       z-index: 900;
     }
     .nav-progress-track {
@@ -773,7 +1003,7 @@
     }
     .nav-btn.active { color: #ffffff; }
 
-    /* CÁMARA EN VIVO + SLIDER FOTO/VIDEO + PUNTITOS */
+    /* CÁMARA EN VIVO + 3 MODOS DE LENTE + INTERRUPTORES EN RANURA (1-10) */
     .camera-modal {
       display: none;
       position: fixed;
@@ -786,7 +1016,8 @@
     .camera-modal.active { display: flex; }
 
     /* OCULTAMIENTO ACTIVO EN GPU PARA EVITAR PARPADEO EN MODO EFICIENCIA TÉRMICA */
-    video#cameraFeed {
+    video#cameraFeed,
+    video#cameraFeedSelfie {
       position: fixed;
       width: 1px;
       height: 1px;
@@ -810,6 +1041,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .btn-close-cam {
       background: rgba(12, 12, 14, 0.72);
@@ -824,6 +1056,7 @@
       backdrop-filter: blur(6px);
     }
 
+    /* RANURAS DESLIZABLES EN CÁMARA (DESLIZAR DERECHA = ACTIVAR, IZQUIERDA = DESACTIVAR) */
     .cam-report-dots {
       position: fixed;
       right: 12px;
@@ -832,26 +1065,61 @@
       z-index: 4;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       align-items: flex-end;
     }
-    .cam-dot-wrap {
+    .cam-dot-slot {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(10, 10, 12, 0.48);
+      padding: 2px;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      position: relative;
       touch-action: none;
+      backdrop-filter: blur(4px);
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .cam-dot-slot.selected {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: rgba(74, 222, 128, 0.85);
+    }
+    .cam-dot-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(24, 24, 28, 0.88);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.56rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transform: translateX(0px);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      pointer-events: none;
+    }
+    .cam-dot-slot.selected .cam-dot-btn {
+      transform: translateX(20px);
+      background: #22c55e;
+      border-color: #bbf7d0;
+      color: #031509;
     }
     .cam-dot-peek {
       display: none;
       position: fixed;
       left: 14px;
-      right: 54px;
+      right: 68px;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(8, 8, 10, 0.62);
+      background: rgba(8, 8, 10, 0.68);
       backdrop-filter: blur(6px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.95);
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 0.74rem;
@@ -861,26 +1129,6 @@
       z-index: 5;
     }
     .cam-dot-peek.visible { display: block; }
-    .cam-dot-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      background: rgba(12, 12, 14, 0.36);
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 0.6rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      backdrop-filter: blur(4px);
-    }
-    .cam-dot-btn.selected {
-      background: rgba(34, 197, 94, 0.58);
-      border-color: rgba(134, 239, 172, 0.9);
-      color: #ffffff;
-    }
 
     .cam-hud-bottom {
       position: relative;
@@ -931,7 +1179,45 @@
     .shutter-row {
       display: flex;
       align-items: center;
-      gap: 18px;
+      justify-content: center;
+      gap: 14px;
+    }
+    .btn-cam-side {
+      background: rgba(12, 12, 14, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      min-width: 64px;
+      height: 42px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      backdrop-filter: blur(6px);
+    }
+    .btn-cam-side:disabled {
+      opacity: 0.36;
+      pointer-events: none;
+    }
+    .btn-cam-side svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .btn-cam-side.dual-on {
+      border-color: rgba(229, 9, 20, 0.85);
+      background: rgba(36, 3, 6, 0.85);
+      color: #ffffff;
     }
     .shutter-btn {
       width: 74px;
@@ -944,6 +1230,7 @@
       justify-content: center;
       cursor: pointer;
       overflow: hidden;
+      flex-shrink: 0;
     }
     .shutter-core {
       width: 58px;
@@ -1057,12 +1344,11 @@
   <div class="top-upload-bar"><div class="top-upload-fill" id="topUploadFill"></div></div>
   <div class="toast-banner" id="toastBanner"></div>
 
-  <!-- AUDIO SILENCIOSO PARA KEEP-ALIVE -->
   <audio id="silentAudio" loop playsinline preload="auto">
     <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA" type="audio/wav">
   </audio>
 
-  <!-- ENCABEZADO -->
+  <!-- HEADER -->
   <div class="header">
     <div class="brand-wrap">
       <div class="logo-slot">
@@ -1081,16 +1367,12 @@
 
   <!-- NOTA MINIMALISTA DESECHABLE -->
   <div class="coach-tip-bar" id="coachTipBar">
-    <span>Las evidencias se capturan en vivo durante la clase + 10 min de gracia. Al reportar la clase o vencer el plazo, el bloque se cierra.</span>
+    <span>Las evidencias se capturan en vivo durante la clase + 10 min de gracia. Al reportar la clase o vencer el plazo, el bloque se cierra y sube automáticamente.</span>
     <button class="coach-tip-close" onclick="dismissCoachTip()">✕</button>
   </div>
 
   <!-- VISTA 1: CRONO -->
   <section class="view-section active" id="view_crono">
-    <div class="selector-wrap">
-      <select id="classSelector" onchange="onClassChange()"></select>
-    </div>
-
     <div class="foco-hero-banner">
       <div class="foco-hero-kicker">Foco de la Clase</div>
       <div class="foco-hero-text" id="focoHeroText">--</div>
@@ -1118,6 +1400,7 @@
       </div>
     </div>
 
+    <div class="lanes-hint">Toque: ver · Mantener 2s: activar/desactivar</div>
     <div class="lanes-list" id="lanesContainer"></div>
 
     <div class="controls-wrap">
@@ -1150,32 +1433,61 @@
       <div class="card-title">10 Criterios + 11. Nota del Coach</div>
       <div class="criteria-list" id="criteriaChecklistContainer"></div>
 
-      <!-- PUNTO 11: NOTA DEL COACH MULTIFORMATO Y MÚLTIPLE -->
+      <!-- PUNTO 11: NOTA DEL COACH MULTIFORMATO Y MÚLTIPLE (SIEMPRE MINIMIZADA POR DEFECTO) -->
       <div class="coach-note-box" id="coachNoteSection">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-size:0.74rem; font-weight:900; color:#fff;"><span style="color:var(--accent);">11.</span> Nota del Coach (Multiformato)</span>
-          <span id="coachNotesCountBadge" style="font-size:0.62rem; font-weight:800; color:var(--text-muted);">0 notas</span>
+        <div class="coach-note-header" onclick="toggleCoachNoteAccordion()">
+          <span style="font-size:0.74rem; font-weight:900; color:#fff;">
+            <span style="color:var(--accent);">11.</span> Nota del Coach <span class="note-opt-tag">(Opcional)</span>
+          </span>
+          <div class="note-header-right">
+            <span id="coachNotesCountBadge" style="font-size:0.62rem; font-weight:800; color:var(--text-muted);">0 en local</span>
+            <svg class="note-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
         </div>
-        <textarea id="coachNoteTextInput" class="input-box" rows="2" placeholder="Escribe una observación adicional de la clase..."></textarea>
-        <div class="note-actions-grid">
-          <button type="button" class="note-mini-btn" onclick="addCoachTextNote()">+ Texto</button>
-          <button type="button" class="note-mini-btn" id="btnNoteAudio" onclick="toggleCoachAudioNote()">🎙 Audio</button>
-          <button type="button" class="note-mini-btn" onclick="openCameraForNote('photo')">📷 Foto</button>
-          <button type="button" class="note-mini-btn" onclick="openCameraForNote('video')">🎥 Video</button>
+        <div class="coach-note-body" id="coachNoteBody">
+          <textarea id="coachNoteTextInput" class="input-box" rows="2" placeholder="Escribe una observación adicional de la clase..."></textarea>
+          <div class="note-actions-grid">
+            <button type="button" class="note-mini-btn" onclick="addCoachTextNote()">
+              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Texto</span>
+            </button>
+            <button type="button" class="note-mini-btn" id="btnNoteAudio" onclick="toggleCoachAudioNote()">
+              <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <span>Audio</span>
+            </button>
+            <button type="button" class="note-mini-btn" onclick="openCameraForNote('photo')">
+              <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <span>Foto</span>
+            </button>
+            <button type="button" class="note-mini-btn" onclick="openCameraForNote('video')">
+              <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+              <span>Video</span>
+            </button>
+          </div>
+          <div id="coachNotesList"></div>
         </div>
-        <div id="coachNotesList"></div>
       </div>
     </div>
   </section>
 
-  <!-- VISTA 3: GALERÍA -->
+  <!-- VISTA 3: GALERÍA (LISTA PREDETERMINADA + COLLAGE) -->
   <section class="view-section" id="view_galeria">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
         <div class="card-title" style="margin-bottom:0;">Galería de Clases</div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-sub" style="padding:6px 9px; font-size:0.65rem;" onclick="syncQueueNow(true)">Reintentar</button>
-          <button class="btn btn-sub" style="padding:6px 9px; font-size:0.65rem;" onclick="loadGalleryFromSupabase()">Actualizar</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <div class="gallery-mode-switch">
+            <button type="button" class="gallery-mode-btn active" id="btnGalModeList" onclick="setGalleryViewMode('list')">
+              <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+              <span>Lista</span>
+            </button>
+            <button type="button" class="gallery-mode-btn" id="btnGalModeCollage" onclick="setGalleryViewMode('collage')">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span>Collage</span>
+            </button>
+          </div>
+          <button class="btn btn-sub" style="padding:6px 9px; font-size:0.62rem; flex:none;" onclick="syncQueueNow(true)">Reintentar</button>
+          <button class="btn btn-sub" style="padding:6px 9px; font-size:0.62rem; flex:none;" onclick="loadGalleryFromSupabase()">Actualizar</button>
         </div>
       </div>
       <div class="controls-wrap" style="margin-bottom:10px;">
@@ -1189,6 +1501,14 @@
 
   <!-- VISTA 4: AJUSTES -->
   <section class="view-section" id="view_ajustes">
+    <div class="card">
+      <div class="card-title">Clase de Entrenamiento</div>
+      <div class="selector-wrap" style="margin-bottom:4px;">
+        <select id="classSelector" onchange="onClassChange()"></select>
+      </div>
+      <div class="lane-sub-line" id="classSelectorLockHint">Disponible antes de iniciar la sesión</div>
+    </div>
+
     <div class="card">
       <div class="card-title">Identificación Automática</div>
       <div class="setting-row">
@@ -1241,7 +1561,7 @@
     </div>
   </section>
 
-  <!-- BARRA INFERIOR CON PROGRESO -->
+  <!-- BARRA INFERIOR INSTANTÁNEA -->
   <div class="bottom-nav-wrap">
     <div class="nav-progress-track"><div class="nav-progress-fill" id="navProgressFill"></div></div>
     <nav class="bottom-nav">
@@ -1271,6 +1591,7 @@
   <!-- CÁMARA EN VIVO -->
   <div class="camera-modal" id="cameraModal">
     <video id="cameraFeed" autoplay playsinline muted></video>
+    <video id="cameraFeedSelfie" autoplay playsinline muted></video>
     <canvas id="renderCanvas"></canvas>
 
     <div class="cam-hud-top">
@@ -1290,12 +1611,16 @@
       </div>
 
       <div class="shutter-row">
+        <button type="button" class="btn-cam-side" id="btnCycleLens" onclick="cycleCameraLensMode()" aria-label="Cambiar vista de cámara">
+          <svg viewBox="0 0 24 24"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/></svg>
+          <span id="camLensLabel">Trasera</span>
+        </button>
         <button class="shutter-btn" id="shutterBtn" onclick="onShutterAction()">
           <div class="shutter-core">
             <img src="icon.png" alt="Apex" class="shutter-icon" onerror="this.style.display='none';">
           </div>
         </button>
-        <button class="btn-close-cam" style="width:auto; padding:0 12px; font-size:0.7rem;" id="btnCamClipLen" onclick="cycleClipDuration()">30s</button>
+        <button type="button" class="btn-cam-side" id="btnCamClipLen" onclick="cycleClipDuration()">30s</button>
       </div>
     </div>
   </div>
@@ -1403,7 +1728,7 @@
 
   <script>
     // =========================================================================
-    // CONFIGURACIÓN SUPABASE
+    // CONFIGURACIÓN SUPABASE (INICIALIZACIÓN SEGURA Y NO BLOQUEANTE)
     // =========================================================================
     const SUPABASE_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
@@ -1411,9 +1736,13 @@
     const TABLA_REPORTES = 'reportes_audiovisuales_coach';
     const TABLA_SUPERVISIONES = 'apex_coach_supervisions';
 
-    const sb = (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY)
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-      : null;
+    let sb = null;
+    function getSupabaseClient() {
+      if (!sb && window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+      return sb;
+    }
 
     // =========================================================================
     // CRITERIOS DE SUPERVISIÓN Y PLAN DE ENTRENAMIENTO (12 SESIONES x 5 NIVELES)
@@ -1606,9 +1935,18 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
-    function dismissCoachTip() {
-      document.getElementById('coachTipBar').style.display = 'none';
+    let coachTipAutoTimer = null;
+    function dismissCoachTip(smooth = false) {
+      clearTimeout(coachTipAutoTimer);
+      const bar = document.getElementById('coachTipBar');
+      if (!bar || bar.style.display === 'none') return;
       sessionStorage.setItem('apex_tip_dismissed', '1');
+      if (smooth) {
+        bar.classList.add('fading');
+        setTimeout(() => { bar.style.display = 'none'; }, 460);
+      } else {
+        bar.style.display = 'none';
+      }
     }
 
     function updateConnectivityUI() {
@@ -1637,6 +1975,7 @@
       if (document.visibilityState === 'visible') {
         requestScreenWakeLock();
         enableKeepAliveAudio();
+        syncQueueNow(false);
       }
     });
     document.addEventListener('pointerdown', () => {
@@ -1684,22 +2023,31 @@
       document.body.classList.toggle('eco-mode', ecoModeEnabled);
       document.getElementById('ecoModeCheck').checked = ecoModeEnabled;
       worker.postMessage({ cmd: 'setInterval', ms: ecoModeEnabled ? 500 : 250 });
+
+      if (ecoModeEnabled && cameraLensMode === 'dual') {
+        cameraLensMode = 'rear';
+        updateCameraLensButtonUI();
+        if (document.getElementById('cameraModal').classList.contains('active')) {
+          startCameraStream().catch(() => {});
+        }
+      }
     }
     function toggleEcoMode(val) { applyEcoMode(val); }
 
     // =========================================================================
-    // DETECCIÓN DE COACH Y BLOQUEO INMUTABLE POR SESION_ID
+    // DETECCIÓN DE COACH, CIERRE AUTOMÁTICO AL VENCER PLAZO Y BLOQUEO POR SESION_ID
     // =========================================================================
     async function detectLoggedCoach() {
       coachName = 'NN';
       coachEmail = '';
-      if (sb) {
+      const client = getSupabaseClient();
+      if (client) {
         try {
-          const { data: authData } = await sb.auth.getSession();
+          const { data: authData } = await client.auth.getSession();
           const email = authData?.session?.user?.email || '';
           if (email) {
             coachEmail = email;
-            const { data: uRow } = await sb.from('apex_users').select('name, email').ilike('email', email).maybeSingle();
+            const { data: uRow } = await client.from('apex_users').select('name, email').ilike('email', email).maybeSingle();
             coachName = (uRow?.name || email.split('@')[0] || 'NN').toUpperCase();
           }
         } catch (e) {}
@@ -1727,22 +2075,42 @@
       return currentSessionId;
     }
 
+    function closeCurrentSessionAutomatically() {
+      if (sessionClosed || !currentSessionId) return;
+      if (isRunning) {
+        worker.postMessage('stop');
+        elapsedBeforePause = Math.min(getElapsedMs(), T_TOTAL_FIN * 1000);
+        runAnchorEpoch = 0;
+        isRunning = false;
+        persistTimerState();
+        document.getElementById('btnStart').textContent = 'Clase Cerrada';
+      }
+      sessionClosed = true;
+      localStorage.setItem('apex_session_closed', 'true');
+      localPerMediaNotes = {};
+      localStorage.removeItem('apex_local_media_notes');
+      if (document.getElementById('cameraModal').classList.contains('active')) {
+        closeCamera();
+      }
+      closeLightbox();
+      updateLockButtonsUI();
+      showToast('Plazo finalizado: clase cerrada y puesta en cola de subida.', 'ok');
+      syncQueueNow(false);
+    }
+
     function isReportingLocked() {
       if (sessionClosed) return true;
       const elapsed = getElapsedMs();
-      if (elapsed >= (T_TOTAL_FIN * 1000 + GRACE_WINDOW_MS)) {
+      const wallExpired = sessionStartEpoch > 0 && (Date.now() - sessionStartEpoch) >= (T_TOTAL_FIN * 1000 + GRACE_WINDOW_MS);
+      if (elapsed >= (T_TOTAL_FIN * 1000 + GRACE_WINDOW_MS) || wallExpired) {
         if (!sessionClosed && currentSessionId) {
-          sessionClosed = true;
-          localStorage.setItem('apex_session_closed', 'true');
-          localPerMediaNotes = {};
-          localStorage.removeItem('apex_local_media_notes');
+          closeCurrentSessionAutomatically();
         }
         return true;
       }
       return false;
     }
 
-    // BLOQUEO INMUTABLE POR SESION_ID: SOLO LA SESIÓN ACTIVA Y ABIERTA PUEDE ELIMINARSE/EDITARSE
     function canDeleteSession(sessionKey) {
       return !isReportingLocked() && !!currentSessionId && sessionKey === currentSessionId;
     }
@@ -1762,6 +2130,16 @@
       if (noteSec) {
         noteSec.style.opacity = locked ? '0.45' : '1';
         noteSec.style.pointerEvents = locked ? 'none' : 'auto';
+      }
+
+      const classSel = document.getElementById('classSelector');
+      const classHint = document.getElementById('classSelectorLockHint');
+      const lockClassSelect = isRunning || !!currentSessionId || elapsedBeforePause > 0;
+      if (classSel) classSel.disabled = lockClassSelect;
+      if (classHint) {
+        classHint.textContent = lockClassSelect
+          ? 'Bloqueado durante la sesión activa (usa Reset para cambiar de clase)'
+          : 'Disponible antes de iniciar la sesión';
       }
     }
 
@@ -1857,7 +2235,6 @@
       playBoxingBell('warn');
     }
 
-    // MOTOR TTS DESBLOQUEADO Y ULTRARRÁPIDO (< 2S)
     let cachedSpanishVoice = null;
     let ttsUnlocked = false;
 
@@ -1927,7 +2304,6 @@
     function handleAlerts(sec) {
       if (sec <= 0) return;
 
-      // 1. APERTURA (0 - 10 min: 5 rounds x 120s)
       if (sec < T_APERTURA_FIN) {
         const c = sec % 120;
         if (c === 0) {
@@ -1950,12 +2326,10 @@
         return;
       }
 
-      // 2. TRANSICIONES DE BLOQUES
       if (sec === T_APERTURA_FIN) { speakFast('Todos, aproximación uno', 'double'); return; }
       if (sec === T_APROX1_FIN)   { speakFast('Todos, aproximación dos', 'double'); return; }
       if (sec === T_APROX2_FIN)   { speakFast('Todos, trabajo', 'double'); return; }
 
-      // 3. CUERPO PRINCIPAL (13m - 28m: 2 asaltos x 420s -> 3 ejercicios x 120s + 60s descanso)
       if (sec > T_APROX2_FIN && sec < T_CUERPO_FIN) {
         const bodySec = sec - T_APROX2_FIN;
         const roundSec = bodySec % 420;
@@ -1990,16 +2364,41 @@
         return;
       }
 
-      // 4. CIERRE Y MODO LIBRE
       if (sec === T_CUERPO_FIN) { speakFast('Todos, cierre', 'double'); return; }
       if (sec === T_CIERRE_FIN) { speakFast('Modo libre', 'double'); return; }
       if (sec === T_TOTAL_FIN)  { speakFast('Clase finalizada', 'double'); return; }
     }
 
     // =========================================================================
-    // NAVEGACIÓN, SELECTORES Y CARRILES
+    // NAVEGACIÓN, SELECTORES Y CARRILES (TOQUE CORTO VS MANTENER 2S CON UMBRAL 10PX)
     // =========================================================================
+    function stopAllGalleryMediaPlayback() {
+      const stage = document.getElementById('lightboxStage');
+      if (stage) {
+        stage.querySelectorAll('video, audio').forEach(mediaEl => {
+          try {
+            mediaEl.pause();
+            mediaEl.removeAttribute('src');
+            mediaEl.load();
+          } catch (e) {}
+        });
+        stage.innerHTML = '';
+      }
+      const galCont = document.getElementById('galleryContainer');
+      if (galCont) {
+        galCont.querySelectorAll('video, audio').forEach(mediaEl => {
+          try { mediaEl.pause(); } catch (e) {}
+        });
+      }
+      revokeLightboxUrl();
+    }
+
     function switchTab(tab) {
+      if (document.getElementById('lightboxModal').classList.contains('open')) {
+        closeLightbox();
+      } else if (tab !== 'galeria') {
+        stopAllGalleryMediaPlayback();
+      }
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(`view_${tab}`).classList.add('active');
@@ -2055,6 +2454,11 @@
       renderAll(Math.floor(getElapsedMs() / 1000), true);
     }
 
+    function toggleCoachNoteAccordion() {
+      const box = document.getElementById('coachNoteSection');
+      if (box) box.classList.toggle('expanded');
+    }
+
     function openLevelModal(nivelKey) {
       const s = getSelectedSesion();
       const t = s.niveles[nivelKey];
@@ -2073,11 +2477,10 @@
         const div = document.createElement('div');
         div.className = `lane-card ${n.active ? '' : 'muted'}`;
         div.id = `lane_${n.id}`;
-        div.onclick = () => openLevelModal(k);
         div.innerHTML = `
           <div class="lane-top-row">
             <div class="lane-header-group">
-              <input type="checkbox" class="lane-check" id="chk_${n.id}" ${n.active ? 'checked' : ''} onclick="toggleLevelCheckbox('${k}', this.checked, event)">
+              <span class="lane-state-dot"></span>
               <span class="lane-name">${n.name}</span>
               <span class="status-pill" id="pill_${n.id}">TRABAJO</span>
             </div>
@@ -2086,6 +2489,61 @@
           <div class="lane-task-desc" id="task_${n.id}">--</div>
           <div class="lane-sub-line" id="next_${n.id}">Siguiente: --</div>
         `;
+
+        let holdTimer = null;
+        let longPressTriggered = false;
+        let pointerMoved = false;
+        let startX = 0;
+        let startY = 0;
+
+        const clearHold = () => {
+          if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+          }
+          div.classList.remove('holding');
+        };
+
+        div.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        div.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          longPressTriggered = false;
+          pointerMoved = false;
+          div.classList.add('holding');
+
+          holdTimer = setTimeout(() => {
+            longPressTriggered = true;
+            div.classList.remove('holding');
+            const nextState = !configNiveles[k].active;
+            toggleLevelCheckbox(k, nextState);
+            if (navigator.vibrate) navigator.vibrate(40);
+            showToast(`${n.name} ${nextState ? 'activado' : 'desactivado'}`, nextState ? 'ok' : '');
+          }, 2000);
+        });
+
+        div.addEventListener('pointermove', (e) => {
+          if (!holdTimer) return;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+            pointerMoved = true;
+            clearHold();
+          }
+        });
+
+        div.addEventListener('pointerup', () => {
+          const wasLong = longPressTriggered;
+          const wasMoved = pointerMoved;
+          clearHold();
+          if (!wasLong && !wasMoved) {
+            openLevelModal(k);
+          }
+        });
+
+        div.addEventListener('pointercancel', clearHold);
+        div.addEventListener('pointerleave', clearHold);
+
         cont.appendChild(div);
       });
     }
@@ -2207,12 +2665,18 @@
         runAnchorEpoch = 0;
         isRunning = false;
         persistTimerState();
+        updateLockButtonsUI();
         document.getElementById('btnStart').textContent = 'Reanudar';
       } else {
+        if (sessionClosed) {
+          showToast('Clase cerrada. Pulsa Reset para iniciar una nueva sesión.', 'err');
+          return;
+        }
         ensureSessionId();
         runAnchorEpoch = Date.now();
         isRunning = true;
         persistTimerState();
+        updateLockButtonsUI();
         worker.postMessage('start');
         document.getElementById('btnStart').textContent = 'Pausar';
         if (elapsedBeforePause === 0) {
@@ -2282,7 +2746,7 @@
     }
 
     // =========================================================================
-    // CHECKLIST 1 - 11 Y PUNTITOS LATERALES EN CÁMARA
+    // CHECKLIST 1 - 11 Y RANURAS DESLIZABLES EN CÁMARA (DERECHA = ON, IZQUIERDA = OFF)
     // =========================================================================
     function persistCriteria() {
       localStorage.setItem('apex_checked_criteria', JSON.stringify(Array.from(checkedCriteria)));
@@ -2290,10 +2754,16 @@
       renderCameraDots();
     }
 
+    function setCriterionState(idx, enabled) {
+      const changed = enabled ? !checkedCriteria.has(idx) : checkedCriteria.has(idx);
+      if (enabled) checkedCriteria.add(idx);
+      else checkedCriteria.delete(idx);
+      if (changed) persistCriteria();
+      return changed;
+    }
+
     function toggleCriterion(idx) {
-      if (checkedCriteria.has(idx)) checkedCriteria.delete(idx);
-      else checkedCriteria.add(idx);
-      persistCriteria();
+      setCriterionState(idx, !checkedCriteria.has(idx));
     }
 
     function renderCriteriaUI() {
@@ -2329,49 +2799,56 @@
 
       CRITERIOS_10.forEach((txt, i) => {
         const num = i + 1;
-        const wrap = document.createElement('div');
-        wrap.className = 'cam-dot-wrap';
+        const slot = document.createElement('div');
+        slot.className = `cam-dot-slot ${checkedCriteria.has(num) ? 'selected' : ''}`;
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `cam-dot-btn ${checkedCriteria.has(num) ? 'selected' : ''}`;
-        btn.textContent = num;
+        const knob = document.createElement('span');
+        knob.className = 'cam-dot-btn';
+        knob.textContent = num;
+        slot.appendChild(knob);
 
         let startX = 0;
-        let swiped = false;
 
-        btn.addEventListener('pointerdown', (e) => {
+        slot.addEventListener('pointerdown', (e) => {
           e.preventDefault();
           startX = e.clientX;
-          swiped = false;
-          peekEl.textContent = `${num}. ${txt} · Desliza → para marcar`;
+          if (slot.setPointerCapture) {
+            try { slot.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+          const active = checkedCriteria.has(num);
+          peekEl.textContent = `${num}. ${txt} · ${active ? 'Activo (desliza ← para quitar)' : 'Inactivo (desliza → para marcar)'}`;
           peekEl.classList.add('visible');
         });
 
-        btn.addEventListener('pointermove', (e) => {
+        slot.addEventListener('pointermove', (e) => {
           if (!startX) return;
-          if ((e.clientX - startX) > 22 && !swiped) {
-            swiped = true;
-            toggleCriterion(num);
-            btn.classList.toggle('selected', checkedCriteria.has(num));
-            peekEl.textContent = `${num}. ${txt} · ${checkedCriteria.has(num) ? 'MARCADO ✓' : 'DESMARCADO'}`;
+          const dx = e.clientX - startX;
+          if (dx > 14 && !checkedCriteria.has(num)) {
+            setCriterionState(num, true);
+            slot.classList.add('selected');
+            if (navigator.vibrate) navigator.vibrate(25);
+            peekEl.textContent = `${num}. ${txt} · ACTIVADO ✓`;
+          } else if (dx < -14 && checkedCriteria.has(num)) {
+            setCriterionState(num, false);
+            slot.classList.remove('selected');
+            if (navigator.vibrate) navigator.vibrate(25);
+            peekEl.textContent = `${num}. ${txt} · DESACTIVADO`;
           }
         });
 
         const releaseHold = () => {
           startX = 0;
-          setTimeout(() => peekEl.classList.remove('visible'), 160);
+          setTimeout(() => peekEl.classList.remove('visible'), 180);
         };
-        btn.addEventListener('pointerup', releaseHold);
-        btn.addEventListener('pointercancel', releaseHold);
+        slot.addEventListener('pointerup', releaseHold);
+        slot.addEventListener('pointercancel', releaseHold);
 
-        wrap.appendChild(btn);
-        dotsBox.appendChild(wrap);
+        dotsBox.appendChild(slot);
       });
     }
 
     // =========================================================================
-    // INDEXEDDB + COLA DE SUBIDA SECUENCIAL A SUPABASE
+    // INDEXEDDB + COLA DE SUBIDA SECUENCIAL A SUPABASE (INCLUSO CLASES CERRADAS)
     // =========================================================================
     const IDB_NAME = 'CronoApexDB_v3';
     const IDB_STORE = 'evidences_store';
@@ -2430,7 +2907,8 @@
     let isUploadingQueue = false;
     async function syncQueueNow(manualTrigger = false) {
       if (isUploadingQueue) return;
-      if (!navigator.onLine || !sb) {
+      const client = getSupabaseClient();
+      if (!navigator.onLine || !client) {
         if (manualTrigger) showToast('Sin conexión: guardado localmente para subir luego.', 'err');
         return;
       }
@@ -2452,7 +2930,7 @@
 
           if (item.blob) {
             storagePath = `${(item.coach_nombre || 'nn').toLowerCase()}/${item.sesion_id || 'sesion'}/${Date.now()}_${item.localId}.${item.ext}`;
-            const { error: upErr } = await sb.storage.from(BUCKET_VIDEOS).upload(storagePath, item.blob, {
+            const { error: upErr } = await client.storage.from(BUCKET_VIDEOS).upload(storagePath, item.blob, {
               contentType: item.mime,
               upsert: false
             });
@@ -2461,7 +2939,7 @@
               showToast('Error subiendo archivo; queda respaldado en local.', 'err');
               continue;
             }
-            const { data: pub } = sb.storage.from(BUCKET_VIDEOS).getPublicUrl(storagePath);
+            const { data: pub } = client.storage.from(BUCKET_VIDEOS).getPublicUrl(storagePath);
             publicUrl = pub?.publicUrl || null;
           }
 
@@ -2490,7 +2968,7 @@
             nota_coach: item.nota_texto || null
           };
 
-          const { error: dbErr } = await sb.from(TABLA_REPORTES).insert([payload]);
+          const { error: dbErr } = await client.from(TABLA_REPORTES).insert([payload]);
           if (!dbErr) {
             await deleteFromIDB(item.localId);
             setTopProgress(100);
@@ -2508,6 +2986,14 @@
         isUploadingQueue = false;
       }
     }
+
+    // Vigilante automático periódico cada 30 segundos para vaciar IndexedDB
+    setInterval(() => {
+      isReportingLocked();
+      if (navigator.onLine && !isUploadingQueue) {
+        syncQueueNow(false);
+      }
+    }, 30000);
 
     // =========================================================================
     // PUNTO 11: NOTAS DEL COACH (TEXTO, AUDIO, FOTO, VIDEO)
@@ -2542,12 +3028,14 @@
     async function toggleCoachAudioNote() {
       if (isReportingLocked()) return;
       const btn = document.getElementById('btnNoteAudio');
+      const micIcon = '<svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg><span>Audio</span>';
+      const stopIcon = '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Parar</span>';
 
       if (isRecordingNoteAudio && noteAudioRecorder) {
         noteAudioRecorder.stop();
         isRecordingNoteAudio = false;
         btn.classList.remove('recording');
-        btn.textContent = '🎙 Audio';
+        btn.innerHTML = micIcon;
         return;
       }
 
@@ -2576,7 +3064,7 @@
         noteAudioRecorder.start();
         isRecordingNoteAudio = true;
         btn.classList.add('recording');
-        btn.textContent = '⏹ Parar';
+        btn.innerHTML = stopIcon;
       } catch (e) {
         showToast('No se pudo acceder al micrófono.', 'err');
       }
@@ -2627,9 +3115,10 @@
     }
 
     // =========================================================================
-    // CÁMARA EN VIVO (480P + CANVAS SIN DESYNCHRONIZED + SLIDER FOTO/VIDEO)
+    // CÁMARA EN VIVO: 3 MODOS (TRASERA, SELFIE, DUAL PiP EN MODO NORMAL)
     // =========================================================================
     let mediaStream = null;
+    let selfieStream = null;
     let mediaRecorder = null;
     let recordedChunks = [];
     let isRecording = false;
@@ -2637,17 +3126,29 @@
     let recTimer = null;
     let canvasLoopId = null;
     let captureMode = 'video';
+    let cameraLensMode = 'rear'; // 'rear' | 'selfie' | 'dual'
     let cameraForCriterion11 = false;
     let pendingEvidence = null;
     let clipDurations = [15, 30, 60];
     let clipDurIdx = 1;
+
+    function updateCameraLensButtonUI() {
+      const lbl = document.getElementById('camLensLabel');
+      const btn = document.getElementById('btnCycleLens');
+      if (!lbl || !btn) return;
+      if (cameraLensMode === 'rear') lbl.textContent = 'Trasera';
+      else if (cameraLensMode === 'selfie') lbl.textContent = 'Selfie';
+      else lbl.textContent = 'Dual';
+      btn.classList.toggle('dual-on', cameraLensMode === 'dual');
+      btn.disabled = isRecording;
+    }
 
     function setCaptureMode(mode) {
       if (isRecording) return;
       captureMode = mode;
       document.getElementById('modeOptPhoto').classList.toggle('active', mode === 'photo');
       document.getElementById('modeOptVideo').classList.toggle('active', mode === 'video');
-      document.getElementById('btnCamClipLen').style.display = mode === 'video' ? 'block' : 'none';
+      document.getElementById('btnCamClipLen').style.display = mode === 'video' ? 'inline-flex' : 'none';
     }
 
     (function initCamModeSwipe() {
@@ -2673,7 +3174,99 @@
       openCamera(mode);
     }
 
+    function stopAllCameraStreams() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (selfieStream) {
+        selfieStream.getTracks().forEach(t => t.stop());
+        selfieStream = null;
+      }
+      const vidMain = document.getElementById('cameraFeed');
+      const vidSelfie = document.getElementById('cameraFeedSelfie');
+      if (vidMain) vidMain.srcObject = null;
+      if (vidSelfie) vidSelfie.srcObject = null;
+    }
+
+    async function startCameraStream() {
+      stopAllCameraStreams();
+
+      if (ecoModeEnabled && cameraLensMode === 'dual') {
+        cameraLensMode = 'rear';
+      }
+      updateCameraLensButtonUI();
+
+      const vidMain = document.getElementById('cameraFeed');
+      const vidSelfie = document.getElementById('cameraFeedSelfie');
+
+      if (cameraLensMode === 'dual') {
+        try {
+          const rearConstraints = {
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 854 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 } },
+            audio: true
+          };
+          const frontConstraints = {
+            video: { facingMode: { ideal: 'user' }, width: { ideal: 320 }, height: { ideal: 240 }, frameRate: { ideal: 24, max: 30 } },
+            audio: false
+          };
+
+          mediaStream = await navigator.mediaDevices.getUserMedia(rearConstraints);
+          selfieStream = await navigator.mediaDevices.getUserMedia(frontConstraints);
+
+          vidMain.srcObject = mediaStream;
+          vidSelfie.srcObject = selfieStream;
+          await Promise.all([vidMain.play().catch(() => {}), vidSelfie.play().catch(() => {})]);
+          startLivePreviewLoop();
+          return;
+        } catch (err) {
+          stopAllCameraStreams();
+          cameraLensMode = 'rear';
+          updateCameraLensButtonUI();
+          showToast('Tu dispositivo no soporta cámara dual simultánea; volviendo a trasera', 'err');
+        }
+      }
+
+      const facing = cameraLensMode === 'selfie' ? 'user' : 'environment';
+      const constraints = ecoModeEnabled
+        ? { video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15, max: 15 } }, audio: true }
+        : { video: { facingMode: { ideal: facing }, width: { ideal: 854 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 } }, audio: true };
+
+      mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+      vidMain.srcObject = mediaStream;
+      await vidMain.play().catch(() => {});
+      startLivePreviewLoop();
+    }
+
+    async function cycleCameraLensMode() {
+      if (isRecording) {
+        showToast('Detén la grabación para cambiar de cámara.', 'err');
+        return;
+      }
+      const order = ecoModeEnabled ? ['rear', 'selfie'] : ['rear', 'selfie', 'dual'];
+      const nextIdx = (order.indexOf(cameraLensMode) + 1) % order.length;
+      const prevMode = cameraLensMode;
+      cameraLensMode = order[nextIdx];
+      updateCameraLensButtonUI();
+
+      try {
+        await startCameraStream();
+        const label = cameraLensMode === 'rear' ? 'Cámara trasera' : (cameraLensMode === 'selfie' ? 'Cámara selfie' : 'Modo Dual PiP activo');
+        showToast(label);
+      } catch (e) {
+        cameraLensMode = prevMode;
+        updateCameraLensButtonUI();
+        showToast('No se pudo cambiar de cámara.', 'err');
+        try { await startCameraStream(); } catch (err) {}
+      }
+    }
+
     async function openCamera(forcedMode = null) {
+      if (document.getElementById('lightboxModal').classList.contains('open')) {
+        closeLightbox();
+      } else {
+        stopAllGalleryMediaPlayback();
+      }
       if (isReportingLocked()) {
         showToast('La ventana de reporte de esta clase está cerrada.', 'err');
         return;
@@ -2683,17 +3276,14 @@
       if (forcedMode) setCaptureMode(forcedMode);
       else cameraForCriterion11 = false;
 
+      if (ecoModeEnabled && cameraLensMode === 'dual') {
+        cameraLensMode = 'rear';
+      }
+      updateCameraLensButtonUI();
+
       document.getElementById('cameraModal').classList.add('active');
       try {
-        const constraints = ecoModeEnabled
-          ? { video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15, max: 15 } }, audio: true }
-          : { video: { facingMode: { ideal: 'environment' }, width: { ideal: 854 }, height: { ideal: 480 }, frameRate: { ideal: 30, max: 30 } }, audio: true };
-
-        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-        const vid = document.getElementById('cameraFeed');
-        vid.srcObject = mediaStream;
-        await vid.play().catch(() => {});
-        startLivePreviewLoop();
+        await startCameraStream();
       } catch (e) {
         showToast('No se pudo abrir la cámara en vivo.', 'err');
         closeCamera();
@@ -2704,26 +3294,72 @@
       if (isRecording) stopRecord(false);
       if (canvasLoopId) cancelAnimationFrame(canvasLoopId);
       canvasLoopId = null;
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(t => t.stop());
-        mediaStream = null;
-      }
+      stopAllCameraStreams();
       document.getElementById('cameraModal').classList.remove('active');
     }
 
-    function drawDynamicCameraOverlay(ctx, vid, cvs) {
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawDynamicCameraOverlay(ctx, vid, vidSelfie, cvs) {
       const vw = vid.videoWidth || 640;
       const vh = vid.videoHeight || 480;
       const cw = cvs.width;
       const ch = cvs.height;
 
-      // Recorte proporcional (cover) sin deformar
       const scale = Math.max(cw / vw, ch / vh);
       const sw = cw / scale;
       const sh = ch / scale;
       const sx = (vw - sw) / 2;
       const sy = (vh - sh) / 2;
+
+      ctx.save();
+      if (cameraLensMode === 'selfie') {
+        ctx.translate(cw, 0);
+        ctx.scale(-1, 1);
+      }
       ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, cw, ch);
+      ctx.restore();
+
+      if (cameraLensMode === 'dual' && !ecoModeEnabled && vidSelfie && vidSelfie.readyState >= 2) {
+        const pipW = Math.round(cw * 0.28);
+        const pipH = Math.round(pipW * 1.32);
+        const pipX = 14;
+        const pipY = ch - pipH - 138;
+        const svw = vidSelfie.videoWidth || 320;
+        const svh = vidSelfie.videoHeight || 240;
+        const sScale = Math.max(pipW / svw, pipH / svh);
+        const ssw = pipW / sScale;
+        const ssh = pipH / sScale;
+        const ssx = (svw - ssw) / 2;
+        const ssy = (svh - ssh) / 2;
+
+        ctx.save();
+        drawRoundedRectPath(ctx, pipX, pipY, pipW, pipH, 12);
+        ctx.clip();
+        ctx.translate(pipX + pipW, pipY);
+        ctx.scale(-1, 1);
+        ctx.drawImage(vidSelfie, ssx, ssy, ssw, ssh, 0, 0, pipW, pipH);
+        ctx.restore();
+
+        ctx.save();
+        drawRoundedRectPath(ctx, pipX, pipY, pipW, pipH, 12);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(229, 9, 20, 0.85)';
+        ctx.stroke();
+        ctx.restore();
+      }
 
       const curSec = Math.floor(getElapsedMs() / 1000);
       const timeStr = formatTime(curSec);
@@ -2765,12 +3401,12 @@
 
     function startLivePreviewLoop() {
       const vid = document.getElementById('cameraFeed');
+      const vidSelfie = document.getElementById('cameraFeedSelfie');
       const cvs = document.getElementById('renderCanvas');
       const isPortrait = window.innerHeight >= window.innerWidth;
       cvs.width = ecoModeEnabled ? (isPortrait ? 360 : 640) : (isPortrait ? 480 : 854);
       cvs.height = ecoModeEnabled ? (isPortrait ? 640 : 360) : (isPortrait ? 854 : 480);
 
-      // SIN desynchronized: true PARA EVITAR PARPADEO EN FRONT-BUFFER A 15 FPS
       const ctx = cvs.getContext('2d', { alpha: false });
 
       let lastFrameTime = 0;
@@ -2781,7 +3417,7 @@
         if (!lastFrameTime || (now - lastFrameTime) >= minDelta * 0.85) {
           lastFrameTime = now;
           if (vid.readyState >= 2) {
-            drawDynamicCameraOverlay(ctx, vid, cvs);
+            drawDynamicCameraOverlay(ctx, vid, vidSelfie, cvs);
           }
         }
         canvasLoopId = requestAnimationFrame(loop);
@@ -2837,6 +3473,7 @@
 
       mediaRecorder.start(250);
       isRecording = true;
+      updateCameraLensButtonUI();
       recStartMs = performance.now();
       document.getElementById('shutterBtn').classList.add('recording');
       const recBadge = document.getElementById('recCounter');
@@ -2853,6 +3490,7 @@
     function stopRecord(shouldReview = true) {
       if (!isRecording) return;
       isRecording = false;
+      updateCameraLensButtonUI();
       clearInterval(recTimer);
       document.getElementById('shutterBtn').classList.remove('recording');
       document.getElementById('recCounter').classList.remove('active');
@@ -2929,31 +3567,36 @@
       const sec = Math.floor(getElapsedMs() / 1000);
       const st = computeLaneState(ref, sec);
 
-      const localId = await saveToIDB({
-        blob,
-        ext,
-        mime,
-        duracion_clip_seg: dur,
-        modo_grabacion: modo,
-        coach_nombre: coachName,
-        coach_email: coachEmail,
-        sesion_id: ensureSessionId(),
-        sesion_titulo: s.title,
-        pilar: s.pilar,
-        semana: s.semana,
-        foco_clase: s.niveles[ref]?.foco || '',
-        fase_clase: st.status,
-        tiempo_cronometro: formatTime(sec),
-        segundo_sesion: sec,
-        modo_eficiencia_termica: ecoModeEnabled,
-        criterios,
-        nota_texto: nota_texto || null,
-        creado_en: new Date().toISOString()
-      });
+      try {
+        const localId = await saveToIDB({
+          blob,
+          ext,
+          mime,
+          duracion_clip_seg: dur,
+          modo_grabacion: modo,
+          coach_nombre: coachName,
+          coach_email: coachEmail,
+          sesion_id: ensureSessionId(),
+          sesion_titulo: s.title,
+          pilar: s.pilar,
+          semana: s.semana,
+          foco_clase: s.niveles[ref]?.foco || '',
+          fase_clase: st.status,
+          tiempo_cronometro: formatTime(sec),
+          segundo_sesion: sec,
+          modo_eficiencia_termica: ecoModeEnabled,
+          criterios,
+          nota_texto: nota_texto || null,
+          creado_en: new Date().toISOString()
+        });
 
-      await renderCoachNotesList();
-      syncQueueNow(false);
-      return localId;
+        await renderCoachNotesList();
+        syncQueueNow(false);
+        return localId;
+      } catch (e) {
+        showToast('Almacenamiento local lleno: sincroniza con internet.', 'err');
+        return null;
+      }
     }
 
     async function confirmAndReportEvidence() {
@@ -2979,9 +3622,13 @@
     }
 
     // =========================================================================
-    // GALERÍA COLLAGE 3 COLUMNAS + VISOR POR CLASE + CRUCE POR SESION_ID
+    // GALERÍA: 2 MODOS (LISTA PREDETERMINADA CON DESGLOSE + COLLAGE)
     // =========================================================================
     let galleryGroupsMap = new Map();
+    let gallerySupervisionsCache = [];
+    let galleryViewMode = 'list';
+    let selectedGalleryClassKey = null;
+
     let activeLightboxGroupKey = null;
     let activeLightboxIndex = 0;
     let activeLightboxObjectUrl = null;
@@ -2994,26 +3641,243 @@
       }
     }
 
-    async function loadGalleryFromSupabase() {
+    function setGalleryViewMode(mode) {
+      galleryViewMode = mode;
+      selectedGalleryClassKey = null;
+      document.getElementById('btnGalModeList').classList.toggle('active', mode === 'list');
+      document.getElementById('btnGalModeCollage').classList.toggle('active', mode === 'collage');
+      renderGalleryView();
+    }
+
+    function openGalleryClassDetail(groupKey) {
+      selectedGalleryClassKey = groupKey;
+      renderGalleryView();
+    }
+
+    function closeGalleryClassDetail() {
+      selectedGalleryClassKey = null;
+      renderGalleryView();
+    }
+
+    function findMatchingSupervision(g) {
+      const dayStr = g.fecha ? String(g.fecha).slice(0, 10) : '';
+      let matchSup = gallerySupervisionsCache.find(s => s.sesion_id && s.sesion_id === g.key);
+      if (!matchSup) {
+        matchSup = gallerySupervisionsCache.find(s => {
+          if (s.sesion_id) return false;
+          const sDate = String(s.session_date || s.created_at || '').slice(0, 10);
+          const sameDay = sDate && dayStr && sDate === dayStr;
+          if (!sameDay) return false;
+          if (g.coachEmail && s.coach_email) {
+            return g.coachEmail.toLowerCase() === s.coach_email.toLowerCase();
+          }
+          return true;
+        });
+      }
+      return matchSup || null;
+    }
+
+    function buildCollageGridElement(g, canDeleteThisClass) {
+      const grid = document.createElement('div');
+      grid.className = 'collage-grid';
+
+      g.items.forEach((item, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'collage-thumb';
+        cell.onclick = () => openLightbox(g.key, idx);
+
+        const isLocal = item.source === 'local';
+        const isImg = (item.mime || '').startsWith('image/') || item.ext === 'jpg';
+        const isTxt = (item.mime || '').startsWith('text/') || item.ext === 'txt';
+        const isAudio = (item.mime || '').startsWith('audio/') || item.ext === 'm4a';
+
+        if (isTxt) {
+          cell.innerHTML = `<div style="padding:6px; font-size:0.6rem; color:#e4e4e7; text-align:center;">Nota texto</div>`;
+        } else if (isAudio) {
+          cell.innerHTML = `<div style="padding:6px; font-size:0.6rem; color:#e4e4e7; text-align:center;">Nota audio</div>`;
+        } else if (isLocal && item.blob) {
+          const tempUrl = URL.createObjectURL(item.blob);
+          if (isImg) {
+            const img = document.createElement('img');
+            img.src = tempUrl;
+            img.onload = () => URL.revokeObjectURL(tempUrl);
+            cell.appendChild(img);
+          } else {
+            const vid = document.createElement('video');
+            vid.src = tempUrl;
+            vid.muted = true;
+            vid.preload = 'metadata';
+            cell.appendChild(vid);
+          }
+        } else if (item.url) {
+          if (isImg) {
+            cell.innerHTML = `<img src="${item.url}" loading="lazy">`;
+          } else {
+            cell.innerHTML = `<video src="${item.url}" muted preload="metadata"></video>`;
+          }
+        }
+
+        const dot = document.createElement('span');
+        dot.className = `thumb-status-dot ${isLocal ? 'local' : ''}`;
+        cell.appendChild(dot);
+
+        const tag = document.createElement('span');
+        tag.className = 'thumb-type-tag';
+        tag.textContent = `${item.tiempo}`;
+        cell.appendChild(tag);
+
+        if (canDeleteThisClass) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'thumb-del-btn';
+          del.textContent = '✕';
+          del.onclick = (e) => {
+            e.stopPropagation();
+            askDeleteEvidence(item);
+          };
+          cell.appendChild(del);
+        }
+
+        grid.appendChild(cell);
+      });
+
+      return grid;
+    }
+
+    function renderGalleryView() {
       const cont = document.getElementById('galleryContainer');
+      if (galleryGroupsMap.size === 0) {
+        cont.innerHTML = '<div class="lane-sub-line">No hay evidencias registradas aún.</div>';
+        return;
+      }
+
+      cont.innerHTML = '';
+
+      if (galleryViewMode === 'list' && selectedGalleryClassKey && galleryGroupsMap.has(selectedGalleryClassKey)) {
+        const g = galleryGroupsMap.get(selectedGalleryClassKey);
+        const matchSup = findMatchingSupervision(g);
+        const canDeleteThisClass = canDeleteSession(g.key);
+        const fechaTxt = g.fecha ? new Date(g.fecha).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+
+        const backBar = document.createElement('div');
+        backBar.className = 'detail-back-bar';
+        backBar.innerHTML = `
+          <button type="button" class="btn-back-list" onclick="closeGalleryClassDetail()">← Volver a la lista</button>
+          <span style="font-size:0.62rem; font-weight:800; color:${canDeleteThisClass ? 'var(--ok)' : '#7e7e88'};">
+            ${canDeleteThisClass ? 'Sesión activa' : 'Solo lectura'}
+          </span>
+        `;
+        cont.appendChild(backBar);
+
+        const evalBox = document.createElement('div');
+        evalBox.className = 'coord-eval-box';
+        if (matchSup) {
+          const pts = parseFloat(matchSup.coach_points || 0);
+          const ptsStr = pts > 0 ? `+${pts} pts` : `${pts} pts`;
+          const statusStr = matchSup.coordinator_status ? ` · Estado: ${matchSup.coordinator_status}` : '';
+          const notesStr = matchSup.coordinator_notes ? `<div style="margin-top:4px; color:#b8b8c0;">Nota coordinador: ${matchSup.coordinator_notes}</div>` : '';
+          evalBox.innerHTML = `
+            <div style="font-weight:900; color:#fff;">Calificación Coordinador: <span style="color:var(--accent);">${ptsStr}</span>${statusStr}</div>
+            ${notesStr}
+          `;
+        } else {
+          evalBox.innerHTML = `<div style="font-weight:800; color:#9c9ca6;">Calificación Coordinador: Sin calificar aún</div>`;
+        }
+        cont.appendChild(evalBox);
+
+        const card = document.createElement('div');
+        card.className = 'gallery-class-card';
+        const header = document.createElement('div');
+        header.className = 'gallery-class-header';
+        header.innerHTML = `
+          <div>
+            <div class="gallery-class-title">${g.titulo}</div>
+            <div class="gallery-class-meta">${fechaTxt} · Coach: ${g.coach} · ${g.items.length} evidencias</div>
+          </div>
+        `;
+        card.appendChild(header);
+        card.appendChild(buildCollageGridElement(g, canDeleteThisClass));
+        cont.appendChild(card);
+        return;
+      }
+
+      if (galleryViewMode === 'list') {
+        galleryGroupsMap.forEach(g => {
+          const matchSup = findMatchingSupervision(g);
+          const pts = matchSup ? parseFloat(matchSup.coach_points || 0) : null;
+          const fechaTxt = g.fecha ? new Date(g.fecha).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+          const canDeleteThisClass = canDeleteSession(g.key);
+
+          const row = document.createElement('div');
+          row.className = 'gallery-list-row';
+          row.onclick = () => openGalleryClassDetail(g.key);
+
+          const scoreHtml = pts !== null
+            ? `<span class="score-pill">${pts > 0 ? '+' + pts : pts} pts</span>`
+            : `<span class="score-pill unrated">Sin calificar</span>`;
+
+          row.innerHTML = `
+            <div class="gallery-list-left">
+              <div class="gallery-list-title">${g.titulo}</div>
+              <div class="gallery-list-sub">${fechaTxt} · Coach: ${g.coach} · ${g.items.length} archivos</div>
+            </div>
+            <div class="gallery-list-right">
+              ${scoreHtml}
+              <span style="font-size:0.58rem; color:#777780; font-weight:800;">${canDeleteThisClass ? 'En curso ›' : 'Ver ›'}</span>
+            </div>
+          `;
+          cont.appendChild(row);
+        });
+        return;
+      }
+
+      galleryGroupsMap.forEach(g => {
+        const matchSup = findMatchingSupervision(g);
+        const pts = matchSup ? parseFloat(matchSup.coach_points || 0) : null;
+        const ptsBadge = pts !== null
+          ? `<span class="score-pill">Coord: ${pts > 0 ? '+' + pts : pts} pts</span>`
+          : `<span class="score-pill unrated">Sin calificar</span>`;
+
+        const canDeleteThisClass = canDeleteSession(g.key);
+        const card = document.createElement('div');
+        card.className = 'gallery-class-card';
+        const fechaTxt = g.fecha ? new Date(g.fecha).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+
+        const header = document.createElement('div');
+        header.className = 'gallery-class-header';
+        header.innerHTML = `
+          <div>
+            <div class="gallery-class-title">${fechaTxt} · ${g.titulo}</div>
+            <div class="gallery-class-meta">Coach: ${g.coach} · ${g.items.length} archivos${canDeleteThisClass ? ' · En curso' : ' · Cerrada'}</div>
+          </div>
+          ${ptsBadge}
+        `;
+        card.appendChild(header);
+        card.appendChild(buildCollageGridElement(g, canDeleteThisClass));
+        cont.appendChild(card);
+      });
+    }
+
+    async function loadGalleryFromSupabase() {
       const localItems = await getAllIDB();
       let remoteRows = [];
       let sups = [];
+      const client = getSupabaseClient();
 
-      if (sb && navigator.onLine) {
+      if (client && navigator.onLine) {
         try {
           const [repRes, supRes] = await Promise.all([
-            sb.from(TABLA_REPORTES).select('*').order('creado_en', { ascending: false }).limit(90),
-            sb.from(TABLA_SUPERVISIONES).select('*')
+            client.from(TABLA_REPORTES).select('*').order('creado_en', { ascending: false }).limit(90),
+            client.from(TABLA_SUPERVISIONES).select('*')
           ]);
           remoteRows = repRes.data || [];
           sups = supRes.data || [];
         } catch (e) {}
       }
 
+      gallerySupervisionsCache = sups;
       const groups = new Map();
 
-      // 1. Pendientes locales en IndexedDB
       localItems.forEach(it => {
         const key = it.sesion_id || 'SESION_ACTUAL';
         if (!groups.has(key)) {
@@ -3042,7 +3906,6 @@
         });
       });
 
-      // 2. Ya subidos en Supabase
       remoteRows.forEach(r => {
         const key = r.sesion_id || `${r.sesion_titulo || 'Clase'}_${String(r.creado_en || '').slice(0, 10)}`;
         if (!groups.has(key)) {
@@ -3073,120 +3936,7 @@
       });
 
       galleryGroupsMap = groups;
-
-      if (groups.size === 0) {
-        cont.innerHTML = '<div class="lane-sub-line">No hay evidencias registradas aún.</div>';
-        return;
-      }
-
-      cont.innerHTML = '';
-
-      groups.forEach(g => {
-        // CRUCE DE PUNTAJES: 1) EXACTO POR sesion_id, 2) RESPALDO HISTÓRICO POR FECHA + CORREO
-        const dayStr = g.fecha ? String(g.fecha).slice(0, 10) : '';
-        let matchSup = sups.find(s => s.sesion_id && s.sesion_id === g.key);
-        if (!matchSup) {
-          matchSup = sups.find(s => {
-            if (s.sesion_id) return false;
-            const sDate = String(s.session_date || s.created_at || '').slice(0, 10);
-            const sameDay = sDate && dayStr && sDate === dayStr;
-            if (!sameDay) return false;
-            if (g.coachEmail && s.coach_email) {
-              return g.coachEmail.toLowerCase() === s.coach_email.toLowerCase();
-            }
-            return true;
-          });
-        }
-
-        const pts = matchSup ? parseFloat(matchSup.coach_points || 0) : null;
-        const ptsBadge = pts !== null
-          ? `<span style="font-size:0.66rem; font-weight:900; color:var(--accent);">Coord: ${pts > 0 ? '+' + pts : pts} pts</span>`
-          : `<span style="font-size:0.62rem; color:#6c6c75;">Sin puntos</span>`;
-
-        const canDeleteThisClass = canDeleteSession(g.key);
-
-        const card = document.createElement('div');
-        card.className = 'gallery-class-card';
-        const fechaTxt = g.fecha ? new Date(g.fecha).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : '';
-
-        const header = document.createElement('div');
-        header.className = 'gallery-class-header';
-        header.innerHTML = `
-          <div>
-            <div class="gallery-class-title">${fechaTxt} · ${g.titulo}</div>
-            <div class="gallery-class-meta">Coach: ${g.coach} · ${g.items.length} archivos${canDeleteThisClass ? ' · En curso' : ' · Cerrada'}</div>
-          </div>
-          ${ptsBadge}
-        `;
-        card.appendChild(header);
-
-        const grid = document.createElement('div');
-        grid.className = 'collage-grid';
-
-        g.items.forEach((item, idx) => {
-          const cell = document.createElement('div');
-          cell.className = 'collage-thumb';
-          cell.onclick = () => openLightbox(g.key, idx);
-
-          const isLocal = item.source === 'local';
-          const isImg = (item.mime || '').startsWith('image/') || item.ext === 'jpg';
-          const isTxt = (item.mime || '').startsWith('text/') || item.ext === 'txt';
-          const isAudio = (item.mime || '').startsWith('audio/') || item.ext === 'm4a';
-
-          if (isTxt) {
-            cell.innerHTML = `<div style="padding:6px; font-size:0.6rem; color:#e4e4e7; text-align:center;">📝 Nota texto</div>`;
-          } else if (isAudio) {
-            cell.innerHTML = `<div style="padding:6px; font-size:0.6rem; color:#e4e4e7; text-align:center;">🎙 Audio</div>`;
-          } else if (isLocal && item.blob) {
-            const tempUrl = URL.createObjectURL(item.blob);
-            if (isImg) {
-              const img = document.createElement('img');
-              img.src = tempUrl;
-              img.onload = () => URL.revokeObjectURL(tempUrl);
-              cell.appendChild(img);
-            } else {
-              const vid = document.createElement('video');
-              vid.src = tempUrl;
-              vid.muted = true;
-              vid.preload = 'metadata';
-              cell.appendChild(vid);
-            }
-          } else if (item.url) {
-            if (isImg) {
-              cell.innerHTML = `<img src="${item.url}" loading="lazy">`;
-            } else {
-              cell.innerHTML = `<video src="${item.url}" muted preload="metadata"></video>`;
-            }
-          }
-
-          const dot = document.createElement('span');
-          dot.className = `thumb-status-dot ${isLocal ? 'local' : ''}`;
-          cell.appendChild(dot);
-
-          const tag = document.createElement('span');
-          tag.className = 'thumb-type-tag';
-          tag.textContent = `${item.tiempo}`;
-          cell.appendChild(tag);
-
-          // SOLO PERMITIR BORRAR SI PERTENECE A LA SESIÓN ACTIVA Y ABIERTA
-          if (canDeleteThisClass) {
-            const del = document.createElement('button');
-            del.type = 'button';
-            del.className = 'thumb-del-btn';
-            del.textContent = '✕';
-            del.onclick = (e) => {
-              e.stopPropagation();
-              askDeleteEvidence(item);
-            };
-            cell.appendChild(del);
-          }
-
-          grid.appendChild(cell);
-        });
-
-        card.appendChild(grid);
-        cont.appendChild(card);
-      });
+      renderGalleryView();
     }
 
     function openLightbox(groupKey, index) {
@@ -3199,7 +3949,7 @@
     }
 
     function closeLightbox() {
-      revokeLightboxUrl();
+      stopAllGalleryMediaPlayback();
       activeLightboxGroupKey = null;
       document.getElementById('lightboxModal').classList.remove('open');
     }
@@ -3270,7 +4020,6 @@
       document.getElementById('lightboxMeta').textContent =
         `${stateTxt} · Bloque: ${item.fase} · Reloj: ${item.tiempo}${canModify ? '' : ' · Solo lectura'}`;
 
-      // Checkboxes locales por toma: solo visibles en la sesión activa y abierta
       const notesWrap = document.getElementById('lightboxLocalNotesWrap');
       if (!canModify) {
         notesWrap.style.display = 'none';
@@ -3339,15 +4088,16 @@
       closeDeleteConfirm();
       if (!target || !canDeleteSession(target.sessionKey)) return;
 
+      const client = getSupabaseClient();
       if (target.source === 'local' && target.localId != null) {
         await deleteFromIDB(target.localId);
         showToast('Evidencia local eliminada.', 'ok');
-      } else if (target.source === 'remote' && sb && navigator.onLine) {
+      } else if (target.source === 'remote' && client && navigator.onLine) {
         if (target.ruta_archivo) {
-          await sb.storage.from(BUCKET_VIDEOS).remove([target.ruta_archivo]).catch(() => {});
+          await client.storage.from(BUCKET_VIDEOS).remove([target.ruta_archivo]).catch(() => {});
         }
         if (target.remoteId) {
-          await sb.from(TABLA_REPORTES).delete().eq('id', target.remoteId);
+          await client.from(TABLA_REPORTES).delete().eq('id', target.remoteId);
         }
         showToast('Evidencia eliminada de Supabase.', 'ok');
       }
@@ -3394,10 +4144,12 @@
     }
 
     // =========================================================================
-    // ARRANQUE INICIAL
+    // ARRANQUE INICIAL (RENDER INSTANTÁNEO PRIMERO, RED DESPUÉS)
     // =========================================================================
     if (sessionStorage.getItem('apex_tip_dismissed') === '1') {
       document.getElementById('coachTipBar').style.display = 'none';
+    } else {
+      coachTipAutoTimer = setTimeout(() => dismissCoachTip(true), 4500);
     }
     populateSelectors();
     initLanesDOM();
@@ -3410,13 +4162,17 @@
 
     const initialSec = Math.floor(getElapsedMs() / 1000);
     renderAll(initialSec, true);
-    if (isRunning) {
+    if (isRunning && !isReportingLocked()) {
       document.getElementById('btnStart').textContent = 'Pausar';
       worker.postMessage('start');
+    } else if (sessionClosed) {
+      document.getElementById('btnStart').textContent = 'Clase Cerrada';
     }
 
-    detectLoggedCoach();
-    syncQueueNow(false);
+    window.addEventListener('load', () => {
+      detectLoggedCoach();
+      syncQueueNow(false);
+    });
   </script>
 </body>
 </html>
