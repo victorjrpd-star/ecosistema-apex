@@ -694,7 +694,7 @@
       position: absolute;
       bottom: 4px;
       left: 4px;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0, 0, 0, 0.75);
       color: #fff;
       font-size: 0.54rem;
       font-weight: 800;
@@ -708,8 +708,8 @@
       width: 20px;
       height: 20px;
       border-radius: 50%;
-      background: rgba(0,0,0,0.82);
-      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(0, 0, 0, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #fff;
       font-size: 0.64rem;
       font-weight: 900;
@@ -784,7 +784,17 @@
       justify-content: space-between;
     }
     .camera-modal.active { display: flex; }
-    video#cameraFeed { display: none; }
+
+    /* OCULTAMIENTO ACTIVO EN GPU PARA EVITAR PARPADEO EN MODO EFICIENCIA TÉRMICA */
+    video#cameraFeed {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+      z-index: 0;
+    }
+
     canvas#renderCanvas {
       position: absolute;
       inset: 0;
@@ -1047,10 +1057,12 @@
   <div class="top-upload-bar"><div class="top-upload-fill" id="topUploadFill"></div></div>
   <div class="toast-banner" id="toastBanner"></div>
 
+  <!-- AUDIO SILENCIOSO PARA KEEP-ALIVE -->
   <audio id="silentAudio" loop playsinline preload="auto">
     <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA" type="audio/wav">
   </audio>
 
+  <!-- ENCABEZADO -->
   <div class="header">
     <div class="brand-wrap">
       <div class="logo-slot">
@@ -1326,7 +1338,7 @@
       <div class="lightbox-media-stage" id="lightboxStage"></div>
       <div id="lightboxMeta" style="font-size:0.7rem; color:#a1a1aa; margin:8px 0;"></div>
 
-      <!-- NOTAS LOCALES POR ARCHIVO (1-10) ANTES DE CERRAR CLASE -->
+      <!-- NOTAS LOCALES POR ARCHIVO (1-10) SOLO EN SESIÓN ACTIVA Y ABIERTA -->
       <div id="lightboxLocalNotesWrap" style="margin-top:8px;">
         <div style="font-size:0.68rem; font-weight:900; text-transform:uppercase; color:var(--accent); margin-bottom:5px;">
           Notas locales de esta toma (1 - 10)
@@ -1349,7 +1361,7 @@
         <h2>¿Eliminar Archivo?</h2>
         <button class="modal-x-btn" onclick="closeDeleteConfirm()">✕</button>
       </div>
-      <p style="font-size:0.8rem; color:#c4c4cc;">Esta acción eliminará permanentemente la evidencia seleccionada.</p>
+      <p style="font-size:0.8rem; color:#c4c4cc;">Esta acción eliminará permanentemente la evidencia seleccionada de la clase en curso.</p>
       <div class="modal-actions">
         <button class="modal-btn btn-sub" onclick="closeDeleteConfirm()">Cancelar</button>
         <button class="modal-btn btn-apex-grad" onclick="executeConfirmedDelete()">Eliminar</button>
@@ -1390,6 +1402,9 @@
   </div>
 
   <script>
+    // =========================================================================
+    // CONFIGURACIÓN SUPABASE
+    // =========================================================================
     const SUPABASE_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
     const BUCKET_VIDEOS = 'apex_videos';
@@ -1400,6 +1415,9 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
+    // =========================================================================
+    // CRITERIOS DE SUPERVISIÓN Y PLAN DE ENTRENAMIENTO (12 SESIONES x 5 NIVELES)
+    // =========================================================================
     const CRITERIOS_10 = [
       "Llegó a tiempo y cumplió exactamente con el horario",
       "Siguió estrictamente los bloques y tiempos de la lámina",
@@ -1552,7 +1570,9 @@
     const T_TOTAL_FIN    = 60 * 60;
     const GRACE_WINDOW_MS = 10 * 60 * 1000;
 
+    // =========================================================================
     // ESTADO PERSISTENTE DE SESIÓN
+    // =========================================================================
     let ecoModeEnabled = localStorage.getItem('apex_eco_mode') === 'true';
     let voiceEnabled = localStorage.getItem('apex_voice_enabled') !== 'false';
     let bellSoundType = localStorage.getItem('apex_bell_sound') || 'ring_bell';
@@ -1574,7 +1594,9 @@
     let lastSecondReported = -1;
     let lastRenderedSec = -1;
 
-    // TOAST HELPER
+    // =========================================================================
+    // NOTIFICACIONES Y CONECTIVIDAD
+    // =========================================================================
     let toastTimer = null;
     function showToast(msg, type = '') {
       const el = document.getElementById('toastBanner');
@@ -1589,7 +1611,6 @@
       sessionStorage.setItem('apex_tip_dismissed', '1');
     }
 
-    // CONECTIVIDAD ONLINE / OFFLINE
     function updateConnectivityUI() {
       const online = navigator.onLine;
       const pill = document.getElementById('netStatusPill');
@@ -1601,7 +1622,9 @@
     window.addEventListener('online', updateConnectivityUI);
     window.addEventListener('offline', updateConnectivityUI);
 
-    // WAKE LOCK PERMANENTE
+    // =========================================================================
+    // WAKE LOCK PERMANENTE Y KEEP-ALIVE
+    // =========================================================================
     let wakeLockSentinel = null;
     async function requestScreenWakeLock() {
       try {
@@ -1622,7 +1645,9 @@
       unlockSpeechEngine();
     }, { once: true });
 
-    // WORKER DE CRONÓMETRO
+    // =========================================================================
+    // WEB WORKER DE CRONÓMETRO PERSISTENTE
+    // =========================================================================
     const workerBlob = new Blob([`
       let timer = null;
       let ms = 250;
@@ -1662,7 +1687,9 @@
     }
     function toggleEcoMode(val) { applyEcoMode(val); }
 
-    // DETECCIÓN AUTOMÁTICA DE COACH (NN POR DEFECTO)
+    // =========================================================================
+    // DETECCIÓN DE COACH Y BLOQUEO INMUTABLE POR SESION_ID
+    // =========================================================================
     async function detectLoggedCoach() {
       coachName = 'NN';
       coachEmail = '';
@@ -1715,6 +1742,11 @@
       return false;
     }
 
+    // BLOQUEO INMUTABLE POR SESION_ID: SOLO LA SESIÓN ACTIVA Y ABIERTA PUEDE ELIMINARSE/EDITARSE
+    function canDeleteSession(sessionKey) {
+      return !isReportingLocked() && !!currentSessionId && sessionKey === currentSessionId;
+    }
+
     function updateLockButtonsUI() {
       const locked = isReportingLocked();
       const statusEl = document.getElementById('reportWindowStatus');
@@ -1733,7 +1765,9 @@
       }
     }
 
-    // AUDIO TÁCTICO DE BOXEO (VOLUMEN 1=SILENCIO ... 10=MÁXIMO) + SINTETIZADOR ULTRA-RÁPIDO
+    // =========================================================================
+    // AUDIO TÁCTICO DE BOXEO (VOLUMEN 1..10) + SINTETIZADOR DE VOZ ULTRARRÁPIDO
+    // =========================================================================
     let sharedAudioCtx = null;
     function getAudioCtx() {
       if (!sharedAudioCtx) {
@@ -1962,7 +1996,9 @@
       if (sec === T_TOTAL_FIN)  { speakFast('Clase finalizada', 'double'); return; }
     }
 
-    // NAVEGACIÓN DE PESTAÑAS
+    // =========================================================================
+    // NAVEGACIÓN, SELECTORES Y CARRILES
+    // =========================================================================
     function switchTab(tab) {
       document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -2245,7 +2281,9 @@
       document.getElementById('scrubberContainer').classList.toggle('locked', v);
     }
 
-    // CHECKLIST 1 - 11
+    // =========================================================================
+    // CHECKLIST 1 - 11 Y PUNTITOS LATERALES EN CÁMARA
+    // =========================================================================
     function persistCriteria() {
       localStorage.setItem('apex_checked_criteria', JSON.stringify(Array.from(checkedCriteria)));
       renderCriteriaUI();
@@ -2284,7 +2322,6 @@
       document.getElementById('navReportLabel').textContent = `Reportar · ${total}/11`;
     }
 
-    // PUNTITOS TRANSLÚCIDOS EN CÁMARA (MANTENER PRESIONADO = VER TEXTO, DESLIZAR DERECHA = MARCAR)
     function renderCameraDots() {
       const dotsBox = document.getElementById('camReportDots');
       const peekEl = document.getElementById('camDotPeek');
@@ -2333,7 +2370,9 @@
       });
     }
 
-    // INDEXEDDB + COLA DE SUBIDA EN SEGUNDO PLANO + BORRADO LOCAL AL SUBIR
+    // =========================================================================
+    // INDEXEDDB + COLA DE SUBIDA SECUENCIAL A SUPABASE
+    // =========================================================================
     const IDB_NAME = 'CronoApexDB_v3';
     const IDB_STORE = 'evidences_store';
 
@@ -2453,7 +2492,6 @@
 
           const { error: dbErr } = await sb.from(TABLA_REPORTES).insert([payload]);
           if (!dbErr) {
-            // BORRADO AUTOMÁTICO DEL RESPALDO LOCAL AL CONFIRMAR SUBIDA
             await deleteFromIDB(item.localId);
             setTopProgress(100);
             showToast('Evidencia subida a Supabase y limpiada de local.', 'ok');
@@ -2471,7 +2509,9 @@
       }
     }
 
+    // =========================================================================
     // PUNTO 11: NOTAS DEL COACH (TEXTO, AUDIO, FOTO, VIDEO)
+    // =========================================================================
     let noteAudioRecorder = null;
     let noteAudioChunks = [];
     let isRecordingNoteAudio = false;
@@ -2556,17 +2596,39 @@
         const card = document.createElement('div');
         card.className = 'note-item-card';
         const label = it.nota_texto || `Nota multimedia (${it.ext.toUpperCase()})`;
-        card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span style="color:#e4e4e7;">• ${label} <span style="color:var(--warn); font-size:0.62rem;">[Local]</span></span>
-            <button type="button" class="modal-x-btn" style="width:24px; height:24px; font-size:0.7rem;" onclick="askDeleteEvidence({ source: 'local', localId: ${it.localId} })">✕</button>
-          </div>
-        `;
+        const canDel = canDeleteSession(it.sesion_id);
+
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px;';
+
+        const span = document.createElement('span');
+        span.style.color = '#e4e4e7';
+        span.innerHTML = `• ${label} <span style="color:var(--warn); font-size:0.62rem;">[Local]</span>`;
+        row.appendChild(span);
+
+        if (canDel) {
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'modal-x-btn';
+          btnDel.style.cssText = 'width:24px; height:24px; font-size:0.7rem;';
+          btnDel.textContent = '✕';
+          btnDel.onclick = () => askDeleteEvidence({
+            uid: `local_${it.localId}`,
+            source: 'local',
+            localId: it.localId,
+            sessionKey: it.sesion_id
+          });
+          row.appendChild(btnDel);
+        }
+
+        card.appendChild(row);
         box.appendChild(card);
       });
     }
 
-    // CÁMARA EN VIVO (480P FLUIDO + CANVAS DINÁMICO + SLIDER FOTO/VIDEO)
+    // =========================================================================
+    // CÁMARA EN VIVO (480P + CANVAS SIN DESYNCHRONIZED + SLIDER FOTO/VIDEO)
+    // =========================================================================
     let mediaStream = null;
     let mediaRecorder = null;
     let recordedChunks = [];
@@ -2588,7 +2650,6 @@
       document.getElementById('btnCamClipLen').style.display = mode === 'video' ? 'block' : 'none';
     }
 
-    // Gesto deslizar izquierda/derecha en el selector de cámara
     (function initCamModeSwipe() {
       const pill = document.getElementById('camModeSlider');
       let sx = 0;
@@ -2656,7 +2717,7 @@
       const cw = cvs.width;
       const ch = cvs.height;
 
-      // Recorte proporcional (cover) sin deformar ni hacer zoom excesivo
+      // Recorte proporcional (cover) sin deformar
       const scale = Math.max(cw / vw, ch / vh);
       const sw = cw / scale;
       const sh = ch / scale;
@@ -2708,7 +2769,9 @@
       const isPortrait = window.innerHeight >= window.innerWidth;
       cvs.width = ecoModeEnabled ? (isPortrait ? 360 : 640) : (isPortrait ? 480 : 854);
       cvs.height = ecoModeEnabled ? (isPortrait ? 640 : 360) : (isPortrait ? 854 : 480);
-      const ctx = cvs.getContext('2d', { alpha: false, desynchronized: true });
+
+      // SIN desynchronized: true PARA EVITAR PARPADEO EN FRONT-BUFFER A 15 FPS
+      const ctx = cvs.getContext('2d', { alpha: false });
 
       let lastFrameTime = 0;
       function loop(now = 0) {
@@ -2915,7 +2978,9 @@
       });
     }
 
-    // GALERÍA COLLAGE 3 COLUMNAS + VISOR POR CLASE CON GESTOS Y NOTAS LOCALES
+    // =========================================================================
+    // GALERÍA COLLAGE 3 COLUMNAS + VISOR POR CLASE + CRUCE POR SESION_ID
+    // =========================================================================
     let galleryGroupsMap = new Map();
     let activeLightboxGroupKey = null;
     let activeLightboxIndex = 0;
@@ -2963,6 +3028,7 @@
         }
         groups.get(key).items.push({
           uid: `local_${it.localId}`,
+          sessionKey: key,
           source: 'local',
           localId: it.localId,
           blob: it.blob,
@@ -2991,6 +3057,7 @@
         }
         groups.get(key).items.push({
           uid: `remote_${r.id}`,
+          sessionKey: key,
           source: 'remote',
           remoteId: r.id,
           ruta_archivo: r.ruta_archivo,
@@ -3013,24 +3080,30 @@
       }
 
       cont.innerHTML = '';
-      const locked = isReportingLocked();
 
       groups.forEach(g => {
+        // CRUCE DE PUNTAJES: 1) EXACTO POR sesion_id, 2) RESPALDO HISTÓRICO POR FECHA + CORREO
         const dayStr = g.fecha ? String(g.fecha).slice(0, 10) : '';
-        const matchSup = sups.find(s => {
-          const sDate = String(s.session_date || s.created_at || '').slice(0, 10);
-          const sameDay = sDate && dayStr && sDate === dayStr;
-          if (!sameDay) return false;
-          if (g.coachEmail && s.coach_email) {
-            return g.coachEmail.toLowerCase() === s.coach_email.toLowerCase();
-          }
-          return true;
-        });
+        let matchSup = sups.find(s => s.sesion_id && s.sesion_id === g.key);
+        if (!matchSup) {
+          matchSup = sups.find(s => {
+            if (s.sesion_id) return false;
+            const sDate = String(s.session_date || s.created_at || '').slice(0, 10);
+            const sameDay = sDate && dayStr && sDate === dayStr;
+            if (!sameDay) return false;
+            if (g.coachEmail && s.coach_email) {
+              return g.coachEmail.toLowerCase() === s.coach_email.toLowerCase();
+            }
+            return true;
+          });
+        }
 
         const pts = matchSup ? parseFloat(matchSup.coach_points || 0) : null;
         const ptsBadge = pts !== null
           ? `<span style="font-size:0.66rem; font-weight:900; color:var(--accent);">Coord: ${pts > 0 ? '+' + pts : pts} pts</span>`
           : `<span style="font-size:0.62rem; color:#6c6c75;">Sin puntos</span>`;
+
+        const canDeleteThisClass = canDeleteSession(g.key);
 
         const card = document.createElement('div');
         card.className = 'gallery-class-card';
@@ -3041,7 +3114,7 @@
         header.innerHTML = `
           <div>
             <div class="gallery-class-title">${fechaTxt} · ${g.titulo}</div>
-            <div class="gallery-class-meta">Coach: ${g.coach} · ${g.items.length} archivos</div>
+            <div class="gallery-class-meta">Coach: ${g.coach} · ${g.items.length} archivos${canDeleteThisClass ? ' · En curso' : ' · Cerrada'}</div>
           </div>
           ${ptsBadge}
         `;
@@ -3095,7 +3168,8 @@
           tag.textContent = `${item.tiempo}`;
           cell.appendChild(tag);
 
-          if (!locked) {
+          // SOLO PERMITIR BORRAR SI PERTENECE A LA SESIÓN ACTIVA Y ABIERTA
+          if (canDeleteThisClass) {
             const del = document.createElement('button');
             del.type = 'button';
             del.className = 'thumb-del-btn';
@@ -3139,7 +3213,6 @@
       renderLightboxContent();
     }
 
-    // Gesto swipe horizontal dentro del visor de Galería
     (function initLightboxSwipe() {
       const stage = document.getElementById('lightboxStage');
       let sx = 0;
@@ -3161,12 +3234,14 @@
         return;
       }
       const item = grp.items[activeLightboxIndex];
+      const canModify = canDeleteSession(grp.key);
+
       document.getElementById('lightboxTitle').textContent =
         `${grp.titulo} (${activeLightboxIndex + 1} / ${grp.items.length})`;
 
       document.getElementById('btnPrevMedia').disabled = activeLightboxIndex <= 0;
       document.getElementById('btnNextMedia').disabled = activeLightboxIndex >= grp.items.length - 1;
-      document.getElementById('btnDeleteInLightbox').style.display = isReportingLocked() ? 'none' : 'block';
+      document.getElementById('btnDeleteInLightbox').style.display = canModify ? 'block' : 'none';
 
       const stage = document.getElementById('lightboxStage');
       stage.innerHTML = '';
@@ -3193,11 +3268,11 @@
 
       const stateTxt = item.source === 'local' ? 'Respaldo Local (IndexedDB)' : 'Sincronizado en Supabase';
       document.getElementById('lightboxMeta').textContent =
-        `${stateTxt} · Bloque: ${item.fase} · Reloj: ${item.tiempo}`;
+        `${stateTxt} · Bloque: ${item.fase} · Reloj: ${item.tiempo}${canModify ? '' : ' · Solo lectura'}`;
 
-      // Checkboxes locales por toma (se pierden al cerrar la clase)
+      // Checkboxes locales por toma: solo visibles en la sesión activa y abierta
       const notesWrap = document.getElementById('lightboxLocalNotesWrap');
-      if (isReportingLocked()) {
+      if (!canModify) {
         notesWrap.style.display = 'none';
       } else {
         notesWrap.style.display = 'block';
@@ -3236,9 +3311,14 @@
       if (row) row.classList.toggle('checked', checked);
     }
 
-    // ELIMINACIÓN CON CONFIRMACIÓN (DESDE COLLAGE O DESDE REPRODUCTOR)
+    // =========================================================================
+    // ELIMINACIÓN CON CONFIRMACIÓN Y VALIDACIÓN ESTRICTA DE SESION_ID
+    // =========================================================================
     function askDeleteEvidence(item) {
-      if (isReportingLocked()) return;
+      if (!item || !canDeleteSession(item.sessionKey)) {
+        showToast('Las clases cerradas o anteriores son de solo lectura.', 'err');
+        return;
+      }
       pendingDeleteTarget = item;
       document.getElementById('confirmDeleteModal').classList.add('open');
     }
@@ -3257,7 +3337,7 @@
     async function executeConfirmedDelete() {
       const target = pendingDeleteTarget;
       closeDeleteConfirm();
-      if (!target || isReportingLocked()) return;
+      if (!target || !canDeleteSession(target.sessionKey)) return;
 
       if (target.source === 'local' && target.localId != null) {
         await deleteFromIDB(target.localId);
@@ -3289,7 +3369,9 @@
       }
     }
 
+    // =========================================================================
     // CERRAR Y REPORTAR CLASE
+    // =========================================================================
     function openCloseClassModal() {
       if (isReportingLocked()) return;
       document.getElementById('closeClassModal').classList.add('open');
@@ -3311,7 +3393,9 @@
       showToast('Clase cerrada y reportada. Notas locales limpiadas.', 'ok');
     }
 
+    // =========================================================================
     // ARRANQUE INICIAL
+    // =========================================================================
     if (sessionStorage.getItem('apex_tip_dismissed') === '1') {
       document.getElementById('coachTipBar').style.display = 'none';
     }
