@@ -1995,7 +1995,7 @@
           <div class="card-header">
             <div>
               <div class="card-title" style="color:#fff;">Pagos Reportados en Sala</div>
-              <div class="list-row-sub">Revisión rápida, facturación y asignación de vigencia</div>
+              <div class="list-row-sub">Toca la miniatura para ampliar evidencia · Toca la ficha para facturar</div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="abrirModalSala(null)">+ Nuevo Cobro Sala</button>
           </div>
@@ -2608,9 +2608,11 @@
       </div>
 
       <div id="salaEvidenciaBox" class="mt-8 hidden">
-        <label>Comprobante Adjunto</label>
-        <a id="salaEvidenciaLink" href="#" target="_blank" class="btn btn-sm mt-8" style="display:inline-block;">Abrir Comprobante ↗</a>
-        <img id="salaEvidenciaImg" src="" alt="Comprobante" style="max-height:140px; border-radius:8px; border:1px solid var(--border); margin-top:6px; display:block;" onerror="this.style.display='none'">
+        <label>Comprobante Adjunto (Toca para ampliar)</label>
+        <div style="display:flex; align-items:center; gap:10px; margin-top:6px;">
+          <img id="salaEvidenciaImg" src="" alt="Comprobante" style="width:74px; height:74px; object-fit:cover; border-radius:10px; border:1px solid var(--border-strong); cursor:zoom-in;" onerror="this.style.display='none'">
+          <a id="salaEvidenciaLink" href="#" target="_blank" class="btn btn-sm">Abrir Externo ↗</a>
+        </div>
       </div>
 
       <div class="form-group mt-8">
@@ -2674,6 +2676,16 @@
       </div>
       <input type="text" id="apexPickerSearch" placeholder="Filtrar opciones..." oninput="filtrarOpcionesApexPicker()">
       <div class="apex-picker-list" id="apexPickerLista"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: VISOR RÁPIDO TÁCTIL DE EVIDENCIA SALA              -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" id="modalVisorEvidenciaSala" style="z-index: 1850; align-items: center; justify-content: center; background: rgba(0,0,0,0.95); cursor: zoom-out;" onclick="cerrarVisorEvidenciaSala()">
+    <div style="width:100%; max-width:520px; text-align:center; padding:10px;">
+      <img id="visorEvidenciaSalaImg" src="" alt="Comprobante Sala" style="max-width:100%; max-height:82vh; border-radius:12px; border:1px solid var(--border-strong); object-fit:contain; box-shadow:0 12px 40px rgba(0,0,0,0.95);">
+      <div class="list-row-sub mt-8" style="color:#fff;">Toca la imagen o el fondo para minimizar</div>
     </div>
   </div>
 
@@ -5296,8 +5308,19 @@
 
     async function procesarVentaCaja() {
       const total = calcularTotalVenta();
-      if (total <= 0) return showToast('El monto total debe ser mayor a $0.', true);
+      if (total < 0) return showToast('El monto total no puede ser negativo.', true);
+      if (total === 0) {
+        abrirModalConfirmacion(
+          'Transacción en $0',
+          '¿Está seguro que quiere registrar esta transacción de 0 pesos?',
+          async () => { await ejecutarProcesarVentaCaja(0); }
+        );
+        return;
+      }
+      await ejecutarProcesarVentaCaja(total);
+    }
 
+    async function ejecutarProcesarVentaCaja(total) {
       const tipoPago = wizVentaModalidad;
       const cliente = (tipoPago === 'credito'
         ? (document.getElementById('ventaClienteCreditoInput').value || document.getElementById('ventaCliente').value)
@@ -5307,6 +5330,7 @@
       const conceptos = carritoVenta.map(c => `${c.cantidad}x ${c.nombre}`);
       const extra = parseFloat(document.getElementById('ventaMontoExtra').value) || 0;
       if (extra > 0) conceptos.push(`Ingreso manual (${formatCOP(extra)})`);
+      if (conceptos.length === 0 && total === 0) conceptos.push('Registro en $0');
       const descBase = `Venta POS: ${conceptos.join(' + ')}${cliente ? ' para ' + cliente : ''}`;
 
       await withButtonLock('btnProcesarVenta', 'Procesando...', async () => {
@@ -5330,10 +5354,10 @@
             registered_by: getAgentEmail()
           }]);
           if (error) return showToast('Error: ' + error.message, true);
-          await ajustarSaldoCuenta(wizVentaCuentaId, total);
+          if (total > 0) await ajustarSaldoCuenta(wizVentaCuentaId, total);
         } else if (tipoPago === 'credito') {
           if (!cliente) return showToast('Para crédito/fiado debes indicar el cliente o tercero.', true);
-          const carteraId = await registrarDeudaCliente(cliente, total, 'deudor');
+          const carteraId = total > 0 ? await registrarDeudaCliente(cliente, total, 'deudor') : null;
           const { error } = await sb.from('apex_transacciones_libro_mayor').insert([{
             account_id: null,
             type: 'tercero',
@@ -6003,8 +6027,34 @@
     }
 
     // =========================================================================
-    // SECCIÓN CAJA: SALA (CON SOPORTE DE PASES Y VIGENCIA DE MEMBRESÍAS)
+    // SECCIÓN CAJA: SALA (MINIATURA + VISOR RÁPIDO + SALA LIMPIA EN $0)
     // =========================================================================
+    function obtenerEvidenciaUrlSala(p) {
+      if (!p) return '';
+      if (Array.isArray(p.receipt_urls) && p.receipt_urls.length > 0) return p.receipt_urls[0];
+      if (typeof p.receipt_urls === 'string' && p.receipt_urls.trim()) {
+        try {
+          const parsed = JSON.parse(p.receipt_urls);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
+        } catch (_) {
+          if (p.receipt_urls.startsWith('http')) return p.receipt_urls.trim();
+        }
+      }
+      return p.evidence_url || p.receipt_url || p.comprobante_url || '';
+    }
+
+    function abrirVisorEvidenciaSala(event, url) {
+      if (event) event.stopPropagation();
+      if (!url) return;
+      document.getElementById('visorEvidenciaSalaImg').src = url;
+      document.getElementById('modalVisorEvidenciaSala').classList.add('open');
+    }
+
+    function cerrarVisorEvidenciaSala() {
+      document.getElementById('modalVisorEvidenciaSala').classList.remove('open');
+      document.getElementById('visorEvidenciaSalaImg').src = '';
+    }
+
     function renderPagosSala() {
       const badgeMain = document.getElementById('badgeSalaMain');
       const badgeSub = document.getElementById('badgeSalaSub');
@@ -6023,16 +6073,27 @@
 
       cont.innerHTML = pagosSalaCache.map(p => {
         const pagoJson = JSON.stringify(p).replace(/'/g, "&#39;");
+        const imgUrl = obtenerEvidenciaUrlSala(p);
+        const safeUrl = imgUrl.replace(/'/g, "\\'");
+        const thumbHtml = imgUrl
+          ? `<img src="${imgUrl}" alt="Evidencia" loading="lazy" onclick="abrirVisorEvidenciaSala(event, '${safeUrl}')" style="width:52px; height:52px; border-radius:9px; object-fit:cover; border:1px solid var(--border-strong); flex-shrink:0; cursor:zoom-in;" onerror="this.style.display='none'">`
+          : `<div style="width:52px; height:52px; border-radius:9px; border:1px solid var(--border); background:#0a0a0d; color:var(--text-muted); font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; text-align:center; flex-shrink:0; padding:4px;">Sin foto</div>`;
+
         return `
           <div class="low-profile-card" onclick='abrirModalSala(${pagoJson})'>
-            <div class="lp-top">
-              <div class="lp-title">${p.user_email} <span class="tag-pill warn">Pendiente</span></div>
-              <div class="lp-right-meta">
-                <span class="lp-date">${formatearFechaHoraCO(p.created_at)}</span>
-                <span class="lp-amount" style="color:var(--green);">${formatCOP(p.amount)}</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${thumbHtml}
+              <div style="flex:1; min-width:0;">
+                <div class="lp-top">
+                  <div class="lp-title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.user_email} <span class="tag-pill warn">Pendiente</span></div>
+                  <div class="lp-right-meta">
+                    <span class="lp-date">${formatearFechaHoraCO(p.created_at)}</span>
+                    <span class="lp-amount" style="color:var(--green);">${formatCOP(p.amount)}</span>
+                  </div>
+                </div>
+                <div class="lp-body">${p.plan_name || 'Sin plan especificado'}${p.coach_note ? ' · ' + p.coach_note : ''}</div>
               </div>
             </div>
-            <div class="lp-body">${p.plan_name || 'Sin plan especificado'} · ${p.payment_method || ''}</div>
           </div>
         `;
       }).join('');
@@ -6110,12 +6171,14 @@
         btnRech.classList.remove('hidden');
         btnApr.style.gridColumn = 'span 1';
 
-        if (pagoObj.evidence_url) {
+        const imgUrl = obtenerEvidenciaUrlSala(pagoObj);
+        if (imgUrl) {
           evBox.classList.remove('hidden');
-          document.getElementById('salaEvidenciaLink').href = pagoObj.evidence_url;
+          document.getElementById('salaEvidenciaLink').href = imgUrl;
           const img = document.getElementById('salaEvidenciaImg');
-          img.src = pagoObj.evidence_url;
+          img.src = imgUrl;
           img.style.display = 'block';
+          img.onclick = (e) => abrirVisorEvidenciaSala(e, imgUrl);
         } else {
           evBox.classList.add('hidden');
         }
@@ -6125,8 +6188,6 @@
         );
         if (prodMatch) {
           carritoSala.push({ ...prodMatch, cantidad: 1 });
-        } else if ((parseFloat(pagoObj.amount) || 0) > 0) {
-          document.getElementById('salaMontoExtra').value = pagoObj.amount;
         }
       } else {
         document.getElementById('modalSalaTitulo').textContent = 'Nuevo Cobro Directo en Sala';
@@ -6261,19 +6322,33 @@
     }
 
     async function confirmarCobroSala() {
+      const striker = document.getElementById('salaStrikerInput').value.trim();
+      const total = calcularTotalSala();
+
+      if (!striker) return showToast('Indica el Striker / Cliente.', true);
+      if (total < 0) return showToast('El total no puede ser negativo.', true);
+      if (total === 0) {
+        abrirModalConfirmacion(
+          'Transacción en $0',
+          '¿Está seguro que quiere registrar esta transacción de 0 pesos?',
+          async () => { await ejecutarConfirmarCobroSala(0); }
+        );
+        return;
+      }
+      await ejecutarConfirmarCobroSala(total);
+    }
+
+    async function ejecutarConfirmarCobroSala(total) {
       const pagoId = document.getElementById('salaPagoId').value;
       const striker = document.getElementById('salaStrikerInput').value.trim();
       const tipoPago = document.getElementById('salaTipoPago').value;
       const cuentaId = document.getElementById('salaCuentaDestino').value;
       const fechaReal = document.getElementById('salaFechaReal').value || hoyColombiaISO();
-      const total = calcularTotalSala();
-
-      if (!striker) return showToast('Indica el Striker / Cliente.', true);
-      if (total <= 0) return showToast('El total debe ser mayor a $0.', true);
 
       const conceptos = carritoSala.map(c => `${c.cantidad || 1}x ${c.nombre}`);
       const extra = parseFloat(document.getElementById('salaMontoExtra').value) || 0;
       if (extra > 0) conceptos.push(`Cargo manual (${formatCOP(extra)})`);
+      if (conceptos.length === 0 && total === 0) conceptos.push('Registro en $0');
       const desc = `Facturación Sala: ${conceptos.join(' + ')} para ${striker}`;
 
       await withButtonLock('btnAprobarSala', 'Facturando...', async () => {
@@ -6297,9 +6372,9 @@
             transaction_date: fechaReal,
             registered_by: getAgentEmail()
           }]);
-          await ajustarSaldoCuenta(cuentaId, total);
+          if (total > 0) await ajustarSaldoCuenta(cuentaId, total);
         } else if (tipoPago === 'credito') {
-          const carteraId = await registrarDeudaCliente(striker, total, 'deudor');
+          const carteraId = total > 0 ? await registrarDeudaCliente(striker, total, 'deudor') : null;
           await sb.from('apex_transacciones_libro_mayor').insert([{
             account_id: null,
             type: 'tercero',
