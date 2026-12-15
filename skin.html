@@ -5,161 +5,880 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
   <title>Apex | Gestor Táctico de Medios (Coach)</title>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
     :root {
       --bg: #000000;
-      --card-bg: #0a0a0c;
-      --card-sub: #111114;
-      --border: #1a1a1e;
-      --accent: #e50914;
-      --text-main: #f5f5f7;
-      --text-muted: #73737a;
-      --status-ok: #22c55e;
+      --surface-matte: #0a0a0d;
+      --surface-elevated: #141418;
+      --border: #1c1c22;
+      --border-strong: #2c2c34;
+      --text-primary: #ffffff;
+      --text-secondary: #8e8e93;
+      --text-muted: #5a5a60;
+      --accent-red: #e50914;
+      --accent-gradient: linear-gradient(135deg, #e50914 0%, #3a0306 55%, #000000 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #ff1622 0%, #520408 60%, #050505 100%);
+      --green: #30d158;
+      --warn: #ffd60a;
+      --radius-lg: 14px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text-main); padding: 16px; max-width: 600px; margin: 0 auto; min-height: 100vh; padding-bottom: 40px; }
 
-    .header { border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-    .title { font-size: 1.15rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
-    .title span { color: var(--accent); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
+    }
 
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-    .section-title { font-size: 0.82rem; font-weight: 900; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+    html, body {
+      background-color: #000000 !important;
+      color: var(--text-primary);
+      line-height: 1.4;
+      min-height: 100vh;
+      padding-bottom: 48px;
+      overflow-x: hidden;
+    }
 
-    .form-group { margin-bottom: 14px; position: relative; }
-    label { display: block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
-    .form-control { width: 100%; padding: 10px; background: #070709; border: 1px solid var(--border); color: #fff; border-radius: 6px; font-weight: 700; outline: none; font-size: 0.85rem; color-scheme: dark; }
-    .form-control:focus { border-color: var(--accent); }
+    .app-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px 44px 14px;
+      background-color: #000000;
+    }
+
+    /* CABECERA EN BAJO PERFIL */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .brand-block {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-block h1 {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      line-height: 1.15;
+    }
+
+    .brand-agent-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-block .agent-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .brand-block .agent-email {
+      font-size: 10px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-matte);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .status-pill:active {
+      transform: scale(0.95);
+    }
+
+    .status-pill.online {
+      border-color: rgba(48, 209, 88, 0.35);
+      color: var(--green);
+    }
+
+    /* TARJETAS */
+    .card {
+      background: var(--surface-matte);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #ffffff;
+    }
+
+    .list-row-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* FORMULARIOS */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      margin-bottom: 11px;
+    }
+
+    label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    input[type="text"] {
+      background: #040405;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+      color-scheme: dark;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent-red);
+    }
+
+    /* BOTONES */
+    .btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: #555;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      border: 1px solid rgba(229, 9, 20, 0.65);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-gradient-hover);
+    }
+
+    .btn-primary:disabled, .btn:disabled {
+      background: #121215;
+      border-color: #202026;
+      color: #4d4d54;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+      width: auto;
+    }
+
+    .btn-danger-outline {
+      background: rgba(229, 9, 20, 0.1);
+      border: 1px solid rgba(229, 9, 20, 0.45);
+      color: #ff4d57;
+    }
 
     /* SUGERENCIAS PREDICTIVAS */
     .suggestions-box {
-      position: absolute; top: calc(100% + 2px); left: 0; right: 0; background: #111114;
-      border: 1px solid var(--border); border-radius: 6px; max-height: 200px; overflow-y: auto;
-      z-index: 50; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.9);
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #0d0d11;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      z-index: 60;
+      max-height: 230px;
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.92);
+      display: none;
     }
-    .suggestion-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 0.78rem; display: flex; align-items: center; gap: 10px; }
-    .suggestion-item:last-child { border-bottom: none; }
-    .suggestion-item:hover { background: #18181c; }
 
-    /* CONTENEDOR DE PREVISUALIZACIÓN EN VIVO */
+    .suggestion-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+      background: #17171e;
+    }
+
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      background: radial-gradient(circle at top right, #3a0408 0%, #141418 85%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 11px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* LAYOUT DIVIDIDO: INFO TÁCTICA IZQUIERDA + TARJETA 9:16 DERECHA */
+    .audit-split-layout {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    .striker-tactical-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .tactical-stat-box {
+      background: #0a0a0d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+    }
+
+    .tactical-stat-lbl {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+    }
+
+    .tactical-stat-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
     .preview-viewport {
-      position: relative; width: 100%; height: 240px; border-radius: 8px; overflow: hidden;
-      border: 1px solid var(--border); background: #000; display: flex; flex-direction: column;
-      justify-content: space-between; padding: 12px; margin-bottom: 14px;
+      position: relative;
+      width: 132px;
+      aspect-ratio: 9 / 16;
+      flex-shrink: 0;
+      margin: 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #040406;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7px;
+      cursor: zoom-in;
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
+
+    .preview-viewport:hover {
+      border-color: var(--accent-red);
+    }
+
+    .preview-viewport:active {
+      transform: scale(0.98);
+    }
+
     .preview-media-bg {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
     }
-    .preview-overlay-content { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.6); padding: 8px 10px; border-radius: 6px; backdrop-filter: blur(4px); }
-    .preview-profile-info { display: flex; align-items: center; gap: 10px; }
-    .preview-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); background: #141418; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900; color: #fff; }
 
-    /* BARRA DE PROGRESO CON PORCENTAJE */
-    .progress-container { display: none; margin-bottom: 12px; }
-    .progress-bar-track { width: 100%; height: 8px; background: #121216; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); margin-top: 4px; }
-    .progress-bar-fill { height: 100%; width: 0%; background: var(--status-ok); border-radius: 4px; transition: width 0.2s ease; }
+    .preview-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.3;
+      z-index: 2;
+      background: #050507;
+    }
 
-    .btn { background: var(--accent); color: #fff; border: none; padding: 12px; width: 100%; font-weight: 900; text-transform: uppercase; border-radius: 6px; cursor: pointer; font-size: 0.82rem; }
-    .btn:disabled { background: #222; color: #555; cursor: not-allowed; }
-    .btn-danger { background: rgba(229, 9, 20, 0.15); border: 1px solid rgba(229, 9, 20, 0.4); color: var(--accent); margin-top: 8px; }
+    .preview-overlay-content {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.68);
+      padding: 5px 6px;
+      border-radius: 7px;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
 
-    .history-item { background: #070709; border: 1px solid var(--border); border-radius: 6px; padding: 10px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; }
+    .preview-profile-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .preview-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--accent-red);
+      background: #141418;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .preview-badge {
+      font-size: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: var(--accent-red);
+      color: #fff;
+      padding: 2px 5px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+
+    /* ESTADÍSTICAS DE OPTIMIZACIÓN */
+    .savings-card {
+      display: none;
+      background: #050507;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+
+    .savings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .saving-box {
+      background: #0a0a0d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .saving-lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .saving-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    /* BARRA DE PROGRESO */
+    .progress-container {
+      display: none;
+      margin-bottom: 12px;
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 7px;
+      background: #141418;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-gradient);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* HISTORIAL */
+    .history-item {
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    /* MODALES FLOTANTES Y VISOR FULLSCREEN */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      backdrop-filter: blur(5px);
+      z-index: 1200;
+      padding: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface-matte);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 420px;
+      padding: 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.95);
+    }
+
+    .visor-916-frame {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #000000;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #141418;
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 2000;
+      opacity: 0;
+      transition: all 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast.apex-alert-danger {
+      background: var(--accent-gradient);
+      border: 1px solid rgba(255, 75, 85, 0.75);
+      border-radius: var(--radius-md);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
+  <div class="app-container">
+    <!-- CABECERA EN BAJO PERFIL -->
+    <header class="top-bar">
+      <div class="brand-block">
+        <h1>Apex Media Manager <span style="color:var(--accent-red); font-size:10px;">v1.0</span></h1>
+        <div class="brand-agent-line">
+          <span class="agent-name" id="agenteNombreLabel">Coach Apex</span>
+          <span style="color:var(--border-strong);">·</span>
+          <span class="agent-email" id="agenteCorreoLabel">coach@apexboxing.com</span>
+        </div>
+      </div>
+      <button type="button" class="status-pill" id="btnDbStatus" onclick="recargarListaStrikers(true)">Conectando...</button>
+    </header>
 
-  <div class="header">
-    <div class="title">Apex <span>Media Manager</span></div>
-    <span style="font-size:0.65rem; color:var(--text-muted); font-weight:800;">CONTROL TÁCTICO DE FONDOS</span>
-  </div>
-
-  <div class="card">
-    <div class="section-title">1. Seleccionar Striker y Auditoría Visual</div>
-    
-    <div class="form-group">
-      <label>Buscador Inteligente (Nombre o Correo)</label>
-      <input type="text" id="coachSearchStriker" class="form-control" placeholder="Escribe para buscar striker..." autocomplete="off" oninput="buscarStrikersInteligente(this.value)">
-      <input type="hidden" id="selectedStrikerEmail">
-      <div class="suggestions-box" id="coachSuggestionsBox"></div>
-    </div>
-
-    <!-- PREVISUALIZACIÓN EN TIEMPO REAL -->
-    <label>Previsualización del Dashboard del Striker</label>
-    <div class="preview-viewport" id="previewViewport">
-      <div id="previewMediaContainer" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1;">
-        <video id="prevVideo" class="preview-media-bg" playsinline muted loop autoplay style="display:none;"></video>
-        <img id="prevImage" class="preview-media-bg" src="" alt="" style="display:none;">
-        <div id="prevPlaceholder" style="position:absolute; top:0; left:0; width:100%; height:100%; display:flex; justify-content:center; align-items:center; color:var(--text-muted); font-size:0.75rem; text-transform:uppercase; z-index:2; background:#050507;">Selecciona un striker para ver su entorno</div>
+    <!-- BLOQUE 1: BUSCADOR + AUDITORÍA TÁCTICA 9:16 -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">1. Striker y Auditoría Visual</div>
+          <div class="list-row-sub">Busca el perfil y toca la tarjeta 9:16 para ver en pantalla completa</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnLimpiarStriker" onclick="limpiarSeleccionStriker()">Limpiar</button>
       </div>
 
-      <div class="preview-overlay-content">
-        <div class="preview-profile-info">
-          <div id="previewAvatarBox" class="preview-avatar">ST</div>
-          <div>
-            <strong id="previewName" style="display:block; font-size:0.8rem; color:#fff;">Nombre del Striker</strong>
-            <span id="previewEmail" style="font-size:0.62rem; color:var(--text-muted);">correo@apex.com</span>
+      <div class="form-group">
+        <label>Buscador Inteligente (Nombre o Correo)</label>
+        <input type="text" id="coachSearchStriker" placeholder="Escribe para buscar striker..." autocomplete="off" oninput="buscarStrikersInteligente(this.value)">
+        <input type="hidden" id="selectedStrikerEmail">
+        <div class="suggestions-box" id="coachSuggestionsBox"></div>
+      </div>
+
+      <label>Ficha Táctica y Tarjeta Vertical 9:16</label>
+      <div class="audit-split-layout">
+        <!-- COLUMNA IZQUIERDA: INFORMACIÓN TÁCTICA -->
+        <div class="striker-tactical-info">
+          <div class="tactical-stat-box">
+            <div class="tactical-stat-lbl">Striker Activo</div>
+            <div class="tactical-stat-val" id="tacticalStrikerName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Sin seleccionar</div>
+            <div id="tacticalStrikerEmail" style="font-size:10px; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Usa el buscador arriba</div>
+          </div>
+
+          <div class="tactical-stat-box">
+            <div class="tactical-stat-lbl">Vigencia Actual</div>
+            <div class="tactical-stat-val" id="tacticalVigenciaVal">-</div>
+            <div id="tacticalVigenciaSub" style="font-size:10px; color:var(--text-secondary);">Sin datos</div>
+          </div>
+
+          <div class="tactical-stat-box">
+            <div class="tactical-stat-lbl">Edad</div>
+            <div class="tactical-stat-val" id="tacticalEdadVal">-</div>
           </div>
         </div>
-        <span style="font-size:0.58rem; font-weight:900; background:var(--accent); color:#fff; padding:3px 6px; border-radius:4px;">VISTA PREVIA</span>
+
+        <!-- COLUMNA DERECHA: TARJETA 9:16 -->
+        <div class="preview-viewport" id="previewViewport" onclick="abrirVisorRapidoMedia()">
+          <div id="previewMediaContainer" style="position:absolute; inset:0; z-index:1;">
+            <video id="prevVideo" class="preview-media-bg" playsinline muted loop autoplay style="display:none;"></video>
+            <img id="prevImage" class="preview-media-bg" src="" alt="Fondo táctico" style="display:none;">
+            <div id="prevPlaceholder" class="preview-placeholder">
+              Selecciona un striker para auditar su fondo
+            </div>
+          </div>
+
+          <div class="preview-overlay-content">
+            <div class="preview-profile-info">
+              <div id="previewAvatarSlot">
+                <div class="preview-avatar">ST</div>
+              </div>
+              <div style="min-width:0; flex:1;">
+                <strong id="previewName" style="display:block; font-size:10px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Striker</strong>
+                <span id="previewEmail" style="font-size:8.5px; color:var(--text-secondary); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">correo@apex.com</span>
+              </div>
+            </div>
+            <span id="previewStateBadge" class="preview-badge">VISTA PREVIA</span>
+          </div>
+        </div>
       </div>
+
+      <button type="button" id="btnBorrarFondo" class="btn btn-danger-outline hidden" onclick="pedirConfirmacionBorrarFondo()">
+        Eliminar Fondo Actual (Reglamento Apex)
+      </button>
     </div>
 
-    <!-- BOTÓN DE BORRAR FONDO (MODERACIÓN) -->
-    <button id="btnBorrarFondo" class="btn btn-danger" style="display:none;" onclick="borrarFondoActual()">🗑️ Eliminar Fondo Actual (Reglamento Apex)</button>
-  </div>
+    <!-- BLOQUE 2: CARGA Y OPTIMIZACIÓN MÁXIMA -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2. Cargar y Optimizar Fondo Táctico</div>
+          <div class="list-row-sub">Compresión máxima automática antes de subir al Storage</div>
+        </div>
+      </div>
 
-  <div class="card">
-    <div class="section-title">2. Cargar o Actualizar Fondo Táctico</div>
-    
-    <input type="file" id="inputCoachMediaRaw" accept="video/*,image/*" style="display: none;" onchange="procesarArchivoMedia(this.files)">
+      <input type="file" id="inputCoachMediaRaw" accept="video/*,image/*" class="hidden" onchange="procesarArchivoMedia(this.files)">
 
-    <div style="margin-bottom: 14px;">
-      <button class="btn" style="background:#16161a; border:1px solid var(--border); margin-bottom:8px;" onclick="document.getElementById('inputCoachMediaRaw').click();">📁 Seleccionar Nuevo Video o Imagen</button>
-      <span id="selectedFileLabel" style="font-size:0.68rem; color:var(--text-muted); display:block; text-align:center;">Ningún archivo seleccionado</span>
+      <div style="margin-bottom: 10px;">
+        <button type="button" class="btn" onclick="document.getElementById('inputCoachMediaRaw').click();">
+          Seleccionar Video o Imagen
+        </button>
+        <span id="selectedFileLabel" class="list-row-sub" style="display:block; text-align:center; margin-top:6px;">Ningún archivo seleccionado</span>
+      </div>
+
+      <!-- COMPARATIVA DE PESO Y AHORRO -->
+      <div class="savings-card" id="savingsCard">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:10px; font-weight:800; color:var(--green); text-transform:uppercase;">Archivo Optimizado Listo</span>
+          <button type="button" class="btn btn-sm btn-danger-outline" style="padding:3px 8px;" onclick="limpiarArchivoSeleccionado()">Quitar</button>
+        </div>
+        <div class="savings-grid">
+          <div class="saving-box">
+            <div class="saving-lbl">Original</div>
+            <div class="saving-val" id="statOriginalSize">-</div>
+          </div>
+          <div class="saving-box">
+            <div class="saving-lbl">Optimizado</div>
+            <div class="saving-val" id="statOptimizedSize" style="color:var(--green);">-</div>
+          </div>
+          <div class="saving-box">
+            <div class="saving-lbl">Ahorro</div>
+            <div class="saving-val" id="statSavedPct" style="color:var(--warn);">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROGRESO -->
+      <div class="progress-container" id="progressContainer">
+        <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:700; color:var(--text-secondary);">
+          <span id="progressPhaseLabel">Procesando...</span>
+          <span id="progressPercentTxt">0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+        <div id="cancelOptimizeWrap" class="hidden" style="margin-top:8px; text-align:right;">
+          <button type="button" class="btn btn-sm btn-danger-outline" onclick="cancelarOptimizacionEnCurso()">Cancelar</button>
+        </div>
+      </div>
+
+      <button type="button" id="btnSubirMediaAsignada" class="btn btn-primary" disabled onclick="subirYAsignarFondo()">
+        Subir y Asignar al Striker
+      </button>
     </div>
 
-    <div class="progress-container" id="progressContainer">
-      <div style="display:flex; justify-content:space-between; font-size:0.65rem; font-weight:800; color:var(--text-muted);">
-        <span>Progreso de Subida:</span>
-        <span id="progressPercentTxt">0%</span>
+    <!-- BLOQUE 3: HISTORIAL DE SESIÓN -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">3. Historial de Asignaciones Recientes</div>
       </div>
-      <div class="progress-bar-track">
-        <div class="progress-bar-fill" id="progressBarFill"></div>
+      <div id="historialAsignacionesList">
+        <div class="list-row-sub">Sin registros recientes en esta sesión.</div>
       </div>
     </div>
-
-    <button id="btnSubirMediaAsignada" class="btn" disabled onclick="subirYAsignarFondo()">Subir y Asignar al Striker</button>
   </div>
 
-  <div class="card">
-    <div class="section-title">3. Historial de Asignaciones Recientes</div>
-    <div id="historialAsignacionesList"><span style="font-size:0.7rem; color:var(--text-muted);">Sin registros recientes en esta sesión.</span></div>
+  <!-- MODAL CONFIRMACIÓN MODERACIÓN -->
+  <div class="modal-backdrop" id="modalConfirmModeracion">
+    <div class="modal-card">
+      <div class="card-title" style="color:var(--accent-red); margin-bottom:8px;">Confirmar Eliminación</div>
+      <p id="modalConfirmTexto" style="font-size:13px; color:#fff; margin-bottom:14px;"></p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="btn" onclick="cerrarModalModeracion()">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmarBorradoReal" onclick="ejecutarBorradoFondoActual()">Sí, Eliminar</button>
+      </div>
+    </div>
   </div>
+
+  <!-- MODAL VISOR RÁPIDO TÁCTIL 9:16 (PANTALLA COMPLETA) -->
+  <div class="modal-backdrop" id="modalVisorRapidoMedia" style="z-index:1600; padding:0; background:#000000; cursor:zoom-out;" onclick="cerrarVisorRapidoMedia()">
+    <div class="visor-916-frame">
+      <video id="visorFullVideo" class="preview-media-bg" playsinline muted loop autoplay style="display:none; object-fit:contain;"></video>
+      <img id="visorFullImage" class="preview-media-bg" src="" alt="Vista ampliada" style="display:none; object-fit:contain;">
+      <div style="position:absolute; bottom:20px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.75); border:1px solid rgba(255,255,255,0.18); padding:6px 14px; border-radius:999px; font-size:11px; color:#fff; font-weight:700; z-index:10; white-space:nowrap;">
+        Toca para volver a su lugar
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
 
   <script>
-    const SUPABASE_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
-    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+    // =========================================================================
+    // CONFIGURACIÓN SUPABASE Y DETECCIÓN DE AGENTE ACTIVO
+    // =========================================================================
+    const DEFAULT_SB_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
+    const DEFAULT_SB_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
 
+    let sb = null;
+    let currentAgentEmail = 'coach@apexboxing.com';
     let allStrikersList = [];
     let strikerSeleccionadoObj = null;
-    let archivoSeleccionado = null;
+    let archivoOptimizadoListo = null;
+    let previewLocalBlobUrl = '';
+    let mediaActualVisor = { url: '', esVideo: false };
+    let statsArchivoActual = null;
     let historialReciente = [];
+    let optimizacionCancelada = false;
+    let optimizacionEnCurso = false;
 
-    window.onload = async () => {
-      await recargarListaStrikers();
-    };
-
-    async function recargarListaStrikers() {
-      if (!sb) return;
+    function detectarIdentidadAgente() {
       try {
-        const { data } = await sb.from('apex_users').select('id, email, name, video_url, photo_url, avatar_url');
-        if (data) allStrikersList = data;
-      } catch (e) {}
+        const params = new URLSearchParams(window.location.search);
+        const paramEmail = params.get('email') || params.get('user_email') || params.get('coach');
+        const paramName = params.get('name') || params.get('nombre');
+        if (paramEmail && paramEmail.includes('@')) {
+          localStorage.setItem('apex_coach_email', paramEmail.trim());
+          if (paramName) localStorage.setItem('apex_agent_name', paramName.trim());
+        }
+        const emailGuardado = localStorage.getItem('apex_coach_email') || localStorage.getItem('apex_agent_email') || localStorage.getItem('user_email');
+        if (emailGuardado && emailGuardado.includes('@')) currentAgentEmail = emailGuardado.trim();
+        const nombreGuardado = localStorage.getItem('apex_agent_name') || localStorage.getItem('user_name') || 'Coach Apex';
+        document.getElementById('agenteNombreLabel').textContent = nombreGuardado;
+        document.getElementById('agenteCorreoLabel').textContent = currentAgentEmail;
+      } catch (_) {}
     }
+
+    function initSupabase() {
+      detectarIdentidadAgente();
+      const url = localStorage.getItem('apex_sb_url') || DEFAULT_SB_URL;
+      const key = localStorage.getItem('apex_sb_key') || DEFAULT_SB_KEY;
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        sb = window.supabase.createClient(url, key);
+        return true;
+      }
+      return false;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, esError = false) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.toggle('apex-alert-danger', !!esError);
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => el.classList.remove('apex-alert-danger'), 260);
+      }, esError ? 4200 : 3200);
+    }
+
+    function formatBytes(bytes) {
+      const b = Number(bytes) || 0;
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+      return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function calcularEdad(birthDateStr) {
+      if (!birthDateStr) return null;
+      const nac = new Date(birthDateStr);
+      if (isNaN(nac.getTime())) return null;
+      const hoy = new Date();
+      let edad = hoy.getFullYear() - nac.getFullYear();
+      const m = hoy.getMonth() - nac.getMonth();
+      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+      return edad >= 0 ? edad : null;
+    }
+
+    async function recargarListaStrikers(mostrarAviso = false) {
+      if (!sb && !initSupabase()) return;
+      const statusBtn = document.getElementById('btnDbStatus');
+      try {
+        const { data, error } = await sb
+          .from('apex_users')
+          .select('id, email, name, video_url, photo_url, avatar_url, birth_date, subscription_status, subscription_expires_at')
+          .limit(2000);
+        if (error) throw error;
+        allStrikersList = data || [];
+        if (statusBtn) {
+          statusBtn.textContent = 'En Línea';
+          statusBtn.classList.add('online');
+        }
+        if (mostrarAviso) showToast(`Sincronizado (${allStrikersList.length} Strikers).`);
+      } catch (e) {
+        console.error('Error cargando Strikers:', e);
+        if (statusBtn) {
+          statusBtn.textContent = 'Error Red';
+          statusBtn.classList.remove('online');
+        }
+        if (mostrarAviso) showToast('Error de conexión con Supabase.', true);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#coachSearchStriker') && !e.target.closest('#coachSuggestionsBox')) {
+        const box = document.getElementById('coachSuggestionsBox');
+        if (box) box.style.display = 'none';
+      }
+    });
 
     function buscarStrikersInteligente(query) {
       const q = (query || '').trim().toLowerCase();
@@ -179,19 +898,25 @@
       });
 
       if (matches.length === 0) {
-        box.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:#777;">Sin coincidencias</div>';
+        box.innerHTML = '<div style="padding:10px 12px; font-size:12px; color:var(--text-secondary);">Sin coincidencias en Strikers</div>';
         box.style.display = 'block';
         return;
       }
 
-      matches.forEach(user => {
+      matches.slice(0, 15).forEach(user => {
         const item = document.createElement('div');
         item.className = 'suggestion-item';
         const displayName = user.name || 'Sin nombre';
+        const iniciales = displayName.substring(0, 2).toUpperCase();
+        const foto = user.photo_url || user.avatar_url;
+        const avatarHtml = (foto && foto.startsWith('http'))
+          ? `<img src="${foto}" class="avatar-circle" alt="${displayName}" onerror="this.style.display='none'">`
+          : `<div class="avatar-circle">${iniciales}</div>`;
         item.innerHTML = `
-          <div>
-            <strong style="color:#fff;">${displayName}</strong><br>
-            <span style="color:var(--text-muted); font-size:0.7rem;">${user.email}</span>
+          ${avatarHtml}
+          <div style="min-width:0; flex:1;">
+            <strong style="color:#fff; font-size:12.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${displayName}</strong>
+            <span style="color:var(--text-secondary); font-size:10.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${user.email}</span>
           </div>
         `;
         item.onclick = () => {
@@ -205,194 +930,530 @@
 
     function seleccionarStrikerOficial(user) {
       strikerSeleccionadoObj = user;
-      document.getElementById('coachSearchStriker').value = `${user.name || 'Striker'} (${user.email})`;
+      const displayName = user.name || 'Striker';
+      document.getElementById('coachSearchStriker').value = `${displayName} (${user.email})`;
       document.getElementById('selectedStrikerEmail').value = user.email;
 
-      document.getElementById('previewName').innerText = user.name || 'Striker';
-      document.getElementById('previewEmail').innerText = user.email;
+      document.getElementById('previewName').textContent = displayName;
+      document.getElementById('previewEmail').textContent = user.email;
 
-      // Renderizar foto de perfil (solo visualización)
-      const avatarBox = document.getElementById('previewAvatarBox');
-      const fotoUrl = user.photo_url || user.avatar_url;
-      if (fotoUrl && fotoUrl.startsWith('http')) {
-        avatarBox.outerHTML = `<img id="previewAvatarBox" src="${fotoUrl}" class="preview-avatar" alt="Foto">`;
+      // Panel táctico izquierdo (Vigencia y Edad)
+      document.getElementById('tacticalStrikerName').textContent = displayName;
+      document.getElementById('tacticalStrikerEmail').textContent = user.email;
+
+      const ahora = new Date();
+      const expDate = user.subscription_expires_at ? new Date(user.subscription_expires_at) : null;
+      const diffDias = expDate ? Math.ceil((expDate - ahora) / (1000 * 60 * 60 * 24)) : 0;
+      const estaActivo = expDate && diffDias > 0;
+
+      const vigValEl = document.getElementById('tacticalVigenciaVal');
+      const vigSubEl = document.getElementById('tacticalVigenciaSub');
+      if (estaActivo) {
+        vigValEl.textContent = `Activa (${diffDias}d)`;
+        vigValEl.style.color = 'var(--green)';
+        vigSubEl.textContent = `Vence: ${expDate.toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}`;
       } else {
-        avatarBox.outerHTML = `<div id="previewAvatarBox" class="preview-avatar">${(user.name || 'ST').substring(0,2).toUpperCase()}</div>`;
+        vigValEl.textContent = 'Vencida / Inactiva';
+        vigValEl.style.color = 'var(--accent-red)';
+        vigSubEl.textContent = expDate ? `Venció: ${expDate.toLocaleDateString('es-CO', { timeZone: 'America/Bogota' })}` : 'Sin membresía registrada';
       }
 
-      // Renderizar previsualización del fondo actual
-      renderizarPrevisualizacionMedia(user.video_url);
+      const edad = calcularEdad(user.birth_date);
+      document.getElementById('tacticalEdadVal').textContent = edad !== null ? `${edad} años` : 'No registrada';
+
+      const avatarSlot = document.getElementById('previewAvatarSlot');
+      const fotoUrl = user.photo_url || user.avatar_url;
+      if (fotoUrl && fotoUrl.startsWith('http')) {
+        avatarSlot.innerHTML = `<img src="${fotoUrl}" class="preview-avatar" alt="Foto" onerror="this.parentElement.innerHTML='<div class=\\'preview-avatar\\'>${displayName.substring(0, 2).toUpperCase()}</div>'">`;
+      } else {
+        avatarSlot.innerHTML = `<div class="preview-avatar">${displayName.substring(0, 2).toUpperCase()}</div>`;
+      }
+
+      if (archivoOptimizadoListo && previewLocalBlobUrl) {
+        renderizarPrevisualizacionMedia(previewLocalBlobUrl, archivoOptimizadoListo.type, true);
+      } else {
+        renderizarPrevisualizacionMedia(user.video_url, null, false);
+      }
       validarFormulario();
     }
 
-    function renderizarPrevisualizacionMedia(url) {
+    function renderizarPrevisualizacionMedia(url, mimeType = null, esLocalNuevo = false) {
       const vid = document.getElementById('prevVideo');
       const img = document.getElementById('prevImage');
       const placeholder = document.getElementById('prevPlaceholder');
       const btnBorrar = document.getElementById('btnBorrarFondo');
+      const badge = document.getElementById('previewStateBadge');
 
       if (!url) {
+        mediaActualVisor = { url: '', esVideo: false };
+        vid.pause();
+        vid.removeAttribute('src');
         vid.style.display = 'none';
         img.style.display = 'none';
         placeholder.style.display = 'flex';
-        placeholder.innerText = 'El striker no tiene fondo asignado actualmente';
-        btnBorrar.style.display = 'none';
+        placeholder.textContent = strikerSeleccionadoObj
+          ? 'Sin fondo asignado actualmente'
+          : 'Selecciona un striker para auditar su fondo';
+        btnBorrar.classList.add('hidden');
+        badge.textContent = 'SIN FONDO';
         return;
       }
 
       placeholder.style.display = 'none';
-      btnBorrar.style.display = 'block';
+      if (strikerSeleccionadoObj && strikerSeleccionadoObj.video_url && !esLocalNuevo) {
+        btnBorrar.classList.remove('hidden');
+      } else {
+        btnBorrar.classList.add('hidden');
+      }
+      badge.textContent = esLocalNuevo ? 'NUEVO (LISTO)' : 'ACTIVO';
 
-      const esVideo = url.match(/\.(mp4|webm|ogg|mov)$/i);
+      const urlLimpia = String(url).split('?')[0];
+      const esVideo = mimeType
+        ? mimeType.startsWith('video/')
+        : Boolean(urlLimpia.match(/\.(mp4|webm|ogg|mov|m4v)$/i));
+
+      mediaActualVisor = { url, esVideo };
+
       if (esVideo) {
+        img.style.display = 'none';
         vid.src = url;
         vid.style.display = 'block';
-        img.style.display = 'none';
         vid.play().catch(() => {});
       } else {
+        vid.pause();
+        vid.style.display = 'none';
         img.src = url;
         img.style.display = 'block';
-        vid.style.display = 'none';
       }
     }
 
-    function procesarArchivoMedia(files) {
+    function abrirVisorRapidoMedia() {
+      if (!mediaActualVisor.url) return;
+      const fullVid = document.getElementById('visorFullVideo');
+      const fullImg = document.getElementById('visorFullImage');
+      if (mediaActualVisor.esVideo) {
+        fullImg.style.display = 'none';
+        fullVid.src = mediaActualVisor.url;
+        fullVid.style.display = 'block';
+        fullVid.play().catch(() => {});
+      } else {
+        fullVid.pause();
+        fullVid.style.display = 'none';
+        fullImg.src = mediaActualVisor.url;
+        fullImg.style.display = 'block';
+      }
+      document.getElementById('modalVisorRapidoMedia').classList.add('open');
+    }
+
+    function cerrarVisorRapidoMedia() {
+      const fullVid = document.getElementById('visorFullVideo');
+      fullVid.pause();
+      fullVid.removeAttribute('src');
+      document.getElementById('modalVisorRapidoMedia').classList.remove('open');
+    }
+
+    function limpiarSeleccionStriker() {
+      strikerSeleccionadoObj = null;
+      document.getElementById('coachSearchStriker').value = '';
+      document.getElementById('selectedStrikerEmail').value = '';
+      document.getElementById('coachSuggestionsBox').style.display = 'none';
+      document.getElementById('previewName').textContent = 'Striker';
+      document.getElementById('previewEmail').textContent = 'correo@apex.com';
+      document.getElementById('previewAvatarSlot').innerHTML = '<div class="preview-avatar">ST</div>';
+      document.getElementById('tacticalStrikerName').textContent = 'Sin seleccionar';
+      document.getElementById('tacticalStrikerEmail').textContent = 'Usa el buscador arriba';
+      document.getElementById('tacticalVigenciaVal').textContent = '-';
+      document.getElementById('tacticalVigenciaVal').style.color = '#ffffff';
+      document.getElementById('tacticalVigenciaSub').textContent = 'Sin datos';
+      document.getElementById('tacticalEdadVal').textContent = '-';
+      renderizarPrevisualizacionMedia(null, null, false);
+      validarFormulario();
+    }
+
+    // =========================================================================
+    // MOTOR DE OPTIMIZACIÓN MÁXIMA (IMÁGENES 1080PX + VIDEOS 720P 24FPS SILENCIOSOS)
+    // =========================================================================
+    function comprimirImagenMaxima(file, maxSide = 1080, quality = 0.78) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob((blob) => {
+              if (!blob || blob.size >= file.size) {
+                resolve(file);
+                return;
+              }
+              const base = (file.name || 'skin').replace(/\.[^.]+$/, '');
+              resolve(new File([blob], `${base}.jpg`, { type: 'image/jpeg' }));
+            }, 'image/jpeg', quality);
+          };
+          img.onerror = () => resolve(file);
+          img.src = e.target.result;
+        };
+        reader.onerror = () => resolve(file);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function optimizarVideoMaximo(file, onProgress) {
+      return new Promise((resolve) => {
+        if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+          resolve(file);
+          return;
+        }
+        const mimeOptions = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+        const chosenMime = mimeOptions.find(m => MediaRecorder.isTypeSupported(m));
+        if (!chosenMime) {
+          resolve(file);
+          return;
+        }
+
+        const tempUrl = URL.createObjectURL(file);
+        const video = document.createElement('video');
+        video.src = tempUrl;
+        video.muted = true;
+        video.playsInline = true;
+
+        video.onloadedmetadata = () => {
+          const duration = video.duration || 1;
+          const maxSide = 720;
+          let w = video.videoWidth || 720;
+          let h = video.videoHeight || 1280;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round((h * maxSide) / w);
+              w = maxSide;
+            } else {
+              w = Math.round((w * maxSide) / h);
+              h = maxSide;
+            }
+          }
+          w = w % 2 === 0 ? w : w - 1;
+          h = h % 2 === 0 ? h : h - 1;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          const stream = canvas.captureStream(24);
+          const recorder = new MediaRecorder(stream, {
+            mimeType: chosenMime,
+            videoBitsPerSecond: 720000
+          });
+          const chunks = [];
+
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+
+          recorder.onstop = () => {
+            URL.revokeObjectURL(tempUrl);
+            if (optimizacionCancelada) {
+              resolve(null);
+              return;
+            }
+            const blob = new Blob(chunks, { type: 'video/webm' });
+            if (!blob || blob.size === 0 || blob.size >= file.size) {
+              resolve(file);
+              return;
+            }
+            const base = (file.name || 'skin').replace(/\.[^.]+$/, '');
+            resolve(new File([blob], `${base}.webm`, { type: 'video/webm' }));
+          };
+
+          let rafId = null;
+          const drawLoop = () => {
+            if (optimizacionCancelada) {
+              video.pause();
+              if (recorder.state !== 'inactive') recorder.stop();
+              return;
+            }
+            if (video.paused || video.ended) return;
+            ctx.drawImage(video, 0, 0, w, h);
+            const pct = Math.min(99, Math.round((video.currentTime / duration) * 100));
+            if (onProgress) onProgress(pct);
+            rafId = requestAnimationFrame(drawLoop);
+          };
+
+          video.onended = () => {
+            if (rafId) cancelAnimationFrame(rafId);
+            if (onProgress) onProgress(100);
+            if (recorder.state !== 'inactive') recorder.stop();
+          };
+
+          video.onerror = () => {
+            URL.revokeObjectURL(tempUrl);
+            resolve(file);
+          };
+
+          recorder.start(250);
+          video.play().then(() => {
+            drawLoop();
+          }).catch(() => {
+            URL.revokeObjectURL(tempUrl);
+            resolve(file);
+          });
+        };
+
+        video.onerror = () => {
+          URL.revokeObjectURL(tempUrl);
+          resolve(file);
+        };
+      });
+    }
+
+    function cancelarOptimizacionEnCurso() {
+      optimizacionCancelada = true;
+      document.getElementById('progressContainer').style.display = 'none';
+      document.getElementById('cancelOptimizeWrap').classList.add('hidden');
+      showToast('Optimización cancelada.');
+    }
+
+    async function procesarArchivoMedia(files) {
       if (!files || files.length === 0) return;
-      archivoSeleccionado = files[0];
-      document.getElementById('selectedFileLabel').innerText = archivoSeleccionado.name;
+      const rawFile = files[0];
+      const esVideo = rawFile.type.startsWith('video/');
+      const esImagen = rawFile.type.startsWith('image/');
+      if (!esVideo && !esImagen) {
+        showToast('Selecciona un archivo de imagen o video válido.', true);
+        return;
+      }
+
+      optimizacionCancelada = false;
+      optimizacionEnCurso = true;
+      archivoOptimizadoListo = null;
+      validarFormulario();
+
+      const progressContainer = document.getElementById('progressContainer');
+      const phaseLabel = document.getElementById('progressPhaseLabel');
+      const pctTxt = document.getElementById('progressPercentTxt');
+      const barFill = document.getElementById('progressBarFill');
+      const cancelWrap = document.getElementById('cancelOptimizeWrap');
+
+      progressContainer.style.display = 'block';
+      phaseLabel.textContent = esVideo ? 'Fase 1: Optimizando video (720p · 24fps)...' : 'Fase 1: Comprimiendo imagen...';
+      pctTxt.textContent = '5%';
+      barFill.style.width = '5%';
+      cancelWrap.classList.toggle('hidden', !esVideo);
+
+      let resultado = rawFile;
+      if (esImagen) {
+        resultado = await comprimirImagenMaxima(rawFile, 1080, 0.78);
+        pctTxt.textContent = '100%';
+        barFill.style.width = '100%';
+      } else {
+        resultado = await optimizarVideoMaximo(rawFile, (pct) => {
+          pctTxt.textContent = `${pct}%`;
+          barFill.style.width = `${pct}%`;
+        });
+      }
+
+      optimizacionEnCurso = false;
+      cancelWrap.classList.add('hidden');
+      setTimeout(() => { progressContainer.style.display = 'none'; }, 700);
+
+      if (!resultado || optimizacionCancelada) return;
+
+      archivoOptimizadoListo = resultado;
+      if (previewLocalBlobUrl) URL.revokeObjectURL(previewLocalBlobUrl);
+      previewLocalBlobUrl = URL.createObjectURL(resultado);
+
+      const ahorroPct = rawFile.size > 0 ? Math.max(0, Math.round((1 - (resultado.size / rawFile.size)) * 100)) : 0;
+      statsArchivoActual = {
+        original: formatBytes(rawFile.size),
+        optimizado: formatBytes(resultado.size),
+        ahorro: `${ahorroPct}%`
+      };
+
+      document.getElementById('selectedFileLabel').textContent = resultado.name;
+      document.getElementById('statOriginalSize').textContent = statsArchivoActual.original;
+      document.getElementById('statOptimizedSize').textContent = statsArchivoActual.optimizado;
+      document.getElementById('statSavedPct').textContent = statsArchivoActual.ahorro;
+      document.getElementById('savingsCard').style.display = 'block';
+
+      renderizarPrevisualizacionMedia(previewLocalBlobUrl, resultado.type, true);
+      validarFormulario();
+    }
+
+    function limpiarArchivoSeleccionado() {
+      archivoOptimizadoListo = null;
+      statsArchivoActual = null;
+      if (previewLocalBlobUrl) {
+        URL.revokeObjectURL(previewLocalBlobUrl);
+        previewLocalBlobUrl = '';
+      }
+      document.getElementById('inputCoachMediaRaw').value = '';
+      document.getElementById('selectedFileLabel').textContent = 'Ningún archivo seleccionado';
+      document.getElementById('savingsCard').style.display = 'none';
+      if (strikerSeleccionadoObj) {
+        renderizarPrevisualizacionMedia(strikerSeleccionadoObj.video_url, null, false);
+      } else {
+        renderizarPrevisualizacionMedia(null, null, false);
+      }
       validarFormulario();
     }
 
     function validarFormulario() {
       const email = document.getElementById('selectedStrikerEmail').value;
       const btn = document.getElementById('btnSubirMediaAsignada');
-      if (email && archivoSeleccionado) {
-        btn.disabled = false;
-      } else {
-        btn.disabled = true;
-      }
+      btn.disabled = !(email && archivoOptimizadoListo && !optimizacionEnCurso);
     }
 
     async function subirYAsignarFondo() {
       const email = document.getElementById('selectedStrikerEmail').value;
-      if (!email || !archivoSeleccionado || !sb || !strikerSeleccionadoObj) return;
+      if (!email || !archivoOptimizadoListo || !sb || !strikerSeleccionadoObj) return;
 
       const btn = document.getElementById('btnSubirMediaAsignada');
       const progressContainer = document.getElementById('progressContainer');
-      const progressBarFill = document.getElementById('progressBarFill');
-      const progressPercentTxt = document.getElementById('progressPercentTxt');
+      const phaseLabel = document.getElementById('progressPhaseLabel');
+      const barFill = document.getElementById('progressBarFill');
+      const pctTxt = document.getElementById('progressPercentTxt');
 
       btn.disabled = true;
-      btn.innerText = 'Procesando...';
+      btn.textContent = 'Subiendo al Storage...';
       progressContainer.style.display = 'block';
-      progressBarFill.style.width = '10%';
-      progressPercentTxt.innerText = '10%';
+      phaseLabel.textContent = 'Fase 2: Subiendo archivo optimizado...';
+      barFill.style.width = '20%';
+      pctTxt.textContent = '20%';
 
       try {
-        // 1. Purga automática del archivo anterior en Storage si existía
         if (strikerSeleccionadoObj.video_url) {
           try {
-            const oldUrl = strikerSeleccionadoObj.video_url;
+            const oldUrl = String(strikerSeleccionadoObj.video_url).split('?')[0];
             const pathParts = oldUrl.split('/avatars/');
             if (pathParts.length > 1) {
-              await sb.storage.from('avatars').remove([pathParts[1]]);
+              await sb.storage.from('avatars').remove([decodeURIComponent(pathParts[1])]);
             }
-          } catch (errClean) {}
+          } catch (_) {}
         }
 
-        progressBarFill.style.width = '40%';
-        progressPercentTxt.innerText = '40%';
+        barFill.style.width = '50%';
+        pctTxt.textContent = '50%';
 
-        // 2. Subida del nuevo archivo
-        const ext = archivoSeleccionado.name.split('.').pop() || 'mp4';
+        const ext = (archivoOptimizadoListo.name.split('.').pop() || 'webm').toLowerCase();
         const filePath = `media/${Date.now()}_${email.replace(/[^a-zA-Z0-9]/g, '_')}.${ext}`;
-        
-        const { error: uploadError } = await sb.storage.from('avatars').upload(filePath, archivoSeleccionado, { upsert: true });
+
+        const { error: uploadError } = await sb.storage
+          .from('avatars')
+          .upload(filePath, archivoOptimizadoListo, {
+            upsert: true,
+            contentType: archivoOptimizadoListo.type || 'application/octet-stream'
+          });
         if (uploadError) throw uploadError;
 
-        progressBarFill.style.width = '80%';
-        progressPercentTxt.innerText = '80%';
+        barFill.style.width = '82%';
+        pctTxt.textContent = '82%';
 
         const { data: urlData } = sb.storage.from('avatars').getPublicUrl(filePath);
         const mediaUrl = urlData.publicUrl;
 
-        // 3. Actualización en la base de datos
-        const { error: updateError } = await sb.from('apex_users').update({ 
-          video_url: mediaUrl 
+        const { error: updateError } = await sb.from('apex_users').update({
+          video_url: mediaUrl
         }).eq('email', email);
-
         if (updateError) throw updateError;
 
-        progressBarFill.style.width = '100%';
-        progressPercentTxt.innerText = '100%';
+        barFill.style.width = '100%';
+        pctTxt.textContent = '100%';
 
-        // Actualizar objeto local y previsualización
-        strikerSeleccionadoObj.video_url = mediaUrl;
-        renderizarPrevisualizacionMedia(mediaUrl);
+        const resumenAhorro = statsArchivoActual
+          ? `Asignado (${statsArchivoActual.optimizado} · Ahorro ${statsArchivoActual.ahorro})`
+          : 'Fondo actualizado';
 
-        // Agregar al historial reciente
-        registrarEnHistorial(strikerSeleccionadoObj.name || email, 'Actualización de fondo');
+        registrarEnHistorial(strikerSeleccionadoObj.name || email, resumenAhorro);
+        showToast('Fondo táctico optimizado y asignado con éxito.');
 
-        alert('¡Fondo táctico asignado con éxito y purga anterior completada!');
-        
-        // Limpiar formulario de archivo pero mantener al striker seleccionado para ver el resultado
-        document.getElementById('selectedFileLabel').innerText = 'Ningún archivo seleccionado';
-        archivoSeleccionado = null;
-        validarFormulario();
-        await recargarListaStrikers();
-
+        limpiarArchivoSeleccionado();
+        limpiarSeleccionStriker();
+        await recargarListaStrikers(false);
       } catch (err) {
-        alert('Error al asignar fondo: ' + err.message);
+        showToast('Error al asignar fondo: ' + (err.message || err), true);
       } finally {
-        btn.disabled = false;
-        btn.innerText = 'Subir y Asignar al Striker';
-        setTimeout(() => { progressContainer.style.display = 'none'; }, 2000);
+        btn.textContent = 'Subir y Asignar al Striker';
+        validarFormulario();
+        setTimeout(() => { progressContainer.style.display = 'none'; }, 1400);
       }
     }
 
-    async function borrarFondoActual() {
+    function pedirConfirmacionBorrarFondo() {
       if (!strikerSeleccionadoObj || !strikerSeleccionadoObj.video_url) return;
-      if (!confirm(`⚠️ ¿Estás seguro de eliminar el fondo táctico de ${strikerSeleccionadoObj.name || strikerSeleccionadoObj.email}?`)) return;
+      document.getElementById('modalConfirmTexto').textContent =
+        `¿Estás seguro de eliminar el fondo táctico de ${strikerSeleccionadoObj.name || strikerSeleccionadoObj.email}?`;
+      document.getElementById('modalConfirmModeracion').classList.add('open');
+    }
+
+    function cerrarModalModeracion() {
+      document.getElementById('modalConfirmModeracion').classList.remove('open');
+    }
+
+    async function ejecutarBorradoFondoActual() {
+      if (!strikerSeleccionadoObj || !strikerSeleccionadoObj.video_url) return;
+      const btn = document.getElementById('btnConfirmarBorradoReal');
+      btn.disabled = true;
+      btn.textContent = 'Eliminando...';
 
       try {
-        const oldUrl = strikerSeleccionadoObj.video_url;
+        const oldUrl = String(strikerSeleccionadoObj.video_url).split('?')[0];
         const pathParts = oldUrl.split('/avatars/');
         if (pathParts.length > 1) {
-          await sb.storage.from('avatars').remove([pathParts[1]]);
+          await sb.storage.from('avatars').remove([decodeURIComponent(pathParts[1])]);
         }
 
-        await sb.from('apex_users').update({ video_url: null }).eq('email', strikerSeleccionadoObj.email);
+        const { error } = await sb.from('apex_users').update({ video_url: null }).eq('email', strikerSeleccionadoObj.email);
+        if (error) throw error;
 
         strikerSeleccionadoObj.video_url = null;
-        renderizarPrevisualizacionMedia(null);
+        renderizarPrevisualizacionMedia(null, null, false);
         registrarEnHistorial(strikerSeleccionadoObj.name || strikerSeleccionadoObj.email, 'Fondo eliminado por moderación');
 
-        alert('Fondo eliminado correctamente del perfil.');
-        await recargarListaStrikers();
+        cerrarModalModeracion();
+        showToast('Fondo eliminado correctamente del perfil.');
+        await recargarListaStrikers(false);
       } catch (err) {
-        alert('Error al borrar el fondo: ' + err.message);
+        showToast('Error al borrar el fondo: ' + (err.message || err), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sí, Eliminar';
       }
     }
 
     function registrarEnHistorial(nombreStriker, accion) {
       const container = document.getElementById('historialAsignacionesList');
-      if (historialReciente.length === 0) container.innerHTML = '';
-
-      const horaStr = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const horaStr = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       historialReciente.unshift({ nombre: nombreStriker, accion, hora: horaStr });
-
-      if (historialReciente.length > 5) historialReciente.pop();
+      if (historialReciente.length > 6) historialReciente.pop();
 
       container.innerHTML = historialReciente.map(h => `
         <div class="history-item">
-          <div>
-            <strong style="color:#fff;">${h.nombre}</strong><br>
-            <span style="color:var(--text-muted);">${h.accion}</span>
+          <div style="min-width:0; flex:1;">
+            <strong style="color:#fff; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${h.nombre}</strong>
+            <span style="color:var(--text-secondary);">${h.accion}</span>
           </div>
-          <span style="color:var(--status-ok); font-weight:800;">${h.hora}</span>
+          <span style="color:var(--green); font-weight:800; flex-shrink:0;">${h.hora}</span>
         </div>
       `).join('');
     }
+
+    window.onload = async function () {
+      initSupabase();
+      await recargarListaStrikers(false);
+    };
   </script>
 </body>
 </html>
