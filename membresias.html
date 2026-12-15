@@ -4,504 +4,1716 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <title>Apex | Gestión de Membresías</title>
+  <title>Ecosistema Apex Membresías v1.0</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #000000;
-      --card-bg: #0a0a0c;
-      --card-sub: #111114;
-      --border: #1a1a1e;
-      --border-focus: #33333b;
-      --accent: #e50914;
-      --accent-dim: rgba(229, 9, 20, 0.15);
-      --text-main: #f5f5f7;
-      --text-muted: #73737a;
-      --status-ok: #22c55e;
-      --status-warn: #eab308;
+      --surface: #050507;
+      --surface-matte: #0a0a0d;
+      --surface-elevated: #141418;
+      --border: #1c1c22;
+      --border-strong: #2c2c34;
+      --text-primary: #ffffff;
+      --text-secondary: #8e8e93;
+      --text-muted: #5a5a60;
+      --accent-red: #e50914;
+      --accent-gradient: linear-gradient(135deg, #e50914 0%, #3a0306 55%, #000000 100%);
+      --accent-gradient-hover: linear-gradient(135deg, #ff1622 0%, #520408 60%, #050505 100%);
+      --green: #30d158;
+      --red: #e50914;
+      --warn: #ffd60a;
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text-main); padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 50px; }
 
-    .header { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
-    .title { font-size: 1rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1.5px; }
-    .title span { color: var(--accent); }
-    .badge-apex { font-size: 0.65rem; font-weight: 700; background: #111114; color: var(--text-muted); border: 1px solid var(--border); padding: 4px 8px; border-radius: 3px; }
-
-    .sub-nav { display: flex; gap: 6px; margin-bottom: 14px; background: var(--card-bg); padding: 6px; border: 1px solid var(--border); border-radius: 8px; }
-    .sub-nav-btn {
-      flex: 1; padding: 8px 4px; background: #0d0d10; border: 1px solid var(--border); color: var(--text-muted);
-      border-radius: 6px; font-size: 0.62rem; font-weight: 800; text-transform: uppercase; cursor: pointer; text-align: center; transition: 0.2s;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
     }
-    .sub-nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .sub-section-view { display: none; }
-    .sub-section-view.active { display: block; }
 
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
-    .card-title { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #fff; margin-bottom: 4px; }
-    .card-desc { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 12px; }
-
-    .form-group { margin-bottom: 12px; position: relative; }
-    .form-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: block; }
-    .input-apex {
-      width: 100%; padding: 11px 12px; background: #070709; border: 1px solid var(--border);
-      color: #fff; border-radius: 5px; font-size: 0.8rem; outline: none; transition: 0.2s; color-scheme: dark;
+    html, body {
+      background-color: #000000 !important;
+      color: var(--text-primary);
+      line-height: 1.4;
+      min-height: 100vh;
+      padding-bottom: 54px;
+      overflow-x: hidden;
     }
-    .input-apex:focus { border-color: var(--border-focus); }
 
+    @keyframes apexPanelFade {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-animate {
+      animation: apexPanelFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .app-container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px 14px 48px 14px;
+      background-color: #000000;
+    }
+
+    /* CABECERA EN BAJO PERFIL */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+
+    .brand-block {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-block h1 {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      line-height: 1.15;
+    }
+
+    .brand-agent-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-block .agent-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .brand-block .agent-email {
+      font-size: 10px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-matte);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .status-pill:active {
+      transform: scale(0.95);
+    }
+
+    .status-pill.online {
+      border-color: rgba(48, 209, 88, 0.35);
+      color: var(--green);
+    }
+
+    /* NAVEGACIÓN PRINCIPAL */
+    .main-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: var(--surface-matte);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .main-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .main-tab-btn.active {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      border-color: rgba(229, 9, 20, 0.55);
+      box-shadow: 0 4px 16px rgba(229, 9, 20, 0.22);
+    }
+
+    .badge-count {
+      display: inline-block;
+      background: var(--accent-red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 5px;
+    }
+
+    /* CARDS & PANELS */
+    .card {
+      background: var(--surface-matte);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+    }
+
+    .list-row-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* FORMS */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    input, textarea {
+      background: #040405;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+      color-scheme: dark;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--accent-red);
+    }
+
+    /* BUTTONS */
+    .btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: #555;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      border: 1px solid rgba(229, 9, 20, 0.65);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-gradient-hover);
+    }
+
+    .btn-primary:disabled, .btn:disabled {
+      background: #121215;
+      border-color: #202026;
+      color: #4d4d54;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    .btn-danger-outline {
+      background: transparent;
+      border: 1px solid rgba(229, 9, 20, 0.45);
+      color: var(--accent-red);
+    }
+
+    /* SUGGESTIONS DROPDOWN */
     .suggestions-box {
-      position: absolute; top: calc(100% + 2px); left: 0; right: 0; background: #111114;
-      border: 1px solid var(--border-focus); border-radius: 5px; max-height: 220px; overflow-y: auto;
-      z-index: 50; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #0d0d11;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      z-index: 60;
+      max-height: 230px;
+      overflow-y: auto;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.92);
     }
-    .suggestion-item { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 0.78rem; display: flex; align-items: center; gap: 10px; }
-    .suggestion-item:hover { background: #18181c; }
 
-    .striker-summary-card { background: var(--card-sub); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-top: 10px; display: none; }
-    .striker-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .info-box { background: #050507; border: 1px solid var(--border); padding: 8px 10px; border-radius: 4px; }
-    .info-box-label { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
-    .info-box-val { font-size: 0.85rem; font-weight: 800; color: #fff; margin-top: 2px; }
+    .suggestion-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+      background: #17171e;
+    }
 
     .avatar-circle {
-      width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
-      border: 1px solid var(--border); background: #141418; display: flex;
-      align-items: center; justify-content: center; font-weight: 800; font-size: 0.75rem; color: #fff; flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      background: radial-gradient(circle at top right, #3a0408 0%, #141418 85%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+      color: #fff;
+      flex-shrink: 0;
     }
 
-    .evidencia-item { background: var(--card-sub); border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin-bottom: 10px; }
-    .evidencia-item.vencido { border-color: var(--accent); background: rgba(229, 9, 20, 0.05); }
-    .timer-badge { font-size: 0.62rem; font-weight: 900; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
-    .timer-badge.normal { background: rgba(234, 179, 8, 0.15); color: var(--status-warn); border: 1px solid var(--status-warn); }
-    .timer-badge.expired { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
-
-    .btn-main {
-      width: 100%; background: #fff; color: #000; border: none; padding: 12px;
-      font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.8px;
-      border-radius: 5px; cursor: pointer; transition: 0.2s;
+    /* TARJETA RESUMEN DEL STRIKER */
+    .striker-summary-card {
+      background: #060608;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 12px;
     }
-    .btn-main:disabled { background: #141418; color: #444; cursor: not-allowed; border: 1px solid #222; }
-    .btn-secondary { background: #16161a; border: 1px solid var(--border); color: #ccc; padding: 6px 12px; font-size: 0.7rem; font-weight: 800; border-radius: 4px; cursor: pointer; text-transform: uppercase; }
-    .btn-danger { background: var(--accent-dim); border: 1px solid rgba(229,9,20,0.3); color: var(--accent); padding: 5px 10px; font-size: 0.65rem; font-weight: 800; border-radius: 4px; cursor: pointer; text-transform: uppercase; }
+
+    .striker-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .info-box {
+      background: #0a0a0d;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+    }
+
+    .info-box-label {
+      font-size: 9px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+    }
+
+    .info-box-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    /* ZONA DE EVIDENCIA */
+    .evidence-box {
+      background: #050507;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    .evidence-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .evidence-preview-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      cursor: zoom-in;
+      flex-shrink: 0;
+    }
+
+    /* TARJETAS DE PERFIL BAJO */
+    .low-profile-card {
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .low-profile-card:hover {
+      border-color: var(--border-strong);
+      background: #0b0b0f;
+    }
+
+    .low-profile-card.vencido-alert {
+      border-color: rgba(229, 9, 20, 0.65);
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.12) 0%, #050507 85%);
+    }
+
+    .lp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .lp-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .lp-right-meta {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .lp-date {
+      font-size: 10px;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    .lp-amount {
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .lp-body {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #1a1a1f;
+      color: var(--text-secondary);
+    }
+
+    .tag-pill.liquidado {
+      background: rgba(48, 209, 88, 0.15);
+      color: var(--green);
+    }
+
+    .tag-pill.warn {
+      background: rgba(255, 214, 10, 0.15);
+      color: var(--warn);
+      border: 1px solid rgba(255, 214, 10, 0.35);
+    }
+
+    .tag-pill.danger {
+      background: rgba(229, 9, 20, 0.22);
+      color: #ff4d57;
+      border: 1px solid rgba(229, 9, 20, 0.45);
+    }
+
+    /* PÍLDORAS DE FILTRO RÁPIDO */
+    .quick-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+    }
+
+    .q-pill {
+      background: #070709;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .q-pill.active {
+      background: var(--accent-gradient);
+      border-color: rgba(229, 9, 20, 0.55);
+      color: #fff;
+    }
+
+    /* MODALES FLOTANTES */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      padding: 14px;
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+      animation: apexPanelFade 0.18s ease forwards;
+    }
+
+    .modal-backdrop.layer-confirm {
+      z-index: 1400;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface-matte);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 460px;
+      padding: 16px;
+      margin-top: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.92);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    /* TOAST ESTÁNDAR + ALERTA ROJO-NEGRO */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #141418;
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 2000;
+      opacity: 0;
+      transition: all 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast.apex-alert-danger {
+      background: linear-gradient(135deg, #e50914 0%, #3a0306 58%, #000000 100%);
+      border: 1px solid rgba(255, 75, 85, 0.75);
+      box-shadow: 0 8px 26px rgba(229, 9, 20, 0.45);
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      padding: 12px 18px;
+    }
+
+    .hidden { display: none !important; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .form-grid-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   </style>
 </head>
 <body>
-
-  <div class="header">
-    <div class="title">Apex <span>Membresías</span></div>
-    <div class="badge-apex" id="lblAgentRole">Módulo Independiente</div>
-  </div>
-
-  <div class="sub-nav">
-    <button class="sub-nav-btn active" onclick="ApexMembresiasApp.irSubSeccion('sub_habilitacion', this)">Habilitación</button>
-    <button class="sub-nav-btn" onclick="ApexMembresiasApp.irSubSeccion('sub_historial', this)">Historial & Auditoría</button>
-  </div>
-
-  <!-- SUBMÓDULO 1: HABILITACIÓN -->
-  <div class="sub-section-view active" id="sub_habilitacion">
-    <div class="card">
-      <div class="card-title">Habilitación y Control de Pago</div>
-      <div class="card-desc">Buscador predictivo de Strikers. Otorga 3 días de gracia y envía la evidencia al contador.</div>
-
-      <div class="form-group">
-        <label class="form-label">Striker (Correo o Nombre)</label>
-        <input type="text" id="studentEmailSearch" placeholder="Escribe para buscar..." class="input-apex" autocomplete="off" oninput="ApexMembresiasApp.buscar(this.value)">
-        <div class="suggestions-box" id="suggestionsBox"></div>
+  <div class="app-container">
+    <!-- CABECERA EN BAJO PERFIL -->
+    <header class="top-bar">
+      <div class="brand-block">
+        <h1>Ecosistema Apex Membresías <span style="color:var(--accent-red); font-size:10px;">v1.0</span></h1>
+        <div class="brand-agent-line">
+          <span class="agent-name" id="agenteNombreLabel">Coach Apex</span>
+          <span style="color:var(--border-strong);">·</span>
+          <span class="agent-email" id="agenteCorreoLabel">coach@apexboxing.com</span>
+        </div>
       </div>
+      <button type="button" class="status-pill" id="btnDbStatus" title="Toca para reconectar · Mantén presionado para credenciales">Conectando...</button>
+    </header>
 
-      <div class="striker-summary-card" id="strikerCard">
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <div id="strikerCardAvatar" class="avatar-circle">AP</div>
-            <div>
-              <strong id="strikerName" style="color: #fff; font-size: 0.85rem; display: block;">-</strong>
-              <span id="strikerEmailTxt" style="font-size: 0.65rem; color: var(--text-muted);">-</span>
+    <!-- NAVEGACIÓN PRINCIPAL -->
+    <nav class="main-nav">
+      <button type="button" class="main-tab-btn active" data-main="habilitacion" onclick="ApexMembresiasApp.cambiarTab('habilitacion')">
+        Habilitación <span id="badgePendientesMain" class="badge-count hidden">0</span>
+      </button>
+      <button type="button" class="main-tab-btn" data-main="historial" onclick="ApexMembresiasApp.cambiarTab('historial')">
+        Historial & Auditoría
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 1: HABILITACIÓN Y CONTROL DE PAGO                 -->
+    <!-- ========================================================= -->
+    <section id="sec-habilitacion" class="panel-animate">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" style="color:#fff;">Habilitación y Reporte a Sala</div>
+            <div class="list-row-sub">Otorga 3 días de gracia y envía la evidencia al contador (por defecto en $0).</div>
+          </div>
+        </div>
+
+        <!-- BUSCADOR PREDICTIVO DE STRIKERS -->
+        <div class="form-group">
+          <label>Striker (Correo o Nombre)</label>
+          <input type="text" id="studentEmailSearch" placeholder="Escribe nombre o correo para buscar..." autocomplete="off" oninput="ApexMembresiasApp.buscar(this.value)">
+          <div class="suggestions-box hidden" id="suggestionsBox"></div>
+        </div>
+
+        <!-- FICHA RESUMEN DEL STRIKER SELECCIONADO -->
+        <div class="striker-summary-card hidden" id="strikerCard">
+          <div class="flex-between">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div id="strikerCardAvatar" class="avatar-circle">AP</div>
+              <div style="min-width:0;">
+                <strong id="strikerName" style="color:#fff; font-size:13px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">-</strong>
+                <span id="strikerEmailTxt" style="font-size:11px; color:var(--text-secondary); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">-</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <span id="strikerStatusBadge" class="tag-pill">-</span>
+              <button type="button" class="btn btn-sm" style="padding:4px 8px;" onclick="ApexMembresiasApp.limpiarStriker()" title="Quitar Striker">✕</button>
             </div>
           </div>
-          <span id="strikerStatusBadge" style="font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 3px;">-</span>
-        </div>
-        <div class="striker-summary-grid">
-          <div class="info-box">
-            <div class="info-box-label">Días Restantes</div>
-            <div class="info-box-val" id="strikerDaysVal">-</div>
+          <div class="striker-summary-grid">
+            <div class="info-box">
+              <div class="info-box-label">Días Restantes</div>
+              <div class="info-box-val" id="strikerDaysVal">-</div>
+            </div>
+            <div class="info-box">
+              <div class="info-box-label">Vencimiento Actual</div>
+              <div class="info-box-val" id="strikerEndVal">-</div>
+            </div>
           </div>
-          <div class="info-box">
-            <div class="info-box-label">Vencimiento Actual</div>
-            <div class="info-box-val" id="strikerEndVal">-</div>
+          <div id="strikerPendingWarning" class="hidden mt-8" style="background:rgba(255,214,10,0.12); border:1px solid rgba(255,214,10,0.38); color:var(--warn); font-size:11px; padding:7px 10px; border-radius:8px; line-height:1.35;"></div>
+        </div>
+
+        <!-- NOTA OPCIONAL PARA EL CONTADOR -->
+        <div class="form-group">
+          <label>Nota Opcional para el Contador</label>
+          <input type="text" id="coachNoteInput" placeholder="Ej: Clase de cortesía embudo, transferencia Nequi..." autocomplete="off">
+        </div>
+
+        <!-- EVIDENCIA DEL COMPROBANTE (GALERÍA O CÁMARA) -->
+        <div class="form-group">
+          <label>Evidencia del Comprobante</label>
+          <div class="evidence-box">
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('evidenceGalleryInput').click()">
+                Seleccionar Archivo
+              </button>
+              <button type="button" class="btn" style="width:54px; font-size:15px;" onclick="document.getElementById('evidenceCameraInput').click()" title="Tomar foto con cámara">
+                📷
+              </button>
+            </div>
+            <input type="file" id="evidenceGalleryInput" accept="image/*" class="hidden" onchange="ApexMembresiasApp.manejarArchivoSeleccionado(this)">
+            <input type="file" id="evidenceCameraInput" accept="image/*" capture="environment" class="hidden" onchange="ApexMembresiasApp.manejarArchivoSeleccionado(this)">
+
+            <div id="filePreviewBox" class="evidence-preview-row hidden">
+              <img id="filePreviewImg" src="" alt="Vista previa" class="evidence-preview-thumb" onclick="ApexMembresiasApp.abrirVisorEvidencia(event, this.src)">
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:11.5px; font-weight:700; color:var(--green); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="fileSelectedName">Archivo listo</div>
+                <div class="list-row-sub">Toca la miniatura para verificar nitidez</div>
+              </div>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="ApexMembresiasApp.quitarArchivoSeleccionado()">✕</button>
+            </div>
           </div>
         </div>
+
+        <button type="button" class="btn btn-primary" id="btnSubmitMembership" style="width:100%;" disabled onclick="ApexMembresiasApp.procesar()">
+          Adjunta Evidencia Para Habilitar
+        </button>
       </div>
 
-      <div class="form-group" style="margin-top: 12px;">
-        <label class="form-label">Nota Opcional para el Contador</label>
-        <input type="text" id="coachNoteInput" placeholder="Ej: Pago realizado por transferencia..." class="input-apex" autocomplete="off">
-      </div>
-
-      <!-- UX OPTIMIZADA: BOTÓN GALERÍA + BOTÓN CÁMARA NATIVA DEDICADO -->
-      <div class="form-group">
-        <label class="form-label">Evidencia del Comprobante</label>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn-secondary" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;" onclick="document.getElementById('evidenceGalleryInput').click()">
-            📁 Seleccionar Archivo
-          </button>
-          <button type="button" class="btn-secondary" style="width: 52px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;" onclick="document.getElementById('evidenceCameraInput').click()" title="Tomar foto con cámara">
-            📷
-          </button>
+      <!-- LISTA DE EVIDENCIAS PENDIENTES DEL COACH -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" style="color:#fff;">Evidencias Pendientes (Tuyas)</div>
+            <div class="list-row-sub">Toca la miniatura para ampliar · Tienes 72h de gracia antes de revisión</div>
+          </div>
+          <span class="tag-pill warn" id="cntPendientesBadge">0 pendientes</span>
         </div>
-        <input type="file" id="evidenceGalleryInput" accept="image/*" style="display: none;" onchange="ApexMembresiasApp.manejarArchivoSeleccionado(this)">
-        <input type="file" id="evidenceCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="ApexMembresiasApp.manejarArchivoSeleccionado(this)">
-        <div id="fileSelectedIndicator" style="font-size: 0.65rem; color: var(--status-ok); margin-top: 5px; display: none;"></div>
+        <div class="quick-pills hidden" id="pendientesQuickPills">
+          <button type="button" class="q-pill active" data-pfilter="todos" onclick="ApexMembresiasApp.setFiltroPendientes('todos')">Todos</button>
+          <button type="button" class="q-pill" data-pfilter="vencidos" onclick="ApexMembresiasApp.setFiltroPendientes('vencidos')" id="pillPendientesVencidos">Vencidos en gracia (0)</button>
+        </div>
+        <div id="listaEvidenciasPendientes">
+          <div class="list-row-sub" style="text-align:center; padding:12px;">Cargando reportes pendientes...</div>
+        </div>
       </div>
+    </section>
 
-      <button class="btn-main" id="btnSubmitMembership" disabled onclick="ApexMembresiasApp.procesar()">
-        Adjunta Evidencia Para Habilitar
-      </button>
-    </div>
+    <!-- ========================================================= -->
+    <!-- PESTAÑA 2: HISTORIAL Y AUDITORÍA                          -->
+    <!-- ========================================================= -->
+    <section id="sec-historial" class="hidden panel-animate">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" style="color:#fff;">Historial de Auditoría</div>
+            <div class="list-row-sub">Tus reportes procesados por el área contable</div>
+          </div>
+          <button type="button" class="btn btn-sm" onclick="ApexMembresiasApp.cargarDatos()">Refrescar</button>
+        </div>
 
-    <div class="card">
-      <div class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
-        <span>📥 Evidencias Pendientes (Tuyo)</span>
-        <span id="cntPendientesBadge" style="font-size:0.65rem; background:var(--accent-dim); color:var(--accent); padding:2px 6px; border-radius:4px;">0 pendientes</span>
+        <div class="form-group">
+          <input type="text" id="hMemBusqueda" placeholder="Buscar por nombre, correo o plan..." oninput="ApexMembresiasApp.renderHistorial()">
+        </div>
+
+        <div class="quick-pills" id="histPills">
+          <button type="button" class="q-pill active" data-hfilter="todos" onclick="ApexMembresiasApp.setFiltroHistorial('todos')">Todos</button>
+          <button type="button" class="q-pill" data-hfilter="facturados" onclick="ApexMembresiasApp.setFiltroHistorial('facturados')">Facturados</button>
+          <button type="button" class="q-pill" data-hfilter="rechazados" onclick="ApexMembresiasApp.setFiltroHistorial('rechazados')">Rechazados</button>
+        </div>
+
+        <div id="listaHistorialMembresias">
+          <div class="list-row-sub" style="text-align:center; padding:12px;">Cargando historial...</div>
+        </div>
       </div>
-      <div id="listaEvidenciasPendientes"><div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; padding: 12px;">Cargando...</div></div>
-    </div>
+    </section>
   </div>
 
-  <!-- SUBMÓDULO 2: HISTORIAL Y AUDITORÍA (SOLO REDIMIDOS DEL COACH) -->
-  <div class="sub-section-view" id="sub_historial">
-    <div class="card">
-      <div class="card-title">📋 Historial de Auditoría (Tus Redimidos)</div>
-      <div class="card-desc">Fichas facturadas por el contador correspondientes a tus reportes.</div>
-
-      <div class="form-group" style="margin-bottom:8px;">
-        <label class="form-label">Filtrar por Striker</label>
-        <input type="text" id="hMemBusqueda" placeholder="Buscar striker..." class="input-apex" oninput="ApexMembresiasApp.renderHistorial()">
-      </div>
-
-      <div id="listaHistorialMembresias"><div style="font-size: 0.75rem; color: var(--text-muted); text-align: center; padding: 12px;">Cargando historial...</div></div>
-    </div>
-  </div>
-
-  <!-- MODAL EDITAR / MODIFICAR EVIDENCIA PENDIENTE -->
-  <div id="modalEditarPendiente" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); z-index:1000; justify-content:center; align-items:center; padding:16px;">
-    <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:8px; padding:16px; width:100%; max-width:360px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="font-size:0.8rem; font-weight:900; text-transform:uppercase;">Modificar Evidencia</span>
-        <button onclick="document.getElementById('modalEditarPendiente').style.display='none'" style="background:none; border:none; color:#fff; font-size:1rem; cursor:pointer;">✕</button>
+  <!-- ========================================================= -->
+  <!-- MODAL: MODIFICAR EVIDENCIA PENDIENTE                      -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" id="modalEditarPendiente" onclick="onBackdropClick(event, 'modalEditarPendiente')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">Modificar Reporte Pendiente</span>
+        <button type="button" class="btn btn-sm" onclick="cerrarModal('modalEditarPendiente')">Cerrar</button>
       </div>
       <input type="hidden" id="editPagoId">
+
       <div class="form-group">
-        <label class="form-label">Nota Opcional</label>
-        <input type="text" id="editCoachNote" class="input-apex">
+        <label>Nota Opcional para el Contador</label>
+        <input type="text" id="editCoachNote" placeholder="Actualiza la nota del comprobante...">
       </div>
+
       <div class="form-group">
-        <label class="form-label">Nueva Evidencia (Opcional - Reemplazar foto)</label>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn-secondary" style="flex: 1;" onclick="document.getElementById('editGalleryInput').click()">📁 Archivo</button>
-          <button type="button" class="btn-secondary" style="width: 52px; font-size: 1.1rem;" onclick="document.getElementById('editCameraInput').click()">📷</button>
+        <label>Reemplazar Foto de Evidencia (Opcional)</label>
+        <div class="evidence-box">
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('editGalleryInput').click()">📁 Archivo</button>
+            <button type="button" class="btn" style="width:54px; font-size:15px;" onclick="document.getElementById('editCameraInput').click()">📷</button>
+          </div>
+          <input type="file" id="editGalleryInput" accept="image/*" class="hidden" onchange="ApexMembresiasApp.manejarArchivoEdicion(this)">
+          <input type="file" id="editCameraInput" accept="image/*" capture="environment" class="hidden" onchange="ApexMembresiasApp.manejarArchivoEdicion(this)">
+          <div id="fileEditIndicator" class="list-row-sub mt-8 hidden" style="color:var(--green); font-weight:700;"></div>
         </div>
-        <input type="file" id="editGalleryInput" accept="image/*" style="display: none;" onchange="ApexMembresiasApp.manejarArchivoEdicion(this)">
-        <input type="file" id="editCameraInput" accept="image/*" capture="environment" style="display: none;" onchange="ApexMembresiasApp.manejarArchivoEdicion(this)">
-        <div id="fileEditIndicator" style="font-size: 0.65rem; color: var(--status-ok); margin-top: 5px; display: none;"></div>
       </div>
-      <button class="btn-main" onclick="ApexMembresiasApp.guardarEdicionPendiente()">Guardar Cambios</button>
+
+      <div class="form-grid-two mt-12">
+        <button type="button" class="btn" onclick="cerrarModal('modalEditarPendiente')">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnGuardarEdicionPendiente" onclick="ApexMembresiasApp.guardarEdicionPendiente()">Guardar Cambios</button>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL ZOOM IMAGEN (DOBLE DE TAMAÑO) -->
-  <div id="modalImagenZoom" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.92); z-index:1000; justify-content:center; align-items:center; padding:16px;" onclick="cerrarZoomImagen()">
-    <div style="position:relative; max-width:95%; max-height:95%;">
-      <span style="position:absolute; top:-35px; right:0; color:#fff; font-size:1.8rem; cursor:pointer; font-weight:bold;">✕</span>
-      <img id="imgZoomPreview" src="" style="width:100%; height:auto; max-height:90vh; object-fit:contain; border-radius:8px; border:2px solid #333;">
+  <!-- ========================================================= -->
+  <!-- MODAL: CONFIRMACIÓN DE ACCIÓN CRÍTICA                     -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop layer-confirm" id="modalConfirmacion" onclick="onBackdropClick(event, 'modalConfirmacion')">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <span class="modal-title" id="confTitulo" style="color:var(--accent-red);">Confirmar Acción</span>
+        <button type="button" class="btn btn-sm" onclick="cerrarModal('modalConfirmacion')">Cerrar</button>
+      </div>
+      <p id="confMensaje" style="font-size:13px; color:var(--text-primary); margin-bottom:10px;"></p>
+      <div class="form-grid-two mt-12">
+        <button type="button" class="btn" onclick="cerrarModal('modalConfirmacion')">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnEjecutarConfirmacion">Sí, Confirmar</button>
+      </div>
     </div>
   </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: VISOR RÁPIDO TÁCTIL DE EVIDENCIAS                  -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" id="modalVisorEvidencia" style="z-index:1850; align-items:center; justify-content:center; background:rgba(0,0,0,0.95); cursor:zoom-out;" onclick="ApexMembresiasApp.cerrarVisorEvidencia()">
+    <div style="width:100%; max-width:520px; text-align:center; padding:10px;">
+      <img id="visorEvidenciaImg" src="" alt="Comprobante" style="max-width:100%; max-height:82vh; border-radius:12px; border:1px solid var(--border-strong); object-fit:contain; box-shadow:0 12px 40px rgba(0,0,0,0.95);">
+      <div class="list-row-sub mt-8" style="color:#fff;">Toca la imagen o el fondo para minimizar</div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: CONEXIÓN SUPABASE Y PERFIL DE COACH                -->
+  <!-- ========================================================= -->
+  <div class="modal-backdrop" id="modalConexion" onclick="onBackdropClick(event, 'modalConexion')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title">Conexión y Agente Activo</span>
+        <button type="button" class="btn btn-sm" onclick="cerrarModal('modalConexion')">Cerrar</button>
+      </div>
+      <div class="form-group">
+        <label>Nombre del Coach / Agente</label>
+        <input type="text" id="cfgAgenteNombre" placeholder="Ej: Coach Apex">
+      </div>
+      <div class="form-group">
+        <label>Correo del Coach Activo</label>
+        <input type="email" id="cfgAgenteEmail" placeholder="coach@apexboxing.com">
+      </div>
+      <div class="form-group">
+        <label>Supabase Project URL</label>
+        <input type="text" id="cfgSbUrl" placeholder="https://xxxx.supabase.co">
+      </div>
+      <div class="form-group">
+        <label>Supabase Anon Key</label>
+        <input type="text" id="cfgSbKey" placeholder="sb_publishable_...">
+      </div>
+      <button type="button" class="btn btn-primary" id="btnGuardarConexion" style="width:100%;" onclick="guardarConfigConexion()">Guardar y Reconectar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
 
   <script>
-    const CONFIG_SUPABASE_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
-    const CONFIG_SUPABASE_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
+    // =========================================================================
+    // CONFIGURACIÓN SUPABASE Y DETECCIÓN DE IDENTIDAD DEL AGENTE
+    // =========================================================================
+    const DEFAULT_SB_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
+    const DEFAULT_SB_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
+
     let supabaseClient = null;
     let currentAgentEmail = 'coach@apexboxing.com';
     let registeredUsersCache = [];
     let cachePagos = [];
+
     let selectedStriker = null;
     let archivoEvidenciaActual = null;
+    let archivoPreviewLocalUrl = '';
     let archivoEdicionActual = null;
+    let filtroPendientesActual = 'todos';
+    let filtroHistorialActual = 'todos';
     let timerCuentaRegresiva = null;
+    let canalRealtime = null;
+    let accionConfirmadaPendiente = null;
 
-    function initSupabase() {
-      if (window.supabase) supabaseClient = window.supabase.createClient(CONFIG_SUPABASE_URL, CONFIG_SUPABASE_KEY);
+    function detectarIdentidadContenedor() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramEmail = params.get('email') || params.get('user_email') || params.get('agente') || params.get('coach');
+        const paramName = params.get('name') || params.get('full_name') || params.get('nombre');
+        if (paramEmail && paramEmail.includes('@')) {
+          localStorage.setItem('apex_coach_email', paramEmail.trim());
+          localStorage.setItem('apex_agent_email', paramEmail.trim());
+          if (paramName) localStorage.setItem('apex_agent_name', paramName.trim());
+          return;
+        }
+
+        const clavesDirectas = ['apex_coach_email', 'apex_agent_email', 'apex_user_email', 'user_email', 'currentUserEmail', 'logged_in_email'];
+        for (const k of clavesDirectas) {
+          const val = localStorage.getItem(k);
+          if (val && val.includes('@')) {
+            localStorage.setItem('apex_coach_email', val.trim());
+            const nom = localStorage.getItem('apex_agent_name') || localStorage.getItem('apex_user_name') || localStorage.getItem('user_name');
+            if (nom) localStorage.setItem('apex_agent_name', nom.trim());
+            return;
+          }
+        }
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i) || '';
+          if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            const userObj = parsed?.user || parsed?.currentSession?.user;
+            if (userObj?.email) {
+              localStorage.setItem('apex_coach_email', userObj.email);
+              const metaName = userObj.user_metadata?.full_name || userObj.user_metadata?.name;
+              if (metaName) localStorage.setItem('apex_agent_name', metaName);
+              return;
+            }
+          }
+        }
+
+        const posiblesObjetos = ['apex_user', 'apex_session', 'currentUser', 'usuario_activo'];
+        for (const k of posiblesObjetos) {
+          const raw = localStorage.getItem(k);
+          if (!raw || !raw.startsWith('{')) continue;
+          const obj = JSON.parse(raw);
+          if (obj.email && obj.email.includes('@')) {
+            localStorage.setItem('apex_coach_email', obj.email);
+            if (obj.full_name || obj.nombre || obj.name) {
+              localStorage.setItem('apex_agent_name', obj.full_name || obj.nombre || obj.name);
+            }
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudo leer identidad del contenedor:', e);
+      }
     }
 
+    window.addEventListener('message', function (event) {
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'APEX_SET_AGENT' || data.email) {
+          if (data.email && String(data.email).includes('@')) {
+            currentAgentEmail = String(data.email).trim();
+            localStorage.setItem('apex_coach_email', currentAgentEmail);
+            localStorage.setItem('apex_agent_email', currentAgentEmail);
+            if (data.name || data.full_name) {
+              localStorage.setItem('apex_agent_name', String(data.name || data.full_name).trim());
+            }
+            actualizarCabeceraAgente();
+            ApexMembresiasApp.renderPendientes();
+            ApexMembresiasApp.renderHistorial();
+          }
+        }
+      } catch (_) {}
+    });
+
+    function getCoachEmail() {
+      return localStorage.getItem('apex_coach_email') || localStorage.getItem('apex_agent_email') || currentAgentEmail || 'coach@apexboxing.com';
+    }
+
+    function getCoachName() {
+      const guardado = localStorage.getItem('apex_agent_name');
+      if (guardado) return guardado;
+      const usr = registeredUsersCache.find(u => (u.email || '').toLowerCase() === getCoachEmail().toLowerCase());
+      return (usr && (usr.full_name || usr.name)) ? (usr.full_name || usr.name) : 'Coach Apex';
+    }
+
+    function actualizarCabeceraAgente() {
+      currentAgentEmail = getCoachEmail();
+      document.getElementById('agenteNombreLabel').textContent = getCoachName();
+      document.getElementById('agenteCorreoLabel').textContent = currentAgentEmail;
+    }
+
+    function formatCOP(val) {
+      const num = Math.round(Number(val) || 0);
+      return '$' + Math.abs(num).toLocaleString('es-CO');
+    }
+
+    function formatearFechaCO(fechaStr) {
+      if (!fechaStr) return 'Sin fecha';
+      return new Date(fechaStr).toLocaleDateString('es-CO', { timeZone: 'America/Bogota' });
+    }
+
+    function formatearFechaHoraCO(fechaStr) {
+      if (!fechaStr) return '';
+      return new Date(fechaStr).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' });
+    }
+
+    function obtenerIniciales(texto) {
+      return (texto || 'AP').split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, esAlertaCritica = false) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.toggle('apex-alert-danger', !!esAlertaCritica);
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => el.classList.remove('apex-alert-danger'), 260);
+      }, esAlertaCritica ? 4200 : 3200);
+    }
+
+    async function withButtonLock(btnOrId, labelProceso, asyncFn) {
+      const btn = typeof btnOrId === 'string' ? document.getElementById(btnOrId) : btnOrId;
+      if (!btn) return await asyncFn();
+      if (btn.disabled) return;
+      const textoOriginal = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = labelProceso;
+      try {
+        return await asyncFn();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = textoOriginal;
+      }
+    }
+
+    function cerrarModal(id) {
+      document.getElementById(id)?.classList.remove('open');
+    }
+
+    function onBackdropClick(event, modalId) {
+      if (event.target && event.target.id === modalId) {
+        cerrarModal(modalId);
+      }
+    }
+
+    function abrirModalConfirmacion(titulo, mensaje, onConfirm) {
+      document.getElementById('confTitulo').textContent = titulo;
+      document.getElementById('confMensaje').textContent = mensaje;
+      accionConfirmadaPendiente = onConfirm;
+      document.getElementById('modalConfirmacion').classList.add('open');
+    }
+
+    document.getElementById('btnEjecutarConfirmacion').addEventListener('click', async function () {
+      if (!accionConfirmadaPendiente) return;
+      await withButtonLock(this, 'Procesando...', async () => {
+        cerrarModal('modalConfirmacion');
+        await accionConfirmadaPendiente();
+        accionConfirmadaPendiente = null;
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#studentEmailSearch') && !e.target.closest('#suggestionsBox')) {
+        document.getElementById('suggestionsBox')?.classList.add('hidden');
+      }
+    });
+
+    function initSupabase() {
+      detectarIdentidadContenedor();
+      let url = localStorage.getItem('apex_sb_url') || DEFAULT_SB_URL;
+      let key = localStorage.getItem('apex_sb_key') || DEFAULT_SB_KEY;
+      if (!url.startsWith('http')) url = DEFAULT_SB_URL;
+      if (!key || key.length < 15) key = DEFAULT_SB_KEY;
+
+      document.getElementById('cfgSbUrl').value = url;
+      document.getElementById('cfgSbKey').value = key;
+      document.getElementById('cfgAgenteEmail').value = getCoachEmail();
+      document.getElementById('cfgAgenteNombre').value = localStorage.getItem('apex_agent_name') || '';
+      actualizarCabeceraAgente();
+
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        supabaseClient = window.supabase.createClient(url, key);
+        return true;
+      }
+      return false;
+    }
+
+    function configurarGestosBotonConexion() {
+      const btn = document.getElementById('btnDbStatus');
+      if (!btn) return;
+      let pressTimer = null;
+      let longPressTriggered = false;
+
+      btn.addEventListener('pointerdown', () => {
+        longPressTriggered = false;
+        pressTimer = setTimeout(() => {
+          longPressTriggered = true;
+          document.getElementById('cfgAgenteNombre').value = getCoachName();
+          document.getElementById('cfgAgenteEmail').value = getCoachEmail();
+          document.getElementById('modalConexion').classList.add('open');
+        }, 1200);
+      });
+
+      const cancelPress = () => clearTimeout(pressTimer);
+      btn.addEventListener('pointerup', cancelPress);
+      btn.addEventListener('pointerleave', cancelPress);
+      btn.addEventListener('pointercancel', cancelPress);
+      btn.addEventListener('click', async (e) => {
+        if (longPressTriggered) {
+          e.preventDefault();
+          return;
+        }
+        btn.textContent = 'Reconectando...';
+        btn.classList.remove('online');
+        initSupabase();
+        await ApexMembresiasApp.cargarDatos();
+        showToast('Conexión sincronizada en línea.');
+      });
+    }
+
+    async function guardarConfigConexion() {
+      const url = document.getElementById('cfgSbUrl').value.trim();
+      const key = document.getElementById('cfgSbKey').value.trim();
+      const email = document.getElementById('cfgAgenteEmail').value.trim();
+      const nombre = document.getElementById('cfgAgenteNombre').value.trim();
+      if (url) localStorage.setItem('apex_sb_url', url);
+      if (key) localStorage.setItem('apex_sb_key', key);
+      if (email) {
+        localStorage.setItem('apex_coach_email', email);
+        localStorage.setItem('apex_agent_email', email);
+      }
+      if (nombre) localStorage.setItem('apex_agent_name', nombre);
+
+      await withButtonLock('btnGuardarConexion', 'Conectando...', async () => {
+        initSupabase();
+        cerrarModal('modalConexion');
+        await ApexMembresiasApp.cargarDatos();
+        showToast('Perfil y conexión actualizados.');
+      });
+    }
+
+    function obtenerEvidenciaUrl(p) {
+      if (!p) return '';
+      if (Array.isArray(p.receipt_urls) && p.receipt_urls.length > 0) return p.receipt_urls[0];
+      if (typeof p.receipt_urls === 'string' && p.receipt_urls.trim()) {
+        try {
+          const parsed = JSON.parse(p.receipt_urls);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
+        } catch (_) {
+          if (p.receipt_urls.startsWith('http')) return p.receipt_urls.trim();
+        }
+      }
+      return p.evidence_url || p.receipt_url || p.comprobante_url || '';
+    }
+
+    function comprimirImagenComprobante(file, maxSide = 1200, quality = 0.82) {
+      return new Promise((resolve) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          resolve(file);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                resolve(file);
+                return;
+              }
+              const baseName = (file.name || 'comprobante').replace(/\.[^.]+$/, '');
+              resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg' }));
+            }, 'image/jpeg', quality);
+          };
+          img.onerror = () => resolve(file);
+          img.src = e.target.result;
+        };
+        reader.onerror = () => resolve(file);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // LÓGICA PRINCIPAL: ECOSISTEMA APEX MEMBRESÍAS v1.0
+    // =========================================================================
     const ApexMembresiasApp = {
-      irSubSeccion: function(subId, btnEl) {
-        document.querySelectorAll('.sub-section-view').forEach(s => s.classList.remove('active'));
-        document.querySelectorAll('.sub-nav .sub-nav-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById(subId)?.classList.add('active');
-        btnEl.classList.add('active');
-        if (subId === 'sub_historial') this.renderHistorial();
+      cambiarTab: function (tab) {
+        document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.main === tab));
+        const secHab = document.getElementById('sec-habilitacion');
+        const secHist = document.getElementById('sec-historial');
+        secHab.classList.toggle('hidden', tab !== 'habilitacion');
+        secHist.classList.toggle('hidden', tab !== 'historial');
+        if (tab === 'historial') this.renderHistorial();
       },
 
-      cargarDatos: async function() {
+      suscribirRealtime: function () {
         if (!supabaseClient) return;
         try {
-          const { data: { session } } = await supabaseClient.auth.getSession();
-          if (session && session.user) currentAgentEmail = session.user.email;
-        } catch(e){}
+          if (canalRealtime) supabaseClient.removeChannel(canalRealtime);
+          canalRealtime = supabaseClient.channel('apex-membresias-v1')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_payments' }, () => this.cargarDatos())
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_users' }, () => this.cargarDatos())
+            .subscribe();
+        } catch (e) {
+          console.warn('Realtime no suscrito:', e);
+        }
+      },
 
-        if (!currentAgentEmail) currentAgentEmail = localStorage.getItem('apex_coach_email') || 'coach@apexboxing.com';
-        document.getElementById('lblAgentRole').innerText = `Agente: ${currentAgentEmail}`;
+      cargarDatos: async function () {
+        if (!supabaseClient && !initSupabase()) return;
+        const statusBtn = document.getElementById('btnDbStatus');
+
+        try {
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          if (session && session.user && session.user.email) {
+            currentAgentEmail = session.user.email;
+            localStorage.setItem('apex_coach_email', currentAgentEmail);
+          }
+        } catch (_) {}
+
+        actualizarCabeceraAgente();
 
         try {
           const [uRes, pRes] = await Promise.all([
-            supabaseClient.from('apex_users').select('id, email, name, photo_url, subscription_status, subscription_expires_at'),
-            supabaseClient.from('apex_payments').select('*').order('created_at', { ascending: false })
+            supabaseClient.from('apex_users').select('*').limit(2000),
+            supabaseClient.from('apex_payments').select('*').order('created_at', { ascending: false }).limit(500)
           ]);
-          if (uRes.data) registeredUsersCache = uRes.data;
-          if (pRes.data) {
-            cachePagos = pRes.data;
-            this.renderPendientes();
-            this.renderHistorial();
+
+          if (uRes.error && pRes.error) {
+            throw new Error(uRes.error.message || pRes.error.message);
           }
-        } catch(e){}
+
+          if (uRes.data) registeredUsersCache = uRes.data;
+          if (pRes.data) cachePagos = pRes.data;
+
+          actualizarCabeceraAgente();
+          this.renderPendientes();
+          this.renderHistorial();
+
+          if (statusBtn) {
+            statusBtn.textContent = 'En Línea';
+            statusBtn.classList.add('online');
+          }
+        } catch (e) {
+          console.error('Error cargando datos:', e);
+          if (statusBtn) {
+            statusBtn.textContent = 'Error Red';
+            statusBtn.classList.remove('online');
+          }
+        }
 
         if (timerCuentaRegresiva) clearInterval(timerCuentaRegresiva);
         timerCuentaRegresiva = setInterval(() => this.renderPendientes(), 30000);
       },
 
-      buscar: function(q) {
+      buscar: function (q) {
         const box = document.getElementById('suggestionsBox');
-        box.innerHTML = '';
-        if (!q) { box.style.display = 'none'; return; }
-        const matches = registeredUsersCache.filter(u => (u.email||'').toLowerCase().includes(q.toLowerCase()) || (u.name||'').toLowerCase().includes(q.toLowerCase()));
-        if (matches.length === 0) {
-          box.innerHTML = '<div style="padding:10px; font-size:0.75rem; color:#777;">Sin coincidencias</div>';
-          box.style.display = 'block';
+        const txt = (q || '').toLowerCase().trim();
+        if (!txt) {
+          box.classList.add('hidden');
           return;
         }
-        matches.forEach(u => {
-          const item = document.createElement('div');
-          item.className = 'suggestion-item';
-          item.innerHTML = `<div><strong>${u.name || 'Striker'}</strong><br><span style="font-size:0.7rem; color:#777;">${u.email}</span></div>`;
-          item.onclick = () => {
-            selectedStriker = u;
-            document.getElementById('studentEmailSearch').value = u.email;
-            box.style.display = 'none';
-            ApexMembresiasApp.validarEvidencia();
-          };
-          box.appendChild(item);
+
+        const matches = registeredUsersCache.filter(u => {
+          const nom = (u.full_name || u.name || '').toLowerCase();
+          const mail = (u.email || '').toLowerCase();
+          return nom.includes(txt) || mail.includes(txt);
         });
-        box.style.display = 'block';
-      },
 
-      manejarArchivoSeleccionado: function(input) {
-        if (input.files && input.files[0]) {
-          archivoEvidenciaActual = input.files[0];
-          const indicator = document.getElementById('fileSelectedIndicator');
-          indicator.textContent = `✓ Archivo listo: ${archivoEvidenciaActual.name}`;
-          indicator.style.display = 'block';
-          this.validarEvidencia();
+        if (matches.length === 0) {
+          box.innerHTML = '<div style="padding:10px 12px; font-size:12px; color:var(--text-secondary);">Sin coincidencias en Strikers</div>';
+          box.classList.remove('hidden');
+          return;
         }
+
+        box.innerHTML = matches.slice(0, 12).map(u => {
+          const nombre = u.full_name || u.name || 'Striker';
+          const iniciales = obtenerIniciales(nombre);
+          const avatarHtml = u.photo_url
+            ? `<img src="${u.photo_url}" alt="${nombre}" class="avatar-circle" onerror="this.style.display='none'">`
+            : `<div class="avatar-circle">${iniciales}</div>`;
+          const uJson = JSON.stringify(u).replace(/'/g, '&#39;');
+          return `
+            <div class="suggestion-item" onclick='ApexMembresiasApp.seleccionarStriker(${uJson})'>
+              ${avatarHtml}
+              <div style="min-width:0; flex:1;">
+                <div style="font-size:12.5px; font-weight:700; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${nombre}</div>
+                <div style="font-size:10.5px; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${u.email}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        box.classList.remove('hidden');
       },
 
-      validarEvidencia: function() {
-        const btn = document.getElementById('btnSubmitMembership');
-        btn.disabled = !(selectedStriker && archivoEvidenciaActual);
-      },
+      seleccionarStriker: function (u) {
+        selectedStriker = u;
+        document.getElementById('studentEmailSearch').value = u.email;
+        document.getElementById('suggestionsBox').classList.add('hidden');
 
-      procesar: async function() {
-        if (!selectedStriker || !archivoEvidenciaActual) return;
-        const coachNote = document.getElementById('coachNoteInput').value.trim();
-        const btn = document.getElementById('btnSubmitMembership');
-        btn.disabled = true;
-        btn.textContent = "Subiendo evidencia...";
-
-        try {
-          const path = `comprobantes/${Date.now()}_${selectedStriker.email}.${archivoEvidenciaActual.name.split('.').pop()}`;
-          await supabaseClient.storage.from('comprobantes').upload(path, archivoEvidenciaActual);
-          const url = supabaseClient.storage.from('comprobantes').getPublicUrl(path).data.publicUrl;
-
-          const expGracia = new Date();
-          expGracia.setDate(expGracia.getDate() + 3);
-
-          await supabaseClient.from('apex_users').update({ 
-            subscription_status: 'activo',
-            is_active: true,
-            subscription_expires_at: expGracia.toISOString()
-          }).eq('email', selectedStriker.email);
-
-          await supabaseClient.from('apex_payments').insert({
-            user_email: selectedStriker.email,
-            coach_email: currentAgentEmail,
-            coach_note: coachNote || null,
-            amount: 120000,
-            receipt_urls: [url],
-            accounting_status: 'pendiente_contabilidad'
-          });
-
-          alert('¡Evidencia enviada al contador con éxito! 3 días de gracia otorgados.');
-          selectedStriker = null;
-          archivoEvidenciaActual = null;
-          document.getElementById('studentEmailSearch').value = '';
-          document.getElementById('coachNoteInput').value = '';
-          document.getElementById('fileSelectedIndicator').style.display = 'none';
-          this.validarEvidencia();
-          await this.cargarDatos();
-        } catch(e) {
-          alert('Error: ' + e.message);
-          this.validarEvidencia();
+        const nombre = u.full_name || u.name || 'Striker';
+        const avatarEl = document.getElementById('strikerCardAvatar');
+        if (u.photo_url) {
+          avatarEl.innerHTML = `<img src="${u.photo_url}" alt="${nombre}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.parentElement.textContent='${obtenerIniciales(nombre)}'">`;
+        } else {
+          avatarEl.textContent = obtenerIniciales(nombre);
         }
-      },
 
-      renderPendientes: function() {
-        const container = document.getElementById('listaEvidenciasPendientes');
-        const badge = document.getElementById('cntPendientesBadge');
-        const pendientes = cachePagos.filter(p => (!p.accounting_status || p.accounting_status === 'pendiente_contabilidad') && (p.coach_email || '').toLowerCase() === currentAgentEmail.toLowerCase());
-        
-        badge.innerText = `${pendientes.length} pendientes`;
-        if (pendientes.length === 0) { container.innerHTML = '<div style="font-size:0.72rem; color:var(--text-muted); text-align:center; padding:12px;">Sin pendientes tuyas.</div>'; return; }
+        document.getElementById('strikerName').textContent = nombre;
+        document.getElementById('strikerEmailTxt').textContent = u.email;
 
         const ahora = new Date();
-        container.innerHTML = '';
-        pendientes.forEach(p => {
-          const user = registeredUsersCache.find(u => u.email.toLowerCase() === (p.user_email || '').toLowerCase());
-          const nombre = user?.name || p.user_email;
-          
+        const expDate = u.subscription_expires_at ? new Date(u.subscription_expires_at) : null;
+        const diffDias = expDate ? Math.ceil((expDate - ahora) / (1000 * 60 * 60 * 24)) : 0;
+        const estaActivo = expDate && diffDias > 0;
+
+        const badge = document.getElementById('strikerStatusBadge');
+        badge.textContent = estaActivo ? 'Activo' : 'Vencido / Inactivo';
+        badge.className = 'tag-pill ' + (estaActivo ? 'liquidado' : 'danger');
+
+        const daysEl = document.getElementById('strikerDaysVal');
+        daysEl.textContent = estaActivo ? `${diffDias} día(s)` : '0 días';
+        daysEl.style.color = estaActivo ? 'var(--green)' : 'var(--accent-red)';
+
+        document.getElementById('strikerEndVal').textContent = expDate ? formatearFechaCO(u.subscription_expires_at) : 'Sin vigencia';
+
+        const warnBox = document.getElementById('strikerPendingWarning');
+        const pendientesStriker = cachePagos.filter(p =>
+          (!p.accounting_status || p.accounting_status === 'pendiente_contabilidad') &&
+          (p.user_email || '').toLowerCase() === (u.email || '').toLowerCase()
+        );
+        if (pendientesStriker.length > 0) {
+          warnBox.textContent = `Aviso informativo: Este Striker ya tiene ${pendientesStriker.length} reporte(s) pendiente(s) por revisar en Contabilidad. Puedes continuar si se trata de un soporte distinto.`;
+          warnBox.classList.remove('hidden');
+        } else {
+          warnBox.textContent = '';
+          warnBox.classList.add('hidden');
+        }
+
+        document.getElementById('strikerCard').classList.remove('hidden');
+
+        this.validarFormulario();
+      },
+
+      limpiarStriker: function () {
+        selectedStriker = null;
+        document.getElementById('studentEmailSearch').value = '';
+        document.getElementById('strikerCard').classList.add('hidden');
+        document.getElementById('strikerPendingWarning').classList.add('hidden');
+        this.validarFormulario();
+      },
+
+      manejarArchivoSeleccionado: async function (input) {
+        if (input.files && input.files[0]) {
+          const rawFile = input.files[0];
+          document.getElementById('fileSelectedName').textContent = 'Optimizando imagen...';
+          document.getElementById('filePreviewBox').classList.remove('hidden');
+
+          archivoEvidenciaActual = await comprimirImagenComprobante(rawFile, 1200, 0.82);
+          if (archivoPreviewLocalUrl) URL.revokeObjectURL(archivoPreviewLocalUrl);
+          archivoPreviewLocalUrl = URL.createObjectURL(archivoEvidenciaActual);
+
+          const kb = Math.max(1, Math.round(archivoEvidenciaActual.size / 1024));
+          document.getElementById('filePreviewImg').src = archivoPreviewLocalUrl;
+          document.getElementById('fileSelectedName').textContent = `${archivoEvidenciaActual.name} (${kb} KB)`;
+          this.validarFormulario();
+        }
+      },
+
+      quitarArchivoSeleccionado: function () {
+        archivoEvidenciaActual = null;
+        if (archivoPreviewLocalUrl) {
+          URL.revokeObjectURL(archivoPreviewLocalUrl);
+          archivoPreviewLocalUrl = '';
+        }
+        document.getElementById('evidenceGalleryInput').value = '';
+        document.getElementById('evidenceCameraInput').value = '';
+        document.getElementById('filePreviewBox').classList.add('hidden');
+        this.validarFormulario();
+      },
+
+      validarFormulario: function () {
+        const btn = document.getElementById('btnSubmitMembership');
+        const listo = Boolean(selectedStriker && archivoEvidenciaActual);
+        btn.disabled = !listo;
+        if (!listo) {
+          btn.textContent = !selectedStriker ? 'Selecciona un Striker' : 'Adjunta Evidencia Para Habilitar';
+        } else {
+          btn.textContent = 'Habilitar y Enviar Reporte';
+        }
+      },
+
+      procesar: async function () {
+        if (!selectedStriker || !archivoEvidenciaActual) return;
+        const coachNote = document.getElementById('coachNoteInput').value.trim();
+
+        await withButtonLock('btnSubmitMembership', 'Subiendo evidencia...', async () => {
+          try {
+            const safeEmail = selectedStriker.email.replace(/[^a-zA-Z0-9@._-]/g, '_');
+            const path = `comprobantes/${Date.now()}_${safeEmail}.jpg`;
+
+            const { error: upErr } = await supabaseClient.storage
+              .from('comprobantes')
+              .upload(path, archivoEvidenciaActual, { contentType: 'image/jpeg' });
+
+            if (upErr) throw new Error('Error subiendo comprobante: ' + upErr.message);
+
+            const url = supabaseClient.storage.from('comprobantes').getPublicUrl(path).data.publicUrl;
+
+            const expGracia = new Date();
+            expGracia.setDate(expGracia.getDate() + 3);
+            const expActual = selectedStriker.subscription_expires_at ? new Date(selectedStriker.subscription_expires_at) : null;
+            const nuevaExp = (expActual && expActual > expGracia) ? expActual.toISOString() : expGracia.toISOString();
+
+            await supabaseClient.from('apex_users').update({
+              subscription_status: 'activo',
+              is_active: true,
+              subscription_expires_at: nuevaExp
+            }).eq('email', selectedStriker.email);
+
+            const { error: insErr } = await supabaseClient.from('apex_payments').insert({
+              user_email: selectedStriker.email,
+              coach_email: currentAgentEmail,
+              coach_note: coachNote || null,
+              amount: 0,
+              receipt_urls: [url],
+              accounting_status: 'pendiente_contabilidad'
+            });
+
+            if (insErr) throw new Error('Error registrando reporte: ' + insErr.message);
+
+            showToast('Evidencia enviada al contador y 3 días de gracia otorgados.');
+            this.limpiarStriker();
+            this.quitarArchivoSeleccionado();
+            document.getElementById('coachNoteInput').value = '';
+            await this.cargarDatos();
+          } catch (e) {
+            showToast(e.message || 'Error al procesar el reporte.', true);
+          }
+        });
+      },
+
+      setFiltroPendientes: function (filtro) {
+        filtroPendientesActual = filtro;
+        document.querySelectorAll('#pendientesQuickPills .q-pill').forEach(b => b.classList.toggle('active', b.dataset.pfilter === filtro));
+        this.renderPendientes();
+      },
+
+      renderPendientes: function () {
+        const container = document.getElementById('listaEvidenciasPendientes');
+        const badgeMain = document.getElementById('badgePendientesMain');
+        const badgeCard = document.getElementById('cntPendientesBadge');
+        const pillsWrap = document.getElementById('pendientesQuickPills');
+        const pillVencidos = document.getElementById('pillPendientesVencidos');
+
+        const todosPendientes = cachePagos.filter(p =>
+          (!p.accounting_status || p.accounting_status === 'pendiente_contabilidad') &&
+          (p.coach_email || '').toLowerCase() === currentAgentEmail.toLowerCase()
+        );
+
+        const ahora = new Date();
+        const vencidosCount = todosPendientes.filter(p => {
+          const venc = new Date(new Date(p.created_at).getTime() + (72 * 60 * 60 * 1000));
+          return (venc - ahora) <= 0;
+        }).length;
+
+        badgeMain.textContent = todosPendientes.length;
+        badgeMain.classList.toggle('hidden', todosPendientes.length === 0);
+        badgeCard.textContent = `${todosPendientes.length} pendiente${todosPendientes.length === 1 ? '' : 's'}`;
+
+        if (vencidosCount > 0) {
+          pillsWrap.classList.remove('hidden');
+          pillVencidos.textContent = `Vencidos en gracia (${vencidosCount})`;
+        } else {
+          pillsWrap.classList.add('hidden');
+          filtroPendientesActual = 'todos';
+        }
+
+        const pendientes = filtroPendientesActual === 'vencidos'
+          ? todosPendientes.filter(p => (new Date(new Date(p.created_at).getTime() + (72 * 60 * 60 * 1000)) - ahora) <= 0)
+          : todosPendientes;
+
+        if (pendientes.length === 0) {
+          container.innerHTML = '<div class="list-row-sub" style="text-align:center; padding:12px;">No tienes reportes pendientes de facturación.</div>';
+          return;
+        }
+
+        container.innerHTML = pendientes.map(p => {
+          const user = registeredUsersCache.find(u => (u.email || '').toLowerCase() === (p.user_email || '').toLowerCase());
+          const nombre = (user && (user.full_name || user.name)) ? (user.full_name || user.name) : p.user_email;
+
           const fechaCreacion = new Date(p.created_at);
           const vencimientoGracia = new Date(fechaCreacion.getTime() + (72 * 60 * 60 * 1000));
           const diffMs = vencimientoGracia - ahora;
           const horasRestantes = Math.floor(diffMs / (1000 * 60 * 60));
           const minutosRestantes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
           const esVencido = diffMs <= 0;
-          const timerClass = esVencido ? 'timer-badge expired' : 'timer-badge normal';
-          const timerText = esVencido ? '⚠ VENCIDO EN GRACIA' : `⏳ Quedan ${horasRestantes}h ${minutosRestantes}m`;
 
-          const imgThumb = (p.receipt_urls && p.receipt_urls.length > 0) ? `<div style="margin-top:6px;"><img src="${p.receipt_urls[0]}" style="width:100px; height:100px; object-fit:cover; border-radius:6px; border:1px solid var(--border); cursor:pointer;" onclick="abrirZoomImagen('${p.receipt_urls[0]}')" title="Haz clic para ampliar al doble"></div>` : '';
+          const timerClass = esVencido ? 'tag-pill danger' : 'tag-pill warn';
+          const timerText = esVencido ? 'Vencido en gracia' : `Quedan ${horasRestantes}h ${minutosRestantes}m`;
 
-          const item = document.createElement('div');
-          item.className = esVencido ? 'evidencia-item vencido' : 'evidencia-item';
-          item.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:0.8rem; color:#fff;">${nombre}</strong>
-              <span class="${timerClass}">${timerText}</span>
-            </div>
-            <div style="font-size:0.65rem; color:var(--text-muted); margin-top:2px;">Nota: ${p.coach_note || 'Sin nota'} • Reportado: ${fechaCreacion.toLocaleDateString()}</div>
-            ${imgThumb}
-            <div style="display:flex; gap:6px; margin-top:8px; border-top:1px solid #1f1f24; padding-top:6px;">
-              <button class="btn-secondary" onclick="ApexMembresiasApp.abrirModificar('${p.id}', '${p.coach_note || ''}')">Modificar</button>
-              <button class="btn-danger" onclick="ApexMembresiasApp.eliminarPendiente('${p.id}')">Eliminar</button>
+          const imgUrl = obtenerEvidenciaUrl(p);
+          const safeUrl = imgUrl.replace(/'/g, "\\'");
+          const thumbHtml = imgUrl
+            ? `<img src="${imgUrl}" alt="Evidencia" loading="lazy" onclick="ApexMembresiasApp.abrirVisorEvidencia(event, '${safeUrl}')" style="width:52px; height:52px; border-radius:9px; object-fit:cover; border:1px solid var(--border-strong); flex-shrink:0; cursor:zoom-in;" onerror="this.style.display='none'">`
+            : `<div style="width:52px; height:52px; border-radius:9px; border:1px solid var(--border); background:#0a0a0d; color:var(--text-muted); font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; text-align:center; flex-shrink:0; padding:4px;">Sin foto</div>`;
+
+          const safeNote = (p.coach_note || '').replace(/'/g, "\\'");
+          const notaTexto = p.coach_note ? p.coach_note : 'Sin nota adicional';
+
+          return `
+            <div class="low-profile-card ${esVencido ? 'vencido-alert' : ''}">
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${thumbHtml}
+                <div style="flex:1; min-width:0;">
+                  <div class="lp-top">
+                    <div class="lp-title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${nombre}</div>
+                    <div class="lp-right-meta">
+                      <span class="${timerClass}">${timerText}</span>
+                    </div>
+                  </div>
+                  <div class="lp-body">${notaTexto} · ${formatearFechaHoraCO(p.created_at)}</div>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; margin-top:9px; padding-top:8px; border-top:1px solid var(--border);">
+                <button type="button" class="btn btn-sm" style="flex:1;" onclick="ApexMembresiasApp.abrirModificar('${p.id}', '${safeNote}')">Modificar</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" onclick="ApexMembresiasApp.pedirConfirmacionEliminar('${p.id}', '${nombre.replace(/'/g, "\\'")}')">Eliminar</button>
+              </div>
             </div>
           `;
-          container.appendChild(item);
-        });
+        }).join('');
       },
 
-      abrirModificar: function(id, nota) {
+      abrirModificar: function (id, nota) {
         document.getElementById('editPagoId').value = id;
         document.getElementById('editCoachNote').value = nota;
         document.getElementById('editGalleryInput').value = '';
         document.getElementById('editCameraInput').value = '';
         archivoEdicionActual = null;
-        document.getElementById('fileEditIndicator').style.display = 'none';
-        document.getElementById('modalEditarPendiente').style.display = 'flex';
+        document.getElementById('fileEditIndicator').classList.add('hidden');
+        document.getElementById('modalEditarPendiente').classList.add('open');
       },
 
-      manejarArchivoEdicion: function(input) {
+      manejarArchivoEdicion: async function (input) {
         if (input.files && input.files[0]) {
-          archivoEdicionActual = input.files[0];
           const indicator = document.getElementById('fileEditIndicator');
-          indicator.textContent = `✓ Nueva foto lista: ${archivoEdicionActual.name}`;
-          indicator.style.display = 'block';
+          indicator.textContent = 'Optimizando imagen...';
+          indicator.classList.remove('hidden');
+          archivoEdicionActual = await comprimirImagenComprobante(input.files[0], 1200, 0.82);
+          const kb = Math.max(1, Math.round(archivoEdicionActual.size / 1024));
+          indicator.textContent = `Nueva foto lista: ${archivoEdicionActual.name} (${kb} KB)`;
         }
       },
 
-      guardarEdicionPendiente: async function() {
+      guardarEdicionPendiente: async function () {
         const id = document.getElementById('editPagoId').value;
         const nota = document.getElementById('editCoachNote').value.trim();
 
-        try {
-          let updateData = { coach_note: nota || null };
-          if (archivoEdicionActual) {
-            const path = `comprobantes/${Date.now()}_edit.${archivoEdicionActual.name.split('.').pop()}`;
-            await supabaseClient.storage.from('comprobantes').upload(path, archivoEdicionActual);
-            const url = supabaseClient.storage.from('comprobantes').getPublicUrl(path).data.publicUrl;
-            updateData.receipt_urls = [url];
+        await withButtonLock('btnGuardarEdicionPendiente', 'Guardando...', async () => {
+          try {
+            const updateData = { coach_note: nota || null };
+            if (archivoEdicionActual) {
+              const path = `comprobantes/${Date.now()}_edit.jpg`;
+              const { error: upErr } = await supabaseClient.storage
+                .from('comprobantes')
+                .upload(path, archivoEdicionActual, { contentType: 'image/jpeg' });
+              if (upErr) throw new Error(upErr.message);
+              const url = supabaseClient.storage.from('comprobantes').getPublicUrl(path).data.publicUrl;
+              updateData.receipt_urls = [url];
+            }
+
+            const { error } = await supabaseClient.from('apex_payments').update(updateData).eq('id', id);
+            if (error) throw new Error(error.message);
+
+            cerrarModal('modalEditarPendiente');
+            showToast('Reporte actualizado correctamente.');
+            await this.cargarDatos();
+          } catch (e) {
+            showToast('Error al modificar: ' + e.message, true);
           }
-
-          await supabaseClient.from('apex_payments').update(updateData).eq('id', id);
-          document.getElementById('modalEditarPendiente').style.display = 'none';
-          alert('¡Modificado con éxito!');
-          await this.cargarDatos();
-        } catch(e) {
-          alert('Error al modificar: ' + e.message);
-        }
+        });
       },
 
-      eliminarPendiente: async function(id) {
-        if (!confirm('¿Estás seguro de eliminar esta evidencia pendiente?')) return;
-        try {
-          await supabaseClient.from('apex_payments').delete().eq('id', id);
-          alert('Eliminado correctamente.');
-          await this.cargarDatos();
-        } catch(e) {
-          alert('Error al eliminar: ' + e.message);
-        }
+      pedirConfirmacionEliminar: function (id, nombreStriker) {
+        abrirModalConfirmacion(
+          'Eliminar Reporte Pendiente',
+          `¿Estás seguro de eliminar el reporte pendiente de "${nombreStriker}"?`,
+          async () => {
+            const { error } = await supabaseClient.from('apex_payments').delete().eq('id', id);
+            if (error) return showToast('Error al eliminar: ' + error.message, true);
+            showToast('Reporte pendiente eliminado.');
+            await this.cargarDatos();
+          }
+        );
       },
 
-      renderHistorial: function() {
+      setFiltroHistorial: function (filtro) {
+        filtroHistorialActual = filtro;
+        document.querySelectorAll('#histPills .q-pill').forEach(b => b.classList.toggle('active', b.dataset.hfilter === filtro));
+        this.renderHistorial();
+      },
+
+      renderHistorial: function () {
         const container = document.getElementById('listaHistorialMembresias');
         if (!container) return;
         const q = (document.getElementById('hMemBusqueda')?.value || '').toLowerCase().trim();
 
         const filtrados = cachePagos.filter(p => {
-          if (p.accounting_status !== 'redimido') return false;
+          const st = (p.accounting_status || '').toLowerCase();
+          const esFacturado = st === 'aprobado' || st === 'redimido';
+          const esRechazado = st === 'rechazado';
+          if (!esFacturado && !esRechazado) return false;
           if ((p.coach_email || '').toLowerCase() !== currentAgentEmail.toLowerCase()) return false;
-          if (q && !(p.user_email||'').toLowerCase().includes(q)) return false;
+          if (filtroHistorialActual === 'facturados' && !esFacturado) return false;
+          if (filtroHistorialActual === 'rechazados' && !esRechazado) return false;
+
+          if (q) {
+            const user = registeredUsersCache.find(u => (u.email || '').toLowerCase() === (p.user_email || '').toLowerCase());
+            const nom = (user?.full_name || user?.name || '').toLowerCase();
+            const mail = (p.user_email || '').toLowerCase();
+            const nota = (p.coach_note || '').toLowerCase();
+            if (!nom.includes(q) && !mail.includes(q) && !nota.includes(q)) return false;
+          }
           return true;
         });
 
         if (filtrados.length === 0) {
-          container.innerHTML = '<div style="font-size:0.72rem; color:var(--text-muted); text-align:center; padding:12px;">Sin registros facturados tuyos en el historial.</div>';
+          container.innerHTML = '<div class="list-row-sub" style="text-align:center; padding:12px;">Sin registros procesados que coincidan con el filtro.</div>';
           return;
         }
 
-        container.innerHTML = '';
-        filtrados.forEach(p => {
-          const user = registeredUsersCache.find(u => u.email.toLowerCase() === (p.user_email || '').toLowerCase());
-          const nombre = user?.name || p.user_email;
-          const fechaReporte = new Date(p.created_at).toLocaleString();
-          const fechaFact = p.updated_at ? new Date(p.updated_at).toLocaleString() : 'Facturado';
-          const imgThumb = (p.receipt_urls && p.receipt_urls.length > 0) ? `<div style="margin-top:6px;"><img src="${p.receipt_urls[0]}" style="width:100px; height:100px; object-fit:cover; border-radius:6px; border:1px solid var(--border); cursor:pointer;" onclick="abrirZoomImagen('${p.receipt_urls[0]}')" title="Haz clic para ampliar al doble"></div>` : '';
+        container.innerHTML = filtrados.map(p => {
+          const user = registeredUsersCache.find(u => (u.email || '').toLowerCase() === (p.user_email || '').toLowerCase());
+          const nombre = (user && (user.full_name || user.name)) ? (user.full_name || user.name) : p.user_email;
+          const esRechazado = (p.accounting_status || '').toLowerCase() === 'rechazado';
+          const estadoBadge = esRechazado
+            ? '<span class="tag-pill danger">Rechazado</span>'
+            : '<span class="tag-pill liquidado">Facturado</span>';
 
-          const item = document.createElement('div');
-          item.className = 'evidencia-item';
-          item.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:0.8rem; color:#fff;">${nombre}</strong>
-              <span style="font-size:0.6rem; color:var(--status-ok); font-weight:800; text-transform:uppercase;">Facturado / Redimido</span>
+          const imgUrl = obtenerEvidenciaUrl(p);
+          const safeUrl = imgUrl.replace(/'/g, "\\'");
+          const thumbHtml = imgUrl
+            ? `<img src="${imgUrl}" alt="Evidencia" loading="lazy" onclick="ApexMembresiasApp.abrirVisorEvidencia(event, '${safeUrl}')" style="width:52px; height:52px; border-radius:9px; object-fit:cover; border:1px solid var(--border-strong); flex-shrink:0; cursor:zoom-in;" onerror="this.style.display='none'">`
+            : '';
+
+          const fechaReporte = formatearFechaHoraCO(p.created_at);
+          const fechaProc = p.updated_at ? formatearFechaHoraCO(p.updated_at) : 'Procesado';
+          const notaTexto = p.coach_note ? p.coach_note : 'Sin nota adicional';
+
+          return `
+            <div class="low-profile-card">
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${thumbHtml}
+                <div style="flex:1; min-width:0;">
+                  <div class="lp-top">
+                    <div class="lp-title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${nombre}</div>
+                    <div class="lp-right-meta">
+                      ${estadoBadge}
+                    </div>
+                  </div>
+                  <div class="lp-body">
+                    ${notaTexto}<br>
+                    Reportado: ${fechaReporte} · Contabilidad: ${fechaProc}
+                  </div>
+                </div>
+              </div>
             </div>
-            <div style="font-size:0.68rem; color:var(--text-muted); margin-top:4px; line-height:1.4;">
-              <div>📌 <strong>Reportado por ti:</strong> el ${fechaReporte} (Nota: ${p.coach_note || 'Sin nota'})</div>
-              <div>💵 <strong>Estado Contable:</strong> Facturado por Contador el ${fechaFact}</div>
-            </div>
-            ${imgThumb}
           `;
-          container.appendChild(item);
-        });
+        }).join('');
+      },
+
+      abrirVisorEvidencia: function (event, url) {
+        if (event) event.stopPropagation();
+        if (!url) return;
+        document.getElementById('visorEvidenciaImg').src = url;
+        document.getElementById('modalVisorEvidencia').classList.add('open');
+      },
+
+      cerrarVisorEvidencia: function () {
+        document.getElementById('modalVisorEvidencia').classList.remove('open');
+        document.getElementById('visorEvidenciaImg').src = '';
       }
     };
 
-    function abrirZoomImagen(url) {
-      document.getElementById('imgZoomPreview').src = url;
-      document.getElementById('modalImagenZoom').style.display = 'flex';
-    }
-    function cerrarZoomImagen() {
-      document.getElementById('modalImagenZoom').style.display = 'none';
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.onload = async function () {
+      configurarGestosBotonConexion();
       initSupabase();
       await ApexMembresiasApp.cargarDatos();
-    });
+      ApexMembresiasApp.suscribirRealtime();
+    };
   </script>
 </body>
 </html>
