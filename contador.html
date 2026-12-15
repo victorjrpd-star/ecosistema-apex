@@ -3225,7 +3225,7 @@
           sb.from('apex_categorias_financieras').select('*').order('nombre', { ascending: true }),
           sb.from('apex_acreedores_deudores').select('*').order('nombre', { ascending: true }),
           sb.from('apex_payments').select('*').eq('accounting_status', 'pendiente_contabilidad').order('created_at', { ascending: false }),
-          sb.from('apex_users').select('id, email, full_name, subscription_status, subscription_expires_at, pases_disponibles').limit(400)
+          sb.from('apex_users').select('*').limit(2000)
         ]);
 
         if (resCuentas.error) {
@@ -4131,6 +4131,7 @@
         .replace(/\[GRP:[^\]]+\]\s*/g, '')
         .replace(/\[CARTERA_ID:[^\]]+\]\s*/g, '')
         .replace(/\[CARTERA_DELTA:[^\]]+\]\s*/g, '')
+        .replace(/\[TERCERO_LIQ:[^\]]+\]\s*/g, '')
         .trim();
     }
 
@@ -4290,6 +4291,90 @@
       });
     }
 
+    function obtenerItemsDetalladosTerceroLiq(tx) {
+      const desc = tx.description || '';
+      const m = desc.match(/\[TERCERO_LIQ:([^\]]+)\]/);
+      if (!m) return null;
+      const partes = m[1].split('|');
+      const idsStr = partes[2] || '';
+      const ids = idsStr.split(',').map(s => s.trim()).filter(Boolean);
+      if (!ids.length) return null;
+
+      const txsOrig = ids
+        .map(id => transaccionesCache.find(t => t.id === id))
+        .filter(Boolean)
+        .sort((a, b) => obtenerFechaEfectivaTx(a) - obtenerFechaEfectivaTx(b));
+
+      if (!txsOrig.length) return null;
+
+      return txsOrig.map(orig => {
+        const descRaw = limpiarTagsInternosDesc(orig.description || '');
+        const fechaTx = orig.transaction_date || (orig.created_at || '').slice(0, 10) || formatearFechaCO(orig.created_at);
+        const montoTx = parseFloat(orig.amount) || 0;
+
+        let nombrePrincipal = '';
+        let correoSecundario = '';
+
+        const mEmail = descRaw.match(/([a-zA-Z0-9._-]+@[a-zA-Z0-9._-]+\.[a-zA-Z0-9_-]+)/);
+        const mStriker = descRaw.match(/Striker:\s*([^|]+)/i);
+        const mPara = descRaw.match(/\spara\s+([^|[\n]+)$/i);
+        const identificador = mStriker ? mStriker[1].trim() : (mEmail ? mEmail[1].trim() : (mPara ? mPara[1].trim() : ''));
+
+        if (identificador) {
+          const idLow = identificador.toLowerCase();
+          const usr = usuariosCache.find(u => (u.email || '').trim().toLowerCase() === idLow);
+          const terc = tercerosCache.find(t =>
+            (t.nombre || '').trim().toLowerCase().includes(idLow) ||
+            (t.telefono || '').trim().toLowerCase().includes(idLow)
+          );
+
+          const nombreEnTablaUsers = usr
+            ? (usr.full_name || usr.nombre || usr.name || [usr.first_name, usr.last_name].filter(Boolean).join(' ') || '').trim()
+            : '';
+
+          if (nombreEnTablaUsers) {
+            nombrePrincipal = nombreEnTablaUsers;
+            correoSecundario = identificador.includes('@') ? identificador : '';
+          } else if (terc && terc.nombre) {
+            nombrePrincipal = terc.nombre.replace(/\([^)]+\)/g, '').trim();
+            correoSecundario = identificador.includes('@') ? identificador : '';
+          } else if (identificador.includes('@')) {
+            const alias = identificador.split('@')[0].replace(/[._-]+/g, ' ').trim();
+            nombrePrincipal = alias.replace(/\b\w/g, l => l.toUpperCase());
+            correoSecundario = identificador;
+          } else {
+            nombrePrincipal = identificador;
+          }
+        }
+
+        let planDetalle = descRaw;
+        const mSala = descRaw.match(/(?:Facturación Sala|Productos \/ Membresías Sala|Venta POS):\s*([^|]+)/i);
+        if (mSala) {
+          planDetalle = mSala[1].replace(/\spara\s+[^|[\n]+$/i, '').trim();
+        } else {
+          planDetalle = descRaw
+            .replace(/Striker:\s*[^|]+\|?/gi, '')
+            .replace(/Destino Cuenta:\s*[^|]+\|?/gi, '')
+            .replace(/Fecha:\s*[^|]+\|?/gi, '')
+            .replace(/\spara\s+[^|[\n]+$/i, '')
+            .replace(/\|\s*\|/g, '|')
+            .replace(/^\s*\|\s*|\s*\|\s*$/g, '')
+            .trim() || orig.category || 'Membresía / Plan';
+        }
+
+        const tieneCantidad = /^\d+x\s+/i.test(planDetalle);
+        const planConCantidad = tieneCantidad ? planDetalle : `1x ${planDetalle}`;
+
+        return {
+          nombrePrincipal: nombrePrincipal || 'Cliente / Striker',
+          correoSecundario,
+          planConCantidad,
+          fecha: fechaTx,
+          monto: montoTx
+        };
+      });
+    }
+
     function abrirModalTicketHistorial(tx) {
       ticketTxActual = tx;
       document.getElementById('ticketJpgPreviewBox').classList.add('hidden');
@@ -4314,18 +4399,35 @@
         <div class="ticket-meta-row"><span>Agente:</span><span>${tx.registered_by || getAgentEmail()}</span></div>
       `;
 
-      const items = parsearItemsParaTiquete(descLimpia);
-      document.getElementById('tktItemsList').innerHTML = items.map(it => {
-        const detallePrecio = it.unit !== null
-          ? `<span>${it.cant} x ${formatCOP(it.unit)}</span><span>${formatCOP(it.sub)}</span>`
-          : `<span>Cant: ${it.cant}</span><span>${formatCOP(tx.amount)}</span>`;
-        return `
+      const itemsTerceroLiq = obtenerItemsDetalladosTerceroLiq(tx);
+      if (itemsTerceroLiq && itemsTerceroLiq.length > 0) {
+        document.getElementById('tktItemsList').innerHTML = itemsTerceroLiq.map((item, idx) => `
           <div class="ticket-item-block">
-            <div class="ticket-item-desc">${it.nombre}</div>
-            <div class="ticket-item-sub">${detallePrecio}</div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="font-size:13px; font-weight:800; color:#ffffff; line-height:1.25;">${idx + 1}. ${item.nombrePrincipal}</div>
+              <div style="font-size:11px; font-weight:700; color:#ffffff; background:#1c1c22; padding:2px 7px; border-radius:4px; white-space:nowrap;">${item.fecha}</div>
+            </div>
+            ${item.correoSecundario ? `<div style="font-size:10.5px; color:var(--text-secondary); margin-top:2px;">${item.correoSecundario}</div>` : ''}
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:5px;">
+              <span style="font-size:11.5px; color:#d1d1d6; font-weight:600;">${item.planConCantidad}</span>
+              <span style="font-size:12.5px; color:var(--green); font-weight:800; white-space:nowrap;">${formatCOP(item.monto)}</span>
+            </div>
           </div>
-        `;
-      }).join('');
+        `).join('');
+      } else {
+        const items = parsearItemsParaTiquete(descLimpia);
+        document.getElementById('tktItemsList').innerHTML = items.map(it => {
+          const detallePrecio = it.unit !== null
+            ? `<span>${it.cant} x ${formatCOP(it.unit)}</span><span>${formatCOP(it.sub)}</span>`
+            : `<span>Cant: ${it.cant}</span><span>${formatCOP(tx.amount)}</span>`;
+          return `
+            <div class="ticket-item-block">
+              <div class="ticket-item-desc">${it.nombre}</div>
+              <div class="ticket-item-sub">${detallePrecio}</div>
+            </div>
+          `;
+        }).join('');
+      }
 
       const totalEl = document.getElementById('tktTotalValor');
       totalEl.textContent = `${signo}${formatCOP(tx.amount)}`;
@@ -4464,6 +4566,27 @@
                 }
               }
             }
+
+            const mTerceroLiq = (h.description || '').match(/\[TERCERO_LIQ:([^\]]+)\]/);
+            if (mTerceroLiq) {
+              const [cuentaTercId, montoLiqStr, idsLiqStr] = mTerceroLiq[1].split('|');
+              const montoLiq = parseFloat(montoLiqStr) || (parseFloat(h.amount) || 0);
+              if (cuentaTercId) {
+                const ctaTerc = cuentasCache.find(c => c.id === cuentaTercId);
+                if (ctaTerc) {
+                  await sb.from('apex_cuentas')
+                    .update({ saldo_actual: (parseFloat(ctaTerc.saldo_actual) || 0) + montoLiq })
+                    .eq('id', ctaTerc.id);
+                }
+              }
+              if (idsLiqStr) {
+                const idsArr = idsLiqStr.split(',').filter(Boolean);
+                for (const idOrig of idsArr) {
+                  await sb.from('apex_transacciones_libro_mayor').update({ liquidado: false }).eq('id', idOrig);
+                }
+              }
+            }
+
             await revertirSaldoCarteraDeTx(h);
             await sb.from('apex_transacciones_libro_mayor').delete().eq('id', h.id);
           }
@@ -5389,7 +5512,7 @@
       const cuentaPropId = document.getElementById('terceroCuentaPropiaSel').value;
       const dir = document.getElementById('terceroDirOp').value;
       const modo = document.getElementById('terceroModoCobro').value;
-      const fechaReal = document.getElementById('terceroFechaReal').value || null;
+      const fechaReal = document.getElementById('terceroFechaReal').value || hoyColombiaISO();
 
       if (!cuentaTercId || !cuentaPropId) return showToast('Selecciona ambas cuentas.', true);
       const ctaTerc = cuentasCache.find(c => c.id === cuentaTercId);
@@ -5404,6 +5527,23 @@
           if (dir === 'pago' && !validarSaldoSuficiente(cuentaPropId, suma)) return;
 
           const ids = pendientes.map(p => p.id);
+          const tagTerceroLiq = `[TERCERO_LIQ:${cuentaTercId}|${suma}|${ids.join(',')}]`;
+
+          const { error: errInsert } = await sb.from('apex_transacciones_libro_mayor').insert([{
+            account_id: cuentaPropId,
+            type: dir === 'recaudo' ? 'ingreso' : 'egreso',
+            category: dir === 'recaudo' ? 'Recaudo Cuenta Tercero' : 'Pago a Tercero',
+            amount: suma,
+            description: `${dir === 'recaudo' ? 'Recaudo periodo desde' : 'Pago periodo a'} ${ctaTerc?.nombre || 'Tercero'} ${dir === 'recaudo' ? 'hacia' : 'desde'} ${ctaProp?.nombre || 'Propia'} ${tagTerceroLiq}`,
+            transaction_date: fechaReal,
+            registered_by: getAgentEmail(),
+            liquidado: true
+          }]);
+
+          if (errInsert) {
+            return showToast('Error al registrar asiento contable: ' + errInsert.message, true);
+          }
+
           if (ids.length > 0) {
             await sb.from('apex_transacciones_libro_mayor').update({ liquidado: true }).in('id', ids);
           }
@@ -5411,27 +5551,9 @@
           if (dir === 'recaudo') {
             await ajustarSaldoCuenta(cuentaTercId, -suma);
             await ajustarSaldoCuenta(cuentaPropId, suma);
-            await sb.from('apex_transacciones_libro_mayor').insert([{
-              account_id: cuentaPropId,
-              type: 'ingreso',
-              category: 'Recaudo Cuenta Tercero',
-              amount: suma,
-              description: `Recaudo periodo desde ${ctaTerc?.nombre || 'Tercero'} hacia ${ctaProp?.nombre || 'Propia'}`,
-              transaction_date: fechaReal,
-              registered_by: getAgentEmail()
-            }]);
           } else {
             await ajustarSaldoCuenta(cuentaPropId, -suma);
             await ajustarSaldoCuenta(cuentaTercId, -suma);
-            await sb.from('apex_transacciones_libro_mayor').insert([{
-              account_id: cuentaPropId,
-              type: 'egreso',
-              category: 'Pago a Tercero',
-              amount: suma,
-              description: `Pago periodo a ${ctaTerc?.nombre || 'Tercero'} desde ${ctaProp?.nombre || 'Propia'}`,
-              transaction_date: fechaReal,
-              registered_by: getAgentEmail()
-            }]);
           }
         } else {
           const montoLibre = parseFloat(document.getElementById('terceroMontoLibreInput').value) || 0;
@@ -5455,6 +5577,24 @@
               break;
             }
           }
+
+          const tagTerceroLiq = `[TERCERO_LIQ:${cuentaTercId}|${montoLibre}|${idsLiquidar.join(',')}]`;
+
+          const { error: errInsert } = await sb.from('apex_transacciones_libro_mayor').insert([{
+            account_id: cuentaPropId,
+            type: dir === 'recaudo' ? 'ingreso' : 'egreso',
+            category: dir === 'recaudo' ? 'Recaudo Cuenta Tercero' : 'Pago a Tercero',
+            amount: montoLibre,
+            description: `${dir === 'recaudo' ? 'Recaudo libre desde' : 'Pago libre a'} ${ctaTerc?.nombre || 'Tercero'} ${dir === 'recaudo' ? 'hacia' : 'desde'} ${ctaProp?.nombre || 'Propia'} ${tagTerceroLiq}`,
+            transaction_date: fechaReal,
+            registered_by: getAgentEmail(),
+            liquidado: true
+          }]);
+
+          if (errInsert) {
+            return showToast('Error al registrar asiento contable: ' + errInsert.message, true);
+          }
+
           if (idsLiquidar.length > 0) {
             await sb.from('apex_transacciones_libro_mayor').update({ liquidado: true }).in('id', idsLiquidar);
           }
@@ -5462,32 +5602,14 @@
           if (dir === 'recaudo') {
             await ajustarSaldoCuenta(cuentaTercId, -montoLibre);
             await ajustarSaldoCuenta(cuentaPropId, montoLibre);
-            await sb.from('apex_transacciones_libro_mayor').insert([{
-              account_id: cuentaPropId,
-              type: 'ingreso',
-              category: 'Recaudo Cuenta Tercero',
-              amount: montoLibre,
-              description: `Recaudo libre desde ${ctaTerc?.nombre || 'Tercero'} hacia ${ctaProp?.nombre || 'Propia'}`,
-              transaction_date: fechaReal,
-              registered_by: getAgentEmail()
-            }]);
           } else {
             await ajustarSaldoCuenta(cuentaPropId, -montoLibre);
             await ajustarSaldoCuenta(cuentaTercId, -montoLibre);
-            await sb.from('apex_transacciones_libro_mayor').insert([{
-              account_id: cuentaPropId,
-              type: 'egreso',
-              category: 'Pago a Tercero',
-              amount: montoLibre,
-              description: `Pago libre a ${ctaTerc?.nombre || 'Tercero'} desde ${ctaProp?.nombre || 'Propia'}`,
-              transaction_date: fechaReal,
-              registered_by: getAgentEmail()
-            }]);
           }
           document.getElementById('terceroMontoLibreInput').value = '';
         }
 
-        showToast('Operación con cuenta tercero procesada.');
+        showToast('Operación con cuenta tercero procesada y asentada en Libro Mayor.');
         await cargarTodo();
       });
     }
