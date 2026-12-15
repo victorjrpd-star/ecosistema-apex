@@ -11,11 +11,11 @@
   <style>
     :root {
       --bg: #000000;
-      --surface: #0a0a0c;
-      --surface-matte: #0f0f12;
-      --surface-elevated: #16161b;
-      --border: #1e1e24;
-      --border-strong: #2e2e36;
+      --surface: #050507;
+      --surface-matte: #0a0a0d;
+      --surface-elevated: #141418;
+      --border: #1c1c22;
+      --border-strong: #2c2c34;
       --text-primary: #ffffff;
       --text-secondary: #8e8e93;
       --text-muted: #5a5a60;
@@ -39,17 +39,13 @@
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
     }
 
-    body {
-      background-color: #000000;
+    html, body {
+      background-color: #000000 !important;
       color: var(--text-primary);
       line-height: 1.4;
       min-height: 100vh;
-      padding-bottom: 56px;
+      padding-bottom: 54px;
       overflow-x: hidden;
-    }
-
-    html {
-      background-color: #000000;
     }
 
     @keyframes apexPanelFade {
@@ -70,10 +66,11 @@
     .app-container {
       max-width: 780px;
       margin: 0 auto;
-      padding: 14px 14px 36px 14px;
+      padding: 12px 14px 48px 14px;
+      background-color: #000000;
     }
 
-    /* TOP BAR */
+    /* TOP BAR EN BAJO PERFIL */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -84,44 +81,59 @@
       gap: 8px;
     }
 
+    .brand-block {
+      min-width: 0;
+      flex: 1;
+    }
+
     .brand-block h1 {
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
-      color: var(--text-primary);
-      line-height: 1.2;
+      color: var(--text-secondary);
+      line-height: 1.15;
     }
 
-    .brand-agent-inline {
+    .brand-agent-line {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       margin-top: 2px;
-      font-size: 10.5px;
-      color: var(--text-secondary);
-      flex-wrap: wrap;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-block .agent-name {
+      font-size: 11px;
       font-weight: 700;
-      color: #d1d1d6;
+      color: #ffffff;
     }
 
     .brand-block .agent-email {
-      color: var(--text-secondary);
+      font-size: 10px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-pill {
       font-size: 10px;
-      padding: 4px 9px;
+      font-weight: 700;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: #000000;
+      background: var(--surface-matte);
       border: 1px solid var(--border);
       color: var(--text-secondary);
       cursor: pointer;
       flex-shrink: 0;
       user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .status-pill:active {
+      transform: scale(0.95);
     }
 
     .status-pill.online {
@@ -134,7 +146,7 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       background: var(--surface-matte);
       padding: 4px;
       border-radius: var(--radius-md);
@@ -145,8 +157,8 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-secondary);
-      padding: 11px 12px;
-      font-size: 13px;
+      padding: 10px 12px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.6px;
       text-transform: uppercase;
@@ -166,7 +178,7 @@
     .sub-nav {
       display: flex;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       overflow-x: auto;
     }
 
@@ -175,7 +187,7 @@
       background: var(--surface-matte);
       border: 1px solid var(--border);
       color: var(--text-secondary);
-      padding: 9px 10px;
+      padding: 8px 10px;
       font-size: 12px;
       font-weight: 600;
       border-radius: var(--radius-sm);
@@ -209,7 +221,7 @@
       border-radius: var(--radius-lg);
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
     }
 
     .card-header {
@@ -228,7 +240,7 @@
       color: var(--text-secondary);
     }
 
-    /* KPI GRID */
+    /* KPI GRID EN PERFIL BAJO */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -243,13 +255,12 @@
     }
 
     .kpi-card {
-      background: var(--surface-matte);
+      background: #060608;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 8px 10px;
       cursor: pointer;
       transition: border-color 0.2s, transform 0.12s;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     }
 
     .kpi-card:hover {
@@ -261,15 +272,12 @@
     }
 
     .kpi-label {
-      font-size: 9.5px;
+      font-size: 9px;
       text-transform: uppercase;
-      letter-spacing: 0.45px;
+      letter-spacing: 0.5px;
       color: var(--text-secondary);
       margin-bottom: 2px;
       font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
 
     .kpi-value {
@@ -280,58 +288,34 @@
     }
 
     .kpi-value.positive { color: var(--green); }
-    .kpi-value.negative { color: var(--red); }
+    .kpi-value.negative { color: var(--accent-red); }
 
-    /* CHART BOX */
+    /* CHART BOX EN NEGRO ABSOLUTO */
     .chart-box {
       background: #000000;
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 12px;
+      padding: 10px 12px 12px 12px;
       margin-bottom: 12px;
-      height: 256px;
+      height: 235px;
       position: relative;
       display: flex;
       flex-direction: column;
     }
 
-    .chart-box-header {
+    .chart-top-controls {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       gap: 8px;
       flex-shrink: 0;
-    }
-
-    .chart-canvas-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      background: #000000;
-    }
-
-    .chart-box-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .chart-canvas-wrap {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      width: 100%;
     }
 
     .chart-mode-switch {
       display: inline-flex;
-      background: #060608;
-      border: 1px solid var(--border-strong);
+      background: #050507;
+      border: 1px solid var(--border);
       border-radius: 999px;
       padding: 2px;
       gap: 2px;
@@ -343,9 +327,7 @@
       color: var(--text-secondary);
       font-size: 10px;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -354,7 +336,13 @@
     .chart-mode-btn.active {
       background: var(--accent-gradient);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(229, 9, 20, 0.28);
+    }
+
+    .chart-canvas-wrap {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      background: #000000;
     }
 
     /* ACCORDIONS */
@@ -480,7 +468,7 @@
     }
 
     .apex-select-trigger:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
@@ -541,8 +529,8 @@
 
     .btn-danger-outline {
       background: transparent;
-      border: 1px solid rgba(255, 69, 58, 0.4);
-      color: var(--red);
+      border: 1px solid rgba(229, 9, 20, 0.45);
+      color: var(--accent-red);
     }
 
     /* TACTICAL ACTION BUTTONS IN CAJA */
@@ -737,7 +725,7 @@
     }
 
     .inv-collage-price.expense {
-      color: var(--red);
+      color: var(--accent-red);
     }
 
     .inv-collage-stock {
@@ -745,7 +733,7 @@
       font-size: 9.5px;
     }
 
-    /* CARRITO POS */
+    /* CARRITO POS CON FOTO PROTAGONISTA Y BOTONES AMPLIOS */
     .pos-cart-item {
       display: flex;
       align-items: center;
@@ -831,9 +819,9 @@
       width: 30px;
       height: 34px;
       border-radius: 8px;
-      background: rgba(255, 69, 58, 0.1);
-      border: 1px solid rgba(255, 69, 58, 0.35);
-      color: var(--red);
+      background: rgba(229, 9, 20, 0.12);
+      border: 1px solid rgba(229, 9, 20, 0.35);
+      color: var(--accent-red);
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
@@ -930,7 +918,7 @@
 
     .low-profile-card:hover {
       border-color: var(--accent-red);
-      background: #0b0b0e;
+      background: #0c0c10;
     }
 
     .low-profile-card:active {
@@ -938,23 +926,13 @@
     }
 
     .low-profile-card.descuadre-alert {
-      background: linear-gradient(135deg, rgba(229, 9, 20, 0.11) 0%, #050203 75%, #000000 100%);
-      border: 1px solid rgba(229, 9, 20, 0.65);
-      box-shadow: 0 2px 12px rgba(229, 9, 20, 0.12);
+      border-color: rgba(229, 9, 20, 0.65);
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.11) 0%, #050507 85%);
     }
 
     .low-profile-card.descuadre-alert:hover {
-      border-color: #e50914;
-      background: linear-gradient(135deg, rgba(229, 9, 20, 0.16) 0%, #080304 75%, #000000 100%);
-    }
-
-    .low-profile-card:hover {
-      border-color: var(--accent-red);
-      background: #0c0c10;
-    }
-
-    .low-profile-card:active {
-      transform: scale(0.99);
+      border-color: #ff1a26;
+      background: linear-gradient(135deg, rgba(229, 9, 20, 0.18) 0%, #09090c 85%);
     }
 
     .lp-top {
@@ -1190,8 +1168,9 @@
     }
 
     .tag-pill.danger {
-      background: rgba(255, 69, 58, 0.15);
-      color: var(--red);
+      background: rgba(229, 9, 20, 0.22);
+      color: #ff4d57;
+      border: 1px solid rgba(229, 9, 20, 0.45);
     }
 
     /* SUGGESTIONS DROPDOWN */
@@ -1272,7 +1251,7 @@
       border: 1px solid var(--border-strong);
     }
 
-    /* MODALES FLOTANTES CON CAPAS JERÁRQUICAS (Z-INDEX) */
+    /* MODALES FLOTANTES CON CAPAS JERÁRQUICAS */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -1330,34 +1309,23 @@
     /* SELECTOR PERSONALIZADO APEX */
     .apex-picker-backdrop {
       z-index: 1600;
-      align-items: flex-end;
-      padding: 0;
-    }
-
-    @media (min-width: 600px) {
-      .apex-picker-backdrop {
-        align-items: center;
-        padding: 14px;
-      }
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 38px 16px;
     }
 
     .apex-picker-sheet {
       background: #0a0a0d;
       border: 1px solid var(--border-strong);
-      border-radius: 20px 20px 0 0;
+      border-radius: var(--radius-lg) !important;
       width: 100%;
-      max-width: 520px;
-      max-height: 78vh;
+      max-width: 480px;
+      max-height: 70vh;
+      margin: auto;
       display: flex;
       flex-direction: column;
       padding: 16px;
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.95);
-    }
-
-    @media (min-width: 600px) {
-      .apex-picker-sheet {
-        border-radius: var(--radius-lg);
-      }
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.96);
     }
 
     .apex-picker-list {
@@ -1367,6 +1335,7 @@
       gap: 6px;
       margin-top: 8px;
       padding-right: 2px;
+      padding-bottom: 6px;
     }
 
     .apex-picker-option {
@@ -1416,7 +1385,7 @@
       background: #ffffff;
     }
 
-    /* TOAST NATIVO CON DEGRADADO ROJO-NEGRO PARA ALERTAS */
+    /* TOAST ESTÁNDAR + ALERTA ROJO-NEGRO DE BLOQUEO */
     .toast {
       position: fixed;
       bottom: 18px;
@@ -1425,10 +1394,10 @@
       background: #141418;
       border: 1px solid var(--border-strong);
       color: #fff;
-      padding: 11px 18px;
+      padding: 10px 16px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       z-index: 2000;
       opacity: 0;
       transition: all 0.25s ease;
@@ -1441,18 +1410,13 @@
       opacity: 1;
     }
 
-    .toast.toast-error {
-      background: linear-gradient(135deg, #e50914 0%, #3a0306 55%, #000000 100%);
-      border: 1px solid #ff453a;
-      box-shadow: 0 8px 24px rgba(229, 9, 20, 0.45);
-      color: #ffffff;
-    }
-
-    .toast.toast-success {
-      background: linear-gradient(135deg, #2b060a 0%, #101014 55%, #050507 100%);
-      border: 1px solid rgba(48, 209, 88, 0.65);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
-      color: #ffffff;
+    .toast.apex-alert-danger {
+      background: linear-gradient(135deg, #e50914 0%, #3a0306 58%, #000000 100%);
+      border: 1px solid rgba(255, 75, 85, 0.75);
+      box-shadow: 0 8px 26px rgba(229, 9, 20, 0.45);
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      padding: 12px 18px;
     }
 
     .hidden { display: none !important; }
@@ -1464,13 +1428,13 @@
 </head>
 <body>
   <div class="app-container">
-    <!-- CABECERA ECOSISTEMA APEX CONTABILIDAD v1.0 (BAJO PERFIL) -->
+    <!-- CABECERA EN BAJO PERFIL -->
     <header class="top-bar">
       <div class="brand-block">
-        <h1>Ecosistema Apex Contabilidad <span style="display:inline; color:var(--accent-red); font-size:10px;">v1.0</span></h1>
-        <div class="brand-agent-inline">
+        <h1>Ecosistema Apex Contabilidad <span style="color:var(--accent-red); font-size:10px;">v1.0</span></h1>
+        <div class="brand-agent-line">
           <span class="agent-name" id="agenteNombreLabel">Apex Boxing Cali</span>
-          <span>·</span>
+          <span style="color:var(--border-strong);">·</span>
           <span class="agent-email" id="agenteCorreoLabel">apexboxingcali@gmail.com</span>
         </div>
       </div>
@@ -1497,26 +1461,26 @@
       <div id="gen-balances" class="panel-animate">
         <div class="kpi-grid">
           <div class="kpi-card" onclick="abrirModalDesgloseKpi('patrimonio')">
-            <div class="kpi-label"><span>Patrimonio Total</span></div>
+            <div class="kpi-label">Patrimonio Total</div>
             <div class="kpi-value" id="kpiPatrimonio">$0</div>
           </div>
           <div class="kpi-card" onclick="abrirModalDesgloseKpi('ingresos')">
-            <div class="kpi-label"><span>Ingresos / Ventas</span></div>
+            <div class="kpi-label">Ingresos / Ventas</div>
             <div class="kpi-value positive" id="kpiIngresos">$0</div>
           </div>
           <div class="kpi-card" onclick="abrirModalDesgloseKpi('gastos')">
-            <div class="kpi-label"><span>Gastos / Compras</span></div>
+            <div class="kpi-label">Gastos / Compras</div>
             <div class="kpi-value negative" id="kpiGastos">$0</div>
           </div>
           <div class="kpi-card" onclick="abrirModalDesgloseKpi('utilidad')">
-            <div class="kpi-label"><span>Utilidad Neta</span></div>
+            <div class="kpi-label">Utilidad Neta</div>
             <div class="kpi-value" id="kpiUtilidad">$0</div>
           </div>
         </div>
 
         <div class="chart-box">
-          <div class="chart-box-header">
-            <span class="card-title" style="font-size:10px;">Flujo Financiero</span>
+          <div class="chart-top-controls">
+            <span class="card-title" style="font-size:10px;">Flujo del Periodo</span>
             <div class="chart-mode-switch">
               <button type="button" class="chart-mode-btn active" id="btnChartModeLine" onclick="cambiarModoGraficaBalances('line')">Líneas</button>
               <button type="button" class="chart-mode-btn" id="btnChartModeBar" onclick="cambiarModoGraficaBalances('bar')">Barras</button>
@@ -1615,7 +1579,7 @@
             <div class="form-group">
               <label>Buscador y Acciones</label>
               <div style="display:flex; gap:6px;">
-                <input type="text" id="invSearchInput" placeholder="Buscar artículo o plan..." oninput="renderInventario()">
+                <input type="text" id="invSearchInput" placeholder="Buscar artículo o plan..." oninput="debouncedRenderInventario()">
                 <button type="button" class="btn btn-primary" id="wrapBtnNuevoInventario" onclick="abrirModalFormInventario(null)" style="white-space:nowrap;">+ Nuevo</button>
               </div>
             </div>
@@ -1642,9 +1606,7 @@
           </div>
           <div class="filter-pills-grid" id="gridFiltrosMasVendidos"></div>
           <div class="chart-box" style="height: 280px; margin-bottom: 0;">
-            <div class="chart-canvas-wrap">
-              <canvas id="chartMasVendidos"></canvas>
-            </div>
+            <canvas id="chartMasVendidos"></canvas>
           </div>
         </div>
       </div>
@@ -1659,10 +1621,10 @@
 
           <div class="form-grid two-col mb-8">
             <div class="form-group">
-              <input type="text" id="histSearch" placeholder="Nombre, artículo, monto (30.000) o mes (diciembre)..." oninput="renderHistorial()">
+              <input type="text" id="histSearch" placeholder="Nombre, artículo, monto (30.000) o mes (diciembre)..." oninput="debouncedRenderHistorial()">
             </div>
             <div class="form-group">
-              <select id="histFilterCuenta" data-picker-title="Filtrar Historial por Cuenta" onchange="renderHistorial()">
+              <select id="histFilterCuenta" data-picker-title="Filtrar Historial por Cuenta" onchange="resetLimiteHistorialYRender()">
                 <option value="">Todas las cuentas</option>
               </select>
             </div>
@@ -1678,6 +1640,9 @@
 
           <div id="histResumenBarra" class="list-row-sub mb-8" style="padding: 6px 9px; background:#060608; border-radius:7px; border:1px solid var(--border);"></div>
           <div id="listaHistorial"></div>
+          <div id="histVerMasWrap" class="mt-8 hidden" style="text-align:center;">
+            <button type="button" class="btn btn-sm" style="width:100%;" onclick="cargarMasHistorial()">Mostrar más movimientos</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1698,7 +1663,7 @@
           <button type="button" class="btn btn-sm" onclick="abrirModalConfiguracion('cuentas')">Configuración</button>
         </div>
 
-        <!-- BANNER DE CLIENTE PRESELECCIONADO DESDE CARTERA (SI APLICA) -->
+        <!-- BANNER DE CLIENTE PRESELECCIONADO DESDE CARTERA -->
         <div id="bannerClientePreseleccionado" class="card hidden" style="background:linear-gradient(135deg, rgba(229,9,20,0.22) 0%, #0d0d10 100%); border-color:rgba(229,9,20,0.5); padding:10px 12px;">
           <div class="flex-between">
             <div>
@@ -1712,7 +1677,7 @@
         <div class="tactical-actions">
           <div class="tactical-btn active" data-modo="ingreso" onclick="seleccionarModoCaja('ingreso')">
             <span class="t-title">Ingreso</span>
-            <span class="t-sub">Ventas y Terceros</span>
+            <span class="t-sub">Ventas y Cartera</span>
           </div>
           <div class="tactical-btn" data-modo="gasto" onclick="seleccionarModoCaja('gasto')">
             <span class="t-title">Gasto</span>
@@ -1725,7 +1690,7 @@
         </div>
 
         <!-- ======================================================= -->
-        <!-- MODO 1: INGRESO POS (CATÁLOGO CUADRADO + FLUJO DESLIZABLE) -->
+        <!-- MODO 1: INGRESO POS                                     -->
         <!-- ======================================================= -->
         <div class="card panel-animate" id="panel-caja-ingreso">
           <div class="form-group mb-8">
@@ -1741,7 +1706,7 @@
           <!-- BLOQUE 1A: VENTA POS LIMPIA -->
           <div id="bloqueIngresoVenta">
             <div class="form-group mb-8">
-              <input type="text" id="ventaSearchCatalogo" placeholder="Buscador inteligente de catálogo..." oninput="renderCatalogoVenta()">
+              <input type="text" id="ventaSearchCatalogo" placeholder="Buscador inteligente de catálogo..." oninput="debouncedRenderCatalogoVenta()">
             </div>
 
             <div class="quick-pills" id="ventaCatPills">
@@ -1751,7 +1716,6 @@
               <button type="button" class="q-pill" data-vcat="Evento" onclick="setFiltroCatVenta('Evento')">Eventos</button>
             </div>
 
-            <!-- BOTÓN DE ACCIÓN PRINCIPAL INMEDIATO DEBAJO DEL BUSCADOR -->
             <div style="display:flex; gap:6px; margin-bottom:10px;">
               <button type="button" class="btn btn-primary" id="btnIniciarCobroPos" style="flex:1;" onclick="abrirWizardCobroVenta()">
                 Registrar Ingreso (<span id="ventaTotalBtnTop">$0</span>)
@@ -1761,10 +1725,8 @@
               </button>
             </div>
 
-            <!-- CUADRÍCULA 3 COLUMNAS CUADRADAS CON DEGRADADO ROJO-NEGRO -->
             <div class="pos-square-grid" id="gridCatalogoVenta"></div>
 
-            <!-- CARRITO DE VENTA CON FOTOS PROTAGONISTAS Y BOTONES AMPLIOS -->
             <div class="card mt-12" style="background:#060608; margin-bottom:0;">
               <div class="flex-between mb-8">
                 <span class="card-title">Carrito de Venta</span>
@@ -1774,46 +1736,39 @@
             </div>
           </div>
 
-          <!-- BLOQUE 1A-BIS: COBRAR / PAGAR A CLIENTE O TERCERO (CARTERA BILATERAL) -->
-          <div id="bloqueIngresoCartera" class="hidden">
-            <div class="card" style="background:#060608; margin-bottom:10px; padding:10px 12px;">
-              <div class="flex-between">
-                <span class="list-row-sub">Estado actual en Cartera:</span>
-                <span id="carteraBilateralEstadoBadge" style="font-size:12px; font-weight:800; color:var(--text-secondary);">Selecciona un registro</span>
-              </div>
-            </div>
-
+          <!-- BLOQUE 1D: COBRAR / PAGAR A CLIENTE O TERCERO (CARTERA BILATERAL) -->
+          <div id="bloqueIngresoCarteraBilateral" class="hidden">
             <div class="form-grid two-col">
               <div class="form-group">
                 <label>Cliente / Tercero en Cartera</label>
-                <select id="carteraBilateralTerceroSel" data-picker-title="Seleccionar Cliente / Tercero" onchange="onCambioCarteraBilateralTercero()"></select>
+                <select id="carteraBilTerceroSel" data-picker-title="Cliente / Tercero en Cartera" onchange="onCambioCarteraBilateralSel()"></select>
               </div>
               <div class="form-group">
-                <label>Dirección de Operación</label>
-                <select id="carteraBilateralDir" data-picker-title="Dirección de Operación" onchange="onCambioCarteraBilateralTercero()">
-                  <option value="cobrar">Recibir Abono / Cobrar (Nos paga)</option>
-                  <option value="pagar">Realizar Pago / Abonar (Le pagamos)</option>
+                <label>Acción a Realizar</label>
+                <select id="carteraBilDireccion" data-picker-title="Acción en Cartera" onchange="onCambioCarteraBilateralSel()">
+                  <option value="cobrar">Cobrar / Recibir Abono (Ingreso)</option>
+                  <option value="pagar">Pagar / Abonar Deuda (Egreso)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>Cuenta Propia Afectada</label>
-                <select id="carteraBilateralCuentaSel" data-picker-title="Cuenta Propia Afectada"></select>
+                <label>Cuenta Financiera Afectada</label>
+                <select id="carteraBilCuentaSel" data-picker-title="Cuenta Financiera"></select>
               </div>
               <div class="form-group">
                 <label>Monto ($ COP)</label>
-                <input type="number" id="carteraBilateralMonto" placeholder="0" min="1">
+                <input type="number" id="carteraBilMonto" placeholder="0" min="1">
               </div>
               <div class="form-group">
-                <label>Fecha Real de Operación</label>
-                <input type="date" id="carteraBilateralFecha">
+                <label>Concepto / Nota (Opcional)</label>
+                <input type="text" id="carteraBilNota" placeholder="Ej: Abono deuda o pago saldo">
               </div>
               <div class="form-group">
-                <label>Nota / Referencia (Opcional)</label>
-                <input type="text" id="carteraBilateralNota" placeholder="Ej: Abono mensualidad o pago deuda">
+                <label>Fecha Real (Opcional)</label>
+                <input type="date" id="carteraBilFecha">
               </div>
             </div>
-
-            <button type="button" class="btn btn-primary mt-12" style="width:100%;" id="btnProcesarCarteraBilateral" onclick="procesarCarteraCaja()">Registrar Movimiento de Cartera</button>
+            <div id="carteraBilEstadoBox" class="list-row-sub mt-8" style="background:#060608; padding:9px 11px; border-radius:8px; border:1px solid var(--border);"></div>
+            <button type="button" class="btn btn-primary mt-12" id="btnProcesarCarteraBil" style="width:100%;" onclick="procesarOperacionCarteraBilateral()">Registrar Movimiento en Cartera</button>
           </div>
 
           <!-- BLOQUE 1B: COBRO / RECAUDO CUENTA TERCERO -->
@@ -1879,7 +1834,7 @@
                 <label>Monto Manual a Cobrar / Abonar ($ COP)</label>
                 <input type="number" id="terceroMontoLibreInput" placeholder="0" min="0">
               </div>
-              <div class="list-row-sub mt-8">Se descontará cronológicamente (FIFO) de los movimientos pendientes. Si excede el saldo, la cuenta quedará en negativo a favor del tercero.</div>
+              <div class="list-row-sub mt-8">Se descontará cronológicamente (FIFO) de los movimientos pendientes.</div>
             </div>
 
             <div class="form-group mt-8">
@@ -1915,11 +1870,11 @@
         </div>
 
         <!-- ======================================================= -->
-        <!-- MODO 2: GASTO POS UNIFICADO (CUADRADOS + FLUJO DESLIZABLE) -->
+        <!-- MODO 2: GASTO POS UNIFICADO                             -->
         <!-- ======================================================= -->
         <div class="card hidden panel-animate" id="panel-caja-gasto">
           <div class="form-group mb-8">
-            <input type="text" id="gastoSearchCatalogo" placeholder="Buscar insumo o producto para sumar stock..." oninput="renderCatalogoGasto()">
+            <input type="text" id="gastoSearchCatalogo" placeholder="Buscar insumo o producto para sumar stock..." oninput="debouncedRenderCatalogoGasto()">
           </div>
 
           <div style="display:flex; gap:6px; margin-bottom:10px;">
@@ -1931,10 +1886,8 @@
             </button>
           </div>
 
-          <!-- CUADRÍCULA 3 COLUMNAS CUADRADAS UNIFICADA -->
           <div class="pos-square-grid" id="gridCatalogoGasto"></div>
 
-          <!-- CARRITO DE COMPRA / GASTO -->
           <div class="card mt-12" style="background:#060608; margin-bottom:0;">
             <div class="flex-between mb-8">
               <span class="card-title">Artículos a Comprar (Suman Stock)</span>
@@ -1958,7 +1911,7 @@
           <div class="form-group mb-8">
             <label>Tipo de Transacción</label>
             <select id="txTipoInterna" data-picker-title="Tipo de Transacción Interna" onchange="onCambioTipoTransaccionInterna()">
-              <option value="transferencia">Transferencia entre Cuentas Propias</option>
+              <option value="transferencia">Transferencia entre Cuentas</option>
               <option value="prestamo_otorgado">Préstamo Otorgado / Adelanto a Tercero</option>
               <option value="prestamo_recibido">Préstamo Recibido / Financiación</option>
               <option value="cuadre">Ajuste Directo / Arqueo de Saldo</option>
@@ -1968,11 +1921,11 @@
           <div id="bloqueTxTransferencia">
             <div class="form-grid two-col">
               <div class="form-group">
-                <label>Cuenta Origen (Propia)</label>
+                <label>Cuenta Origen</label>
                 <select id="txCuentaOrigen" data-picker-title="Cuenta Origen"></select>
               </div>
               <div class="form-group">
-                <label>Cuenta Destino (Propia)</label>
+                <label>Cuenta Destino</label>
                 <select id="txCuentaDestino" data-picker-title="Cuenta Destino"></select>
               </div>
               <div class="form-group">
@@ -2303,7 +2256,7 @@
           <input type="number" id="invPrecio" placeholder="0" min="0">
         </div>
         <div class="form-group">
-          <label>Stock Actual (999999 = ∞)</label>
+          <label>Stock Actual (999000+ = ∞)</label>
           <input type="number" id="invStock" placeholder="0" min="0" value="1">
         </div>
         <div class="form-group">
@@ -2388,7 +2341,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: DETALLE DE CUENTA / CLIENTE / CATEGORÍA (LAYER TOP)-->
+  <!-- MODAL: DETALLE DE CUENTA / CLIENTE / CATEGORÍA            -->
   <!-- ========================================================= -->
   <div class="modal-backdrop layer-top" id="modalDetalleEntidad" onclick="onBackdropClick(event, 'modalDetalleEntidad')">
     <div class="modal-card" style="max-width: 440px;">
@@ -2471,7 +2424,7 @@
             <option value="ingreso">Ingreso</option>
           </select>
         </div>
-        <button type="button" class="btn btn-primary" id="btnGuardarCatCfg" style="width:100%;" onclick="guardarCategoriaConfig()">Guardar Categoría</button>
+        <button type="button" class="btn btn-primary" id="btnGuardarCategoriaCfg" style="width:100%;" onclick="guardarCategoriaConfig()">Guardar Categoría</button>
       </div>
     </div>
   </div>
@@ -2495,7 +2448,7 @@
   <div class="modal-backdrop layer-confirm" id="modalConfirmacion" onclick="onBackdropClick(event, 'modalConfirmacion')">
     <div class="modal-card" style="max-width: 440px;">
       <div class="modal-header">
-        <span class="modal-title" id="confTitulo" style="color:var(--red);">Confirmar Acción</span>
+        <span class="modal-title" id="confTitulo" style="color:var(--accent-red);">Confirmar Acción</span>
         <button type="button" class="btn btn-sm" onclick="cerrarModal('modalConfirmacion')">Cerrar</button>
       </div>
       <p id="confMensaje" style="font-size:13px; color:var(--text-primary); margin-bottom:10px;"></p>
@@ -2508,7 +2461,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: EDITAR TRANSACCIÓN EN HISTORIAL                    -->
+  <!-- MODAL: EDITAR TRANSACCIÓN EN HISTORIAL (SOPORTA SPLITS)   -->
   <!-- ========================================================= -->
   <div class="modal-backdrop layer-top" id="modalEditarTx" onclick="onBackdropClick(event, 'modalEditarTx')">
     <div class="modal-card">
@@ -2517,8 +2470,9 @@
         <button type="button" class="btn btn-sm" onclick="cerrarModal('modalEditarTx')">Cerrar</button>
       </div>
       <input type="hidden" id="editTxId">
-      <div class="form-grid two-col" id="editTxSimpleFields">
-        <div class="form-group" id="wrapEditTxCuenta">
+
+      <div id="editTxSingleFields" class="form-grid two-col">
+        <div class="form-group">
           <label>Cuenta Afectada</label>
           <select id="editTxCuenta" data-picker-title="Cuenta Afectada"></select>
         </div>
@@ -2526,24 +2480,27 @@
           <label>Fecha de Movimiento</label>
           <input type="date" id="editTxFecha">
         </div>
-        <div class="form-group" id="wrapEditTxMonto" style="grid-column: 1 / -1;">
+        <div class="form-group" style="grid-column: 1 / -1;">
           <label>Monto ($ COP)</label>
           <input type="number" id="editTxMonto" min="0">
         </div>
       </div>
 
-      <!-- EDITOR DE TRAMOS SPLIT CONSOLIDADOS -->
-      <div id="wrapEditTxSplit" class="card mt-8 hidden" style="background:#060608;">
+      <div id="editTxSplitFields" class="hidden">
+        <div class="form-group mb-8">
+          <label>Fecha de Movimiento</label>
+          <input type="date" id="editTxSplitFecha">
+        </div>
         <div class="flex-between mb-8">
-          <span class="card-title" style="color:#fff;">Tramos de Pago Split (Editable)</span>
+          <span class="card-title" style="color:#fff;">Distribución de Tramos (Split)</span>
           <button type="button" class="btn btn-sm" onclick="agregarLineaEditSplit()">+ Tramo</button>
         </div>
-        <div id="listaEditTxSplit"></div>
-        <div id="resumenEditTxSplit" class="list-row-sub mt-8" style="color:var(--green);">Total Split: $0</div>
+        <div id="listaEditSplitLineas"></div>
+        <div id="resumenEditSplitTotal" class="list-row-sub mt-8" style="color:var(--green); font-weight:700;"></div>
       </div>
 
       <div class="form-group mt-8">
-        <label>Descripción</label>
+        <label>Descripción / Concepto</label>
         <textarea id="editTxDesc" rows="3"></textarea>
       </div>
       <div class="form-grid two-col mt-12">
@@ -2554,7 +2511,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- MODAL: CONFIGURACIÓN (LISTAS LIMPIAS + BOTÓN "+ NUEVO")   -->
+  <!-- MODAL: CONFIGURACIÓN (CUENTAS, CLIENTES, CATEGORÍAS)      -->
   <!-- ========================================================= -->
   <div class="modal-backdrop" id="modalConfiguracion" onclick="onBackdropClick(event, 'modalConfiguracion')">
     <div class="modal-card">
@@ -2702,7 +2659,7 @@
         <label>Supabase Anon Key</label>
         <input type="text" id="cfgSbKey" placeholder="eyJ...">
       </div>
-      <button type="button" class="btn btn-primary" style="width:100%;" onclick="guardarConfigConexion()">Guardar y Reconectar</button>
+      <button type="button" class="btn btn-primary" id="btnGuardarConexion" style="width:100%;" onclick="guardarConfigConexion()">Guardar y Reconectar</button>
     </div>
   </div>
 
@@ -2728,6 +2685,7 @@
     // =========================================================================
     const DEFAULT_SB_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
+    const INFINITE_STOCK_THRESHOLD = 999000;
 
     let sb = null;
     let cuentasCache = [];
@@ -2743,9 +2701,9 @@
     let carritoSala = [];
     let splitLineasVenta = [];
     let splitLineasSala = [];
+
     let editTxSplitLineas = [];
     let editTxEsSplit = false;
-    let editTxMetaOriginal = null;
 
     let vistaInventarioActual = 'collage';
     let filtroCatVentaActual = 'todos';
@@ -2761,116 +2719,114 @@
     let chartVendidosInstance = null;
     let modoGraficaBalances = 'line';
     let canalRealtimeApex = null;
+    let cargandoTodoEnCurso = false;
+    let recargaPendiente = false;
+    let realtimeDebounceTimer = null;
+    let limiteRenderHistorial = 60;
     window._ultimoErrorRed = '';
 
+    function debounceUi(key, fn, delay = 180) {
+      window._apexDebounceTimers = window._apexDebounceTimers || {};
+      clearTimeout(window._apexDebounceTimers[key]);
+      window._apexDebounceTimers[key] = setTimeout(fn, delay);
+    }
+
+    const debouncedRenderInventario = () => debounceUi('inv', renderInventario, 170);
+    const debouncedRenderHistorial = () => debounceUi('hist', () => { limiteRenderHistorial = 60; renderHistorial(); }, 180);
+    const debouncedRenderCatalogoVenta = () => debounceUi('vcat', renderCatalogoVenta, 160);
+    const debouncedRenderCatalogoGasto = () => debounceUi('gcat', renderCatalogoGasto, 160);
+
     // =========================================================================
-    // IDENTIDAD DEL AGENTE Y CONEXIÓN CON APLICACIÓN CONTENEDORA (IFRAME/HOST)
+    // DETECCIÓN AUTOMÁTICA DE IDENTIDAD DESDE CONTENEDOR / IFRAME / STORAGE
     // =========================================================================
+    function detectarIdentidadContenedor() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramEmail = params.get('email') || params.get('user_email') || params.get('agente');
+        const paramName = params.get('name') || params.get('full_name') || params.get('nombre');
+        if (paramEmail && paramEmail.includes('@')) {
+          localStorage.setItem('apex_agent_email', paramEmail.trim());
+          if (paramName) localStorage.setItem('apex_agent_name', paramName.trim());
+          return;
+        }
+
+        const clavesDirectas = ['apex_user_email', 'user_email', 'currentUserEmail', 'logged_in_email'];
+        for (const k of clavesDirectas) {
+          const val = localStorage.getItem(k);
+          if (val && val.includes('@')) {
+            localStorage.setItem('apex_agent_email', val.trim());
+            const nom = localStorage.getItem('apex_user_name') || localStorage.getItem('user_name');
+            if (nom) localStorage.setItem('apex_agent_name', nom.trim());
+            return;
+          }
+        }
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i) || '';
+          if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            const userObj = parsed?.user || parsed?.currentSession?.user;
+            if (userObj?.email) {
+              localStorage.setItem('apex_agent_email', userObj.email);
+              const metaName = userObj.user_metadata?.full_name || userObj.user_metadata?.name;
+              if (metaName) localStorage.setItem('apex_agent_name', metaName);
+              return;
+            }
+          }
+        }
+
+        const posiblesObjetos = ['apex_user', 'apex_session', 'currentUser', 'usuario_activo'];
+        for (const k of posiblesObjetos) {
+          const raw = localStorage.getItem(k);
+          if (!raw || !raw.startsWith('{')) continue;
+          const obj = JSON.parse(raw);
+          if (obj.email && obj.email.includes('@')) {
+            localStorage.setItem('apex_agent_email', obj.email);
+            if (obj.full_name || obj.nombre || obj.name) {
+              localStorage.setItem('apex_agent_name', obj.full_name || obj.nombre || obj.name);
+            }
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudo leer sesión del contenedor:', e);
+      }
+    }
+
+    window.addEventListener('message', function (event) {
+      try {
+        const data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+        if (!data || typeof data !== 'object') return;
+        if (data.type === 'APEX_SET_AGENT' || data.email) {
+          if (data.email && String(data.email).includes('@')) {
+            localStorage.setItem('apex_agent_email', String(data.email).trim());
+            if (data.name || data.full_name) {
+              localStorage.setItem('apex_agent_name', String(data.name || data.full_name).trim());
+            }
+            actualizarCabeceraAgente();
+          }
+        }
+      } catch (_) {}
+    });
+
     function getAgentEmail() {
-      return (
-        localStorage.getItem('apex_agent_email') ||
-        localStorage.getItem('apex_user_email') ||
-        localStorage.getItem('user_email') ||
-        'apexboxingcali@gmail.com'
-      );
+      return localStorage.getItem('apex_agent_email') || 'apexboxingcali@gmail.com';
     }
 
     function getAgentName() {
-      const guardado = localStorage.getItem('apex_agent_name') || localStorage.getItem('apex_user_name');
+      const guardado = localStorage.getItem('apex_agent_name');
       if (guardado) return guardado;
       const usr = usuariosCache.find(u => (u.email || '').toLowerCase() === getAgentEmail().toLowerCase());
       return usr && usr.full_name ? usr.full_name : 'Apex Boxing Cali';
     }
 
     function actualizarCabeceraAgente() {
-      const nomEl = document.getElementById('agenteNombreLabel');
-      const mailEl = document.getElementById('agenteCorreoLabel');
-      if (nomEl) nomEl.textContent = getAgentName();
-      if (mailEl) mailEl.textContent = getAgentEmail();
+      document.getElementById('agenteNombreLabel').textContent = getAgentName();
+      document.getElementById('agenteCorreoLabel').textContent = getAgentEmail();
     }
 
-    function aplicarIdentidadExterna(email, nombre) {
-      let cambio = false;
-      if (email && typeof email === 'string' && email.includes('@')) {
-        localStorage.setItem('apex_agent_email', email.trim());
-        cambio = true;
-      }
-      if (nombre && typeof nombre === 'string' && nombre.trim()) {
-        localStorage.setItem('apex_agent_name', nombre.trim());
-        cambio = true;
-      }
-      if (cambio) {
-        actualizarCabeceraAgente();
-        const inpEmail = document.getElementById('cfgAgenteEmail');
-        const inpNom = document.getElementById('cfgAgenteNombre');
-        if (inpEmail) inpEmail.value = getAgentEmail();
-        if (inpNom) inpNom.value = getAgentName();
-      }
-    }
-
-    async function detectarIdentidadContenedor() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const qEmail = params.get('email') || params.get('user_email') || params.get('agent_email');
-        const qName = params.get('name') || params.get('full_name') || params.get('agent_name');
-        if (qEmail || qName) {
-          aplicarIdentidadExterna(qEmail, qName);
-          return;
-        }
-
-        const clavesPosibles = ['apex_user', 'apex_current_user', 'currentUser', 'user_profile', 'apex_session'];
-        for (const k of clavesPosibles) {
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          try {
-            const parsed = JSON.parse(raw);
-            const mail = parsed?.email || parsed?.user?.email;
-            const nom = parsed?.full_name || parsed?.name || parsed?.user?.user_metadata?.full_name;
-            if (mail) {
-              aplicarIdentidadExterna(mail, nom);
-              return;
-            }
-          } catch (_) {}
-        }
-
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
-            try {
-              const tok = JSON.parse(localStorage.getItem(key) || '{}');
-              const mail = tok?.user?.email;
-              const nom = tok?.user?.user_metadata?.full_name || tok?.user?.user_metadata?.name;
-              if (mail) {
-                aplicarIdentidadExterna(mail, nom);
-                return;
-              }
-            } catch (_) {}
-          }
-        }
-
-        if (sb && sb.auth && typeof sb.auth.getSession === 'function') {
-          const { data } = await sb.auth.getSession();
-          const usr = data?.session?.user;
-          if (usr && usr.email) {
-            aplicarIdentidadExterna(usr.email, usr.user_metadata?.full_name || usr.user_metadata?.name);
-          }
-        }
-      } catch (e) {
-        console.warn('No se pudo leer identidad del contenedor:', e);
-      }
-    }
-
-    window.addEventListener('message', function (event) {
-      const msg = event.data;
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'APEX_SET_AGENT' || msg.type === 'APEX_USER_SESSION') {
-        aplicarIdentidadExterna(msg.email || msg.user?.email, msg.name || msg.full_name || msg.user?.full_name);
-      }
-    });
-
-    // =========================================================================
-    // UTILIDADES DE FECHA, MONEDA, STOCK INFINITO Y ALERTAS ROJO-NEGRO
-    // =========================================================================
     function hoyColombiaISO() {
       return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
     }
@@ -2885,35 +2841,59 @@
       return new Date(fechaStr).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' });
     }
 
+    function isInfiniteStock(stock) {
+      return (Number(stock) || 0) >= INFINITE_STOCK_THRESHOLD;
+    }
+
+    function formatStock(stock) {
+      return isInfiniteStock(stock) ? '∞' : String(stock ?? 0);
+    }
+
+    function initSupabase() {
+      detectarIdentidadContenedor();
+      let url = localStorage.getItem('apex_sb_url') || DEFAULT_SB_URL;
+      let key = localStorage.getItem('apex_sb_key') || DEFAULT_SB_KEY;
+      if (!url.startsWith('http')) url = DEFAULT_SB_URL;
+      if (!key || key.length < 15) key = DEFAULT_SB_KEY;
+
+      document.getElementById('cfgSbUrl').value = url;
+      document.getElementById('cfgSbKey').value = key;
+      document.getElementById('cfgAgenteEmail').value = getAgentEmail();
+      document.getElementById('cfgAgenteNombre').value = localStorage.getItem('apex_agent_name') || '';
+      actualizarCabeceraAgente();
+
+      if (window.supabase && typeof window.supabase.createClient === 'function' && url && key) {
+        sb = window.supabase.createClient(url, key);
+        return true;
+      }
+      return false;
+    }
+
+    async function esperarSdkSupabase(reintentos = 10, esperaMs = 500) {
+      for (let i = 0; i < reintentos; i++) {
+        if (initSupabase()) return true;
+        await new Promise(r => setTimeout(r, esperaMs));
+      }
+      return false;
+    }
+
     function formatCOP(val) {
       const num = Math.round(Number(val) || 0);
       const sign = num < 0 ? '-' : '';
       return sign + '$' + Math.abs(num).toLocaleString('es-CO');
     }
 
-    function esStockInfinito(stock) {
-      return Number(stock) >= 999000;
-    }
-
-    function formatStock(stock) {
-      if (esStockInfinito(stock)) return '∞';
-      return String(Math.max(0, parseInt(stock, 10) || 0));
-    }
-
-    function showToast(msg, tipo = 'neutral') {
+    let toastTimer = null;
+    function showToast(msg, esAlertaCritica = false) {
       const el = document.getElementById('toastMsg');
-      if (!el) return;
       el.textContent = msg;
-      el.classList.remove('toast-error', 'toast-success');
-      if (tipo === 'error') el.classList.add('toast-error');
-      else if (tipo === 'success') el.classList.add('toast-success');
+      el.classList.toggle('apex-alert-danger', !!esAlertaCritica);
       el.classList.add('show');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
-    }
-
-    function showAlertApex(msg) {
-      showToast(msg, 'error');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+        setTimeout(() => el.classList.remove('apex-alert-danger'), 260);
+      }, esAlertaCritica ? 4200 : 3200);
     }
 
     async function withButtonLock(btnOrId, labelProceso, asyncFn) {
@@ -2931,72 +2911,40 @@
       }
     }
 
-    // =========================================================================
-    // CONEXIÓN Y RECONEXIÓN SUPABASE BLINDADA
-    // =========================================================================
-    function obtenerCredencialesSupabase() {
-      const savedUrl = (localStorage.getItem('apex_sb_url') || '').trim();
-      const savedKey = (localStorage.getItem('apex_sb_key') || '').trim();
-      const urlValida = savedUrl.startsWith('https://') && savedUrl.includes('.supabase.co') ? savedUrl : DEFAULT_SB_URL;
-      const keyValida = savedKey.length > 20 ? savedKey : DEFAULT_SB_KEY;
-      return { url: urlValida, key: keyValida };
-    }
-
-    function initSupabase() {
-      const { url, key } = obtenerCredencialesSupabase();
-      const elUrl = document.getElementById('cfgSbUrl');
-      const elKey = document.getElementById('cfgSbKey');
-      const elMail = document.getElementById('cfgAgenteEmail');
-      const elNom = document.getElementById('cfgAgenteNombre');
-      if (elUrl) elUrl.value = url;
-      if (elKey) elKey.value = key;
-      if (elMail) elMail.value = getAgentEmail();
-      if (elNom) elNom.value = localStorage.getItem('apex_agent_name') || '';
-      actualizarCabeceraAgente();
-
-      if (window.supabase && typeof window.supabase.createClient === 'function' && url && key) {
-        sb = window.supabase.createClient(url, key);
-        return true;
-      }
-      sb = null;
-      return false;
-    }
-
-    async function esperarSdkSupabase(maxIntentos = 10, intervaloMs = 500) {
-      for (let i = 0; i < maxIntentos; i++) {
-        if (initSupabase()) return true;
-        await new Promise(resolve => setTimeout(resolve, intervaloMs));
-      }
-      window._ultimoErrorRed = 'SDK de Supabase no cargó desde CDN (revisa conexión o bloqueador).';
-      return false;
+    function toggleAccordion(id) {
+      document.getElementById(id).classList.toggle('open');
     }
 
     async function reconectarSupabaseDirecto() {
       const statusBtn = document.getElementById('btnDbStatus');
-      const estabaEnError = statusBtn && !statusBtn.classList.contains('online') && window._ultimoErrorRed;
-      if (estabaEnError) {
-        showToast('Diagnóstico: ' + window._ultimoErrorRed, 'error');
+      const motivoPrevio = window._ultimoErrorRed;
+      statusBtn.textContent = 'Reconectando...';
+      statusBtn.classList.remove('online');
+      detectarIdentidadContenedor();
+
+      if (motivoPrevio) {
+        showToast(`Reintentando (${motivoPrevio})...`, true);
       }
-      if (statusBtn) {
-        statusBtn.textContent = 'Reconectando...';
-        statusBtn.classList.remove('online');
+
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: 'APEX_REQUEST_AGENT' }, '*');
+        } catch (_) {}
       }
-      const sdkOk = await esperarSdkSupabase(6, 400);
-      if (!sdkOk) {
-        if (statusBtn) {
-          statusBtn.textContent = 'Error Red';
-          statusBtn.classList.remove('online');
-        }
-        showToast(window._ultimoErrorRed || 'Fallo al cargar SDK de Supabase.', 'error');
+
+      const sdkListo = await esperarSdkSupabase(4, 400);
+      if (!sdkListo) {
+        statusBtn.textContent = 'Error Red';
+        showToast('No se pudo cargar el módulo de conexión. Verifica tu internet.', true);
         return;
       }
-      await detectarIdentidadContenedor();
-      suscribirRealtimeApex();
+
       const ok = await cargarTodo();
       if (ok) {
-        showToast('Conexión restablecida y datos sincronizados.', 'success');
+        suscribirRealtimeApex();
+        showToast('Conexión sincronizada en línea.');
       } else {
-        showToast(window._ultimoErrorRed || 'No se pudo conectar. Verifica tu red.', 'error');
+        showToast(window._ultimoErrorRed || 'Sin respuesta del servidor. Toca de nuevo para reintentar.', true);
       }
     }
 
@@ -3004,56 +2952,31 @@
       const btn = document.getElementById('btnDbStatus');
       if (!btn) return;
       let pressTimer = null;
-      let longPressFired = false;
+      let longPressTriggered = false;
 
-      const iniciar = () => {
-        longPressFired = false;
+      const startPress = () => {
+        longPressTriggered = false;
         pressTimer = setTimeout(() => {
-          longPressFired = true;
+          longPressTriggered = true;
           abrirModalConexion();
         }, 1200);
       };
 
-      const cancelar = () => {
-        if (pressTimer) clearTimeout(pressTimer);
+      const cancelPress = () => {
+        clearTimeout(pressTimer);
       };
 
-      btn.addEventListener('touchstart', iniciar, { passive: true });
-      btn.addEventListener('touchend', cancelar);
-      btn.addEventListener('touchmove', cancelar, { passive: true });
-      btn.addEventListener('mousedown', iniciar);
-      btn.addEventListener('mouseup', cancelar);
-      btn.addEventListener('mouseleave', cancelar);
-
+      btn.addEventListener('pointerdown', startPress);
+      btn.addEventListener('pointerup', cancelPress);
+      btn.addEventListener('pointerleave', cancelPress);
+      btn.addEventListener('pointercancel', cancelPress);
       btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (longPressFired) {
-          longPressFired = false;
+        if (longPressTriggered) {
+          e.preventDefault();
           return;
         }
         reconectarSupabaseDirecto();
       });
-    }
-
-    function suscribirRealtimeApex() {
-      if (!sb) return;
-      try {
-        if (canalRealtimeApex) {
-          sb.removeChannel(canalRealtimeApex);
-        }
-        canalRealtimeApex = sb.channel('ecosistema-apex-contabilidad-v1')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_cuentas' }, () => cargarTodo())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_transacciones_libro_mayor' }, () => cargarTodo())
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_payments' }, () => cargarTodo())
-          .subscribe();
-      } catch (e) {
-        console.warn('Realtime no suscrito:', e);
-      }
-    }
-
-    function toggleAccordion(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.toggle('open');
     }
 
     function abrirModalConexion() {
@@ -3063,8 +2986,7 @@
     }
 
     function cerrarModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('open');
+      document.getElementById(id).classList.remove('open');
     }
 
     function onBackdropClick(event, modalId) {
@@ -3115,11 +3037,13 @@
       if (key) localStorage.setItem('apex_sb_key', key);
       if (agent) localStorage.setItem('apex_agent_email', agent);
       if (agentName) localStorage.setItem('apex_agent_name', agentName);
-      initSupabase();
-      cerrarModal('modalConexion');
-      suscribirRealtimeApex();
-      await cargarTodo();
-      showToast('Configuración guardada y reconectada.', 'success');
+
+      await withButtonLock('btnGuardarConexion', 'Conectando...', async () => {
+        await esperarSdkSupabase(4, 300);
+        cerrarModal('modalConexion');
+        await cargarTodo();
+        suscribirRealtimeApex();
+      });
     }
 
     // =========================================================================
@@ -3250,12 +3174,40 @@
       if (modo === 'gasto') renderCatalogoGasto();
     }
 
+    function suscribirRealtimeApex() {
+      if (!sb) return;
+      try {
+        if (canalRealtimeApex) {
+          sb.removeChannel(canalRealtimeApex);
+        }
+        const programarRecargaRealtime = () => {
+          clearTimeout(realtimeDebounceTimer);
+          realtimeDebounceTimer = setTimeout(() => {
+            cargarTodo(true);
+          }, 650);
+        };
+        canalRealtimeApex = sb.channel('ecosistema-apex-contabilidad-v1')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_cuentas' }, programarRecargaRealtime)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_transacciones_libro_mayor' }, programarRecargaRealtime)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_payments' }, programarRecargaRealtime)
+          .subscribe();
+      } catch (e) {
+        console.warn('Realtime no suscrito:', e);
+      }
+    }
+
     // =========================================================================
-    // CARGA DE DATOS DESDE SUPABASE (RED AISLADA DE UI)
+    // CARGA DE DATOS DESDE SUPABASE (RED AISLADA DE UI + ANTI-TORMENTA FETCH)
     // =========================================================================
-    async function cargarTodo() {
+    async function cargarTodo(esRealtime = false) {
+      if (cargandoTodoEnCurso) {
+        recargaPendiente = true;
+        return true;
+      }
+      cargandoTodoEnCurso = true;
       const statusBtn = document.getElementById('btnDbStatus');
       if (!sb && !initSupabase()) {
+        cargandoTodoEnCurso = false;
         window._ultimoErrorRed = 'Cliente Supabase no inicializado (CDN pendiente o sin configurar).';
         if (statusBtn) {
           statusBtn.textContent = 'Error Red';
@@ -3309,6 +3261,7 @@
           statusBtn.textContent = 'Error Red';
           statusBtn.classList.remove('online');
         }
+        cargandoTodoEnCurso = false;
         return false;
       }
 
@@ -3334,6 +3287,11 @@
         }
       }
 
+      cargandoTodoEnCurso = false;
+      if (recargaPendiente) {
+        recargaPendiente = false;
+        setTimeout(() => cargarTodo(true), 250);
+      }
       return true;
     }
 
@@ -3359,7 +3317,7 @@
         `<option value="${c.id}">${c.nombre} [Tercero] (${formatCOP(c.saldo_actual)})</option>`
       ).join('');
 
-      ['ajusteIngCuenta', 'txPrestamoCuenta', 'txCuadreCuenta', 'salaCuentaDestino', 'editTxCuenta'].forEach(id => {
+      ['ajusteIngCuenta', 'txPrestamoCuenta', 'txCuadreCuenta', 'salaCuentaDestino', 'editTxCuenta', 'carteraBilCuentaSel'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
@@ -3367,7 +3325,6 @@
         if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
       });
 
-      // Transferencias internas solo entre cuentas propias (regla contable)
       ['txCuentaOrigen', 'txCuentaDestino'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -3376,41 +3333,30 @@
         if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
       });
 
-      const elCarCta = document.getElementById('carteraBilateralCuentaSel');
-      if (elCarCta) {
-        const prevCarCta = elCarCta.value;
-        elCarCta.innerHTML = optsPropias;
-        if (prevCarCta && [...elCarCta.options].some(o => o.value === prevCarCta)) elCarCta.value = prevCarCta;
-      }
+      const elTercSel = document.getElementById('terceroCuentaSel');
+      const prevTerc = elTercSel.value;
+      elTercSel.innerHTML = optsTerceros;
+      if (prevTerc && [...elTercSel.options].some(o => o.value === prevTerc)) elTercSel.value = prevTerc;
 
-      const elCarTerc = document.getElementById('carteraBilateralTerceroSel');
-      if (elCarTerc) {
-        const prevCarT = elCarTerc.value;
+      const elTercProp = document.getElementById('terceroCuentaPropiaSel');
+      const prevProp = elTercProp.value;
+      elTercProp.innerHTML = optsPropias;
+      if (prevProp && [...elTercProp.options].some(o => o.value === prevProp)) elTercProp.value = prevProp;
+
+      const elCarBil = document.getElementById('carteraBilTerceroSel');
+      if (elCarBil) {
+        const prevCar = elCarBil.value;
         if (tercerosCache.length === 0) {
-          elCarTerc.innerHTML = '<option value="">-- Sin registros en Cartera --</option>';
+          elCarBil.innerHTML = '<option value="">Sin registros en Cartera</option>';
         } else {
-          elCarTerc.innerHTML = tercerosCache.map(t => {
+          elCarBil.innerHTML = tercerosCache.map(t => {
             const est = obtenerEstadoCarteraCliente(t);
             const tag = est.signed > 0 ? `Nos debe ${est.textoMonto}` : (est.signed < 0 ? `Le debemos ${formatCOP(Math.abs(est.signed))}` : 'En $0');
             return `<option value="${t.id}">${t.nombre} (${tag})</option>`;
           }).join('');
-          if (prevCarT && [...elCarTerc.options].some(o => o.value === prevCarT)) elCarTerc.value = prevCarT;
+          if (prevCar && [...elCarBil.options].some(o => o.value === prevCar)) elCarBil.value = prevCar;
         }
-        onCambioCarteraBilateralTercero();
-      }
-
-      const elTercSel = document.getElementById('terceroCuentaSel');
-      if (elTercSel) {
-        const prevTerc = elTercSel.value;
-        elTercSel.innerHTML = optsTerceros;
-        if (prevTerc && [...elTercSel.options].some(o => o.value === prevTerc)) elTercSel.value = prevTerc;
-      }
-
-      const elTercProp = document.getElementById('terceroCuentaPropiaSel');
-      if (elTercProp) {
-        const prevProp = elTercProp.value;
-        elTercProp.innerHTML = optsPropias;
-        if (prevProp && [...elTercProp.options].some(o => o.value === prevProp)) elTercProp.value = prevProp;
+        onCambioCarteraBilateralSel();
       }
 
       const optsFiltroCta = '<option value="">Todas las cuentas</option>' + cuentasCache.map(c => `<option value="${c.id}">${c.nombre}</option>`).join('');
@@ -3426,26 +3372,25 @@
         catsUnicas.map(c => `<option value="${c}">${c}</option>`).join('');
 
       const dl = document.getElementById('datalistStrikers');
-      if (dl) {
-        dl.innerHTML = usuariosCache.map(u => `<option value="${u.email}">${u.full_name || ''}</option>`).join('');
-      }
+      dl.innerHTML = usuariosCache.map(u => `<option value="${u.email}">${u.full_name || ''}</option>`).join('');
     }
 
     // =========================================================================
-    // SECCIÓN GENERAL: BALANCES, KPIs INTERACTIVOS Y GRÁFICA LÍNEAS / BARRAS
+    // SECCIÓN GENERAL: BALANCES, KPIs INTERACTIVOS Y GRÁFICAS (LÍNEAS / BARRAS)
     // =========================================================================
     function cambiarModoGraficaBalances(modo) {
-      modoGraficaBalances = modo === 'bar' ? 'bar' : 'line';
-      document.getElementById('btnChartModeLine').classList.toggle('active', modoGraficaBalances === 'line');
-      document.getElementById('btnChartModeBar').classList.toggle('active', modoGraficaBalances === 'bar');
+      modoGraficaBalances = modo;
+      document.getElementById('btnChartModeLine')?.classList.toggle('active', modo === 'line');
+      document.getElementById('btnChartModeBar')?.classList.toggle('active', modo === 'bar');
       renderBalances();
     }
 
-    function crearDegradadoVerticalChart(ctx, height, colorTop, colorMid, colorBottom) {
-      const grad = ctx.createLinearGradient(0, 0, 0, height || 210);
-      grad.addColorStop(0, colorTop);
-      grad.addColorStop(0.65, colorMid);
-      grad.addColorStop(1, colorBottom);
+    function crearDegradadoGrafica(ctx, chartArea, rgbBase, alphaTop = 0.28, alphaMid = 0.06) {
+      if (!chartArea) return `rgba(${rgbBase}, ${alphaTop})`;
+      const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+      grad.addColorStop(0, `rgba(${rgbBase}, ${alphaTop})`);
+      grad.addColorStop(0.68, `rgba(${rgbBase}, ${alphaMid})`);
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
       return grad;
     }
 
@@ -3568,7 +3513,7 @@
               <div class="list-row-title">${cat}</div>
               <div class="list-row-sub">${info.tipo === 'ingreso' ? 'Ingreso' : 'Gasto / Egreso'}</div>
             </div>
-            <div class="list-row-amount" style="color:${info.tipo === 'ingreso' ? 'var(--green)' : 'var(--red)'}">
+            <div class="list-row-amount" style="color:${info.tipo === 'ingreso' ? 'var(--green)' : 'var(--accent-red)'}">
               ${info.tipo === 'ingreso' ? '+' : '-'}${formatCOP(info.total)}
             </div>
           </div>
@@ -3581,84 +3526,100 @@
       const dataGas = fechasOrdenadas.length ? fechasOrdenadas.map(f => serieDiaria[f].gas) : [0];
       const dataUti = fechasOrdenadas.length ? fechasOrdenadas.map(f => serieDiaria[f].ing - serieDiaria[f].gas) : [0];
 
-      const canvasEl = document.getElementById('chartBalances');
-      if (!canvasEl || !window.Chart) return;
-      const ctx = canvasEl.getContext('2d');
-      const h = canvasEl.parentElement ? canvasEl.parentElement.clientHeight || 200 : 200;
-
-      // Colores intensos oficiales de Apex con trazos de 1px y degradé con desvanecido hacia negro absoluto
-      const intenseWhite = '#ffffff';
-      const intenseGreen = '#30d158';
-      const intenseRed   = '#e50914';
-
-      const gradWhiteArea = crearDegradadoVerticalChart(ctx, h, 'rgba(255, 255, 255, 0.24)', 'rgba(255, 255, 255, 0.04)', 'rgba(0, 0, 0, 0)');
-      const gradGreenArea = crearDegradadoVerticalChart(ctx, h, 'rgba(48, 209, 88, 0.26)', 'rgba(48, 209, 88, 0.04)', 'rgba(0, 0, 0, 0)');
-      const gradRedArea   = crearDegradadoVerticalChart(ctx, h, 'rgba(229, 9, 20, 0.28)', 'rgba(229, 9, 20, 0.05)', 'rgba(0, 0, 0, 0)');
-
-      const gradWhiteBar = crearDegradadoVerticalChart(ctx, h, '#ffffff', 'rgba(255, 255, 255, 0.28)', '#000000');
-      const gradGreenBar = crearDegradadoVerticalChart(ctx, h, '#30d158', 'rgba(48, 209, 88, 0.28)', '#000000');
-      const gradRedBar   = crearDegradadoVerticalChart(ctx, h, '#e50914', 'rgba(229, 9, 20, 0.30)', '#000000');
-
-      const isBar = modoGraficaBalances === 'bar';
-
+      const canvas = document.getElementById('chartBalances');
+      const ctx = canvas.getContext('2d');
       if (chartBalancesInstance) chartBalancesInstance.destroy();
+
+      const esBarras = modoGraficaBalances === 'bar';
+
+      // Colores intensos oficiales de Apex con trazo 1px y degradé desvanecido hacia #000000
+      const colorBlanco = '#ffffff';
+      const colorVerde = '#30d158';
+      const colorRojo = '#e50914';
+
       chartBalancesInstance = new Chart(ctx, {
-        type: modoGraficaBalances,
+        type: esBarras ? 'bar' : 'line',
         data: {
           labels,
           datasets: [
             {
               label: 'Utilidad Neta',
               data: dataUti,
-              borderColor: intenseWhite,
-              backgroundColor: isBar ? gradWhiteBar : gradWhiteArea,
+              borderColor: colorBlanco,
+              backgroundColor: (context) => {
+                const { chart } = context;
+                return esBarras
+                  ? crearDegradadoGrafica(chart.ctx, chart.chartArea, '255, 255, 255', 0.85, 0.25)
+                  : crearDegradadoGrafica(chart.ctx, chart.chartArea, '255, 255, 255', 0.22, 0.04);
+              },
+              fill: !esBarras,
               borderWidth: 1,
-              fill: !isBar,
-              tension: 0.32,
-              pointRadius: isBar ? 0 : 1.5,
+              borderRadius: esBarras ? { topLeft: 4, topRight: 4 } : 0,
+              borderSkipped: false,
+              tension: 0.34,
+              pointRadius: esBarras ? 0 : 1.5,
               pointHoverRadius: 4,
-              borderRadius: isBar ? 5 : 0
+              pointBackgroundColor: colorBlanco
             },
             {
               label: 'Ingresos',
               data: dataIng,
-              borderColor: intenseGreen,
-              backgroundColor: isBar ? gradGreenBar : gradGreenArea,
+              borderColor: colorVerde,
+              backgroundColor: (context) => {
+                const { chart } = context;
+                return esBarras
+                  ? crearDegradadoGrafica(chart.ctx, chart.chartArea, '48, 209, 88', 0.85, 0.25)
+                  : crearDegradadoGrafica(chart.ctx, chart.chartArea, '48, 209, 88', 0.22, 0.04);
+              },
+              fill: !esBarras,
               borderWidth: 1,
-              fill: !isBar,
-              tension: 0.32,
-              pointRadius: isBar ? 0 : 1.5,
+              borderRadius: esBarras ? { topLeft: 4, topRight: 4 } : 0,
+              borderSkipped: false,
+              tension: 0.34,
+              pointRadius: esBarras ? 0 : 1.5,
               pointHoverRadius: 4,
-              borderRadius: isBar ? 5 : 0
+              pointBackgroundColor: colorVerde
             },
             {
               label: 'Gastos',
               data: dataGas,
-              borderColor: intenseRed,
-              backgroundColor: isBar ? gradRedBar : gradRedArea,
+              borderColor: colorRojo,
+              backgroundColor: (context) => {
+                const { chart } = context;
+                return esBarras
+                  ? crearDegradadoGrafica(chart.ctx, chart.chartArea, '229, 9, 20', 0.85, 0.25)
+                  : crearDegradadoGrafica(chart.ctx, chart.chartArea, '229, 9, 20', 0.22, 0.04);
+              },
+              fill: !esBarras,
               borderWidth: 1,
-              fill: !isBar,
-              tension: 0.32,
-              pointRadius: isBar ? 0 : 1.5,
+              borderRadius: esBarras ? { topLeft: 4, topRight: 4 } : 0,
+              borderSkipped: false,
+              tension: 0.34,
+              pointRadius: esBarras ? 0 : 1.5,
               pointHoverRadius: 4,
-              borderRadius: isBar ? 5 : 0
+              pointBackgroundColor: colorRojo
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
           plugins: {
             legend: {
               position: 'bottom',
               align: 'end',
               labels: {
                 color: '#8e8e93',
-                boxWidth: 9,
-                boxHeight: 9,
-                padding: 10,
-                font: { size: 10.5, weight: '600' }
+                boxWidth: 8,
+                boxHeight: 8,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                padding: 12,
+                font: { size: 10, weight: '600' }
               }
             }
           },
@@ -3716,11 +3677,11 @@
             return `
               <div class="list-row">
                 <div class="list-row-info">
-                  <div class="list-row-title">${t.category || 'Movimiento'} <span class="tag-pill">${cta ? cta.nombre : 'Múltiple / Cuenta'}</span></div>
+                  <div class="list-row-title">${t.category || 'Movimiento'} <span class="tag-pill">${cta ? cta.nombre : 'Cuenta'}</span></div>
                   <div class="list-row-sub">${limpiarTagsInternosDesc(t.description || '')}</div>
                   <div class="list-row-sub">${formatearFechaHoraCO(t.created_at)} · ${t.registered_by || ''}</div>
                 </div>
-                <div class="list-row-amount" style="color:${isIng ? 'var(--green)' : 'var(--red)'};">
+                <div class="list-row-amount" style="color:${isIng ? 'var(--green)' : 'var(--accent-red)'};">
                   ${isIng ? '+' : '-'}${formatCOP(t.amount)}
                 </div>
               </div>
@@ -3733,19 +3694,19 @@
     function exportarBalancesCSV() {
       const rows = [['Fecha', 'Tipo', 'Categoria', 'Monto', 'Descripcion', 'Agente']];
       transaccionesCache.forEach(t => {
-        rows.push([t.transaction_date || t.created_at, t.type, t.category, t.amount, limpiarTagsInternosDesc(t.description || '').replace(/,/g, ';'), t.registered_by || '']);
+        rows.push([t.transaction_date || t.created_at, t.type, t.category, t.amount, (t.description || '').replace(/,/g, ';'), t.registered_by || '']);
       });
       const csv = rows.map(r => r.join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `ecosistema_apex_contabilidad_${hoyColombiaISO()}.csv`;
+      a.download = `ecosistema_apex_balances_${hoyColombiaISO()}.csv`;
       a.click();
     }
 
     // =========================================================================
-    // SECCIÓN GENERAL: INVENTARIO (COLLAGE / LISTA + INFINITO ∞)
+    // SECCIÓN GENERAL: INVENTARIO (COLLAGE CUADRADO / LISTA + MODALES FLOTANTES)
     // =========================================================================
     function cambiarVistaInventario(modo) {
       vistaInventarioActual = modo;
@@ -3782,7 +3743,7 @@
           : `Por tiempo: ${item.dias_vigencia || 30} días corridos`;
       }
 
-      const stockDisplay = esStockInfinito(item.stock) ? '∞ (Ilimitado)' : `${item.stock ?? 0} uds`;
+      const stockDisplay = isInfiniteStock(item.stock) ? '∞ (Ilimitado)' : `${item.stock ?? 0} uds`;
 
       cont.innerHTML = `
         ${imgHtml}
@@ -3892,13 +3853,13 @@
     function procesarFotoMovilInventario(inputEl) {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
-      document.getElementById('invFotoEstadoLabel').textContent = 'Procesando foto...';
+      document.getElementById('invFotoEstadoLabel').textContent = 'Optimizando foto...';
 
       const reader = new FileReader();
       reader.onload = function (ev) {
         const img = new Image();
         img.onload = function () {
-          const maxDim = 640;
+          const maxDim = 420;
           let w = img.width;
           let h = img.height;
           if (w > maxDim || h > maxDim) {
@@ -3915,9 +3876,10 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          invFotoProcesadaData = canvas.toDataURL('image/jpeg', 0.8);
+          invFotoProcesadaData = canvas.toDataURL('image/jpeg', 0.72);
           document.getElementById('invImagenUrl').value = '';
-          mostrarPreviewFotoInv(invFotoProcesadaData, `Foto lista (${file.name})`);
+          const kbAprox = Math.round((invFotoProcesadaData.length * 0.75) / 1024);
+          mostrarPreviewFotoInv(invFotoProcesadaData, `Foto optimizada (${kbAprox} KB)`);
         };
         img.src = ev.target.result;
       };
@@ -3938,7 +3900,7 @@
       const dias_vigencia = Math.max(1, parseInt(document.getElementById('invDiasVigencia').value, 10) || 30);
       const cantidad_pases = tipo_membresia === 'pases' ? Math.max(1, parseInt(document.getElementById('invCantidadPases').value, 10) || 1) : 0;
 
-      if (!nombre) { showAlertApex('Ingresa el nombre del ítem.'); return; }
+      if (!nombre) { showToast('Ingresa el nombre del ítem.'); return; }
 
       await withButtonLock('btnGuardarInv', 'Guardando...', async () => {
         const payload = {
@@ -3956,14 +3918,14 @@
 
         if (id) {
           const { error } = await sb.from('apex_productos').update(payload).eq('id', id);
-          if (error) { showAlertApex('Error SQL: ' + error.message); return; }
+          if (error) { showToast('Error SQL: ' + error.message, true); return; }
         } else {
           const { error } = await sb.from('apex_productos').insert([payload]);
-          if (error) { showAlertApex('Error SQL: ' + error.message); return; }
+          if (error) { showToast('Error SQL: ' + error.message, true); return; }
         }
 
         cerrarModal('modalFormInventario');
-        showToast(id ? 'Ítem actualizado.' : 'Ítem creado.', 'success');
+        showToast(id ? 'Ítem actualizado.' : 'Ítem creado.');
         await cargarTodo();
       });
     }
@@ -3974,7 +3936,7 @@
         `¿Estás seguro de eliminar "${nombre}" del catálogo? Esta acción no se puede deshacer.`,
         async () => {
           await sb.from('apex_productos').delete().eq('id', id);
-          showToast('Ítem eliminado.', 'success');
+          showToast('Ítem eliminado.');
           await cargarTodo();
         }
       );
@@ -4005,7 +3967,7 @@
           const itemJson = JSON.stringify(item).replace(/'/g, "&#39;");
           const iniciales = (item.nombre || 'APX').slice(0, 3).toUpperCase();
           const bgMedia = item.imagen_url
-            ? `<img src="${item.imagen_url}" alt="${item.nombre}" class="inv-collage-bg" onerror="this.style.display='none'">`
+            ? `<img src="${item.imagen_url}" alt="${item.nombre}" loading="lazy" decoding="async" class="inv-collage-bg" onerror="this.style.display='none'">`
             : `<div class="inv-collage-fallback">${iniciales}</div>`;
           const badgeTxt = item.categoria === 'Membresia'
             ? (item.tipo_membresia === 'pases' ? `${item.cantidad_pases || 0} Pases` : `${item.dias_vigencia || 30}d`)
@@ -4029,7 +3991,7 @@
         cont.innerHTML = `<div class="card">` + filtrados.map(item => {
           const itemJson = JSON.stringify(item).replace(/'/g, "&#39;");
           const thumb = item.imagen_url
-            ? `<img src="${item.imagen_url}" alt="${item.nombre}" class="pos-cart-thumb" style="width:44px; height:44px;" onerror="this.style.display='none'">`
+            ? `<img src="${item.imagen_url}" alt="${item.nombre}" loading="lazy" decoding="async" class="pos-cart-thumb" style="width:44px; height:44px;" onerror="this.style.display='none'">`
             : `<div class="pos-cart-thumb-fallback" style="width:44px; height:44px;">${(item.nombre || 'APX').slice(0, 3).toUpperCase()}</div>`;
           return `
             <div class="low-profile-card" onclick='abrirModalDetalleInventario(${itemJson})'>
@@ -4092,9 +4054,7 @@
       const values = ordenados.map(x => x[1]);
       const colors = values.map((v, idx) => idx === 0 && v > 0 ? '#e50914' : '#3a3a42');
 
-      const canvasEl = document.getElementById('chartMasVendidos');
-      if (!canvasEl || !window.Chart) return;
-      const ctx = canvasEl.getContext('2d');
+      const ctx = document.getElementById('chartMasVendidos').getContext('2d');
       if (chartVendidosInstance) chartVendidosInstance.destroy();
       chartVendidosInstance = new Chart(ctx, {
         type: 'bar',
@@ -4131,7 +4091,18 @@
     // =========================================================================
     function setFiltroRapidoHistorial(tipo) {
       filtroRapidoHistActual = tipo;
+      limiteRenderHistorial = 60;
       document.querySelectorAll('#histQuickPills .q-pill').forEach(b => b.classList.toggle('active', b.dataset.htype === tipo));
+      renderHistorial();
+    }
+
+    function resetLimiteHistorialYRender() {
+      limiteRenderHistorial = 60;
+      renderHistorial();
+    }
+
+    function cargarMasHistorial() {
+      limiteRenderHistorial += 80;
       renderHistorial();
     }
 
@@ -4143,18 +4114,22 @@
 
     function limpiarTagsInternosDesc(desc) {
       return (desc || '')
-        .replace(/\|?\s*\[(GRP|STOCK_DELTA|CARTERA_ID|ID|LIQ_IDS|SPLIT_DATA):[^\]]+\]/gi, '')
+        .replace(/\|?\s*\[(GRP|STOCK_DELTA|CARTERA_ID|CARTERA_DELTA|ID|LIQ_IDS|SPLIT_DATA):[^\]]+\]/gi, '')
         .trim();
     }
 
-    function extraerSplitDataTx(tx) {
+    function parsearSplitDataTx(tx) {
       const match = (tx.description || '').match(/\[SPLIT_DATA:([^\]]+)\]/i);
       if (!match || !match[1]) return null;
       try {
         return JSON.parse(decodeURIComponent(match[1]));
-      } catch (e) {
+      } catch (_) {
         return null;
       }
+    }
+
+    function serializarSplitDataTag(lineas) {
+      return `[SPLIT_DATA:${encodeURIComponent(JSON.stringify(lineas))}]`;
     }
 
     function extraerItemsYDetalleTx(tx) {
@@ -4163,8 +4138,8 @@
       const items = [];
 
       partes.forEach(p => {
-        if (/^(Destino|Fecha|Striker|Cuenta Afectada|Tercero|Tramos):/i.test(p)) return;
-        const limpioParte = p.replace(/^(Productos \/ Membresías Sala|Venta a Crédito a|Venta Split Crédito a|Venta Split|Venta|Gasto|Ítems):\s*/i, '');
+        if (/^(Destino|Fecha|Striker|Cuenta Afectada|Tercero|Desglose Split):/i.test(p)) return;
+        const limpioParte = p.replace(/^(Productos \/ Membresías Sala|Venta a Crédito a|Venta Split Crédito a|Venta Split|Membresía Split Sala|Venta|Gasto|Ítems):\s*/i, '');
         const subItems = limpioParte.split(',').map(s => s.trim()).filter(Boolean);
         subItems.forEach(si => {
           const matchQty = si.match(/^(\d+)x\s+(.+)$/i);
@@ -4202,6 +4177,12 @@
       return items;
     }
 
+    function esMovimientoDescuadre(t) {
+      const cat = (t.category || '').toLowerCase();
+      const desc = (t.description || '').toLowerCase();
+      return cat.includes('descuadre') || cat.includes('arqueo') || desc.includes('ajuste directo caja');
+    }
+
     function renderHistorial() {
       const rawQ = (document.getElementById('histSearch').value || '').toLowerCase().trim();
       const ctaId = document.getElementById('histFilterCuenta').value;
@@ -4213,8 +4194,8 @@
 
       const filtradas = transaccionesCache.filter(t => {
         if (ctaId) {
-          const splitMeta = extraerSplitDataTx(t);
-          const enSplit = splitMeta && Array.isArray(splitMeta.tramos) && splitMeta.tramos.some(tr => tr.cuentaId === ctaId);
+          const splitInfo = parsearSplitDataTx(t);
+          const enSplit = splitInfo && splitInfo.some(l => l.cuentaId === ctaId);
           if (t.account_id !== ctaId && !enSplit) return false;
         }
         if (filtroRapidoHistActual !== 'todos' && t.type !== filtroRapidoHistActual) return false;
@@ -4234,7 +4215,7 @@
           }
 
           const cta = cuentasCache.find(c => c.id === t.account_id);
-          const blob = `${limpiarTagsInternosDesc(t.description || '')} ${t.category || ''} ${t.registered_by || ''} ${cta ? cta.nombre : ''} ${fechaFmt}`.toLowerCase();
+          const blob = `${t.description || ''} ${t.category || ''} ${t.registered_by || ''} ${cta ? cta.nombre : ''} ${fechaFmt}`.toLowerCase();
           if (!blob.includes(rawQ)) return false;
         }
         return true;
@@ -4245,51 +4226,55 @@
         return acc + (t.type === 'egreso' ? -m : (t.type === 'ingreso' ? m : 0));
       }, 0);
 
+      const visibleSlice = filtradas.slice(0, limiteRenderHistorial);
+      const verMasWrap = document.getElementById('histVerMasWrap');
+      if (verMasWrap) {
+        verMasWrap.classList.toggle('hidden', filtradas.length <= visibleSlice.length);
+      }
+
       document.getElementById('histResumenBarra').innerHTML =
-        `Mostrando <strong>${filtradas.length}</strong> registro(s) · Balance neto filtrado: <strong style="color:${sumaTotal >= 0 ? 'var(--green)' : 'var(--red)'};">${formatCOP(sumaTotal)}</strong>`;
+        `Mostrando <strong>${visibleSlice.length}</strong> de <strong>${filtradas.length}</strong> registro(s) · Balance neto filtrado: <strong style="color:${sumaTotal >= 0 ? 'var(--green)' : 'var(--accent-red)'};">${formatCOP(sumaTotal)}</strong>`;
 
       if (filtradas.length === 0) {
         cont.innerHTML = '<div class="list-row-sub">Sin transacciones coincidentes.</div>';
         return;
       }
 
-      cont.innerHTML = filtradas.map(t => {
+      cont.innerHTML = visibleSlice.map(t => {
         const fecha = formatearFechaHoraCO(t.created_at);
-        const color = t.type === 'egreso' ? 'var(--red)' : (t.type === 'ingreso' ? 'var(--green)' : '#ffffff');
+        const color = t.type === 'egreso' ? 'var(--accent-red)' : (t.type === 'ingreso' ? 'var(--green)' : '#ffffff');
         const signo = t.type === 'egreso' ? '-' : '+';
-        const splitMeta = extraerSplitDataTx(t);
-        const splitBadge = splitMeta ? '<span class="tag-pill warn">Split</span>' : '';
         const items = extraerItemsYDetalleTx(t);
-        const resumenItems = items.map(it => {
+        const splitInfo = parsearSplitDataTx(t);
+        const esDescuadre = esMovimientoDescuadre(t);
+        const badgeDescuadre = esDescuadre ? '<span class="tag-pill danger">Descuadre</span>' : '';
+
+        let resumenItems = items.map(it => {
           const pStr = it.subtotal !== null ? ` (${formatCOP(it.subtotal)})` : '';
           return `${it.cantidad > 1 ? it.cantidad + 'x ' : ''}${it.desc}${pStr}`;
         }).join(' · ');
 
-        const tramosTxt = splitMeta && Array.isArray(splitMeta.tramos)
-          ? `<div style="margin-top:3px; color:#b0b0b8; font-size:10.5px;">${splitMeta.tramos.map(tr => {
-              if (tr.tipo === 'credito') return `Crédito (${tr.clienteNombre || 'Cartera'}): ${formatCOP(tr.monto)}`;
-              const cObj = cuentasCache.find(c => c.id === tr.cuentaId);
-              return `${cObj ? cObj.nombre : 'Cuenta'}: ${formatCOP(tr.monto)}`;
-            }).join(' · ')}</div>`
-          : '';
+        if (splitInfo && splitInfo.length > 0) {
+          const tramosTxt = splitInfo.map(l => {
+            if (l.tipo === 'credito') return `Crédito (${l.clienteNombre || 'Cartera'}): ${formatCOP(l.monto)}`;
+            const cObj = cuentasCache.find(c => c.id === l.cuentaId);
+            return `${cObj ? cObj.nombre : 'Cuenta'}: ${formatCOP(l.monto)}`;
+          }).join(' + ');
+          resumenItems += ` · [Split: ${tramosTxt}]`;
+        }
 
         const txJson = JSON.stringify(t).replace(/'/g, "&#39;");
-        const catLower = (t.category || '').toLowerCase();
-        const descLower = (t.description || '').toLowerCase();
-        const esDescuadre = catLower.includes('descuadre') || catLower.includes('arqueo') || descLower.includes('ajuste directo caja');
-        const descuadreClass = esDescuadre ? ' descuadre-alert' : '';
-        const descuadreBadge = esDescuadre ? '<span class="tag-pill danger">Descuadre</span>' : '';
 
         return `
-          <div class="low-profile-card${descuadreClass}" onclick='abrirModalTicketHistorial(${txJson})'>
+          <div class="low-profile-card ${esDescuadre ? 'descuadre-alert' : ''}" onclick='abrirModalTicketHistorial(${txJson})'>
             <div class="lp-top">
-              <div class="lp-title">${t.category || t.type.toUpperCase()}${descuadreBadge}${splitBadge}</div>
+              <div class="lp-title">${t.category || t.type.toUpperCase()} ${badgeDescuadre}</div>
               <div class="lp-right-meta">
                 <span class="lp-date">${fecha}</span>
                 <span class="lp-amount" style="color:${color};">${signo}${formatCOP(t.amount)}</span>
               </div>
             </div>
-            <div class="lp-body">${resumenItems}${tramosTxt}</div>
+            <div class="lp-body">${resumenItems}</div>
           </div>
         `;
       }).join('');
@@ -4298,15 +4283,19 @@
     function abrirModalTicketHistorial(tx) {
       ticketTxActual = tx;
       document.getElementById('ticketJpgPreviewBox').classList.add('hidden');
-      const splitMeta = extraerSplitDataTx(tx);
       const cta = cuentasCache.find(c => c.id === tx.account_id);
+      const splitInfo = parsearSplitDataTx(tx);
+
       let medioPago = cta ? cta.nombre : ((tx.category || '').toLowerCase().includes('crédito') ? 'Crédito / Cartera' : 'No especificado');
-      if (splitMeta && Array.isArray(splitMeta.tramos)) {
-        medioPago = splitMeta.tramos.map(tr => {
-          if (tr.tipo === 'credito') return `Crédito (${tr.clienteNombre || 'Cartera'}): ${formatCOP(tr.monto)}`;
-          const cObj = cuentasCache.find(c => c.id === tr.cuentaId);
-          return `${cObj ? cObj.nombre : 'Cuenta'}: ${formatCOP(tr.monto)}`;
-        }).join(' + ');
+      let totalTicket = parseFloat(tx.amount) || 0;
+
+      if (splitInfo && splitInfo.length > 0) {
+        totalTicket = splitInfo.reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
+        medioPago = splitInfo.map(l => {
+          if (l.tipo === 'credito') return `Crédito (${l.clienteNombre || 'Cartera'}): ${formatCOP(l.monto)}`;
+          const cObj = cuentasCache.find(c => c.id === l.cuentaId);
+          return `${cObj ? cObj.nombre : 'Cuenta'}: ${formatCOP(l.monto)}`;
+        }).join(' | ');
       }
 
       const fecha = formatearFechaHoraCO(tx.created_at);
@@ -4325,7 +4314,7 @@
 
       const items = extraerItemsYDetalleTx(tx);
       document.getElementById('tktItemsList').innerHTML = items.map(it => {
-        const precioTxt = it.subtotal !== null ? formatCOP(it.subtotal) : formatCOP(tx.amount);
+        const precioTxt = it.subtotal !== null ? formatCOP(it.subtotal) : formatCOP(totalTicket);
         const unitTxt = it.precioUnit !== null ? `${formatCOP(it.precioUnit)} c/u` : 'Valor movimiento';
         return `
           <div class="ticket-item-block">
@@ -4338,8 +4327,7 @@
         `;
       }).join('');
 
-      const totalTicket = splitMeta && splitMeta.totalGlobal ? splitMeta.totalGlobal : tx.amount;
-      const color = tx.type === 'egreso' ? 'var(--red)' : 'var(--green)';
+      const color = tx.type === 'egreso' ? 'var(--accent-red)' : 'var(--green)';
       const totalEl = document.getElementById('tktTotalValor');
       totalEl.textContent = formatCOP(totalTicket);
       totalEl.style.color = color;
@@ -4359,7 +4347,7 @@
     async function compartirODescargarTicketJPG() {
       const area = document.getElementById('ticketCaptureArea');
       if (!area || !window.html2canvas) {
-        showAlertApex('Generador de imagen no disponible.');
+        showToast('Generador de imagen no disponible.', true);
         return;
       }
 
@@ -4385,9 +4373,9 @@
             await navigator.share({
               files: [file],
               title: 'Comprobante Ecosistema Apex',
-              text: 'Comprobante de movimiento Ecosistema Apex Contabilidad'
+              text: 'Comprobante de movimiento Ecosistema Apex'
             });
-            showToast('Comprobante compartido.', 'success');
+            showToast('Comprobante compartido.');
             return;
           }
         } catch (shareErr) {
@@ -4400,41 +4388,31 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        showToast('Imagen generada abajo (mantén presionada para guardar en galería).', 'success');
+        showToast('Imagen generada abajo (mantén presionada para guardar en galería).');
       });
     }
 
-    // =========================================================================
-    // EDICIÓN Y REVERSIÓN INTEGRAL DE TRANSACCIONES (SPLITS, CARTERA, TRANSFERENCIAS)
-    // =========================================================================
+    // EDICIÓN DE TRANSACCIONES (CON SOPORTE PARA SPLITS Y CONCILIACIÓN CARTERA)
     function abrirEditarTx(tx) {
       document.getElementById('editTxId').value = tx.id;
-      document.getElementById('editTxFecha').value = tx.transaction_date || (tx.created_at || '').slice(0, 10);
       document.getElementById('editTxDesc').value = limpiarTagsInternosDesc(tx.description || '');
+      const fechaBase = tx.transaction_date || (tx.created_at || '').slice(0, 10);
 
-      const splitMeta = extraerSplitDataTx(tx);
-      if (splitMeta && Array.isArray(splitMeta.tramos)) {
+      const splitInfo = parsearSplitDataTx(tx);
+      if (splitInfo && splitInfo.length > 0) {
         editTxEsSplit = true;
-        editTxMetaOriginal = splitMeta;
-        editTxSplitLineas = splitMeta.tramos.map(tr => ({
-          cuentaId: tr.cuentaId || '',
-          monto: parseFloat(tr.monto) || 0,
-          tipo: tr.tipo || 'contado',
-          clienteNombre: tr.clienteNombre || splitMeta.clienteNombre || 'Cliente Varios',
-          carteraId: tr.carteraId || null
-        }));
-        document.getElementById('wrapEditTxCuenta').classList.add('hidden');
-        document.getElementById('wrapEditTxMonto').classList.add('hidden');
-        document.getElementById('wrapEditTxSplit').classList.remove('hidden');
+        editTxSplitLineas = JSON.parse(JSON.stringify(splitInfo));
+        document.getElementById('editTxSingleFields').classList.add('hidden');
+        document.getElementById('editTxSplitFields').classList.remove('hidden');
+        document.getElementById('editTxSplitFecha').value = fechaBase;
         renderEditSplitLineas();
       } else {
         editTxEsSplit = false;
-        editTxMetaOriginal = null;
         editTxSplitLineas = [];
-        document.getElementById('wrapEditTxCuenta').classList.remove('hidden');
-        document.getElementById('wrapEditTxMonto').classList.remove('hidden');
-        document.getElementById('wrapEditTxSplit').classList.add('hidden');
+        document.getElementById('editTxSingleFields').classList.remove('hidden');
+        document.getElementById('editTxSplitFields').classList.add('hidden');
         document.getElementById('editTxCuenta').value = tx.account_id || '';
+        document.getElementById('editTxFecha').value = fechaBase;
         document.getElementById('editTxMonto').value = tx.amount || 0;
       }
 
@@ -4444,47 +4422,57 @@
 
     function agregarLineaEditSplit() {
       const activas = getCuentasActivas();
-      const defaultCli = editTxMetaOriginal?.clienteNombre || tercerosCache[0]?.nombre || 'Cliente Varios';
+      const primerCliente = tercerosCache[0]?.nombre || 'Cliente Varios';
       editTxSplitLineas.push({
         cuentaId: activas[0]?.id || '',
         monto: 0,
         tipo: 'contado',
-        clienteNombre: defaultCli,
-        carteraId: null
+        clienteNombre: primerCliente
       });
       renderEditSplitLineas();
     }
 
     function quitarLineaEditSplit(idx) {
       if (editTxSplitLineas.length <= 1) {
-        showAlertApex('Un Split debe tener al menos un tramo.');
+        showToast('Un Split debe conservar al menos 1 tramo.', true);
         return;
       }
       editTxSplitLineas.splice(idx, 1);
       renderEditSplitLineas();
     }
 
+    function onCambioTipoEditSplit(idx, nuevoTipo) {
+      editTxSplitLineas[idx].tipo = nuevoTipo;
+      if (nuevoTipo === 'credito' && !editTxSplitLineas[idx].clienteNombre) {
+        editTxSplitLineas[idx].clienteNombre = tercerosCache[0]?.nombre || 'Cliente Varios';
+      }
+      renderEditSplitLineas();
+    }
+
     function renderEditSplitLineas() {
-      const cont = document.getElementById('listaEditTxSplit');
+      const cont = document.getElementById('listaEditSplitLineas');
       const activas = getCuentasActivas();
+      const nombresClientes = [...new Set([
+        ...tercerosCache.map(t => t.nombre),
+        ...usuariosCache.map(u => u.full_name || u.email),
+        ...editTxSplitLineas.map(l => l.clienteNombre).filter(Boolean)
+      ])].filter(Boolean);
+
       cont.innerHTML = editTxSplitLineas.map((lc, idx) => {
-        const esCred = lc.tipo === 'credito';
-        const optsCuentas = activas.map(c => `<option value="${c.id}" ${lc.cuentaId === c.id ? 'selected' : ''}>${c.nombre}</option>`).join('');
-        const nombresClientes = [...new Set([
-          lc.clienteNombre,
-          ...tercerosCache.map(t => t.nombre),
-          ...usuariosCache.map(u => u.full_name || u.email)
-        ].filter(Boolean))];
-        const optsClientes = nombresClientes.map(nom => `<option value="${nom}" ${lc.clienteNombre === nom ? 'selected' : ''}>${nom}</option>`).join('');
+        const esCredito = lc.tipo === 'credito';
+        const selectorIzquierdo = esCredito
+          ? `<select data-picker-title="Cliente / Deudor Split" onchange="editTxSplitLineas[${idx}].clienteNombre=this.value">
+              ${(nombresClientes.length ? nombresClientes : ['Cliente Varios']).map(nom => `<option value="${nom}" ${lc.clienteNombre === nom ? 'selected' : ''}>[Deuda] ${nom}</option>`).join('')}
+            </select>`
+          : `<select data-picker-title="Cuenta Tramo Split" onchange="editTxSplitLineas[${idx}].cuentaId=this.value">
+              ${activas.map(c => `<option value="${c.id}" ${lc.cuentaId === c.id ? 'selected' : ''}>${c.nombre}</option>`).join('')}
+            </select>`;
 
         return `
           <div class="split-row">
-            ${esCred
-              ? `<select data-picker-title="Cliente / Deudor Split" onchange="editTxSplitLineas[${idx}].clienteNombre=this.value">${optsClientes}</select>`
-              : `<select data-picker-title="Cuenta Split" onchange="editTxSplitLineas[${idx}].cuentaId=this.value">${optsCuentas}</select>`
-            }
-            <input type="number" value="${lc.monto}" min="0" oninput="editTxSplitLineas[${idx}].monto=parseFloat(this.value)||0; actualizarResumenEditSplit()">
-            <select data-picker-title="Tipo Tramo" onchange="editTxSplitLineas[${idx}].tipo=this.value; renderEditSplitLineas()">
+            ${selectorIzquierdo}
+            <input type="number" value="${lc.monto}" min="0" oninput="editTxSplitLineas[${idx}].monto=parseFloat(this.value)||0; actualizarTotalEditSplit()">
+            <select data-picker-title="Modalidad Tramo" onchange="onCambioTipoEditSplit(${idx}, this.value)">
               <option value="contado" ${lc.tipo==='contado'?'selected':''}>Contado</option>
               <option value="credito" ${lc.tipo==='credito'?'selected':''}>Crédito</option>
             </select>
@@ -4493,82 +4481,89 @@
         `;
       }).join('');
       sincronizarApexSelects(cont);
-      actualizarResumenEditSplit();
+      actualizarTotalEditSplit();
     }
 
-    function actualizarResumenEditSplit() {
-      const suma = editTxSplitLineas.reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
-      const el = document.getElementById('resumenEditTxSplit');
-      if (el) el.textContent = `Total Split Conciliado: ${formatCOP(suma)}`;
+    function actualizarTotalEditSplit() {
+      const total = editTxSplitLineas.reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
+      const recaudado = editTxSplitLineas.filter(l => l.tipo === 'contado').reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
+      const fiado = total - recaudado;
+      document.getElementById('resumenEditSplitTotal').textContent =
+        `Total Ticket: ${formatCOP(total)} (Recaudado Caja: ${formatCOP(recaudado)} · Cartera Fiado: ${formatCOP(fiado)})`;
     }
 
     async function guardarEdicionTx() {
       const id = document.getElementById('editTxId').value;
-      const nuevaFecha = document.getElementById('editTxFecha').value;
-      const nuevaDescLimpia = document.getElementById('editTxDesc').value.trim();
       const tx = transaccionesCache.find(t => t.id === id);
       if (!tx) return;
 
-      const tagsConservados = ((tx.description || '').match(/\[(GRP|STOCK_DELTA|CARTERA_ID|ID|LIQ_IDS):[^\]]+\]/gi) || []).join(' | ');
+      const tagsConservados = ((tx.description || '').match(/\[(GRP|STOCK_DELTA|CARTERA_ID|CARTERA_DELTA|ID|LIQ_IDS):[^\]]+\]/gi) || []).join(' | ');
+      const descLimpiaUser = document.getElementById('editTxDesc').value.trim();
 
-      // CASO A: EDICIÓN DE SPLIT CONSOLIDADO (CONCILIA CUENTAS Y CARTERA DE CADA TRAMO)
-      if (editTxEsSplit && editTxMetaOriginal) {
-        const nuevoTotalGlobal = editTxSplitLineas.reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
-        if (nuevoTotalGlobal <= 0) {
-          showAlertApex('El total del Split debe ser mayor a $0.');
+      if (editTxEsSplit) {
+        const nuevaFecha = document.getElementById('editTxSplitFecha').value;
+        const nuevoTotalTicket = editTxSplitLineas.reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
+        const nuevoTotalContado = editTxSplitLineas
+          .filter(l => l.tipo === 'contado')
+          .reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
+        if (nuevoTotalTicket <= 0) {
+          showToast('El total del Split debe ser mayor a $0.', true);
           return;
         }
 
-        await withButtonLock('btnGuardarEditTx', 'Conciliando...', async () => {
-          // 1. Revertir impacto de tramos originales
-          for (const trOld of (editTxMetaOriginal.tramos || [])) {
-            const mOld = parseFloat(trOld.monto) || 0;
-            if (trOld.tipo === 'contado' && trOld.cuentaId) {
-              const cta = cuentasCache.find(c => c.id === trOld.cuentaId);
-              if (cta) {
-                cta.saldo_actual = (parseFloat(cta.saldo_actual) || 0) - mOld;
-                await sb.from('apex_cuentas').update({ saldo_actual: cta.saldo_actual }).eq('id', cta.id);
-              }
-            } else if (trOld.tipo === 'credito') {
-              const cliNom = trOld.clienteNombre || editTxMetaOriginal.clienteNombre || 'Cliente Varios';
-              await registrarMovimientoCarteraBilateral(cliNom, -mOld);
+        await withButtonLock('btnGuardarEditTx', 'Guardando...', async () => {
+          const splitOriginal = parsearSplitDataTx(tx) || [];
+          const saldosSimulados = {};
+          cuentasCache.forEach(c => saldosSimulados[c.id] = parseFloat(c.saldo_actual) || 0);
+
+          for (const oldL of splitOriginal) {
+            if (oldL.tipo === 'contado' && oldL.cuentaId && saldosSimulados[oldL.cuentaId] !== undefined) {
+              saldosSimulados[oldL.cuentaId] -= (parseFloat(oldL.monto) || 0);
+            }
+          }
+          for (const newL of editTxSplitLineas) {
+            if (newL.tipo === 'contado' && newL.cuentaId && saldosSimulados[newL.cuentaId] !== undefined) {
+              saldosSimulados[newL.cuentaId] += (parseFloat(newL.monto) || 0);
             }
           }
 
-          // 2. Aplicar impacto de nuevos tramos y calcular ingreso real recaudado
-          const tramosFinales = [];
-          let totalContadoRecaudado = 0;
-          for (const trNew of editTxSplitLineas) {
-            const mNew = parseFloat(trNew.monto) || 0;
-            if (mNew <= 0) continue;
-            if (trNew.tipo === 'contado' && trNew.cuentaId) {
-              totalContadoRecaudado += mNew;
-              const cta = cuentasCache.find(c => c.id === trNew.cuentaId);
-              if (cta) {
-                cta.saldo_actual = (parseFloat(cta.saldo_actual) || 0) + mNew;
-                await sb.from('apex_cuentas').update({ saldo_actual: cta.saldo_actual }).eq('id', cta.id);
-              }
-              tramosFinales.push({ tipo: 'contado', cuentaId: trNew.cuentaId, monto: mNew });
-            } else {
-              const cliNom = trNew.clienteNombre || editTxMetaOriginal.clienteNombre || 'Cliente Varios';
-              const carId = await registrarMovimientoCarteraBilateral(cliNom, +mNew);
-              tramosFinales.push({ tipo: 'credito', clienteNombre: cliNom, carteraId: carId, monto: mNew });
+          for (const [ctaId, sFinal] of Object.entries(saldosSimulados)) {
+            if (sFinal < 0) {
+              const cObj = cuentasCache.find(c => c.id === ctaId);
+              showToast(`Saldo insuficiente en ${cObj ? cObj.nombre : 'cuenta'} para aplicar esta edición.`, true);
+              return;
             }
           }
 
-          const nuevoMeta = {
-            clienteNombre: editTxMetaOriginal.clienteNombre || '',
-            totalGlobal: nuevoTotalGlobal,
-            tramos: tramosFinales
-          };
-          const primerContado = tramosFinales.find(x => x.tipo === 'contado');
-          const tagSplitStr = `[SPLIT_DATA:${encodeURIComponent(JSON.stringify(nuevoMeta))}]`;
-          const descFinal = `${nuevaDescLimpia}${tagsConservados ? ' | ' + tagsConservados : ''} | ${tagSplitStr}`;
+          // Revertir tramos de crédito anteriores en cartera
+          for (const oldL of splitOriginal) {
+            if (oldL.tipo === 'credito' && (parseFloat(oldL.monto) || 0) > 0) {
+              await registrarMovimientoCarteraBilateral(oldL.clienteNombre || 'Cliente Varios', -(parseFloat(oldL.monto) || 0));
+            }
+          }
+
+          // Aplicar nuevos tramos de crédito en cartera
+          for (const newL of editTxSplitLineas) {
+            if (newL.tipo === 'credito' && (parseFloat(newL.monto) || 0) > 0) {
+              const carId = await registrarMovimientoCarteraBilateral(newL.clienteNombre || 'Cliente Varios', +(parseFloat(newL.monto) || 0));
+              newL.carteraId = carId;
+            }
+          }
+
+          for (const c of cuentasCache) {
+            if (Math.abs(saldosSimulados[c.id] - (parseFloat(c.saldo_actual) || 0)) > 0.01) {
+              await sb.from('apex_cuentas').update({ saldo_actual: saldosSimulados[c.id] }).eq('id', c.id);
+            }
+          }
+
+          const primeraContado = editTxSplitLineas.find(l => l.tipo === 'contado' && (parseFloat(l.monto) || 0) > 0);
+          const tieneSoloCredito = nuevoTotalContado <= 0;
+          const descFinal = `${descLimpiaUser}${tagsConservados ? ' | ' + tagsConservados : ''} | ${serializarSplitDataTag(editTxSplitLineas)}`;
 
           const updatePayload = {
-            account_id: primerContado ? primerContado.cuentaId : null,
-            type: totalContadoRecaudado > 0 ? 'ingreso' : 'tercero',
-            amount: totalContadoRecaudado > 0 ? totalContadoRecaudado : nuevoTotalGlobal,
+            account_id: primeraContado ? primeraContado.cuentaId : null,
+            type: tieneSoloCredito ? 'tercero' : 'ingreso',
+            amount: tieneSoloCredito ? nuevoTotalTicket : nuevoTotalContado,
             description: descFinal
           };
           if (nuevaFecha) {
@@ -4578,92 +4573,88 @@
 
           await sb.from('apex_transacciones_libro_mayor').update(updatePayload).eq('id', id);
           cerrarModal('modalEditarTx');
-          showToast('Split actualizado y saldos conciliados al centavo.', 'success');
+          showToast('Split actualizado y saldos conciliados en cuentas y cartera.');
           await cargarTodo();
         });
         return;
       }
 
-      // CASO B: EDICIÓN DE TRANSFERENCIA BILATERAL ([GRP:TRF-...])
-      const matchTrfGrp = (tx.description || '').match(/\[GRP:(TRF-[^\]]+)\]/i);
-      if (matchTrfGrp && matchTrfGrp[1]) {
-        const nuevoMonto = parseFloat(document.getElementById('editTxMonto').value) || 0;
-        if (nuevoMonto <= 0) { showAlertApex('El monto de transferencia debe ser mayor a $0.'); return; }
-
-        const hermanas = transaccionesCache.filter(t => (t.description || '').includes(`[GRP:${matchTrfGrp[1]}]`));
-        const txEmitida = hermanas.find(h => (h.description || '').toLowerCase().includes('emitida'));
-        const txRecibida = hermanas.find(h => (h.description || '').toLowerCase().includes('recibida'));
-
-        if (txEmitida && txRecibida) {
-          const montoAnterior = parseFloat(txEmitida.amount) || 0;
-          const delta = nuevoMonto - montoAnterior;
-          const ctaOrig = cuentasCache.find(c => c.id === txEmitida.account_id);
-          const ctaDest = cuentasCache.find(c => c.id === txRecibida.account_id);
-
-          if (ctaOrig && delta > 0 && (parseFloat(ctaOrig.saldo_actual) || 0) < delta) {
-            showAlertApex(`Saldo insuficiente en ${ctaOrig.nombre} para aumentar la transferencia.`);
-            return;
-          }
-          if (ctaDest && delta < 0 && (parseFloat(ctaDest.saldo_actual) || 0) < Math.abs(delta)) {
-            showAlertApex(`Saldo insuficiente en ${ctaDest.nombre} para reducir la transferencia.`);
-            return;
-          }
-
-          await withButtonLock('btnGuardarEditTx', 'Sincronizando...', async () => {
-            if (delta !== 0) {
-              if (ctaOrig) await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(ctaOrig.saldo_actual) || 0) - delta }).eq('id', ctaOrig.id);
-              if (ctaDest) await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(ctaDest.saldo_actual) || 0) + delta }).eq('id', ctaDest.id);
-            }
-            const fechaPatch = nuevaFecha ? { transaction_date: nuevaFecha, created_at: new Date(nuevaFecha + 'T12:00:00-05:00').toISOString() } : {};
-            await sb.from('apex_transacciones_libro_mayor').update({ amount: nuevoMonto, ...fechaPatch }).eq('id', txEmitida.id);
-            await sb.from('apex_transacciones_libro_mayor').update({ amount: nuevoMonto, ...fechaPatch }).eq('id', txRecibida.id);
-
-            cerrarModal('modalEditarTx');
-            showToast('Transferencia bilateral sincronizada.', 'success');
-            await cargarTodo();
-          });
-          return;
-        }
-      }
-
-      // CASO C: EDICIÓN DE TRANSACCIÓN ESTÁNDAR + CONCILIACIÓN CARTERA
       const nuevaCuentaId = document.getElementById('editTxCuenta').value;
+      const nuevaFecha = document.getElementById('editTxFecha').value;
       const nuevoMonto = parseFloat(document.getElementById('editTxMonto').value) || 0;
-      const montoAnterior = parseFloat(tx.amount) || 0;
-      const cuentaAnteriorId = tx.account_id;
+      const descFinal = `${descLimpiaUser}${tagsConservados ? ' | ' + tagsConservados : ''}`;
 
-      // Validar saldo suficiente antes de ejecutar edición de egresos o cambios de cuenta
-      if (tx.type === 'egreso') {
-        if (cuentaAnteriorId === nuevaCuentaId) {
-          const delta = nuevoMonto - montoAnterior;
-          const cta = cuentasCache.find(c => c.id === nuevaCuentaId);
-          if (cta && delta > 0 && (parseFloat(cta.saldo_actual) || 0) < delta) {
-            showAlertApex(`Saldo insuficiente en ${cta.nombre} (Disponible: ${formatCOP(cta.saldo_actual)}).`);
+      // Verificar si pertenece a un grupo de transferencia bilateral [GRP:TRF-...]
+      const matchGrpTrf = (tx.description || '').match(/\[(GRP:TRF-[^\]]+)\]/i);
+      if (matchGrpTrf && tx.type === 'interno') {
+        const grpTag = `[${matchGrpTrf[1]}]`;
+        const hermanas = transaccionesCache.filter(t => (t.description || '').includes(grpTag));
+        if (hermanas.length === 2) {
+          const txEmitida = hermanas.find(h => (h.description || '').toLowerCase().includes('emitida'));
+          const txRecibida = hermanas.find(h => (h.description || '').toLowerCase().includes('recibida'));
+          if (txEmitida && txRecibida) {
+            await withButtonLock('btnGuardarEditTx', 'Guardando...', async () => {
+              const montoAnt = parseFloat(txEmitida.amount) || 0;
+              const esEditandoEmitida = tx.id === txEmitida.id;
+              const origId = esEditandoEmitida ? nuevaCuentaId : txEmitida.account_id;
+              const destId = esEditandoEmitida ? txRecibida.account_id : nuevaCuentaId;
+
+              if (origId === destId) {
+                showToast('La cuenta origen y destino de la transferencia no pueden ser la misma.', true);
+                return;
+              }
+
+              const saldosSim = {};
+              cuentasCache.forEach(c => saldosSim[c.id] = parseFloat(c.saldo_actual) || 0);
+              if (txEmitida.account_id) saldosSim[txEmitida.account_id] += montoAnt;
+              if (txRecibida.account_id) saldosSim[txRecibida.account_id] -= montoAnt;
+              saldosSim[origId] -= nuevoMonto;
+              saldosSim[destId] += nuevoMonto;
+
+              if (saldosSim[origId] < 0 || saldosSim[destId] < 0) {
+                showToast('Saldo insuficiente para aplicar este cambio en la transferencia.', true);
+                return;
+              }
+
+              for (const c of cuentasCache) {
+                if (Math.abs(saldosSim[c.id] - (parseFloat(c.saldo_actual) || 0)) > 0.01) {
+                  await sb.from('apex_cuentas').update({ saldo_actual: saldosSim[c.id] }).eq('id', c.id);
+                }
+              }
+
+              const cOrigObj = cuentasCache.find(c => c.id === origId);
+              const cDestObj = cuentasCache.find(c => c.id === destId);
+              const fechaPayload = nuevaFecha
+                ? { transaction_date: nuevaFecha, created_at: new Date(nuevaFecha + 'T12:00:00-05:00').toISOString() }
+                : {};
+
+              await sb.from('apex_transacciones_libro_mayor').update({
+                account_id: origId,
+                amount: nuevoMonto,
+                description: `Transferencia emitida hacia ${cDestObj ? cDestObj.nombre : ''} | ${grpTag}`,
+                ...fechaPayload
+              }).eq('id', txEmitida.id);
+
+              await sb.from('apex_transacciones_libro_mayor').update({
+                account_id: destId,
+                amount: nuevoMonto,
+                description: `Transferencia recibida desde ${cOrigObj ? cOrigObj.nombre : ''} | ${grpTag}`,
+                ...fechaPayload
+              }).eq('id', txRecibida.id);
+
+              cerrarModal('modalEditarTx');
+              showToast('Transferencia bilateral actualizada y saldos conciliados.');
+              await cargarTodo();
+            });
             return;
           }
-        } else if (nuevaCuentaId) {
-          const ctaNew = cuentasCache.find(c => c.id === nuevaCuentaId);
-          if (ctaNew && (parseFloat(ctaNew.saldo_actual) || 0) < nuevoMonto) {
-            showAlertApex(`Saldo insuficiente en ${ctaNew.nombre} (Disponible: ${formatCOP(ctaNew.saldo_actual)}).`);
-            return;
-          }
-        }
-      } else if ((tx.type === 'ingreso' || tx.type === 'tercero') && cuentaAnteriorId && cuentaAnteriorId !== nuevaCuentaId) {
-        const ctaOld = cuentasCache.find(c => c.id === cuentaAnteriorId);
-        if (ctaOld && (parseFloat(ctaOld.saldo_actual) || 0) < montoAnterior) {
-          showAlertApex(`Saldo insuficiente en ${ctaOld.nombre} para revertir el ingreso anterior.`);
-          return;
-        }
-      } else if ((tx.type === 'ingreso' || tx.type === 'tercero') && cuentaAnteriorId === nuevaCuentaId && nuevoMonto < montoAnterior) {
-        const cta = cuentasCache.find(c => c.id === nuevaCuentaId);
-        const diff = montoAnterior - nuevoMonto;
-        if (cta && (parseFloat(cta.saldo_actual) || 0) < diff) {
-          showAlertApex(`Saldo insuficiente en ${cta.nombre} para reducir el ingreso.`);
-          return;
         }
       }
 
       await withButtonLock('btnGuardarEditTx', 'Guardando...', async () => {
+        const montoAnterior = parseFloat(tx.amount) || 0;
+        const cuentaAnteriorId = tx.account_id;
+
         if (cuentaAnteriorId === nuevaCuentaId) {
           const delta = nuevoMonto - montoAnterior;
           if (delta !== 0 && nuevaCuentaId) {
@@ -4672,10 +4663,26 @@
               let saldo = parseFloat(cta.saldo_actual) || 0;
               if (tx.type === 'ingreso' || tx.type === 'tercero') saldo += delta;
               else if (tx.type === 'egreso') saldo -= delta;
+              if (saldo < 0) {
+                showToast(`Saldo insuficiente en ${cta.nombre} para ese monto.`, true);
+                return;
+              }
               await sb.from('apex_cuentas').update({ saldo_actual: saldo }).eq('id', cta.id);
             }
           }
         } else {
+          if (nuevaCuentaId) {
+            const ctaNew = cuentasCache.find(c => c.id === nuevaCuentaId);
+            if (ctaNew) {
+              let sNew = parseFloat(ctaNew.saldo_actual) || 0;
+              if (tx.type === 'ingreso' || tx.type === 'tercero') sNew += nuevoMonto;
+              else if (tx.type === 'egreso') sNew -= nuevoMonto;
+              if (sNew < 0) {
+                showToast(`Saldo insuficiente en ${ctaNew.nombre} para asumir este gasto.`, true);
+                return;
+              }
+            }
+          }
           if (cuentaAnteriorId) {
             const ctaOld = cuentasCache.find(c => c.id === cuentaAnteriorId);
             if (ctaOld) {
@@ -4696,22 +4703,28 @@
           }
         }
 
-        // Conciliación automática de Cartera bilateral al editar
+        // Conciliación automática de Cartera bilateral al editar (matemática exacta por signo)
         const matchCarteraId = (tx.description || '').match(/\[CARTERA_ID:([a-f0-9-]+)\]/i);
         if (matchCarteraId && nuevoMonto !== montoAnterior) {
           const carObj = tercerosCache.find(x => x.id === matchCarteraId[1]);
           if (carObj) {
             const deltaMonto = nuevoMonto - montoAnterior;
-            const catLower = (tx.category || '').toLowerCase();
-            const esCobroOIngreso = catLower.includes('cobro') || catLower.includes('abono') || catLower.includes('préstamo recibido');
-            const deltaCartera = esCobroOIngreso ? -deltaMonto : +deltaMonto;
+            const matchDeltaOrig = (tx.description || '').match(/\[CARTERA_DELTA:([+-]?\d+(?:\.\d+)?)\]/i);
+            let signoOriginal = 1;
+            if (matchDeltaOrig) {
+              signoOriginal = parseFloat(matchDeltaOrig[1]) < 0 ? -1 : 1;
+            } else {
+              const catLower = (tx.category || '').toLowerCase();
+              const esCobroOIngreso = catLower.includes('cobro') || catLower.includes('abono') || catLower.includes('préstamo recibido');
+              signoOriginal = esCobroOIngreso ? -1 : 1;
+            }
+            const deltaCartera = signoOriginal * deltaMonto;
             await registrarMovimientoCarteraBilateral(carObj.nombre, deltaCartera);
           }
         }
 
-        const descFinal = `${nuevaDescLimpia}${tagsConservados ? ' | ' + tagsConservados : ''}`;
         const updatePayload = {
-          account_id: nuevaCuentaId || null,
+          account_id: nuevaCuentaId,
           amount: nuevoMonto,
           description: descFinal
         };
@@ -4722,7 +4735,7 @@
 
         await sb.from('apex_transacciones_libro_mayor').update(updatePayload).eq('id', id);
         cerrarModal('modalEditarTx');
-        showToast('Transacción actualizada y saldos conciliados.', 'success');
+        showToast('Transacción actualizada y saldos conciliados.');
         await cargarTodo();
       });
     }
@@ -4734,12 +4747,12 @@
       const detalleHtml = `
         <div><strong>Categoría:</strong> ${tx.category || tx.type.toUpperCase()}</div>
         <div><strong>Monto:</strong> ${formatCOP(tx.amount)}</div>
-        <div><strong>Cuenta:</strong> ${cta ? cta.nombre : 'Múltiple / Cartera'}</div>
+        <div><strong>Cuenta:</strong> ${cta ? cta.nombre : 'Split / Cartera'}</div>
         <div><strong>Detalle:</strong> ${limpiarTagsInternosDesc(tx.description || '-')}</div>
       `;
       abrirModalConfirmacion(
         'Anular Movimiento Contable',
-        '¿Confirmas que deseas anular esta transacción? Se revertirán automáticamente los saldos en cuentas, cartera, stock y tramos vinculados.',
+        '¿Confirmas que deseas anular esta transacción? Se revertirán automáticamente los saldos en cuentas, cartera, stock y asientos vinculados.',
         () => anularTransaccion(txId),
         detalleHtml
       );
@@ -4747,20 +4760,21 @@
 
     async function revertirFilaIndividualTx(tx) {
       const monto = parseFloat(tx.amount) || 0;
-      const splitMeta = extraerSplitDataTx(tx);
+      const splitInfo = parsearSplitDataTx(tx);
 
-      if (splitMeta && Array.isArray(splitMeta.tramos)) {
-        for (const tr of splitMeta.tramos) {
-          const mTr = parseFloat(tr.monto) || 0;
-          if (tr.tipo === 'contado' && tr.cuentaId) {
-            const ctaTr = cuentasCache.find(c => c.id === tr.cuentaId);
-            if (ctaTr) {
-              ctaTr.saldo_actual = (parseFloat(ctaTr.saldo_actual) || 0) - mTr;
-              await sb.from('apex_cuentas').update({ saldo_actual: ctaTr.saldo_actual }).eq('id', ctaTr.id);
+      if (splitInfo && splitInfo.length > 0) {
+        for (const linea of splitInfo) {
+          const mL = parseFloat(linea.monto) || 0;
+          if (mL <= 0) continue;
+          if (linea.tipo === 'contado' && linea.cuentaId) {
+            const ctaL = cuentasCache.find(c => c.id === linea.cuentaId);
+            if (ctaL) {
+              const nuevoSaldoL = (parseFloat(ctaL.saldo_actual) || 0) - mL;
+              await sb.from('apex_cuentas').update({ saldo_actual: nuevoSaldoL }).eq('id', ctaL.id);
+              ctaL.saldo_actual = nuevoSaldoL;
             }
-          } else if (tr.tipo === 'credito') {
-            const cliNom = tr.clienteNombre || splitMeta.clienteNombre || 'Cliente Varios';
-            await registrarMovimientoCarteraBilateral(cliNom, -mTr);
+          } else if (linea.tipo === 'credito') {
+            await registrarMovimientoCarteraBilateral(linea.clienteNombre || 'Cliente Varios', -mL);
           }
         }
       } else {
@@ -4783,9 +4797,15 @@
         if (matchCarteraId) {
           const carObj = tercerosCache.find(x => x.id === matchCarteraId[1]);
           if (carObj) {
-            const catLower = (tx.category || '').toLowerCase();
-            const fueCobroOIngreso = catLower.includes('cobro') || catLower.includes('abono') || catLower.includes('préstamo recibido');
-            const deltaReversion = fueCobroOIngreso ? +monto : -monto;
+            const matchDeltaOrig = (tx.description || '').match(/\[CARTERA_DELTA:([+-]?\d+(?:\.\d+)?)\]/i);
+            let deltaReversion = 0;
+            if (matchDeltaOrig) {
+              deltaReversion = -(parseFloat(matchDeltaOrig[1]) || 0);
+            } else {
+              const catLower = (tx.category || '').toLowerCase();
+              const fueCobroOIngreso = catLower.includes('cobro') || catLower.includes('abono') || catLower.includes('préstamo recibido');
+              deltaReversion = fueCobroOIngreso ? +monto : -monto;
+            }
             await registrarMovimientoCarteraBilateral(carObj.nombre, deltaReversion);
           }
         }
@@ -4818,7 +4838,7 @@
           const [prodId, deltaStr] = par.split(':');
           const deltaNum = parseInt(deltaStr, 10) || 0;
           const prodObj = inventarioCache.find(p => String(p.id) === String(prodId));
-          if (prodObj && deltaNum !== 0 && !esStockInfinito(prodObj.stock)) {
+          if (prodObj && deltaNum !== 0 && !isInfiniteStock(prodObj.stock)) {
             await sb.from('apex_productos').update({ stock: Math.max(0, (prodObj.stock || 0) - deltaNum) }).eq('id', prodObj.id);
           }
         }
@@ -4842,12 +4862,12 @@
         await revertirFilaIndividualTx(tx);
       }
 
-      showToast('Transacción anulada y saldos revertidos.', 'success');
+      showToast('Transacción anulada y saldos revertidos.');
       await cargarTodo();
     }
 
     // =========================================================================
-    // SECCIÓN CAJA: INGRESO POS + OPERACIÓN BILATERAL CARTERA + SPLITS
+    // SECCIÓN CAJA: OPERACIÓN BILATERAL CARTERA + VENTA POS + ASISTENTE
     // =========================================================================
     let wizVentaModalidad = 'contado';
     let wizVentaCuentaDestinoId = '';
@@ -4861,63 +4881,63 @@
     function onCambioTipoIngreso() {
       const tipo = document.getElementById('ingTipoOperacion').value;
       document.getElementById('bloqueIngresoVenta').classList.toggle('hidden', tipo !== 'venta');
-      document.getElementById('bloqueIngresoCartera').classList.toggle('hidden', tipo !== 'cartera_bilateral');
+      document.getElementById('bloqueIngresoCarteraBilateral').classList.toggle('hidden', tipo !== 'cartera_bilateral');
       document.getElementById('bloqueIngresoTercero').classList.toggle('hidden', tipo !== 'tercero');
       document.getElementById('bloqueIngresoAjuste').classList.toggle('hidden', tipo !== 'ajuste_ingreso');
       if (tipo === 'tercero') calcularPeriodoTercero();
-      if (tipo === 'cartera_bilateral') onCambioCarteraBilateralTercero();
+      if (tipo === 'cartera_bilateral') {
+        sincronizarApexSelects(document.getElementById('bloqueIngresoCarteraBilateral'));
+        onCambioCarteraBilateralSel();
+      }
     }
 
-    function onCambioCarteraBilateralTercero() {
-      const tercId = document.getElementById('carteraBilateralTerceroSel')?.value;
-      const badge = document.getElementById('carteraBilateralEstadoBadge');
-      if (!badge) return;
-      const obj = tercerosCache.find(t => String(t.id) === String(tercId));
-      if (!obj) {
-        badge.textContent = 'Sin registro seleccionado';
-        badge.style.color = 'var(--text-secondary)';
+    function onCambioCarteraBilateralSel() {
+      const id = document.getElementById('carteraBilTerceroSel')?.value;
+      const box = document.getElementById('carteraBilEstadoBox');
+      if (!box) return;
+      const t = tercerosCache.find(x => x.id === id);
+      if (!t) {
+        box.innerHTML = 'No hay registros en Cartera. Créalos en Configuración → Clientes / Cartera.';
         return;
       }
-      const est = obtenerEstadoCarteraCliente(obj);
+      const est = obtenerEstadoCarteraCliente(t);
       if (est.signed > 0) {
-        badge.textContent = `Nos debe: ${est.textoMonto}`;
-        badge.style.color = 'var(--green)';
+        box.innerHTML = `Estado actual con <strong>${t.nombre}</strong>: <strong style="color:var(--green);">Nos debe ${est.textoMonto}</strong>.`;
       } else if (est.signed < 0) {
-        badge.textContent = `Le debemos: ${formatCOP(Math.abs(est.signed))}`;
-        badge.style.color = 'var(--red)';
+        box.innerHTML = `Estado actual con <strong>${t.nombre}</strong>: <strong style="color:var(--accent-red);">Le debemos ${formatCOP(Math.abs(est.signed))}</strong>.`;
       } else {
-        badge.textContent = 'En $0 (Al día)';
-        badge.style.color = 'var(--text-secondary)';
+        box.innerHTML = `Estado actual con <strong>${t.nombre}</strong>: <strong>En $0 (Al día)</strong>.`;
       }
     }
 
-    async function procesarCarteraCaja() {
-      const tercId = document.getElementById('carteraBilateralTerceroSel').value;
-      const dir = document.getElementById('carteraBilateralDir').value;
-      const cuentaId = document.getElementById('carteraBilateralCuentaSel').value;
-      const monto = parseFloat(document.getElementById('carteraBilateralMonto').value) || 0;
-      const fechaReal = document.getElementById('carteraBilateralFecha').value;
-      const nota = document.getElementById('carteraBilateralNota').value.trim();
+    async function procesarOperacionCarteraBilateral() {
+      const tercId = document.getElementById('carteraBilTerceroSel').value;
+      const dir = document.getElementById('carteraBilDireccion').value;
+      const ctaId = document.getElementById('carteraBilCuentaSel').value;
+      const monto = parseFloat(document.getElementById('carteraBilMonto').value) || 0;
+      const nota = document.getElementById('carteraBilNota').value.trim();
+      const fechaReal = document.getElementById('carteraBilFecha').value;
 
-      const objTerc = tercerosCache.find(t => String(t.id) === String(tercId));
-      const cta = cuentasCache.find(c => String(c.id) === String(cuentaId));
-
-      if (!objTerc) { showAlertApex('Selecciona un cliente o tercero de cartera.'); return; }
-      if (!cta) { showAlertApex('Selecciona una cuenta propia.'); return; }
-      if (monto <= 0) { showAlertApex('El monto debe ser mayor a $0.'); return; }
+      const objTerc = tercerosCache.find(t => t.id === tercId);
+      const cta = cuentasCache.find(c => c.id === ctaId);
+      if (!objTerc || !cta) { showToast('Selecciona un cliente/tercero y una cuenta válida.', true); return; }
+      if (monto <= 0) { showToast('Ingresa un monto mayor a $0.', true); return; }
 
       const esCobro = dir === 'cobrar';
-      if (!esCobro && (parseFloat(cta.saldo_actual) || 0) < monto) {
-        showAlertApex(`Saldo insuficiente en ${cta.nombre} (Disponible: ${formatCOP(cta.saldo_actual)}).`);
-        return;
+      if (!esCobro) {
+        const disponible = parseFloat(cta.saldo_actual) || 0;
+        if (monto > disponible) {
+          showToast(`Saldo insuficiente en ${cta.nombre} (Disponible: ${formatCOP(disponible)}).`, true);
+          return;
+        }
       }
 
-      await withButtonLock('btnProcesarCarteraBilateral', 'Procesando...', async () => {
+      await withButtonLock('btnProcesarCarteraBil', 'Registrando...', async () => {
         const fechaDateCol = fechaReal || hoyColombiaISO();
         const fechaIso = fechaReal ? new Date(fechaReal + 'T12:00:00-05:00').toISOString() : new Date().toISOString();
 
-        // Cobrar reduce saldo deudor (-monto); Pagar reduce saldo acreedor (+monto)
-        await registrarMovimientoCarteraBilateral(objTerc.nombre, esCobro ? -monto : +monto);
+        const deltaCartera = esCobro ? -monto : +monto;
+        await registrarMovimientoCarteraBilateral(objTerc.nombre, deltaCartera);
 
         const nuevoSaldoCta = (parseFloat(cta.saldo_actual) || 0) + (esCobro ? monto : -monto);
         await sb.from('apex_cuentas').update({ saldo_actual: nuevoSaldoCta }).eq('id', cta.id);
@@ -4928,15 +4948,15 @@
           category: esCobro ? 'Cobro / Abono Cartera' : 'Pago / Abono a Tercero',
           amount: monto,
           account_id: cta.id,
-          description: `${esCobro ? 'Cobro a' : 'Pago a'} ${objTerc.nombre}${nota ? ' | ' + nota : ''} | Cuenta: ${cta.nombre} | [CARTERA_ID:${objTerc.id}]`,
+          description: `${esCobro ? 'Cobro a' : 'Pago a'} ${objTerc.nombre}${nota ? ' | ' + nota : ''} | Cuenta: ${cta.nombre} | [CARTERA_ID:${objTerc.id}] | [CARTERA_DELTA:${deltaCartera}]`,
           registered_by: getAgentEmail(),
           created_at: fechaIso
         }]);
 
-        document.getElementById('carteraBilateralMonto').value = '';
-        document.getElementById('carteraBilateralNota').value = '';
+        document.getElementById('carteraBilMonto').value = '';
+        document.getElementById('carteraBilNota').value = '';
         limpiarClientePreseleccionado();
-        showToast(esCobro ? 'Abono recibido y cartera actualizada.' : 'Pago registrado y cartera actualizada.', 'success');
+        showToast(esCobro ? 'Abono recibido y descontado de cartera.' : 'Pago registrado y descontado de deuda.');
         await cargarTodo();
       });
     }
@@ -4956,7 +4976,7 @@
         const enCarrito = carritoVenta.find(c => String(c.id) === String(item.id));
         const qtyBadge = enCarrito ? `<span class="pos-qty-pill">${enCarrito.cantidad}</span>` : '';
         const bgMedia = item.imagen_url
-          ? `<img src="${item.imagen_url}" alt="${item.nombre}" class="inv-collage-bg" onerror="this.style.display='none'">`
+          ? `<img src="${item.imagen_url}" alt="${item.nombre}" loading="lazy" decoding="async" class="inv-collage-bg" onerror="this.style.display='none'">`
           : `<div class="inv-collage-fallback">${iniciales}</div>`;
         const badgeTxt = item.categoria === 'Membresia'
           ? (item.tipo_membresia === 'pases' ? `${item.cantidad_pases || 0}P` : `${item.dias_vigencia || 30}d`)
@@ -4981,17 +5001,18 @@
     function agregarACarritoVenta(id) {
       const item = inventarioCache.find(i => String(i.id) === String(id));
       if (!item) return;
-      const esFisico = esProductoFisicoConStock(item) && !esStockInfinito(item.stock);
+      const esFisico = esProductoFisicoConStock(item);
+      const ilimitado = isInfiniteStock(item.stock);
       const ex = carritoVenta.find(c => String(c.id) === String(id));
       if (ex) {
-        if (esFisico && (ex.cantidad + 1) > (item.stock ?? 0)) {
-          showAlertApex(`Stock insuficiente para ${item.nombre} (Disponible: ${item.stock ?? 0}).`);
+        if (esFisico && !ilimitado && (ex.cantidad + 1) > (item.stock ?? 0)) {
+          showToast(`Stock insuficiente para ${item.nombre} (Disponible: ${item.stock ?? 0}).`, true);
           return;
         }
         ex.cantidad += 1;
       } else {
-        if (esFisico && (item.stock ?? 0) <= 0) {
-          showAlertApex(`Sin stock disponible de ${item.nombre}.`);
+        if (esFisico && !ilimitado && (item.stock ?? 0) <= 0) {
+          showToast(`Sin stock disponible de ${item.nombre}.`, true);
           return;
         }
         carritoVenta.push({
@@ -5011,8 +5032,8 @@
       const idx = carritoVenta.findIndex(c => String(c.id) === String(id));
       if (idx === -1) return;
       const itemOrig = inventarioCache.find(i => String(i.id) === String(id));
-      if (delta > 0 && itemOrig && esProductoFisicoConStock(itemOrig) && !esStockInfinito(itemOrig.stock) && (carritoVenta[idx].cantidad + delta) > (itemOrig.stock ?? 0)) {
-        showAlertApex(`Stock máximo alcanzado (${itemOrig.stock ?? 0}).`);
+      if (delta > 0 && itemOrig && esProductoFisicoConStock(itemOrig) && !isInfiniteStock(itemOrig.stock) && (carritoVenta[idx].cantidad + delta) > (itemOrig.stock ?? 0)) {
+        showToast(`Stock máximo alcanzado para ${itemOrig.nombre} (${itemOrig.stock ?? 0}).`, true);
         return;
       }
       carritoVenta[idx].cantidad += delta;
@@ -5051,7 +5072,7 @@
       } else {
         cont.innerHTML = carritoVenta.map(item => {
           const thumbHtml = item.imagen_url
-            ? `<img src="${item.imagen_url}" alt="${item.nombre}" class="pos-cart-thumb" onerror="this.style.display='none'">`
+            ? `<img src="${item.imagen_url}" alt="${item.nombre}" loading="lazy" decoding="async" class="pos-cart-thumb" onerror="this.style.display='none'">`
             : `<div class="pos-cart-thumb-fallback">${(item.nombre || 'APX').slice(0, 3).toUpperCase()}</div>`;
           return `
             <div class="pos-cart-item">
@@ -5231,7 +5252,7 @@
         el.style.color = 'var(--warn)';
         el.textContent = `Faltan ${formatCOP(diff)} por asignar`;
       } else {
-        el.style.color = 'var(--red)';
+        el.style.color = 'var(--accent-red)';
         el.textContent = `Exceso de ${formatCOP(Math.abs(diff))}`;
       }
     }
@@ -5289,13 +5310,17 @@
         return existente.id;
       } else {
         const nuevoTipo = deltaSaldo < 0 ? 'acreedor' : 'deudor';
+        const nuevoValorAbs = Math.abs(deltaSaldo);
         const { data } = await sb.from('apex_acreedores_deudores').insert([{
           nombre: nombreTercero,
           tipo: nuevoTipo,
-          saldo: Math.abs(deltaSaldo)
+          saldo: nuevoValorAbs
         }]).select();
-        if (data && data[0]) tercerosCache.push(data[0]);
-        return data && data[0] ? data[0].id : null;
+        if (data && data[0]) {
+          tercerosCache.push(data[0]);
+          return data[0].id;
+        }
+        return null;
       }
     }
 
@@ -5311,22 +5336,20 @@
       const subtotal = carritoVenta.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
       const total = subtotal + extra;
 
-      if (total <= 0) { showAlertApex('Ingresa un monto manual mayor a $0 o agrega artículos.'); return; }
-      if (tipoPago === 'contado' && !cuentaId) { showAlertApex('Selecciona una cuenta destino.'); return; }
-      if (tipoPago === 'credito' && !cliente) { showAlertApex('Ingresa el nombre del cliente para fiar.'); irPasoWizardVenta(2); return; }
+      if (total <= 0) { showToast('Ingresa un monto manual mayor a $0 o agrega artículos.', true); return; }
+      if (tipoPago === 'contado' && !cuentaId) { showToast('Selecciona una cuenta destino.', true); return; }
+      if (tipoPago === 'credito' && !cliente) { showToast('Ingresa el nombre del cliente para fiar.', true); irPasoWizardVenta(2); return; }
       if (tipoPago === 'compuesto') {
         const sumSplit = splitLineasVenta.reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
-        if (Math.abs(total - sumSplit) > 1) { showAlertApex('La suma del Split debe igualar el total.'); irPasoWizardVenta(2); return; }
+        if (Math.abs(total - sumSplit) > 1) { showToast('La suma del Split debe igualar el total.', true); irPasoWizardVenta(2); return; }
       }
 
       // Re-validación atómica de stock antes de ejecutar
       for (const item of carritoVenta) {
         const orig = inventarioCache.find(x => String(x.id) === String(item.id));
-        if (orig && esProductoFisicoConStock(orig) && !esStockInfinito(orig.stock)) {
-          if (item.cantidad > (orig.stock ?? 0)) {
-            showAlertApex(`Stock insuficiente en tiempo real para ${orig.nombre} (Disponible: ${orig.stock ?? 0}).`);
-            return;
-          }
+        if (orig && esProductoFisicoConStock(orig) && !isInfiniteStock(orig.stock) && item.cantidad > (orig.stock ?? 0)) {
+          showToast(`Stock insuficiente para ${orig.nombre} (Disponible: ${orig.stock ?? 0}).`, true);
+          return;
         }
       }
 
@@ -5338,7 +5361,7 @@
         const stockDeltas = [];
         for (const item of carritoVenta) {
           const orig = inventarioCache.find(x => String(x.id) === String(item.id));
-          if (orig && esProductoFisicoConStock(orig) && !esStockInfinito(orig.stock)) {
+          if (orig && esProductoFisicoConStock(orig) && !isInfiniteStock(orig.stock)) {
             const nuevoStock = Math.max(0, (orig.stock || 0) - item.cantidad);
             await sb.from('apex_productos').update({ stock: nuevoStock }).eq('id', item.id);
             stockDeltas.push(`${item.id}:${-item.cantidad}`);
@@ -5368,7 +5391,7 @@
           }
         } else if (tipoPago === 'credito') {
           const carteraId = await registrarMovimientoCarteraBilateral(cliente, +total);
-          const tagCar = carteraId ? ` | [CARTERA_ID:${carteraId}]` : '';
+          const tagCar = carteraId ? ` | [CARTERA_ID:${carteraId}] | [CARTERA_DELTA:+${total}]` : '';
           await sb.from('apex_transacciones_libro_mayor').insert([{
             transaction_date: fechaDateCol,
             type: 'tercero',
@@ -5379,45 +5402,42 @@
             created_at: fechaIso
           }]);
         } else if (tipoPago === 'compuesto') {
-          // Split Consolidado Único Editable y Reversible
-          const tramosProcesados = [];
-          const resumenTramosTxt = [];
-          let totalContadoRecaudado = 0;
+          const tramosConsolidados = [];
+          const resumenTramos = [];
+          let totalContado = 0;
 
           for (const linea of splitLineasVenta) {
             const mLinea = parseFloat(linea.monto) || 0;
             if (mLinea <= 0) continue;
+
             if (linea.tipo === 'contado') {
-              totalContadoRecaudado += mLinea;
+              totalContado += mLinea;
               const cta = cuentasCache.find(c => c.id === linea.cuentaId);
               if (cta) {
-                await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cta.saldo_actual) || 0) + mLinea }).eq('id', linea.cuentaId);
+                const nuevoSaldo = (parseFloat(cta.saldo_actual) || 0) + mLinea;
+                await sb.from('apex_cuentas').update({ saldo_actual: nuevoSaldo }).eq('id', cta.id);
+                cta.saldo_actual = nuevoSaldo;
               }
-              tramosProcesados.push({ tipo: 'contado', cuentaId: linea.cuentaId, monto: mLinea });
-              resumenTramosTxt.push(`${cta ? cta.nombre : 'Cuenta'} ${formatCOP(mLinea)}`);
+              tramosConsolidados.push({ cuentaId: linea.cuentaId, monto: mLinea, tipo: 'contado' });
+              resumenTramos.push(`${cta ? cta.nombre : 'Cuenta'}: ${formatCOP(mLinea)}`);
             } else {
-              const cliNom = cliente || 'Cliente Varios';
-              const carteraId = await registrarMovimientoCarteraBilateral(cliNom, +mLinea);
-              tramosProcesados.push({ tipo: 'credito', clienteNombre: cliNom, carteraId, monto: mLinea });
-              resumenTramosTxt.push(`Crédito (${cliNom}) ${formatCOP(mLinea)}`);
+              const cliSplit = cliente || 'Cliente Varios';
+              const carteraId = await registrarMovimientoCarteraBilateral(cliSplit, +mLinea);
+              tramosConsolidados.push({ monto: mLinea, tipo: 'credito', clienteNombre: cliSplit, carteraId });
+              resumenTramos.push(`Crédito (${cliSplit}): ${formatCOP(mLinea)}`);
             }
           }
 
-          const primerContado = tramosProcesados.find(x => x.tipo === 'contado');
-          const splitMeta = {
-            clienteNombre: cliente || '',
-            totalGlobal: total,
-            tramos: tramosProcesados
-          };
-          const tagSplit = ` | [SPLIT_DATA:${encodeURIComponent(JSON.stringify(splitMeta))}]`;
-          const descSplit = `Venta Split ${cliente ? 'a ' + cliente + ' ' : ''}| ${itemsTexto || 'Directo'} | Tramos: ${resumenTramosTxt.join(' + ')}${tagStock}${tagSplit}`;
+          const primeraContado = tramosConsolidados.find(t => t.tipo === 'contado');
+          const tieneSoloCredito = totalContado <= 0;
+          const descSplit = `Venta Split ${cliente ? 'a ' + cliente + ' ' : ''}| ${itemsTexto || 'Directo'} | Desglose Split: ${resumenTramos.join(' + ')}${tagStock} | ${serializarSplitDataTag(tramosConsolidados)}`;
 
           await sb.from('apex_transacciones_libro_mayor').insert([{
             transaction_date: fechaDateCol,
-            type: totalContadoRecaudado > 0 ? 'ingreso' : 'tercero',
-            category: 'Ventas Caja (Split)',
-            amount: totalContadoRecaudado > 0 ? totalContadoRecaudado : total,
-            account_id: primerContado ? primerContado.cuentaId : null,
+            type: tieneSoloCredito ? 'tercero' : 'ingreso',
+            category: tieneSoloCredito ? 'Venta a Crédito (Split)' : 'Ventas Caja (Split)',
+            amount: tieneSoloCredito ? total : totalContado,
+            account_id: primeraContado ? primeraContado.cuentaId : null,
             liquidado: false,
             description: descSplit,
             registered_by: getAgentEmail(),
@@ -5434,13 +5454,13 @@
         cerrarModal('modalWizardVenta');
         renderCatalogoVenta();
         actualizarResumenVenta();
-        showToast('Ingreso registrado correctamente.', 'success');
+        showToast('Ingreso registrado correctamente.');
         await cargarTodo();
       });
     }
 
     // =========================================================================
-    // LÓGICA DE COBRO A CUENTAS DE TERCEROS (PERIODO + FIFO + BLOQUEO SALDO)
+    // LÓGICA DE COBRO A CUENTAS DE TERCEROS (PERIODO + FIFO + VALIDACIÓN SALDO)
     // =========================================================================
     function esAsientoLiquidacionAdmin(catLower) {
       return (
@@ -5555,7 +5575,7 @@
 
       const ctaTercero = cuentasCache.find(c => c.id === terceroId);
       const ctaPropia = cuentasCache.find(c => c.id === cuentaPropiaId);
-      if (!ctaTercero || !ctaPropia) { showAlertApex('Selecciona cuentas válidas.'); return; }
+      if (!ctaTercero || !ctaPropia) { showToast('Selecciona cuentas válidas.', true); return; }
 
       let montoOperacion = 0;
       let idsAfectados = [];
@@ -5596,13 +5616,16 @@
       }
 
       if (montoOperacion <= 0) {
-        showAlertApex('El monto debe ser mayor a $0.');
+        showToast('El monto debe ser mayor a $0.', true);
         return;
       }
 
-      if (dirOp === 'pago' && (parseFloat(ctaPropia.saldo_actual) || 0) < montoOperacion) {
-        showAlertApex(`Saldo insuficiente en ${ctaPropia.nombre} (Disponible: ${formatCOP(ctaPropia.saldo_actual)}).`);
-        return;
+      if (dirOp === 'pago') {
+        const disponiblePropia = parseFloat(ctaPropia.saldo_actual) || 0;
+        if (montoOperacion > disponiblePropia) {
+          showToast(`Saldo insuficiente en ${ctaPropia.nombre} (Disponible: ${formatCOP(disponiblePropia)}).`, true);
+          return;
+        }
       }
 
       await withButtonLock('btnConfirmarTercero', 'Procesando...', async () => {
@@ -5637,7 +5660,7 @@
         }
 
         document.getElementById('terceroMontoLibreInput').value = '';
-        showToast('Liquidación de cuenta tercero registrada con éxito.', 'success');
+        showToast('Liquidación de cuenta tercero registrada con éxito.');
         await cargarTodo();
       });
     }
@@ -5648,7 +5671,7 @@
       const desc = document.getElementById('ajusteIngDesc').value.trim() || 'Ingreso extraordinario';
       const fechaReal = document.getElementById('ajusteIngFecha').value;
 
-      if (!cuentaId || monto <= 0) { showAlertApex('Verifica cuenta y monto.'); return; }
+      if (!cuentaId || monto <= 0) { showToast('Verifica cuenta y monto.', true); return; }
 
       await withButtonLock('btnProcesarAjustePos', 'Registrando...', async () => {
         const cta = cuentasCache.find(c => c.id === cuentaId);
@@ -5672,13 +5695,13 @@
 
         document.getElementById('ajusteIngMonto').value = '';
         document.getElementById('ajusteIngDesc').value = '';
-        showToast('Ingreso extraordinario registrado.', 'success');
+        showToast('Ingreso extraordinario registrado.');
         await cargarTodo();
       });
     }
 
     // =========================================================================
-    // SECCIÓN CAJA: GASTO / COMPRA UNIFICADO (BLOQUEO DE SALDO INSUFICIENTE)
+    // SECCIÓN CAJA: GASTO / COMPRA UNIFICADO + BLOQUEO SALDO INSUFICIENTE
     // =========================================================================
     let wizGastoCuentaOrigenId = '';
 
@@ -5692,7 +5715,7 @@
         const enCarrito = carritoGasto.find(c => String(c.id) === String(item.id));
         const qtyBadge = enCarrito ? `<span class="pos-qty-pill">${enCarrito.cantidad}</span>` : '';
         const bgMedia = item.imagen_url
-          ? `<img src="${item.imagen_url}" alt="${item.nombre}" class="inv-collage-bg" onerror="this.style.display='none'">`
+          ? `<img src="${item.imagen_url}" alt="${item.nombre}" loading="lazy" decoding="async" class="inv-collage-bg" onerror="this.style.display='none'">`
           : `<div class="inv-collage-fallback">${iniciales}</div>`;
 
         return `
@@ -5769,14 +5792,14 @@
       }
       cont.innerHTML = carritoGasto.map(item => {
         const thumbHtml = item.imagen_url
-          ? `<img src="${item.imagen_url}" alt="${item.nombre}" class="pos-cart-thumb" onerror="this.style.display='none'">`
+          ? `<img src="${item.imagen_url}" alt="${item.nombre}" loading="lazy" decoding="async" class="pos-cart-thumb" onerror="this.style.display='none'">`
           : `<div class="pos-cart-thumb-fallback">${(item.nombre || 'APX').slice(0, 3).toUpperCase()}</div>`;
         return `
           <div class="pos-cart-item">
             ${thumbHtml}
             <div class="pos-cart-info">
               <div class="pos-cart-title">${item.nombre}</div>
-              <div class="pos-cart-sub">${formatCOP(item.precio)} c/u · <strong style="color:var(--red);">${formatCOP(item.precio * item.cantidad)}</strong></div>
+              <div class="pos-cart-sub">${formatCOP(item.precio)} c/u · <strong style="color:var(--accent-red);">${formatCOP(item.precio * item.cantidad)}</strong></div>
             </div>
             <div class="pos-qty-controls">
               <button type="button" class="qty-btn-lg" onclick="cambiarCantidadGasto('${item.id}', -1)">-</button>
@@ -5869,12 +5892,13 @@
       const itemsSum = carritoGasto.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
       const total = libre + itemsSum;
 
-      if (!cuentaId) { showAlertApex('Selecciona la cuenta origen.'); irPasoWizardGasto(1); return; }
-      if (total <= 0) { showAlertApex('Ingresa un monto libre o selecciona artículos.'); return; }
+      if (!cuentaId) { showToast('Selecciona la cuenta origen.', true); irPasoWizardGasto(1); return; }
+      if (total <= 0) { showToast('Ingresa un monto libre o selecciona artículos.', true); return; }
 
       const cta = cuentasCache.find(c => c.id === cuentaId);
-      if (cta && (parseFloat(cta.saldo_actual) || 0) < total) {
-        showAlertApex(`Saldo insuficiente en ${cta.nombre} (Disponible: ${formatCOP(cta.saldo_actual)}).`);
+      const saldoDisponible = cta ? (parseFloat(cta.saldo_actual) || 0) : 0;
+      if (total > saldoDisponible) {
+        showToast(`Saldo insuficiente en ${cta ? cta.nombre : 'la cuenta'} (Disponible: ${formatCOP(saldoDisponible)}).`, true);
         return;
       }
 
@@ -5886,7 +5910,7 @@
         const stockDeltas = [];
         for (const item of carritoGasto) {
           const orig = inventarioCache.find(x => String(x.id) === String(item.id));
-          if (orig && !esStockInfinito(orig.stock)) {
+          if (orig && !isInfiniteStock(orig.stock)) {
             await sb.from('apex_productos').update({ stock: (orig.stock || 0) + item.cantidad }).eq('id', item.id);
             stockDeltas.push(`${item.id}:${item.cantidad}`);
           }
@@ -5906,7 +5930,7 @@
         }]);
 
         if (cta) {
-          await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cta.saldo_actual) || 0) - total }).eq('id', cuentaId);
+          await sb.from('apex_cuentas').update({ saldo_actual: saldoDisponible - total }).eq('id', cuentaId);
         }
 
         carritoGasto = [];
@@ -5917,13 +5941,13 @@
         cerrarModal('modalWizardGasto');
         renderCatalogoGasto();
         actualizarResumenGasto();
-        showToast('Gasto registrado correctamente.', 'success');
+        showToast('Gasto registrado correctamente.');
         await cargarTodo();
       });
     }
 
     // =========================================================================
-    // SECCIÓN CAJA: TRANSACCIONES INTERNAS Y PRÉSTAMOS (BLOQUEO DE SALDO)
+    // SECCIÓN CAJA: TRANSACCIONES INTERNAS Y PRÉSTAMOS
     // =========================================================================
     function onCambioTipoTransaccionInterna() {
       const tipo = document.getElementById('txTipoInterna').value;
@@ -5938,15 +5962,14 @@
       const monto = parseFloat(document.getElementById('txMontoTransferencia').value) || 0;
       const nota = document.getElementById('txNotaTransferencia').value.trim();
 
-      if (!origId || !destId || origId === destId) { showAlertApex('Selecciona cuentas origen y destino distintas.'); return; }
-      if (monto <= 0) { showAlertApex('El monto debe ser mayor a $0.'); return; }
+      if (!origId || !destId || origId === destId) { showToast('Selecciona cuentas origen y destino distintas.', true); return; }
+      if (monto <= 0) { showToast('El monto debe ser mayor a $0.', true); return; }
 
       const cOrig = cuentasCache.find(c => c.id === origId);
       const cDest = cuentasCache.find(c => c.id === destId);
-      if (!cOrig || !cDest) return;
-
-      if ((parseFloat(cOrig.saldo_actual) || 0) < monto) {
-        showAlertApex(`Saldo insuficiente en ${cOrig.nombre} (Disponible: ${formatCOP(cOrig.saldo_actual)}).`);
+      const saldoOrig = cOrig ? (parseFloat(cOrig.saldo_actual) || 0) : 0;
+      if (monto > saldoOrig) {
+        showToast(`Saldo insuficiente en ${cOrig ? cOrig.nombre : 'cuenta origen'} (Disponible: ${formatCOP(saldoOrig)}).`, true);
         return;
       }
 
@@ -5954,7 +5977,7 @@
         const fechaDateCol = hoyColombiaISO();
         const grpId = `TRF-${Date.now()}`;
 
-        await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cOrig.saldo_actual) || 0) - monto }).eq('id', origId);
+        await sb.from('apex_cuentas').update({ saldo_actual: saldoOrig - monto }).eq('id', origId);
         await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cDest.saldo_actual) || 0) + monto }).eq('id', destId);
 
         await sb.from('apex_transacciones_libro_mayor').insert([
@@ -5980,7 +6003,7 @@
 
         document.getElementById('txMontoTransferencia').value = '';
         document.getElementById('txNotaTransferencia').value = '';
-        showToast('Transferencia ejecutada.', 'success');
+        showToast('Transferencia ejecutada.');
         await cargarTodo();
       });
     }
@@ -5992,13 +6015,14 @@
       const monto = parseFloat(document.getElementById('txPrestamoMonto').value) || 0;
       const fechaReal = document.getElementById('txPrestamoFecha').value;
 
-      if (!cuentaId || !tercero || monto <= 0) { showAlertApex('Completa cuenta, tercero y monto.'); return; }
+      if (!cuentaId || !tercero || monto <= 0) { showToast('Completa cuenta, tercero y monto.', true); return; }
 
       const cta = cuentasCache.find(c => c.id === cuentaId);
       const esOtorgado = tipoPrestamo === 'prestamo_otorgado';
+      const saldoCta = cta ? (parseFloat(cta.saldo_actual) || 0) : 0;
 
-      if (esOtorgado && cta && (parseFloat(cta.saldo_actual) || 0) < monto) {
-        showAlertApex(`Saldo insuficiente en ${cta.nombre} para otorgar préstamo (Disponible: ${formatCOP(cta.saldo_actual)}).`);
+      if (esOtorgado && monto > saldoCta) {
+        showToast(`Saldo insuficiente en ${cta ? cta.nombre : 'la cuenta'} para prestar (Disponible: ${formatCOP(saldoCta)}).`, true);
         return;
       }
 
@@ -6007,10 +6031,11 @@
         const fechaIso = fechaReal ? new Date(fechaReal + 'T12:00:00-05:00').toISOString() : new Date().toISOString();
 
         const deltaSaldoCuenta = esOtorgado ? -monto : monto;
-        await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cta.saldo_actual) || 0) + deltaSaldoCuenta }).eq('id', cuentaId);
+        await sb.from('apex_cuentas').update({ saldo_actual: saldoCta + deltaSaldoCuenta }).eq('id', cuentaId);
 
-        const carteraId = await registrarMovimientoCarteraBilateral(tercero, esOtorgado ? +monto : -monto);
-        const tagCar = carteraId ? ` | [CARTERA_ID:${carteraId}]` : '';
+        const deltaCartera = esOtorgado ? +monto : -monto;
+        const carteraId = await registrarMovimientoCarteraBilateral(tercero, deltaCartera);
+        const tagCar = carteraId ? ` | [CARTERA_ID:${carteraId}] | [CARTERA_DELTA:${deltaCartera >= 0 ? '+' : ''}${deltaCartera}]` : '';
 
         await sb.from('apex_transacciones_libro_mayor').insert([{
           transaction_date: fechaDateCol,
@@ -6026,7 +6051,7 @@
         document.getElementById('txPrestamoTercero').value = '';
         document.getElementById('txPrestamoMonto').value = '';
         limpiarClientePreseleccionado();
-        showToast('Préstamo registrado y actualizado en Cartera.', 'success');
+        showToast('Préstamo registrado y actualizado en Cartera.');
         await cargarTodo();
       });
     }
@@ -6037,18 +6062,19 @@
       const monto = parseFloat(document.getElementById('txCuadreMonto').value) || 0;
       const motivo = document.getElementById('txCuadreMotivo').value.trim() || 'Arqueo de saldo';
 
-      if (!cuentaId || monto <= 0) { showAlertApex('Verifica cuenta y monto.'); return; }
+      if (!cuentaId || monto <= 0) { showToast('Verifica cuenta y monto.', true); return; }
 
       const cta = cuentasCache.find(c => c.id === cuentaId);
-      if (dir === 'egreso' && cta && (parseFloat(cta.saldo_actual) || 0) < monto) {
-        showAlertApex(`Saldo insuficiente en ${cta.nombre} (Disponible: ${formatCOP(cta.saldo_actual)}).`);
+      const saldoCta = cta ? (parseFloat(cta.saldo_actual) || 0) : 0;
+      if (dir === 'egreso' && monto > saldoCta) {
+        showToast(`Saldo insuficiente en ${cta ? cta.nombre : 'la cuenta'} para restar ${formatCOP(monto)} (Disponible: ${formatCOP(saldoCta)}).`, true);
         return;
       }
 
       await withButtonLock('btnProcesarCuadre', 'Aplicando...', async () => {
         const delta = dir === 'ingreso' ? monto : -monto;
 
-        await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cta.saldo_actual) || 0) + delta }).eq('id', cuentaId);
+        await sb.from('apex_cuentas').update({ saldo_actual: saldoCta + delta }).eq('id', cuentaId);
         await sb.from('apex_transacciones_libro_mayor').insert([{
           transaction_date: hoyColombiaISO(),
           type: dir,
@@ -6061,13 +6087,13 @@
 
         document.getElementById('txCuadreMonto').value = '';
         document.getElementById('txCuadreMotivo').value = '';
-        showToast('Ajuste de saldo aplicado.', 'success');
+        showToast('Ajuste de saldo aplicado.');
         await cargarTodo();
       });
     }
 
     // =========================================================================
-    // SECCIÓN CAJA: SALA (AGRUPACIÓN 2x + TOPE STOCK + SPLITS CONSOLIDADOS)
+    // SECCIÓN CAJA: SALA (PAGOS REPORTADOS Y FACTURACIÓN CON VIGENCIA/PASES)
     // =========================================================================
     function renderPagosSala() {
       const count = pagosSalaCache.length;
@@ -6141,7 +6167,7 @@
     }
 
     function actualizarResumenSplitSala() {
-      const sub = carritoSala.reduce((acc, i) => acc + (i.precio * (i.cantidad || 1)), 0);
+      const sub = carritoSala.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
       const extra = parseFloat(document.getElementById('salaMontoExtra')?.value) || 0;
       const total = sub + extra;
       const asignado = splitLineasSala.reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
@@ -6156,7 +6182,7 @@
         el.style.color = 'var(--warn)';
         el.textContent = `Faltan ${formatCOP(diff)} por asignar`;
       } else {
-        el.style.color = 'var(--red)';
+        el.style.color = 'var(--accent-red)';
         el.textContent = `Exceso de ${formatCOP(Math.abs(diff))}`;
       }
     }
@@ -6175,7 +6201,7 @@
       grid.innerHTML = visiblesSala.map(item => {
         const iniciales = (item.nombre || 'APX').slice(0, 3).toUpperCase();
         const bgMedia = item.imagen_url
-          ? `<img src="${item.imagen_url}" alt="${item.nombre}" class="inv-collage-bg" onerror="this.style.display='none'">`
+          ? `<img src="${item.imagen_url}" alt="${item.nombre}" loading="lazy" decoding="async" class="inv-collage-bg" onerror="this.style.display='none'">`
           : `<div class="inv-collage-fallback">${iniciales}</div>`;
         const subTag = item.categoria === 'Membresia'
           ? (item.tipo_membresia === 'pases' ? `${item.cantidad_pases || 0}P` : `${item.dias_vigencia || 30}d`)
@@ -6229,19 +6255,20 @@
     function agregarACarritoSala(id) {
       const item = inventarioCache.find(i => String(i.id) === String(id));
       if (!item) return;
-      const esFisico = esProductoFisicoConStock(item) && !esStockInfinito(item.stock);
+
+      const esFisico = esProductoFisicoConStock(item);
+      const ilimitado = isInfiniteStock(item.stock);
       const ex = carritoSala.find(c => String(c.id) === String(id));
+      const cantidadEnCarrito = ex ? ex.cantidad : 0;
+
+      if (esFisico && !ilimitado && (cantidadEnCarrito + 1) > (item.stock ?? 0)) {
+        showToast(`Stock insuficiente para ${item.nombre} (Disponible: ${item.stock ?? 0}).`, true);
+        return;
+      }
+
       if (ex) {
-        if (esFisico && ((ex.cantidad || 1) + 1) > (item.stock ?? 0)) {
-          showAlertApex(`Stock insuficiente para ${item.nombre} (Disponible: ${item.stock ?? 0}).`);
-          return;
-        }
-        ex.cantidad = (ex.cantidad || 1) + 1;
+        ex.cantidad += 1;
       } else {
-        if (esFisico && (item.stock ?? 0) <= 0) {
-          showAlertApex(`Sin stock disponible de ${item.nombre}.`);
-          return;
-        }
         carritoSala.push({
           id: item.id,
           nombre: item.nombre,
@@ -6253,6 +6280,7 @@
           cantidad: 1
         });
       }
+
       if (window._salaPagoActual && carritoSala.length === 1 && carritoSala[0].cantidad === 1) {
         document.getElementById('salaMontoExtra').value = 0;
       }
@@ -6260,17 +6288,15 @@
     }
 
     function cambiarCantidadSala(idx, delta) {
-      const item = carritoSala[idx];
-      if (!item) return;
-      const orig = inventarioCache.find(i => String(i.id) === String(item.id));
-      if (delta > 0 && orig && esProductoFisicoConStock(orig) && !esStockInfinito(orig.stock)) {
-        if (((item.cantidad || 1) + delta) > (orig.stock ?? 0)) {
-          showAlertApex(`Stock máximo alcanzado (${orig.stock ?? 0}).`);
-          return;
-        }
+      const itemCarrito = carritoSala[idx];
+      if (!itemCarrito) return;
+      const itemOrig = inventarioCache.find(i => String(i.id) === String(itemCarrito.id));
+      if (delta > 0 && itemOrig && esProductoFisicoConStock(itemOrig) && !isInfiniteStock(itemOrig.stock) && (itemCarrito.cantidad + delta) > (itemOrig.stock ?? 0)) {
+        showToast(`Stock máximo alcanzado para ${itemOrig.nombre} (${itemOrig.stock ?? 0}).`, true);
+        return;
       }
-      item.cantidad = (item.cantidad || 1) + delta;
-      if (item.cantidad <= 0) carritoSala.splice(idx, 1);
+      itemCarrito.cantidad += delta;
+      if (itemCarrito.cantidad <= 0) carritoSala.splice(idx, 1);
       actualizarTotalSalaModal();
     }
 
@@ -6294,7 +6320,7 @@
         membresiasSel.forEach(m => {
           if (m.tipo_membresia === 'pases' && m.cantidad_pases > 0) {
             tieneTiquetera = true;
-            pasesTotales += (m.cantidad_pases * (m.cantidad || 1));
+            pasesTotales += m.cantidad_pases * (m.cantidad || 1);
           }
         });
         etiqueta = tieneTiquetera
@@ -6315,7 +6341,7 @@
 
     function actualizarTotalSalaModal() {
       const extra = parseFloat(document.getElementById('salaMontoExtra').value) || 0;
-      const sub = carritoSala.reduce((acc, i) => acc + (i.precio * (i.cantidad || 1)), 0);
+      const sub = carritoSala.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
       const total = sub + extra;
       document.getElementById('salaTotalModal').textContent = formatCOP(total);
 
@@ -6329,20 +6355,16 @@
       if (carritoSala.length === 0 && extra === 0) {
         cont.innerHTML = 'Sin conceptos seleccionados.';
       } else {
-        cont.innerHTML = carritoSala.map((item, idx) => {
-          const qty = item.cantidad || 1;
-          return `
-            <div class="flex-between" style="padding:4px 0;">
-              <span>${qty > 1 ? qty + 'x ' : ''}${item.nombre} (${formatCOP(item.precio * qty)})</span>
-              <div style="display:flex; gap:4px; align-items:center;">
-                <button type="button" class="btn btn-sm" style="padding:2px 7px;" onclick="cambiarCantidadSala(${idx}, -1)">-</button>
-                <span style="font-size:11px; font-weight:700; min-width:14px; text-align:center;">${qty}</span>
-                <button type="button" class="btn btn-sm" style="padding:2px 7px;" onclick="cambiarCantidadSala(${idx}, 1)">+</button>
-                <button type="button" class="btn btn-sm btn-danger-outline" style="padding:2px 7px;" onclick="quitarDeCarritoSala(${idx})">✕</button>
-              </div>
+        cont.innerHTML = carritoSala.map((item, idx) => `
+          <div class="flex-between" style="padding:4px 0; border-bottom:1px solid var(--border);">
+            <span><strong>${item.cantidad}x</strong> ${item.nombre} (${formatCOP(item.precio * item.cantidad)})</span>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button type="button" class="btn btn-sm" onclick="cambiarCantidadSala(${idx}, -1)">-</button>
+              <button type="button" class="btn btn-sm" onclick="cambiarCantidadSala(${idx}, 1)">+</button>
+              <button type="button" class="btn btn-sm btn-danger-outline" onclick="quitarDeCarritoSala(${idx})">✕</button>
             </div>
-          `;
-        }).join('') + (extra > 0 ? `<div style="padding-top:4px; color:#fff;">Concepto / Monto Manual: ${formatCOP(extra)}</div>` : '');
+          </div>
+        `).join('') + (extra > 0 ? `<div style="padding-top:4px; color:#fff;">Concepto / Monto Manual: ${formatCOP(extra)}</div>` : '');
       }
       actualizarResumenSplitSala();
     }
@@ -6355,49 +6377,41 @@
       const extra = parseFloat(document.getElementById('salaMontoExtra').value) || 0;
       const fechaReal = document.getElementById('salaFechaReal').value;
 
-      const sub = carritoSala.reduce((acc, i) => acc + (i.precio * (i.cantidad || 1)), 0);
+      const sub = carritoSala.reduce((acc, i) => acc + (i.precio * i.cantidad), 0);
       const total = sub + extra;
 
       if (!striker || total <= 0) {
-        showAlertApex('Completa el correo del striker y un monto mayor a $0.');
+        showToast('Completa el correo del striker y un monto mayor a $0.', true);
         return;
       }
 
       if (tipoPago === 'compuesto') {
         const sumSplit = splitLineasSala.reduce((acc, l) => acc + (parseFloat(l.monto) || 0), 0);
         if (Math.abs(total - sumSplit) > 1) {
-          showAlertApex('La suma del Split debe coincidir con el total a facturar.');
+          showToast('La suma del Split debe coincidir con el total a facturar.', true);
           return;
         }
       }
 
-      // Re-validación atómica de stock antes de facturar
       for (const item of carritoSala) {
         const orig = inventarioCache.find(x => String(x.id) === String(item.id));
-        const qty = item.cantidad || 1;
-        if (orig && esProductoFisicoConStock(orig) && !esStockInfinito(orig.stock)) {
-          if (qty > (orig.stock ?? 0)) {
-            showAlertApex(`Stock insuficiente en tiempo real para ${orig.nombre} (Disponible: ${orig.stock ?? 0}).`);
-            return;
-          }
+        if (orig && esProductoFisicoConStock(orig) && !isInfiniteStock(orig.stock) && item.cantidad > (orig.stock ?? 0)) {
+          showToast(`Stock insuficiente para ${orig.nombre} (Disponible: ${orig.stock ?? 0}).`, true);
+          return;
         }
       }
 
       await withButtonLock('btnAprobarSala', 'Facturando...', async () => {
-        const conceptos = carritoSala.map(i => {
-          const qty = i.cantidad || 1;
-          return qty > 1 ? `${qty}x ${i.nombre}` : i.nombre;
-        }).join(', ') || (window._salaPagoActual?.plan_type || 'Membresía Sala');
+        const conceptos = carritoSala.map(i => `${i.cantidad}x ${i.nombre}`).join(', ') || (window._salaPagoActual?.plan_type || 'Membresía Sala');
         const fechaDateCol = fechaReal || hoyColombiaISO();
         const fechaIso = fechaReal ? new Date(fechaReal + 'T12:00:00-05:00').toISOString() : new Date().toISOString();
 
         const stockDeltas = [];
         for (const item of carritoSala) {
           const orig = inventarioCache.find(x => String(x.id) === String(item.id));
-          const qty = item.cantidad || 1;
-          if (orig && esProductoFisicoConStock(orig) && !esStockInfinito(orig.stock)) {
-            await sb.from('apex_productos').update({ stock: Math.max(0, (orig.stock || 0) - qty) }).eq('id', item.id);
-            stockDeltas.push(`${item.id}:${-qty}`);
+          if (orig && esProductoFisicoConStock(orig) && !isInfiniteStock(orig.stock)) {
+            await sb.from('apex_productos').update({ stock: Math.max(0, (orig.stock || 0) - item.cantidad) }).eq('id', item.id);
+            stockDeltas.push(`${item.id}:${-item.cantidad}`);
           }
         }
         const tagStock = stockDeltas.length ? ` | [STOCK_DELTA:${stockDeltas.join(',')}]` : '';
@@ -6423,7 +6437,7 @@
           }
         } else if (tipoPago === 'credito') {
           const carteraId = await registrarMovimientoCarteraBilateral(striker, +total);
-          const tagCar = carteraId ? ` | [CARTERA_ID:${carteraId}]` : '';
+          const tagCar = carteraId ? ` | [CARTERA_ID:${carteraId}] | [CARTERA_DELTA:+${total}]` : '';
           await sb.from('apex_transacciones_libro_mayor').insert([{
             transaction_date: fechaDateCol,
             type: 'tercero',
@@ -6434,44 +6448,41 @@
             created_at: fechaIso
           }]);
         } else if (tipoPago === 'compuesto') {
-          // Split Consolidado Único Editable y Reversible en Sala
-          const tramosProcesados = [];
-          const resumenTramosTxt = [];
-          let totalContadoRecaudado = 0;
+          const tramosConsolidados = [];
+          const resumenTramos = [];
+          let totalContado = 0;
 
           for (const linea of splitLineasSala) {
             const mLinea = parseFloat(linea.monto) || 0;
             if (mLinea <= 0) continue;
+
             if (linea.tipo === 'contado') {
-              totalContadoRecaudado += mLinea;
+              totalContado += mLinea;
               const cta = cuentasCache.find(c => c.id === linea.cuentaId);
               if (cta) {
-                await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cta.saldo_actual) || 0) + mLinea }).eq('id', linea.cuentaId);
+                const nuevoSaldo = (parseFloat(cta.saldo_actual) || 0) + mLinea;
+                await sb.from('apex_cuentas').update({ saldo_actual: nuevoSaldo }).eq('id', cta.id);
+                cta.saldo_actual = nuevoSaldo;
               }
-              tramosProcesados.push({ tipo: 'contado', cuentaId: linea.cuentaId, monto: mLinea });
-              resumenTramosTxt.push(`${cta ? cta.nombre : 'Cuenta'} ${formatCOP(mLinea)}`);
+              tramosConsolidados.push({ cuentaId: linea.cuentaId, monto: mLinea, tipo: 'contado' });
+              resumenTramos.push(`${cta ? cta.nombre : 'Cuenta'}: ${formatCOP(mLinea)}`);
             } else {
               const carteraId = await registrarMovimientoCarteraBilateral(striker, +mLinea);
-              tramosProcesados.push({ tipo: 'credito', clienteNombre: striker, carteraId, monto: mLinea });
-              resumenTramosTxt.push(`Crédito (${striker}) ${formatCOP(mLinea)}`);
+              tramosConsolidados.push({ monto: mLinea, tipo: 'credito', clienteNombre: striker, carteraId });
+              resumenTramos.push(`Crédito (${striker}): ${formatCOP(mLinea)}`);
             }
           }
 
-          const primerContado = tramosProcesados.find(x => x.tipo === 'contado');
-          const splitMeta = {
-            clienteNombre: striker,
-            totalGlobal: total,
-            tramos: tramosProcesados
-          };
-          const tagSplit = ` | [SPLIT_DATA:${encodeURIComponent(JSON.stringify(splitMeta))}]`;
-          const descSplit = `Membresía Split Sala: ${conceptos} | Striker: ${striker} | Tramos: ${resumenTramosTxt.join(' + ')}${tagStock}${tagSplit}`;
+          const primeraContado = tramosConsolidados.find(t => t.tipo === 'contado');
+          const tieneSoloCredito = totalContado <= 0;
+          const descSplit = `Membresía Split Sala: ${conceptos} | Striker: ${striker} | Desglose Split: ${resumenTramos.join(' + ')}${tagStock} | ${serializarSplitDataTag(tramosConsolidados)}`;
 
           await sb.from('apex_transacciones_libro_mayor').insert([{
             transaction_date: fechaDateCol,
-            type: totalContadoRecaudado > 0 ? 'ingreso' : 'tercero',
-            category: 'Membresías Sala (Split)',
-            amount: totalContadoRecaudado > 0 ? totalContadoRecaudado : total,
-            account_id: primerContado ? primerContado.cuentaId : null,
+            type: tieneSoloCredito ? 'tercero' : 'ingreso',
+            category: tieneSoloCredito ? 'Membresía a Crédito (Split)' : 'Membresías Sala (Split)',
+            amount: tieneSoloCredito ? total : totalContado,
+            account_id: primeraContado ? primeraContado.cuentaId : null,
             liquidado: false,
             description: descSplit,
             registered_by: getAgentEmail(),
@@ -6500,7 +6511,7 @@
         await sb.from('apex_users').update(userUpdatePayload).eq('email', striker);
 
         cerrarModal('modalSala');
-        showToast(`Facturado (${etiqueta}). Vence: ${formatearFechaCO(expDate)}.`, 'success');
+        showToast(`Facturado (${etiqueta}). Vence: ${formatearFechaCO(expDate)}.`);
         await cargarTodo();
       });
     }
@@ -6587,7 +6598,7 @@
             <div class="lp-top">
               <div class="lp-title">${c.nombre} <span class="tag-pill">${c.clasificacion === 'tercero' ? 'Tercero' : 'Propia'}</span>${archTag}</div>
               <div class="lp-right-meta">
-                <span class="lp-amount" style="color:${(parseFloat(c.saldo_actual)||0) >= 0 ? 'var(--green)' : 'var(--red)'};">${formatCOP(c.saldo_actual)}</span>
+                <span class="lp-amount" style="color:${(parseFloat(c.saldo_actual)||0) >= 0 ? 'var(--green)' : 'var(--accent-red)'};">${formatCOP(c.saldo_actual)}</span>
               </div>
             </div>
           </div>
@@ -6626,12 +6637,14 @@
       };
 
       document.getElementById('btnDetCtaArchivar').onclick = async () => {
-        cerrarModal('modalDetalleEntidad');
-        const { error } = await sb.from('apex_cuentas').update({ archivada: !estaArchivada }).eq('id', c.id);
-        if (error) { showAlertApex('Error SQL: ' + error.message); return; }
-        showToast(!estaArchivada ? 'Cuenta archivada.' : 'Cuenta reactivada.', 'success');
-        await cargarTodo();
-        renderCuentasConfig();
+        await withButtonLock('btnDetCtaArchivar', 'Actualizando...', async () => {
+          cerrarModal('modalDetalleEntidad');
+          const { error } = await sb.from('apex_cuentas').update({ archivada: !estaArchivada }).eq('id', c.id);
+          if (error) { showToast('Error SQL: ' + error.message, true); return; }
+          showToast(!estaArchivada ? 'Cuenta archivada.' : 'Cuenta reactivada.');
+          await cargarTodo();
+          renderCuentasConfig();
+        });
       };
 
       if (puedeEliminar) {
@@ -6642,7 +6655,7 @@
             `¿Confirmas eliminar permanentemente la cuenta "${c.nombre}" (Saldo $0)?`,
             async () => {
               await sb.from('apex_cuentas').delete().eq('id', c.id);
-              showToast('Cuenta eliminada.', 'success');
+              showToast('Cuenta eliminada.');
               await cargarTodo();
               renderCuentasConfig();
             }
@@ -6658,7 +6671,7 @@
       const nombre = document.getElementById('cfgCuentaNombre').value.trim();
       const clasificacion = document.getElementById('cfgCuentaClasificacion').value;
       const saldo_actual = parseFloat(document.getElementById('cfgCuentaSaldo').value) || 0;
-      if (!nombre) { showAlertApex('Ingresa el nombre de la cuenta.'); return; }
+      if (!nombre) { showToast('Ingresa el nombre de la cuenta.', true); return; }
 
       await withButtonLock('btnGuardarCuentaCfg', 'Guardando...', async () => {
         if (id) {
@@ -6667,13 +6680,12 @@
           await sb.from('apex_cuentas').insert([{ nombre, clasificacion, saldo_actual, archivada: false }]);
         }
         cerrarModal('modalFormEntidadConfig');
-        showToast('Cuenta guardada.', 'success');
+        showToast('Cuenta guardada.');
         await cargarTodo();
         renderCuentasConfig();
       });
     }
 
-    // CLIENTES / CARTERA CON LÓGICA BILATERAL (+ NOS DEBE / - LE DEBEMOS / 0 SIN LEYENDA)
     function obtenerEstadoCarteraCliente(t) {
       const mag = Math.round(Math.abs(parseFloat(t.saldo) || 0));
       if (mag === 0) {
@@ -6684,7 +6696,7 @@
           signed: -mag,
           textoMonto: `-${formatCOP(mag)}`,
           leyendaHtml: '<span class="tag-pill danger">Le debemos</span>',
-          color: 'var(--red)'
+          color: 'var(--accent-red)'
         };
       }
       return {
@@ -6786,12 +6798,11 @@
       document.getElementById('ventaClienteCreditoInput').value = clienteObj.nombre;
       document.getElementById('gastoTercero').value = clienteObj.nombre;
       document.getElementById('txPrestamoTercero').value = clienteObj.nombre;
-
-      const selCar = document.getElementById('carteraBilateralTerceroSel');
-      if (selCar && [...selCar.options].some(o => String(o.value) === String(clienteObj.id))) {
-        selCar.value = clienteObj.id;
-        actualizarTextoTriggerApexSelect(selCar);
-        onCambioCarteraBilateralTercero();
+      const selBil = document.getElementById('carteraBilTerceroSel');
+      if (selBil && [...selBil.options].some(o => o.value === clienteObj.id)) {
+        selBil.value = clienteObj.id;
+        actualizarTextoTriggerApexSelect(selBil);
+        onCambioCarteraBilateralSel();
       }
 
       cambiarTabPrincipal('caja');
@@ -6815,7 +6826,7 @@
       const tipo = document.getElementById('cfgClienteTipo').value;
       const telefono = document.getElementById('cfgClienteTel').value.trim();
       const saldo = Math.abs(parseFloat(document.getElementById('cfgClienteSaldo').value) || 0);
-      if (!nombre) { showAlertApex('Ingresa el nombre del cliente o tercero.'); return; }
+      if (!nombre) { showToast('Ingresa el nombre del cliente o tercero.', true); return; }
 
       await withButtonLock('btnGuardarClienteCfg', 'Guardando...', async () => {
         if (id) {
@@ -6824,7 +6835,7 @@
           await sb.from('apex_acreedores_deudores').insert([{ nombre, tipo, telefono, saldo }]);
         }
         cerrarModal('modalFormEntidadConfig');
-        showToast('Cliente / Tercero guardado.', 'success');
+        showToast('Cliente / Tercero guardado.');
         await cargarTodo();
         renderClientesConfig();
       });
@@ -6840,27 +6851,29 @@
       if (!cuentaPropia) return;
 
       const esDeudor = t.tipo !== 'acreedor';
-      if (!esDeudor && (parseFloat(cuentaPropia.saldo_actual) || 0) < saldoActual) {
-        showAlertApex(`Saldo insuficiente en ${cuentaPropia.nombre} para liquidar esta deuda (Disponible: ${formatCOP(cuentaPropia.saldo_actual)}).`);
+      const dispCta = parseFloat(cuentaPropia.saldo_actual) || 0;
+      if (!esDeudor && saldoActual > dispCta) {
+        showToast(`Saldo insuficiente en ${cuentaPropia.nombre} para saldar deuda (${formatCOP(dispCta)}).`, true);
         return;
       }
 
       await sb.from('apex_acreedores_deudores').update({ saldo: 0 }).eq('id', id);
 
       const deltaCta = esDeudor ? saldoActual : -saldoActual;
-      await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cuentaPropia.saldo_actual) || 0) + deltaCta }).eq('id', cuentaPropia.id);
+      await sb.from('apex_cuentas').update({ saldo_actual: dispCta + deltaCta }).eq('id', cuentaPropia.id);
 
+      const deltaCartera = esDeudor ? -saldoActual : +saldoActual;
       await sb.from('apex_transacciones_libro_mayor').insert([{
         transaction_date: hoyColombiaISO(),
         type: esDeudor ? 'ingreso' : 'egreso',
         category: esDeudor ? 'Recaudo Cartera / Deudores' : 'Pago Acreedores',
         amount: saldoActual,
         account_id: cuentaPropia.id,
-        description: `Liquidación total saldo cartera: ${t.nombre} (${cuentaPropia.nombre}) | [CARTERA_ID:${t.id}]`,
+        description: `Liquidación total saldo cartera: ${t.nombre} (${cuentaPropia.nombre}) | [CARTERA_ID:${t.id}] | [CARTERA_DELTA:${deltaCartera}]`,
         registered_by: getAgentEmail()
       }]);
 
-      showToast(`Saldo de ${t.nombre} saldado contra ${cuentaPropia.nombre}.`, 'success');
+      showToast(`Saldo de ${t.nombre} saldado contra ${cuentaPropia.nombre}.`);
       await cargarTodo();
       renderClientesConfig();
     }
@@ -6871,7 +6884,7 @@
         `¿Estás seguro de eliminar a "${nombre}" de Clientes / Cartera?`,
         async () => {
           await sb.from('apex_acreedores_deudores').delete().eq('id', id);
-          showToast('Registro eliminado.', 'success');
+          showToast('Registro eliminado.');
           await cargarTodo();
           renderClientesConfig();
         }
@@ -6934,16 +6947,16 @@
       const id = document.getElementById('cfgCatEditId').value;
       const nombre = document.getElementById('cfgCatNombre').value.trim();
       const tipo = document.getElementById('cfgCatTipo').value;
-      if (!nombre) { showAlertApex('Ingresa el nombre de la categoría.'); return; }
+      if (!nombre) { showToast('Ingresa el nombre de la categoría.', true); return; }
 
-      await withButtonLock('btnGuardarCatCfg', 'Guardando...', async () => {
+      await withButtonLock('btnGuardarCategoriaCfg', 'Guardando...', async () => {
         if (id) {
           await sb.from('apex_categorias_financieras').update({ nombre, tipo }).eq('id', id);
         } else {
           await sb.from('apex_categorias_financieras').insert([{ nombre, tipo }]);
         }
         cerrarModal('modalFormEntidadConfig');
-        showToast('Categoría guardada.', 'success');
+        showToast('Categoría guardada.');
         await cargarTodo();
         renderCategoriasConfig();
       });
@@ -6955,7 +6968,7 @@
         `¿Estás seguro de eliminar la categoría "${nombre}"?`,
         async () => {
           await sb.from('apex_categorias_financieras').delete().eq('id', id);
-          showToast('Categoría eliminada.', 'success');
+          showToast('Categoría eliminada.');
           await cargarTodo();
           renderCategoriasConfig();
         }
@@ -6967,19 +6980,25 @@
     // =========================================================================
     window.onload = async function () {
       configurarGestosBotonConexion();
-      const sdkListo = await esperarSdkSupabase(10, 500);
-      await detectarIdentidadContenedor();
       sincronizarApexSelects();
-      if (!sdkListo) {
+
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: 'APEX_REQUEST_AGENT' }, '*');
+        } catch (_) {}
+      }
+
+      const sdkOk = await esperarSdkSupabase(10, 500);
+      if (sdkOk) {
+        await cargarTodo();
+        suscribirRealtimeApex();
+      } else {
         const statusBtn = document.getElementById('btnDbStatus');
         if (statusBtn) {
           statusBtn.textContent = 'Error Red';
           statusBtn.classList.remove('online');
         }
-        return;
       }
-      await cargarTodo();
-      suscribirRealtimeApex();
     };
   </script>
 </body>
