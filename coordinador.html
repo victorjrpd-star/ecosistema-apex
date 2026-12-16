@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
-  <title>Apex | Panel Coordinación</title>
+  <title>Ecosistema Apex Coordinación v1.0</title>
 
   <!-- Supabase JS & Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -28,9 +28,22 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text-main); padding: 14px; max-width: 680px; margin: 0 auto; padding-bottom: 64px; }
 
-    .header { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .header { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .title { font-size: 1.05rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1.2px; }
     .title span { color: var(--accent); }
+    .header-status-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .net-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.62rem; font-weight: 800; background: #0d0d10; color: #d4d4d8;
+      border: 1px solid var(--border); padding: 4px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: 0.2s;
+    }
+    .net-pill:active { transform: scale(0.95); }
+    .net-pill.online { border-color: rgba(34, 197, 94, 0.45); color: var(--status-ok); }
+    .net-pill.offline { border-color: rgba(229, 9, 20, 0.55); color: var(--accent); }
+    .net-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-warn); }
+    .net-pill.online .net-dot { background: var(--status-ok); box-shadow: 0 0 6px var(--status-ok); }
+    .net-pill.offline .net-dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
     .badge-coord { font-size: 0.62rem; font-weight: 800; background: #0d0d10; color: #d4d4d8; border: 1px solid var(--border); padding: 4px 8px; border-radius: 5px; text-transform: uppercase; letter-spacing: 0.6px; }
 
     /* BARRA DE PROGRESO GLOBAL MINIMIZADA POR DEFECTO */
@@ -135,6 +148,7 @@
       padding: 10px 11px; margin-bottom: 7px; cursor: pointer; transition: 0.18s;
     }
     .review-item:hover, .review-item.selected { border-color: var(--accent); background: var(--apex-grad-soft); }
+    .review-item.overdue-24h { border-left: 3px solid var(--accent); }
     .review-top { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.76rem; gap: 8px; }
     .review-meta { font-size: 0.66rem; color: var(--text-muted); margin-top: 3px; line-height: 1.4; }
     .media-pill {
@@ -145,6 +159,9 @@
     }
     .media-pill.empty {
       background: #08080a; border-color: var(--border); color: var(--text-muted);
+    }
+    .media-pill.overdue {
+      background: rgba(229, 9, 20, 0.16); border-color: rgba(229, 9, 20, 0.55); color: #ff6b72;
     }
 
     /* FICHAS DE PERFIL BAJO PARA HISTORIAL */
@@ -187,9 +204,21 @@
       transition: 0.15s;
     }
     .media-thumb-card:hover { border-color: var(--accent); }
-    .media-thumb-card img, .media-thumb-card video {
+    .media-thumb-card img {
       width: 100%; height: 100%; object-fit: cover; display: block;
     }
+    .video-thumb-static {
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at top right, rgba(229, 9, 20, 0.22) 0%, #09090c 68%, #040406 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid rgba(229, 9, 20, 0.25);
+    }
+    .video-play-circle {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(229, 9, 20, 0.2); border: 1px solid rgba(229, 9, 20, 0.75);
+      display: flex; align-items: center; justify-content: center; color: #ffffff;
+    }
+    .video-play-circle svg { width: 13px; height: 13px; fill: currentColor; margin-left: 2px; }
     .media-type-badge {
       position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,0.85);
       color: #fff; font-size: 0.54rem; font-weight: 900; padding: 2px 5px;
@@ -337,13 +366,17 @@
   </style>
 
   <script>
-    function switchCoordTab(tabId, btn) {
+    async function switchCoordTab(tabId, btn) {
       try {
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
         if (btn) btn.classList.add('active');
         const targetSection = document.getElementById(tabId);
         if (targetSection) targetSection.classList.add('active');
+
+        if (tabId !== 'tabPendientes' && typeof cargarDatosAnaliticaSiFaltan === 'function') {
+          await cargarDatosAnaliticaSiFaltan();
+        }
 
         if (tabId === 'tabDashboardGrupal') {
           if (typeof renderizarGrupoStrikers === 'function') renderizarGrupoStrikers();
@@ -378,7 +411,7 @@
         <span id="mediaViewerTitle" style="font-size:0.74rem; font-weight:900; text-transform:uppercase; color:#fff;">Evidencia Audiovisual</span>
         <button onclick="cerrarMediaViewer()" style="background:none; border:none; color:var(--text-muted); font-size:1rem; cursor:pointer;">✕</button>
       </div>
-      <div id="mediaViewerContent" style="text-align:center;"></div>
+      <div id="mediaViewerContent" style="text-align:center; touch-action:pan-y;"></div>
       <div id="mediaViewerMeta" style="margin-top:10px; font-size:0.7rem; color:#ccc; line-height:1.45;"></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
         <button type="button" class="btn btn-secondary" style="margin-top:0; flex:1;" onclick="navegarMediaViewer(-1)">Anterior</button>
@@ -452,7 +485,13 @@
 
   <div class="header">
     <div class="title">Apex <span>Coordinación</span></div>
-    <div class="badge-coord">Auditoría & Control</div>
+    <div class="header-status-group">
+      <button type="button" class="net-pill" id="btnNetStatus" onclick="cargarCensoInicial(true)" title="Toca para sincronizar">
+        <span class="net-dot"></span>
+        <span id="txtNetStatus">Sincronizando</span>
+      </button>
+      <div class="badge-coord">Auditoría & Control</div>
+    </div>
   </div>
 
   <!-- BARRA DE NIVEL BIMESTRAL GLOBAL (MINIMIZADA POR DEFECTO) -->
@@ -484,7 +523,7 @@
     </div>
   </div>
 
-  <!-- NAVEGACIÓN PRINCIPAL (SIN EMOJIS, DEGRADADO ROJO-NEGRO APEX) -->
+  <!-- NAVEGACIÓN PRINCIPAL -->
   <div class="sub-nav">
     <button class="nav-btn active" onclick="switchCoordTab('tabPendientes', this)">Revisiones</button>
     <button class="nav-btn" onclick="switchCoordTab('tabCalificaciones', this)">Calificaciones Staff</button>
@@ -496,7 +535,7 @@
   <!-- ================= SUBMÓDULO 1: REVISIÓN ACTIVA DE AUDITORÍAS Y GALERÍA CRONO ================= -->
   <div id="tabPendientes" class="tab-section active">
     <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-      <button class="btn btn-small btn-secondary" onclick="cargarCensoCompleto()" style="font-weight:800;">Actualizar Galería</button>
+      <button class="btn btn-small btn-secondary" onclick="cargarCensoInicial(true)" style="font-weight:800;">Actualizar Galería</button>
       <button class="btn btn-small" onclick="abrirModalCrearSupervision()">Crear Nueva Supervisión</button>
     </div>
 
@@ -883,6 +922,10 @@
     let cachedStaffPoints = [];
     let cachedAdjustments = [];
     let cachedBiometrics = [];
+    let analiticaCargada = false;
+    let isFetchingCenso = false;
+    let pendingCensoReload = false;
+    let realtimeDebounceTimer = null;
     let viewerMediaList = [];
     let viewerMediaIndex = 0;
     let viewerAllowDelete = false;
@@ -911,14 +954,42 @@
       toastTimeout = setTimeout(() => el.classList.remove('show'), 3200);
     }
 
-    function toggleCoordProgressCard() {
+    function actualizarEstadoConexionUI(estado) {
+      const btn = document.getElementById('btnNetStatus');
+      const txt = document.getElementById('txtNetStatus');
+      if (!btn || !txt) return;
+      btn.classList.remove('online', 'offline');
+      if (estado === 'online') {
+        btn.classList.add('online');
+        txt.textContent = 'En Línea';
+      } else if (estado === 'offline') {
+        btn.classList.add('offline');
+        txt.textContent = 'Offline';
+      } else {
+        txt.textContent = 'Sincronizando';
+      }
+    }
+
+    async function toggleCoordProgressCard() {
       const card = document.getElementById('coordProgressCard');
-      if (card) card.classList.toggle('expanded');
+      if (card) {
+        card.classList.toggle('expanded');
+        if (card.classList.contains('expanded')) {
+          await cargarDatosAnaliticaSiFaltan();
+          await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+        }
+      }
     }
 
     function toggleCardCollapse(cardId) {
       const card = document.getElementById(cardId);
       if (card) card.classList.toggle('is-open');
+    }
+
+    function esMayorA24Horas(fechaIso) {
+      if (!fechaIso) return false;
+      const ms = Date.now() - new Date(fechaIso).getTime();
+      return !isNaN(ms) && ms > 24 * 60 * 60 * 1000;
     }
 
     function cargarDatosRespaldoDemo() {
@@ -991,6 +1062,7 @@
     async function init() {
       if (!sb) {
         cargarDatosRespaldoDemo();
+        actualizarEstadoConexionUI('offline');
         await cargarColaPendientes();
         renderizarClasesSinSupervision();
         await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
@@ -1007,91 +1079,151 @@
         }
       } catch (e) {}
 
-      await cargarCensoCompleto();
+      window.addEventListener('online', () => {
+        actualizarEstadoConexionUI('online');
+        programarRecargaRealtime(false);
+      });
+      window.addEventListener('offline', () => actualizarEstadoConexionUI('offline'));
+
+      await cargarCensoInicial(false);
       await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
 
       try {
         sb.channel('coordinacion-panel-realtime')
           .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_coach_supervisions' }, () => {
-            cargarCensoCompleto();
-            actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+            programarRecargaRealtime(false);
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'reportes_audiovisuales_coach' }, () => {
-            cargarCensoCompleto();
+            programarRecargaRealtime(false);
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_staff_points' }, () => {
-            cargarCensoCompleto();
-            actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
-            if (document.getElementById('tabHistorial')?.classList.contains('active')) {
-              cargarHistorialResuelto();
-            }
+            programarRecargaRealtime(true);
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_checkins' }, () => {
-            cargarCensoCompleto();
-            actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+            programarRecargaRealtime(true);
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'apex_users' }, () => {
-            cargarCensoCompleto();
+            programarRecargaRealtime(false);
           })
           .subscribe();
       } catch (e) {}
     }
 
-    async function cargarCensoCompleto() {
-      let fallosRed = 0;
+    function programarRecargaRealtime(invalidarAnalitica = false) {
+      if (invalidarAnalitica) analiticaCargada = false;
+      clearTimeout(realtimeDebounceTimer);
+      realtimeDebounceTimer = setTimeout(async () => {
+        await cargarCensoInicial(false);
+        const tabActiva = document.querySelector('.tab-section.active')?.id || 'tabPendientes';
+        if (tabActiva !== 'tabPendientes') {
+          await cargarDatosAnaliticaSiFaltan(true);
+          if (tabActiva === 'tabDashboardGrupal') renderizarGrupoStrikers();
+          else if (tabActiva === 'tabHistorial') renderizarHistorial();
+        }
+        await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
+      }, 800);
+    }
 
-      try {
-        const resUsers = await sb.from('apex_users').select('*').order('name', { ascending: true });
-        if (resUsers.error) throw resUsers.error;
-        cachedUsers = resUsers.data || [];
-      } catch (e) { cachedUsers = []; fallosRed++; }
-
-      try {
-        const resSup = await sb.from('apex_coach_supervisions').select('*').order('session_date', { ascending: false });
-        if (resSup.error) throw resSup.error;
-        cachedSupervisiones = resSup.data || [];
-      } catch (e) { cachedSupervisiones = []; fallosRed++; }
-
-      try {
-        const resRep = await sb.from('reportes_audiovisuales_coach').select('*').order('creado_en', { ascending: false });
-        if (resRep.error) throw resRep.error;
-        cachedReportesAudiovisuales = resRep.data || [];
-      } catch (e) { cachedReportesAudiovisuales = []; fallosRed++; }
-
-      try {
-        const resChk = await sb.from('apex_checkins').select('*').order('created_at', { ascending: false });
-        cachedCheckins = resChk.data || [];
-      } catch (e) { cachedCheckins = []; }
-
-      try {
-        const resStaff = await sb.from('apex_staff_points').select('*').order('created_at', { ascending: false });
-        cachedStaffPoints = resStaff.data || [];
-      } catch (e) { cachedStaffPoints = []; }
-
-      try {
-        const resAdj = await sb.from('apex_coordinator_adjustments').select('*').order('created_at', { ascending: false });
-        cachedAdjustments = resAdj.data || [];
-      } catch (e) { cachedAdjustments = []; }
-
-      if (fallosRed >= 3 && cachedUsers.length === 0 && cachedSupervisiones.length === 0) {
-        cargarDatosRespaldoDemo();
+    async function cargarCensoInicial(notificarUsuario = false) {
+      if (isFetchingCenso) {
+        pendingCensoReload = true;
+        return;
       }
+      isFetchingCenso = true;
+      actualizarEstadoConexionUI('sync');
 
-      cachedBiometrics = [];
-      const metricTables = ['apex_biometrics', 'apex_user_metrics', 'apex_metrics', 'apex_striker_metrics'];
-      for (const tbl of metricTables) {
-        try {
-          const resMet = await sb.from(tbl).select('*').order('created_at', { ascending: false }).limit(500);
-          if (resMet && Array.isArray(resMet.data) && resMet.data.length > 0) {
-            cachedBiometrics = cachedBiometrics.concat(resMet.data);
+      try {
+        const hace90Dias = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+        const fecha90Str = hace90Dias.slice(0, 10);
+
+        const [resUsers, resSup, resRep] = await Promise.all([
+          sb.from('apex_users').select('*').order('name', { ascending: true }).limit(1000),
+          sb.from('apex_coach_supervisions')
+            .select('*')
+            .or(`coordinator_status.eq.pendiente_revision,session_date.gte.${fecha90Str}`)
+            .order('session_date', { ascending: false })
+            .limit(250),
+          sb.from('reportes_audiovisuales_coach')
+            .select('*')
+            .gte('creado_en', hace90Dias)
+            .order('creado_en', { ascending: false })
+            .limit(250)
+        ]);
+
+        const fallos = [resUsers.error, resSup.error, resRep.error].filter(Boolean).length;
+        if (fallos >= 3) {
+          if (cachedUsers.length === 0 && cachedSupervisiones.length === 0) {
+            cargarDatosRespaldoDemo();
           }
-        } catch (e) {}
-      }
+          actualizarEstadoConexionUI('offline');
+        } else {
+          if (!resUsers.error) cachedUsers = resUsers.data || [];
+          if (!resSup.error) cachedSupervisiones = resSup.data || [];
+          if (!resRep.error) cachedReportesAudiovisuales = resRep.data || [];
+          actualizarEstadoConexionUI(navigator.onLine ? 'online' : 'offline');
+          if (notificarUsuario) showToast('Galería y cola sincronizadas.');
+        }
 
-      try {
         await cargarColaPendientes();
         renderizarClasesSinSupervision();
+      } catch (err) {
+        actualizarEstadoConexionUI('offline');
+      } finally {
+        isFetchingCenso = false;
+        if (pendingCensoReload) {
+          pendingCensoReload = false;
+          setTimeout(() => cargarCensoInicial(false), 300);
+        }
+      }
+    }
+
+    async function cargarDatosAnaliticaSiFaltan(forzar = false) {
+      if (!sb) return;
+      if (analiticaCargada && !forzar) return;
+
+      try {
+        const hace90Dias = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000).toISOString();
+        const [resChk, resStaff, resAdj] = await Promise.all([
+          sb.from('apex_checkins').select('*').gte('created_at', hace90Dias).order('created_at', { ascending: false }).limit(300),
+          sb.from('apex_staff_points').select('*').order('created_at', { ascending: false }).limit(300),
+          sb.from('apex_coordinator_adjustments').select('*').order('created_at', { ascending: false }).limit(200)
+        ]);
+
+        if (!resChk.error) cachedCheckins = resChk.data || [];
+        if (!resStaff.error) cachedStaffPoints = resStaff.data || [];
+        if (!resAdj.error) cachedAdjustments = resAdj.data || [];
+        analiticaCargada = true;
       } catch (e) {}
+    }
+
+    async function cargarBiometricasUsuario(user) {
+      if (!sb || !user) return;
+      const metricTables = ['apex_biometrics', 'apex_user_metrics', 'apex_metrics', 'apex_striker_metrics'];
+      const email = (user.email || '').trim();
+      const uid = user.id;
+
+      try {
+        const promesas = metricTables.map(async (tbl) => {
+          try {
+            if (email) {
+              const r = await sb.from(tbl).select('*').eq('user_email', email).order('created_at', { ascending: false }).limit(60);
+              if (r && Array.isArray(r.data) && r.data.length > 0) return r.data;
+            }
+            if (uid) {
+              const r2 = await sb.from(tbl).select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(60);
+              if (r2 && Array.isArray(r2.data) && r2.data.length > 0) return r2.data;
+            }
+          } catch (_) {}
+          return [];
+        });
+
+        const resultados = await Promise.all(promesas);
+        const otrosUsuarios = cachedBiometrics.filter(m =>
+          (email && m.user_email !== email && m.email !== email) &&
+          (uid && m.user_id !== uid && m.striker_id !== uid)
+        );
+        cachedBiometrics = otrosUsuarios.concat(resultados.flat());
+      } catch (_) {}
     }
 
     /* ================= UTILIDADES DE GALERÍA AUDIOVISUAL POR CLASE ================= */
@@ -1207,7 +1339,11 @@
 
           if (mime.startsWith('video') || modo === 'video') {
             card.innerHTML = `
-              <video src="${url}#t=0.5" muted playsinline preload="metadata"></video>
+              <div class="video-thumb-static">
+                <div class="video-play-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </div>
+              </div>
               <span class="media-type-badge">VIDEO</span>
               <span class="media-time-badge">${tiempo}</span>
             `;
@@ -1286,6 +1422,22 @@
       renderizarMediaViewerActual();
     }
 
+    (function initMediaViewerSwipe() {
+      const content = document.getElementById('mediaViewerContent');
+      if (!content) return;
+      let startX = 0;
+      content.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) startX = e.touches[0].clientX;
+      }, { passive: true });
+      content.addEventListener('touchend', (e) => {
+        if (!startX || !e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (dx < -40) navegarMediaViewer(1);
+        else if (dx > 40) navegarMediaViewer(-1);
+        startX = 0;
+      }, { passive: true });
+    })();
+
     function renderizarMediaViewerActual() {
       const rep = viewerMediaList[viewerMediaIndex];
       if (!rep) return;
@@ -1361,7 +1513,9 @@
             const ruta = item.ruta_archivo;
             const bucket = item.bucket_storage || BUCKET_VIDEOS;
             if (ruta && !String(ruta).startsWith('nota_texto_')) {
-              await sb.storage.from(bucket).remove([ruta]).catch(() => {});
+              try {
+                await sb.storage.from(bucket).remove([ruta]);
+              } catch (_) {}
             }
           }
 
@@ -1501,8 +1655,9 @@
         colaEl.innerHTML = '';
 
         pendientes.forEach(item => {
+          const vencida24h = esMayorA24Horas(item.created_at || item.session_date);
           const div = document.createElement('div');
-          div.className = 'review-item';
+          div.className = `review-item ${vencida24h ? 'overdue-24h' : ''}`;
           div.id = `cola_${item.id}`;
           div.onclick = () => abrirAuditoria(item, false);
 
@@ -1520,6 +1675,7 @@
             <div class="review-meta">
               Coach: <strong style="color:#eee;">${item.coach_email}</strong> · Supervisor: <span style="color:#aaa;">${item.supervisor_email}</span>
               <div>
+                ${vencida24h ? '<span class="media-pill overdue">+24H SIN AUDITAR</span>' : ''}
                 <span class="media-pill ${cantEv === 0 ? 'empty' : ''}">${cantEv} evidencia${cantEv === 1 ? '' : 's'}</span>
                 ${ev.sesion_id ? `<span class="media-pill">${ev.sesion_id}</span>` : ''}
               </div>
@@ -1545,7 +1701,10 @@
       );
 
       const pendientesDirectos = grupos.filter(g => {
-        if (sesionIdsConSup.has(g.sesion_id)) return false;
+        const esLegacySinId = !g.sesion_id || String(g.sesion_id).startsWith('LEGACY-');
+        if (!esLegacySinId) {
+          return !sesionIdsConSup.has(g.sesion_id);
+        }
         const fechaG = String(g.creado_en || '').slice(0, 10);
         const yaCubiertaPorFecha = cachedSupervisiones.some(s =>
           !s.is_deleted &&
@@ -1565,8 +1724,9 @@
 
       cont.innerHTML = '';
       pendientesDirectos.forEach(grupo => {
+        const vencida24h = esMayorA24Horas(grupo.creado_en);
         const div = document.createElement('div');
-        div.className = 'review-item';
+        div.className = `review-item ${vencida24h ? 'overdue-24h' : ''}`;
         div.id = `sinsup_${grupo.sesion_id}`;
 
         const dt = new Date(grupo.creado_en || Date.now());
@@ -1605,6 +1765,7 @@
           </div>
           <div class="review-meta">
             Coach: <strong style="color:#eee;">${grupo.coach_nombre}</strong> (${grupo.coach_email || 'NN'})<br>
+            ${vencida24h ? '<span class="media-pill overdue">+24H SIN AUDITAR</span>' : ''}
             <span class="media-pill">${grupo.items.length} evidencia${grupo.items.length === 1 ? '' : 's'}</span>
             <span class="media-pill">${grupo.sesion_id}</span>
             ${critsArr.length > 0 ? `<span class="media-pill">Check Coach: ${critsArr.length}/10</span>` : ''}
@@ -1743,6 +1904,24 @@
       const btn = document.getElementById('btnConfirmarRechazoTotal');
       if (btn) { btn.disabled = true; btn.textContent = 'Rechazando...'; }
 
+      if (sb && !modoAuditoriaDirectaSinSup && sessionSeleccionada.id) {
+        try {
+          const { data: chkRow } = await sb
+            .from('apex_coach_supervisions')
+            .select('coordinator_status, is_deleted')
+            .eq('id', sessionSeleccionada.id)
+            .maybeSingle();
+          if (chkRow && (chkRow.is_deleted || chkRow.coordinator_status !== 'pendiente_revision')) {
+            if (btn) { btn.disabled = false; btn.textContent = 'Rechazar Reporte'; }
+            cerrarModalRechazo();
+            cerrarAuditoria();
+            showToast('Esta supervisión ya fue resuelta por otro coordinador.');
+            await cargarCensoInicial(false);
+            return;
+          }
+        } catch (_) {}
+      }
+
       const datosClasePrellenados = {
         sesion_id: sessionSeleccionada.sesion_id || null,
         coach_email: sessionSeleccionada.coach_email || '',
@@ -1766,7 +1945,9 @@
         coach_points: 0,
         supervisor_points: supPointsRechazo,
         coordinator_status: 'rechazado',
-        coordinator_notes: `REPORTE RECHAZADO: ${motivo}`
+        coordinator_notes: `REPORTE RECHAZADO: ${motivo}`,
+        is_paid: false,
+        is_deleted: false
       };
 
       try {
@@ -1797,11 +1978,13 @@
           }
 
           for (const emailDest of destinatarios) {
-            await sb.from('apex_notifications').insert([{
-              user_email: emailDest,
-              title: 'Reporte de Supervisión Rechazado',
-              message: `Coordinación rechazó el reporte de la sesión (${datosClasePrellenados.class_time}). Motivo: ${motivo}`
-            }]).catch(() => {});
+            try {
+              await sb.from('apex_notifications').insert([{
+                user_email: emailDest,
+                title: 'Reporte de Supervisión Rechazado',
+                message: `Coordinación rechazó el reporte de la sesión (${datosClasePrellenados.class_time}). Motivo: ${motivo}`
+              }]);
+            } catch (_) {}
           }
         } else {
           if (modoAuditoriaDirectaSinSup || !sessionSeleccionada.id) {
@@ -1821,7 +2004,7 @@
 
         cerrarModalRechazo();
         cerrarAuditoria();
-        await cargarCensoCompleto();
+        await cargarCensoInicial(false);
         await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
 
         if (recrearDespues) {
@@ -1934,7 +2117,7 @@
         showToast("Supervisión actualizada.");
         cerrarModalDrill();
         cerrarAuditoria();
-        cargarCensoCompleto();
+        cargarCensoInicial(false);
       } catch (err) {
         showToast("Error al actualizar: " + err.message);
       }
@@ -2096,6 +2279,8 @@
         coach_points: coachPts,
         supervisor_points: 2,
         coordinator_notes: coordNotes,
+        is_paid: false,
+        is_deleted: false,
         c1_puntualidad: document.getElementById('new_c1')?.checked || false,
         c2_bloques_lamina: document.getElementById('new_c2')?.checked || false,
         c3_explicacion_postura: document.getElementById('new_c3')?.checked || false,
@@ -2117,7 +2302,7 @@
         }
         showToast("Supervisión registrada en cola.");
         cerrarModalDrill();
-        cargarCensoCompleto();
+        cargarCensoInicial(false);
       } catch (err) {
         showToast("Error al crear supervisión: " + err.message);
       }
@@ -2177,6 +2362,23 @@
       const btn = document.getElementById('btnSellar');
       if (btn) { btn.disabled = true; btn.innerText = 'Sellando Veredicto...'; }
 
+      if (sb && !modoAuditoriaDirectaSinSup && sessionSeleccionada.id) {
+        try {
+          const { data: chkRow } = await sb
+            .from('apex_coach_supervisions')
+            .select('coordinator_status, is_deleted')
+            .eq('id', sessionSeleccionada.id)
+            .maybeSingle();
+          if (chkRow && (chkRow.is_deleted || chkRow.coordinator_status !== 'pendiente_revision')) {
+            if (btn) { btn.disabled = false; btn.innerText = 'Aprobar y Sellar Veredicto'; }
+            cerrarAuditoria();
+            showToast('Esta supervisión ya fue auditada previamente.');
+            await cargarCensoInicial(false);
+            return;
+          }
+        } catch (_) {}
+      }
+
       let marcados = 0;
       let criteriosModificados = [];
 
@@ -2213,7 +2415,9 @@
         coach_points: coachPointsReal,
         supervisor_points: supervisorPoints,
         coordinator_status: finalStatus,
-        coordinator_notes: notaCoord
+        coordinator_notes: notaCoord,
+        is_paid: false,
+        is_deleted: false
       };
 
       try {
@@ -2248,7 +2452,9 @@
               message: `Tu evaluación del ${fechaLegible} (${sessionSeleccionada.class_time}) para ${sessionSeleccionada.coach_email} fue aprobada limpia (+2 Pts).`
             };
 
-            await sb.from('apex_notifications').insert([notifPayload]).catch(() => {});
+            try {
+              await sb.from('apex_notifications').insert([notifPayload]);
+            } catch (_) {}
           }
         } else {
           if (modoAuditoriaDirectaSinSup || !sessionSeleccionada.id) {
@@ -2281,7 +2487,7 @@
               ? `Clase calificada (${coachPointsReal > 0 ? '+' : ''}${coachPointsReal} Pts).`
               : (tieneDiscrepancias ? 'Auditoría sellada con sanción de -10 Pts.' : 'Auditoría sellada y aprobada (+2 Pts).')
           );
-          await cargarCensoCompleto();
+          await cargarCensoInicial(false);
           await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
         }
 
@@ -2301,7 +2507,7 @@
         pendingRetentionEvidencias = [];
         if (modal) modal.style.display = 'none';
         showToast('Auditoría sellada. Evidencias conservadas por 8 días.');
-        await cargarCensoCompleto();
+        await cargarCensoInicial(false);
         await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
         return;
       }
@@ -2313,7 +2519,9 @@
             const ruta = item.ruta_archivo;
             const bucket = item.bucket_storage || BUCKET_VIDEOS;
             if (ruta && !String(ruta).startsWith('nota_texto_')) {
-              await sb.storage.from(bucket).remove([ruta]).catch(() => {});
+              try {
+                await sb.storage.from(bucket).remove([ruta]);
+              } catch (_) {}
             }
           }
 
@@ -2331,7 +2539,7 @@
         pendingRetentionEvidencias = [];
         if (btnPurga) { btnPurga.disabled = false; btnPurga.textContent = 'Eliminar Evidencia Ahora'; }
         if (modal) modal.style.display = 'none';
-        await cargarCensoCompleto();
+        await cargarCensoInicial(false);
         await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
       }
     }
@@ -2501,6 +2709,11 @@
     async function cargarPerfilIndividualSeleccionadoPorEmail(email) {
       const user = cachedUsers.find(u => u.email === email);
       if (!user) return;
+
+      await Promise.all([
+        cargarDatosAnaliticaSiFaltan(),
+        cargarBiometricasUsuario(user)
+      ]);
 
       usuarioPerfilIndividualActual = user;
       const workspace = document.getElementById('workspaceIndividual');
@@ -2756,13 +2969,15 @@
           if (error) throw error;
 
           if (userEmail) {
-            await sb.from('apex_notifications').insert([{
-              user_email: userEmail,
-              title: suspender ? 'Cuenta Suspendida' : 'Cuenta Reactivada',
-              message: suspender
-                ? `Tu cuenta fue suspendida por coordinación. Motivo: ${motivo}${hastaRaw ? ` · Hasta: ${hastaRaw}` : ''}.`
-                : 'Tu suspensión fue levantada por coordinación.'
-            }]).catch(() => {});
+            try {
+              await sb.from('apex_notifications').insert([{
+                user_email: userEmail,
+                title: suspender ? 'Cuenta Suspendida' : 'Cuenta Reactivada',
+                message: suspender
+                  ? `Tu cuenta fue suspendida por coordinación. Motivo: ${motivo}${hastaRaw ? ` · Hasta: ${hastaRaw}` : ''}.`
+                  : 'Tu suspensión fue levantada por coordinación.'
+              }]);
+            } catch (_) {}
           }
         }
 
@@ -3183,6 +3398,8 @@
       if (input) input.value = user.name || user.email;
       if (container) container.style.display = 'none';
 
+      await cargarDatosAnaliticaSiFaltan();
+
       const nameEl = document.getElementById('previewStaffName');
       const emailEl = document.getElementById('previewStaffEmail');
       if (nameEl) nameEl.innerText = user.name || 'Sin Nombre';
@@ -3275,11 +3492,13 @@
           const { error } = await sb.from('apex_staff_points').insert([payload]);
           if (error) throw error;
 
-          await sb.from('apex_notifications').insert([{
-            user_email: emailObj,
-            title: puntosIngresados >= 0 ? `Calificación Coordinación (+${puntosIngresados} Pts)` : `Medida Disciplinaria (${puntosIngresados} Pts)`,
-            message: mensajeTopeExtra ? `${payload.reason} · ${mensajeTopeExtra}` : payload.reason
-          }]).catch(() => {});
+          try {
+            await sb.from('apex_notifications').insert([{
+              user_email: emailObj,
+              title: puntosIngresados >= 0 ? `Calificación Coordinación (+${puntosIngresados} Pts)` : `Medida Disciplinaria (${puntosIngresados} Pts)`,
+              message: mensajeTopeExtra ? `${payload.reason} · ${mensajeTopeExtra}` : payload.reason
+            }]);
+          } catch (_) {}
         } else {
           cachedStaffPoints.unshift({ ...payload, created_at: new Date().toISOString() });
         }
@@ -3294,7 +3513,8 @@
         if (preview) preview.style.display = 'none';
         usuarioStaffSeleccionado = null;
 
-        cargarCensoCompleto();
+        await cargarDatosAnaliticaSiFaltan(true);
+        await actualizarBarraProgresoCoordinador(emailCoordinadorActivo);
       } catch (err) {
         showToast('Error al guardar puntos: ' + err.message);
       } finally {
@@ -3325,24 +3545,7 @@
     }
 
     async function cargarHistorialResuelto() {
-      if (sb && (cachedSupervisiones.length === 0 || cachedStaffPoints.length === 0 || cachedCheckins.length === 0)) {
-        try {
-          const resSup = await sb.from('apex_coach_supervisions').select('*').order('session_date', { ascending: false });
-          if (resSup.data) cachedSupervisiones = resSup.data;
-        } catch (e) {}
-        try {
-          const resRep = await sb.from('reportes_audiovisuales_coach').select('*').order('creado_en', { ascending: false });
-          if (resRep.data) cachedReportesAudiovisuales = resRep.data;
-        } catch (e) {}
-        try {
-          const resStf = await sb.from('apex_staff_points').select('*').order('created_at', { ascending: false });
-          if (resStf.data) cachedStaffPoints = resStf.data;
-        } catch (e) {}
-        try {
-          const resChk = await sb.from('apex_checkins').select('*').order('created_at', { ascending: false });
-          if (resChk.data) cachedCheckins = resChk.data;
-        } catch (e) {}
-      }
+      await cargarDatosAnaliticaSiFaltan();
       renderizarHistorial();
     }
 
