@@ -4558,6 +4558,131 @@
       await aplicarSaldoCarteraSigned(reg, nuevoSigned);
     }
 
+    async function revertirNominaVinculadaALibro(libroIds) {
+      const idsLimpios = (libroIds || []).filter(Boolean);
+      if (idsLimpios.length === 0) return;
+
+      const filasMapa = new Map();
+      for (const lid of idsLimpios) {
+        const { data, error } = await sb
+          .from('apex_nomina')
+          .select('*')
+          .ilike('concepto', `%${lid}%`);
+        if (!error && Array.isArray(data)) {
+          data.forEach(row => {
+            if (row && row.id) filasMapa.set(row.id, row);
+          });
+        }
+      }
+
+      if (filasMapa.size === 0) return;
+
+      const supervisionIds = new Set();
+      const cargoIds = new Set();
+      const abonoIds = new Set();
+      const lotesConsolidadosEliminar = new Set();
+      const textoLimpioPorAbonoId = new Map();
+
+      const extraerTextoLimpioAbono = (conceptoRaw) => {
+        if (!conceptoRaw) return '';
+        try {
+          const parsed = typeof conceptoRaw === 'string' ? JSON.parse(conceptoRaw) : conceptoRaw;
+          if (parsed && typeof parsed === 'object' && parsed.detalle && typeof parsed.detalle === 'object') {
+            const claves = Object.keys(parsed.detalle);
+            if (claves.length > 0 && claves[0]) return claves[0];
+          }
+        } catch (_) {}
+        return typeof conceptoRaw === 'string' ? conceptoRaw : '';
+      };
+
+      filasMapa.forEach(fila => {
+        let parsed = null;
+        try {
+          parsed = typeof fila.concepto === 'string' ? JSON.parse(fila.concepto) : fila.concepto;
+        } catch (_) {
+          parsed = null;
+        }
+
+        const meta = parsed && typeof parsed === 'object' ? (parsed._meta || {}) : {};
+        const coincideLibro = (meta.libro_id && idsLimpios.includes(meta.libro_id)) ||
+          idsLimpios.some(lid => String(fila.concepto || '').includes(lid));
+
+        if (!coincideLibro) return;
+
+        if (Array.isArray(meta.supervision_ids)) {
+          meta.supervision_ids.forEach(sid => { if (sid) supervisionIds.add(sid); });
+        }
+        if (Array.isArray(meta.cargo_ids)) {
+          meta.cargo_ids.forEach(cid => { if (cid) cargoIds.add(cid); });
+        }
+        if (Array.isArray(meta.abono_ids)) {
+          meta.abono_ids.forEach(aid => { if (aid) abonoIds.add(aid); });
+        }
+
+        if (meta.es_lote_consolidado === true) {
+          lotesConsolidadosEliminar.add(fila.id);
+        } else {
+          const textoLimpio = extraerTextoLimpioAbono(fila.concepto);
+          if (textoLimpio) textoLimpioPorAbonoId.set(fila.id, textoLimpio);
+          if (meta.es_abono_individual === true) {
+            abonoIds.add(fila.id);
+          }
+        }
+      });
+
+      if (supervisionIds.size > 0) {
+        await sb
+          .from('apex_coach_supervisions')
+          .update({ is_paid: false })
+          .in('id', [...supervisionIds]);
+      }
+
+      if (cargoIds.size > 0) {
+        await sb
+          .from('apex_cargos_staff')
+          .update({ is_paid: false })
+          .in('id', [...cargoIds]);
+      }
+
+      if (lotesConsolidadosEliminar.size > 0) {
+        await sb
+          .from('apex_nomina')
+          .delete()
+          .in('id', [...lotesConsolidadosEliminar]);
+      }
+
+      if (abonoIds.size > 0) {
+        for (const abonoId of abonoIds) {
+          if (lotesConsolidadosEliminar.has(abonoId)) continue;
+
+          let textoFinal = textoLimpioPorAbonoId.get(abonoId);
+          if (!textoFinal) {
+            const { data: rowAbono } = await sb
+              .from('apex_nomina')
+              .select('id, concepto')
+              .eq('id', abonoId)
+              .maybeSingle();
+            if (rowAbono) {
+              textoFinal = extraerTextoLimpioAbono(rowAbono.concepto);
+            }
+          }
+
+          const payloadAbono = {
+            estado: 'pendiente',
+            status: 'pendiente'
+          };
+          if (textoFinal) {
+            payloadAbono.concepto = textoFinal;
+          }
+
+          await sb
+            .from('apex_nomina')
+            .update(payloadAbono)
+            .eq('id', abonoId);
+        }
+      }
+    }
+
     function pedirConfirmacionAnularTx(tx) {
       const descLimpia = limpiarTagsInternosDesc(tx.description || tx.category || 'Movimiento');
       const grp = extraerTagGrupo(tx.description);
@@ -4565,8 +4690,10 @@
 
       abrirModalConfirmacion(
         'Anular y Revertir Movimiento',
-        '¿Estás seguro de anular este registro? Se revertirán los saldos de cuenta, cartera e inventario asociados.',
+        '¿Estás seguro de anular este registro? Se revertirán los saldos de cuenta, cartera, inventario y liquidaciones de nómina vinculadas.',
         async () => {
+          await revertirNominaVinculadaALibro(hermanos.map(h => h.id));
+
           for (const h of hermanos) {
             if (h.account_id) {
               const cta = cuentasCache.find(c => c.id === h.account_id);
