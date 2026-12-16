@@ -2095,7 +2095,7 @@
 
         <div id="wrapMasAjustesVenta" class="card hidden" style="background:#060608;">
           <div class="form-group mb-8">
-            <label>Cliente / Striker (Opcional)</label>
+            <label id="lblVentaClienteAjustes">Cliente / Striker (Opcional)</label>
             <input type="text" id="ventaCliente" placeholder="Buscar o escribir nombre..." oninput="buscarClienteVenta(this.value, 'sugVentaCliente')">
             <div class="suggestions-box hidden" id="sugVentaCliente"></div>
           </div>
@@ -4532,6 +4532,56 @@
       }
     }
 
+    async function revertirMembresiaDeDescripcion(tx) {
+      const descLimpia = limpiarTagsInternosDesc(tx.description || '');
+      const esVentaOSala = /venta pos:/i.test(descLimpia) || /facturación sala:/i.test(descLimpia);
+      if (!esVentaOSala) return;
+
+      const idxPara = descLimpia.toLowerCase().lastIndexOf(' para ');
+      if (idxPara === -1) return;
+      const clienteRaw = descLimpia.slice(idxPara + 6).trim();
+      const usr = resolverStrikerDesdeTexto(clienteRaw);
+      if (!usr) return;
+
+      const items = parsearItemsParaTiquete(descLimpia);
+      let totalDiasRestar = 0;
+      let totalPasesRestar = 0;
+
+      for (const it of items) {
+        const prod = inventarioCache.find(p => (p.nombre || '').toLowerCase() === it.nombre.toLowerCase());
+        if (!prod || prod.categoria !== 'Membresia') continue;
+        const cant = it.cant || 1;
+        totalDiasRestar += (parseInt(prod.dias_vigencia, 10) || 30) * cant;
+        totalPasesRestar += (parseInt(prod.cantidad_pases, 10) || 0) * cant;
+      }
+
+      if (totalDiasRestar <= 0 && totalPasesRestar <= 0) return;
+
+      const updatePayload = {};
+      const ahora = new Date();
+
+      if (usr.subscription_expires_at) {
+        const expActual = new Date(usr.subscription_expires_at);
+        expActual.setDate(expActual.getDate() - totalDiasRestar);
+        updatePayload.subscription_expires_at = expActual.toISOString();
+        if (expActual <= ahora) {
+          updatePayload.subscription_status = 'inactive';
+        }
+      }
+
+      if (totalPasesRestar > 0) {
+        const pasesNuevos = Math.max(0, (parseInt(usr.pases_disponibles, 10) || 0) - totalPasesRestar);
+        updatePayload.pases_disponibles = pasesNuevos;
+        if (pasesNuevos <= 0) {
+          updatePayload.subscription_status = 'inactive';
+        }
+      }
+
+      if (Object.keys(updatePayload).length > 0) {
+        await sb.from('apex_users').update(updatePayload).eq('id', usr.id);
+      }
+    }
+
     async function revertirSaldoCarteraDeTx(tx) {
       const carteraId = extraerTagCarteraId(tx.description);
       if (!carteraId) return;
@@ -4559,76 +4609,50 @@
     }
 
     async function revertirNominaVinculadaALibro(libroIds) {
-      const idsLimpios = (libroIds || []).filter(Boolean);
-      if (idsLimpios.length === 0) return;
+      const idsUnicos = [...new Set((libroIds || []).filter(Boolean))];
+      if (idsUnicos.length === 0) return;
 
-      const filasMapa = new Map();
-      for (const lid of idsLimpios) {
-        const { data, error } = await sb
-          .from('apex_nomina')
-          .select('*')
-          .ilike('concepto', `%${lid}%`);
-        if (!error && Array.isArray(data)) {
-          data.forEach(row => {
-            if (row && row.id) filasMapa.set(row.id, row);
-          });
-        }
-      }
+      const { data: filasNomina, error: errNom } = await sb
+        .from('apex_nomina')
+        .select('id, concepto');
 
-      if (filasMapa.size === 0) return;
+      if (errNom || !filasNomina) return;
 
       const supervisionIds = new Set();
       const cargoIds = new Set();
       const abonoIds = new Set();
-      const lotesConsolidadosEliminar = new Set();
-      const textoLimpioPorAbonoId = new Map();
+      const loteIdsBorrar = new Set();
+      const detallePorAbonoId = {};
 
-      const extraerTextoLimpioAbono = (conceptoRaw) => {
-        if (!conceptoRaw) return '';
-        try {
-          const parsed = typeof conceptoRaw === 'string' ? JSON.parse(conceptoRaw) : conceptoRaw;
-          if (parsed && typeof parsed === 'object' && parsed.detalle && typeof parsed.detalle === 'object') {
-            const claves = Object.keys(parsed.detalle);
-            if (claves.length > 0 && claves[0]) return claves[0];
-          }
-        } catch (_) {}
-        return typeof conceptoRaw === 'string' ? conceptoRaw : '';
-      };
+      for (const row of filasNomina) {
+        const raw = row.concepto || '';
+        if (!raw.startsWith('{') || !raw.includes('"_meta"')) continue;
 
-      filasMapa.forEach(fila => {
         let parsed = null;
         try {
-          parsed = typeof fila.concepto === 'string' ? JSON.parse(fila.concepto) : fila.concepto;
+          parsed = JSON.parse(raw);
         } catch (_) {
-          parsed = null;
+          continue;
         }
 
-        const meta = parsed && typeof parsed === 'object' ? (parsed._meta || {}) : {};
-        const coincideLibro = (meta.libro_id && idsLimpios.includes(meta.libro_id)) ||
-          idsLimpios.some(lid => String(fila.concepto || '').includes(lid));
+        const meta = parsed?._meta;
+        if (!meta || !idsUnicos.includes(meta.libro_id)) continue;
 
-        if (!coincideLibro) return;
+        (meta.supervision_ids || []).forEach(id => { if (id) supervisionIds.add(id); });
+        (meta.cargo_ids || []).forEach(id => { if (id) cargoIds.add(id); });
+        (meta.abono_ids || []).forEach(id => { if (id) abonoIds.add(id); });
 
-        if (Array.isArray(meta.supervision_ids)) {
-          meta.supervision_ids.forEach(sid => { if (sid) supervisionIds.add(sid); });
-        }
-        if (Array.isArray(meta.cargo_ids)) {
-          meta.cargo_ids.forEach(cid => { if (cid) cargoIds.add(cid); });
-        }
-        if (Array.isArray(meta.abono_ids)) {
-          meta.abono_ids.forEach(aid => { if (aid) abonoIds.add(aid); });
+        if (meta.es_lote_consolidado) {
+          loteIdsBorrar.add(row.id);
         }
 
-        if (meta.es_lote_consolidado === true) {
-          lotesConsolidadosEliminar.add(fila.id);
-        } else {
-          const textoLimpio = extraerTextoLimpioAbono(fila.concepto);
-          if (textoLimpio) textoLimpioPorAbonoId.set(fila.id, textoLimpio);
-          if (meta.es_abono_individual === true) {
-            abonoIds.add(fila.id);
+        if (meta.es_abono_individual && parsed.detalle && typeof parsed.detalle === 'object') {
+          const llaves = Object.keys(parsed.detalle);
+          if (llaves.length > 0) {
+            detallePorAbonoId[row.id] = llaves.join(' + ');
           }
         }
-      });
+      }
 
       if (supervisionIds.size > 0) {
         await sb
@@ -4644,42 +4668,22 @@
           .in('id', [...cargoIds]);
       }
 
-      if (lotesConsolidadosEliminar.size > 0) {
+      if (loteIdsBorrar.size > 0) {
         await sb
           .from('apex_nomina')
           .delete()
-          .in('id', [...lotesConsolidadosEliminar]);
+          .in('id', [...loteIdsBorrar]);
       }
 
-      if (abonoIds.size > 0) {
-        for (const abonoId of abonoIds) {
-          if (lotesConsolidadosEliminar.has(abonoId)) continue;
-
-          let textoFinal = textoLimpioPorAbonoId.get(abonoId);
-          if (!textoFinal) {
-            const { data: rowAbono } = await sb
-              .from('apex_nomina')
-              .select('id, concepto')
-              .eq('id', abonoId)
-              .maybeSingle();
-            if (rowAbono) {
-              textoFinal = extraerTextoLimpioAbono(rowAbono.concepto);
-            }
-          }
-
-          const payloadAbono = {
-            estado: 'pendiente',
-            status: 'pendiente'
-          };
-          if (textoFinal) {
-            payloadAbono.concepto = textoFinal;
-          }
-
-          await sb
-            .from('apex_nomina')
-            .update(payloadAbono)
-            .eq('id', abonoId);
+      for (const abId of abonoIds) {
+        const updateAbono = { estado: 'pendiente', status: 'pendiente' };
+        if (detallePorAbonoId[abId]) {
+          updateAbono.concepto = detallePorAbonoId[abId];
         }
+        await sb
+          .from('apex_nomina')
+          .update(updateAbono)
+          .eq('id', abId);
       }
     }
 
@@ -4690,9 +4694,10 @@
 
       abrirModalConfirmacion(
         'Anular y Revertir Movimiento',
-        '¿Estás seguro de anular este registro? Se revertirán los saldos de cuenta, cartera, inventario y liquidaciones de nómina vinculadas.',
+        '¿Estás seguro de anular este registro? Se revertirán los saldos de cuenta, cartera, nómina, membresía e inventario asociados.',
         async () => {
-          await revertirNominaVinculadaALibro(hermanos.map(h => h.id));
+          const libroIdsRevertidos = hermanos.map(h => h.id);
+          await revertirNominaVinculadaALibro(libroIdsRevertidos);
 
           for (const h of hermanos) {
             if (h.account_id) {
@@ -4731,6 +4736,7 @@
           }
 
           await revertirStockDeDescripcion(tx);
+          await revertirMembresiaDeDescripcion(tx);
           showToast('Movimiento anulado y saldos revertidos.');
           await cargarTodo();
         },
@@ -4853,7 +4859,7 @@
         if (editTxEsSplit) {
           const grp = extraerTagGrupo(orig.description);
           const hermanosOrig = transaccionesCache.filter(x => extraerTagGrupo(x.description) === grp);
-          const nuevaFecha = document.getElementById('editTxSplitFecha').value || null;
+          const nuevaFecha = document.getElementById('editTxSplitFecha').value || hoyColombiaISO();
 
           if (editTxSplitLineas.some(l => (parseFloat(l.monto) || 0) <= 0)) {
             return showToast('Todos los tramos del Split deben tener un monto mayor a $0.', true);
@@ -4923,7 +4929,7 @@
 
           if (txSalida && txEntrada) {
             const nuevoMonto = parseFloat(document.getElementById('editTxMonto').value) || 0;
-            const nuevaFecha = document.getElementById('editTxFecha').value || null;
+            const nuevaFecha = document.getElementById('editTxFecha').value || hoyColombiaISO();
             const ctaSel = document.getElementById('editTxCuenta').value || null;
             if (nuevoMonto <= 0) return showToast('El monto de transferencia debe ser mayor a $0.', true);
 
@@ -4977,7 +4983,7 @@
         }
 
         const nuevaCuentaId = document.getElementById('editTxCuenta').value || null;
-        const nuevaFecha = document.getElementById('editTxFecha').value || null;
+        const nuevaFecha = document.getElementById('editTxFecha').value || hoyColombiaISO();
         const nuevoMonto = parseFloat(document.getElementById('editTxMonto').value) || 0;
         const carteraId = extraerTagCarteraId(orig.description);
         const deltaCarteraOrig = extraerTagCarteraDelta(orig.description);
@@ -5108,7 +5114,17 @@
         if (!isInfiniteStock(prod.stock) && (prod.stock || 0) <= 0) {
           return showToast(`Sin stock disponible para ${prod.nombre}.`, true);
         }
-        carritoVenta.push({ id: prod.id, nombre: prod.nombre, precio: parseFloat(prod.precio) || 0, cantidad: 1, stock: prod.stock, imagen_url: prod.imagen_url || '' });
+        carritoVenta.push({
+          id: prod.id,
+          nombre: prod.nombre,
+          categoria: prod.categoria || 'Producto',
+          dias_vigencia: prod.dias_vigencia || 30,
+          cantidad_pases: prod.cantidad_pases || 0,
+          precio: parseFloat(prod.precio) || 0,
+          cantidad: 1,
+          stock: prod.stock,
+          imagen_url: prod.imagen_url || ''
+        });
       }
       renderCatalogoVenta();
       actualizarResumenVenta();
@@ -5188,13 +5204,53 @@
     let wizVentaModalidad = 'contado';
     let wizVentaCuentaId = '';
 
+    function carritoVentaTieneMembresia() {
+      return carritoVenta.some(item => {
+        if (item.categoria === 'Membresia') return true;
+        const prod = inventarioCache.find(p => p.id === item.id);
+        return prod && prod.categoria === 'Membresia';
+      });
+    }
+
+    function resolverStrikerDesdeTexto(rawVal) {
+      const txt = (rawVal || '').trim().toLowerCase();
+      if (!txt) return null;
+
+      const mEmail = txt.match(/\(([^)]+@[^)]+)\)/);
+      const emailExtraido = mEmail ? mEmail[1].trim() : txt;
+
+      let encontrado = usuariosCache.find(u => (u.email || '').trim().toLowerCase() === emailExtraido);
+      if (encontrado) return encontrado;
+
+      encontrado = usuariosCache.find(u => (u.full_name || '').trim().toLowerCase() === txt);
+      if (encontrado) return encontrado;
+
+      const parciales = usuariosCache.filter(u =>
+        (u.email || '').toLowerCase().includes(txt) ||
+        (u.full_name || '').toLowerCase().includes(txt)
+      );
+      return parciales.length === 1 ? parciales[0] : null;
+    }
+
     function abrirWizardCobroVenta() {
       const total = calcularTotalVenta();
+      const tieneMembresia = carritoVentaTieneMembresia();
       const wrapAjustes = document.getElementById('wrapMasAjustesVenta');
-      if (total <= 0) {
+      const lblCliente = document.getElementById('lblVentaClienteAjustes');
+      const inpCliente = document.getElementById('ventaCliente');
+
+      if (tieneMembresia) {
         wrapAjustes.classList.remove('hidden');
+        lblCliente.innerHTML = 'Striker / Alumno <span style="color:var(--accent-red);">(Obligatorio por Membresía)</span>';
+        inpCliente.placeholder = 'Escribe nombre o correo del Striker...';
       } else {
-        wrapAjustes.classList.add('hidden');
+        lblCliente.textContent = 'Cliente / Striker (Opcional)';
+        inpCliente.placeholder = 'Buscar o escribir nombre...';
+        if (total <= 0) {
+          wrapAjustes.classList.remove('hidden');
+        } else {
+          wrapAjustes.classList.add('hidden');
+        }
       }
 
       const activas = getCuentasActivas();
@@ -5252,6 +5308,9 @@
       }
 
       if (paso === 3) {
+        if (carritoVentaTieneMembresia()) {
+          document.getElementById('wrapMasAjustesVenta').classList.remove('hidden');
+        }
         actualizarResumenWizardVenta();
       }
     }
@@ -5279,6 +5338,11 @@
     }
 
     function toggleMasAjustesVenta() {
+      if (carritoVentaTieneMembresia()) {
+        showToast('El campo Striker es obligatorio porque el carrito incluye una membresía.');
+        document.getElementById('wrapMasAjustesVenta').classList.remove('hidden');
+        return;
+      }
       document.getElementById('wrapMasAjustesVenta').classList.toggle('hidden');
     }
 
@@ -5289,7 +5353,17 @@
       const modTxt = wizVentaModalidad === 'contado'
         ? `Contado → ${cta ? cta.nombre : ''}`
         : (wizVentaModalidad === 'credito' ? 'Crédito / Fiado en Cartera' : 'Pago Compuesto (Split)');
-      document.getElementById('wizVentaResumenDetalle').textContent = `${modTxt} · ${carritoVenta.length} artículo(s) en carrito`;
+
+      let infoMemb = '';
+      if (carritoVentaTieneMembresia()) {
+        const membs = carritoVenta.map(c => inventarioCache.find(p => p.id === c.id) || c).filter(m => m.categoria === 'Membresia');
+        const totalDias = membs.reduce((s, m) => s + ((parseInt(m.dias_vigencia, 10) || 30) * (m.cantidad || 1)), 0);
+        const totalPases = membs.reduce((s, m) => s + ((parseInt(m.cantidad_pases, 10) || 0) * (m.cantidad || 1)), 0);
+        infoMemb = totalPases > 0
+          ? ` · Activa +${totalPases} pase(s) (${totalDias}d)`
+          : ` · Activa +${totalDias} día(s) de membresía`;
+      }
+      document.getElementById('wizVentaResumenDetalle').textContent = `${modTxt} · ${carritoVenta.length} artículo(s) en carrito${infoMemb}`;
     }
 
     function buscarClienteVenta(q, boxId = 'sugVentaCliente') {
@@ -5299,16 +5373,19 @@
         box.classList.add('hidden');
         return;
       }
+      const soloStrikers = carritoVentaTieneMembresia();
       const coincidencias = [];
       usuariosCache.forEach(u => {
         const label = u.full_name ? `${u.full_name} (${u.email})` : u.email;
         if (label.toLowerCase().includes(txt)) coincidencias.push(label);
       });
-      tercerosCache.forEach(t => {
-        if ((t.nombre || '').toLowerCase().includes(txt) && !coincidencias.includes(t.nombre)) {
-          coincidencias.push(t.nombre);
-        }
-      });
+      if (!soloStrikers) {
+        tercerosCache.forEach(t => {
+          if ((t.nombre || '').toLowerCase().includes(txt) && !coincidencias.includes(t.nombre)) {
+            coincidencias.push(t.nombre);
+          }
+        });
+      }
 
       if (coincidencias.length === 0) {
         box.classList.add('hidden');
@@ -5433,31 +5510,42 @@
       }
     }
 
-    async function procesarVentaCaja() {
+    function procesarVentaCaja() {
       const total = calcularTotalVenta();
       if (total < 0) return showToast('El monto total no puede ser negativo.', true);
-      if (total === 0) {
-        abrirModalConfirmacion(
-          'Transacción en $0',
-          '¿Está seguro que quiere registrar esta transacción de 0 pesos?',
-          async () => { await ejecutarProcesarVentaCaja(0); }
-        );
-        return;
-      }
-      await ejecutarProcesarVentaCaja(total);
+      if (total === 0 && carritoVenta.length === 0) return showToast('Agrega al menos un artículo o monto mayor a $0.', true);
+      return ejecutarProcesarVentaCaja(total);
     }
 
     async function ejecutarProcesarVentaCaja(total) {
       const tipoPago = wizVentaModalidad;
-      const cliente = (tipoPago === 'credito'
+      const tieneMembresia = carritoVentaTieneMembresia();
+      const clienteRaw = (tipoPago === 'credito'
         ? (document.getElementById('ventaClienteCreditoInput').value || document.getElementById('ventaCliente').value)
-        : document.getElementById('ventaCliente').value
+        : (document.getElementById('ventaCliente').value || document.getElementById('ventaClienteCreditoInput').value)
       ).trim();
-      const fechaReal = document.getElementById('ventaFechaReal').value || null;
+
+      let strikerMembresia = null;
+      if (tieneMembresia) {
+        if (!clienteRaw) {
+          document.getElementById('wrapMasAjustesVenta').classList.remove('hidden');
+          return showToast('Selecciona un Striker registrado para asignar la membresía.', true);
+        }
+        strikerMembresia = resolverStrikerDesdeTexto(clienteRaw);
+        if (!strikerMembresia) {
+          document.getElementById('wrapMasAjustesVenta').classList.remove('hidden');
+          return showToast('El cliente debe ser un Striker válido de la lista (nombre o correo).', true);
+        }
+      }
+
+      const cliente = strikerMembresia
+        ? (strikerMembresia.email || clienteRaw)
+        : clienteRaw;
+
+      const fechaReal = document.getElementById('ventaFechaReal').value || hoyColombiaISO();
       const conceptos = carritoVenta.map(c => `${c.cantidad}x ${c.nombre}`);
       const extra = parseFloat(document.getElementById('ventaMontoExtra').value) || 0;
       if (extra > 0) conceptos.push(`Ingreso manual (${formatCOP(extra)})`);
-      if (conceptos.length === 0 && total === 0) conceptos.push('Registro en $0');
       const descBase = `Venta POS: ${conceptos.join(' + ')}${cliente ? ' para ' + cliente : ''}`;
 
       await withButtonLock('btnProcesarVenta', 'Procesando...', async () => {
@@ -5484,7 +5572,8 @@
           if (total > 0) await ajustarSaldoCuenta(wizVentaCuentaId, total);
         } else if (tipoPago === 'credito') {
           if (!cliente) return showToast('Para crédito/fiado debes indicar el cliente o tercero.', true);
-          const carteraId = total > 0 ? await registrarDeudaCliente(cliente, total, 'deudor') : null;
+          if (total <= 0) return showToast('Una venta a crédito debe tener monto mayor a $0.', true);
+          const carteraId = await registrarDeudaCliente(cliente, total, 'deudor');
           const { error } = await sb.from('apex_transacciones_libro_mayor').insert([{
             account_id: null,
             type: 'tercero',
@@ -5531,6 +5620,30 @@
           }
         }
 
+        if (tieneMembresia && strikerMembresia) {
+          const membs = carritoVenta
+            .map(item => ({ ...(inventarioCache.find(p => p.id === item.id) || item), cantidad: item.cantidad || 1 }))
+            .filter(m => m.categoria === 'Membresia');
+
+          const totalDias = membs.reduce((s, m) => s + ((parseInt(m.dias_vigencia, 10) || 30) * m.cantidad), 0);
+          const totalPases = membs.reduce((s, m) => s + ((parseInt(m.cantidad_pases, 10) || 0) * m.cantidad), 0);
+          const fechaBaseIso = fechaReal;
+          const baseDate = (strikerMembresia.subscription_expires_at && new Date(strikerMembresia.subscription_expires_at) > new Date(fechaBaseIso))
+            ? new Date(strikerMembresia.subscription_expires_at)
+            : new Date(fechaBaseIso + 'T12:00:00-05:00');
+          baseDate.setDate(baseDate.getDate() + totalDias);
+
+          const updateUserPayload = {
+            subscription_status: 'active',
+            subscription_expires_at: baseDate.toISOString(),
+            plan_name: membs.map(m => `${m.cantidad}x ${m.nombre}`).join(' + ')
+          };
+          if (totalPases > 0) {
+            updateUserPayload.pases_disponibles = (parseInt(strikerMembresia.pases_disponibles, 10) || 0) + totalPases;
+          }
+          await sb.from('apex_users').update(updateUserPayload).eq('id', strikerMembresia.id);
+        }
+
         for (const item of carritoVenta) {
           if (!isInfiniteStock(item.stock)) {
             const nuevoStock = Math.max(0, (item.stock || 0) - item.cantidad);
@@ -5546,7 +5659,7 @@
         limpiarClientePreseleccionado();
         cerrarModal('modalWizardVenta');
         actualizarResumenVenta();
-        showToast('Venta registrada exitosamente.');
+        showToast(tieneMembresia ? 'Venta registrada y membresía activada al Striker.' : 'Venta registrada exitosamente.');
         await cargarTodo();
       });
     }
@@ -5582,7 +5695,7 @@
       const cuentaId = document.getElementById('carteraBilCuentaSel').value;
       const monto = parseFloat(document.getElementById('carteraBilMonto').value) || 0;
       const nota = document.getElementById('carteraBilNota').value.trim();
-      const fechaReal = document.getElementById('carteraBilFecha').value || null;
+      const fechaReal = document.getElementById('carteraBilFecha').value || hoyColombiaISO();
 
       if (!carteraId) return showToast('Selecciona un cliente o tercero en Cartera.', true);
       if (!cuentaId) return showToast('Selecciona la cuenta financiera afectada.', true);
@@ -5770,7 +5883,7 @@
       const ctaId = document.getElementById('ajusteIngCuenta').value;
       const monto = parseFloat(document.getElementById('ajusteIngMonto').value) || 0;
       const desc = document.getElementById('ajusteIngDesc').value.trim() || 'Ingreso extraordinario';
-      const fechaReal = document.getElementById('ajusteIngFecha').value || null;
+      const fechaReal = document.getElementById('ajusteIngFecha').value || hoyColombiaISO();
       if (!ctaId || monto <= 0) return showToast('Selecciona cuenta y monto válido.', true);
 
       await withButtonLock('btnProcesarAjustePos', 'Registrando...', async () => {
@@ -5978,7 +6091,7 @@
       const catFin = document.getElementById('gastoCategoriaFin').value;
       const descManual = document.getElementById('gastoDescripcion').value.trim();
       const tercero = document.getElementById('gastoTercero').value.trim();
-      const fechaReal = document.getElementById('gastoFechaReal').value || null;
+      const fechaReal = document.getElementById('gastoFechaReal').value || hoyColombiaISO();
 
       if (!cuentaId) return showToast('Selecciona la cuenta origen.', true);
       if (total <= 0) return showToast('El monto del gasto debe ser mayor a $0.', true);
@@ -6051,6 +6164,7 @@
       const ctaOrig = cuentasCache.find(c => c.id === origId);
       const ctaDest = cuentasCache.find(c => c.id === destId);
       const grpTrf = `[GRP:TRF-${Date.now()}]`;
+      const fechaHoy = hoyColombiaISO();
 
       await withButtonLock('btnProcesarTransferencia', 'Transfiriendo...', async () => {
         await ajustarSaldoCuenta(origId, -monto);
@@ -6062,6 +6176,7 @@
             type: 'interno',
             category: 'Transferencia Salida',
             amount: monto,
+            transaction_date: fechaHoy,
             description: `${grpTrf} Transferencia emitida a ${ctaDest?.nombre || ''}${nota ? ' — ' + nota : ''}`,
             registered_by: getAgentEmail()
           },
@@ -6070,6 +6185,7 @@
             type: 'interno',
             category: 'Transferencia Entrada',
             amount: monto,
+            transaction_date: fechaHoy,
             description: `${grpTrf} Transferencia recibida de ${ctaOrig?.nombre || ''}${nota ? ' — ' + nota : ''}`,
             registered_by: getAgentEmail()
           }
@@ -6087,7 +6203,7 @@
       const ctaId = document.getElementById('txPrestamoCuenta').value;
       const tercero = document.getElementById('txPrestamoTercero').value.trim();
       const monto = parseFloat(document.getElementById('txPrestamoMonto').value) || 0;
-      const fechaReal = document.getElementById('txPrestamoFecha').value || null;
+      const fechaReal = document.getElementById('txPrestamoFecha').value || hoyColombiaISO();
 
       if (!ctaId || !tercero || monto <= 0) return showToast('Completa cuenta, tercero y monto.', true);
 
@@ -6134,6 +6250,7 @@
           type: dir,
           category: 'Descuadre / Arqueo de Caja',
           amount: monto,
+          transaction_date: hoyColombiaISO(),
           description: `AJUSTE DIRECTO CAJA: ${motivo}`,
           registered_by: getAgentEmail()
         }]);
@@ -6154,32 +6271,17 @@
     }
 
     // =========================================================================
-    // SECCIÓN CAJA: SALA (MINIATURA + VISOR RÁPIDO + SALA LIMPIA EN $0)
+    // SECCIÓN CAJA: SALA (CON SOPORTE DE PASES Y VIGENCIA DE MEMBRESÍAS)
     // =========================================================================
-    function obtenerEvidenciaUrlSala(p) {
-      if (!p) return '';
-      if (Array.isArray(p.receipt_urls) && p.receipt_urls.length > 0) return p.receipt_urls[0];
-      if (typeof p.receipt_urls === 'string' && p.receipt_urls.trim()) {
-        try {
-          const parsed = JSON.parse(p.receipt_urls);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed[0];
-        } catch (_) {
-          if (p.receipt_urls.startsWith('http')) return p.receipt_urls.trim();
-        }
-      }
-      return p.evidence_url || p.receipt_url || p.comprobante_url || '';
-    }
-
-    function abrirVisorEvidenciaSala(event, url) {
-      if (event) event.stopPropagation();
+    function abrirVisorEvidenciaSala(url, e) {
+      if (e) e.stopPropagation();
       if (!url) return;
       document.getElementById('visorEvidenciaSalaImg').src = url;
       document.getElementById('modalVisorEvidenciaSala').classList.add('open');
     }
 
     function cerrarVisorEvidenciaSala() {
-      document.getElementById('modalVisorEvidenciaSala').classList.remove('open');
-      document.getElementById('visorEvidenciaSalaImg').src = '';
+      cerrarModal('modalVisorEvidenciaSala');
     }
 
     function renderPagosSala() {
@@ -6200,25 +6302,24 @@
 
       cont.innerHTML = pagosSalaCache.map(p => {
         const pagoJson = JSON.stringify(p).replace(/'/g, "&#39;");
-        const imgUrl = obtenerEvidenciaUrlSala(p);
-        const safeUrl = imgUrl.replace(/'/g, "\\'");
-        const thumbHtml = imgUrl
-          ? `<img src="${imgUrl}" alt="Evidencia" loading="lazy" onclick="abrirVisorEvidenciaSala(event, '${safeUrl}')" style="width:52px; height:52px; border-radius:9px; object-fit:cover; border:1px solid var(--border-strong); flex-shrink:0; cursor:zoom-in;" onerror="this.style.display='none'">`
-          : `<div style="width:52px; height:52px; border-radius:9px; border:1px solid var(--border); background:#0a0a0d; color:var(--text-muted); font-size:9px; font-weight:700; display:flex; align-items:center; justify-content:center; text-align:center; flex-shrink:0; padding:4px;">Sin foto</div>`;
-
+        const evidenciaUrl = (p.evidence_url || (Array.isArray(p.receipt_urls) && p.receipt_urls[0]) || '').trim();
+        const urlSafe = evidenciaUrl.replace(/'/g, "\\'");
+        const thumbHtml = evidenciaUrl
+          ? `<img src="${evidenciaUrl}" alt="Evidencia" onclick="abrirVisorEvidenciaSala('${urlSafe}', event)" onerror="this.style.display='none'" style="width:46px; height:46px; border-radius:8px; object-fit:cover; border:1px solid var(--border-strong); flex-shrink:0; cursor:zoom-in; background:#141418;">`
+          : '';
         return `
           <div class="low-profile-card" onclick='abrirModalSala(${pagoJson})'>
             <div style="display:flex; align-items:center; gap:10px;">
               ${thumbHtml}
               <div style="flex:1; min-width:0;">
                 <div class="lp-top">
-                  <div class="lp-title" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.user_email} <span class="tag-pill warn">Pendiente</span></div>
+                  <div class="lp-title">${p.user_email} <span class="tag-pill warn">Pendiente</span></div>
                   <div class="lp-right-meta">
                     <span class="lp-date">${formatearFechaHoraCO(p.created_at)}</span>
                     <span class="lp-amount" style="color:var(--green);">${formatCOP(p.amount)}</span>
                   </div>
                 </div>
-                <div class="lp-body">${p.plan_name || 'Sin plan especificado'}${p.coach_note ? ' · ' + p.coach_note : ''}</div>
+                <div class="lp-body">${p.plan_name || p.coach_note || 'Sin plan especificado'} · ${p.payment_method || ''}</div>
               </div>
             </div>
           </div>
@@ -6298,23 +6399,25 @@
         btnRech.classList.remove('hidden');
         btnApr.style.gridColumn = 'span 1';
 
-        const imgUrl = obtenerEvidenciaUrlSala(pagoObj);
-        if (imgUrl) {
+        const evidenciaUrl = (pagoObj.evidence_url || (Array.isArray(pagoObj.receipt_urls) && pagoObj.receipt_urls[0]) || '').trim();
+        if (evidenciaUrl) {
           evBox.classList.remove('hidden');
-          document.getElementById('salaEvidenciaLink').href = imgUrl;
+          document.getElementById('salaEvidenciaLink').href = evidenciaUrl;
           const img = document.getElementById('salaEvidenciaImg');
-          img.src = imgUrl;
+          img.src = evidenciaUrl;
           img.style.display = 'block';
-          img.onclick = (e) => abrirVisorEvidenciaSala(e, imgUrl);
+          img.onclick = () => abrirVisorEvidenciaSala(evidenciaUrl);
         } else {
           evBox.classList.add('hidden');
         }
 
         const prodMatch = inventarioCache.find(p =>
-          (pagoObj.plan_name || '').toLowerCase().includes((p.nombre || '').toLowerCase())
+          (pagoObj.plan_name || pagoObj.coach_note || '').toLowerCase().includes((p.nombre || '').toLowerCase())
         );
         if (prodMatch) {
           carritoSala.push({ ...prodMatch, cantidad: 1 });
+        } else if ((parseFloat(pagoObj.amount) || 0) > 0) {
+          document.getElementById('salaMontoExtra').value = pagoObj.amount;
         }
       } else {
         document.getElementById('modalSalaTitulo').textContent = 'Nuevo Cobro Directo en Sala';
@@ -6449,33 +6552,19 @@
     }
 
     async function confirmarCobroSala() {
-      const striker = document.getElementById('salaStrikerInput').value.trim();
-      const total = calcularTotalSala();
-
-      if (!striker) return showToast('Indica el Striker / Cliente.', true);
-      if (total < 0) return showToast('El total no puede ser negativo.', true);
-      if (total === 0) {
-        abrirModalConfirmacion(
-          'Transacción en $0',
-          '¿Está seguro que quiere registrar esta transacción de 0 pesos?',
-          async () => { await ejecutarConfirmarCobroSala(0); }
-        );
-        return;
-      }
-      await ejecutarConfirmarCobroSala(total);
-    }
-
-    async function ejecutarConfirmarCobroSala(total) {
       const pagoId = document.getElementById('salaPagoId').value;
       const striker = document.getElementById('salaStrikerInput').value.trim();
       const tipoPago = document.getElementById('salaTipoPago').value;
       const cuentaId = document.getElementById('salaCuentaDestino').value;
       const fechaReal = document.getElementById('salaFechaReal').value || hoyColombiaISO();
+      const total = calcularTotalSala();
+
+      if (!striker) return showToast('Indica el Striker / Cliente.', true);
+      if (total <= 0) return showToast('El total debe ser mayor a $0.', true);
 
       const conceptos = carritoSala.map(c => `${c.cantidad || 1}x ${c.nombre}`);
       const extra = parseFloat(document.getElementById('salaMontoExtra').value) || 0;
       if (extra > 0) conceptos.push(`Cargo manual (${formatCOP(extra)})`);
-      if (conceptos.length === 0 && total === 0) conceptos.push('Registro en $0');
       const desc = `Facturación Sala: ${conceptos.join(' + ')} para ${striker}`;
 
       await withButtonLock('btnAprobarSala', 'Facturando...', async () => {
@@ -6499,9 +6588,9 @@
             transaction_date: fechaReal,
             registered_by: getAgentEmail()
           }]);
-          if (total > 0) await ajustarSaldoCuenta(cuentaId, total);
+          await ajustarSaldoCuenta(cuentaId, total);
         } else if (tipoPago === 'credito') {
-          const carteraId = total > 0 ? await registrarDeudaCliente(striker, total, 'deudor') : null;
+          const carteraId = await registrarDeudaCliente(striker, total, 'deudor');
           await sb.from('apex_transacciones_libro_mayor').insert([{
             account_id: null,
             type: 'tercero',
