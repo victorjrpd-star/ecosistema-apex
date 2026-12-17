@@ -6560,8 +6560,24 @@
       const total = calcularTotalSala();
 
       if (!striker) return showToast('Indica el Striker / Cliente.', true);
-      if (total <= 0) return showToast('El total debe ser mayor a $0.', true);
+      if (total < 0) return showToast('El total no puede ser negativo.', true);
 
+      if (total === 0) {
+        abrirModalConfirmacion(
+          'Confirmar Transacción en $0',
+          '¿Deseas registrar esta transacción de saldo $0 en Sala y continuar con la facturación?',
+          async () => {
+            await ejecutarConfirmarCobroSala({ pagoId, striker, tipoPago, cuentaId, fechaReal, total });
+          },
+          `Striker: <strong>${striker}</strong><br>Total: <strong>$0</strong>`
+        );
+        return;
+      }
+
+      await ejecutarConfirmarCobroSala({ pagoId, striker, tipoPago, cuentaId, fechaReal, total });
+    }
+
+    async function ejecutarConfirmarCobroSala({ pagoId, striker, tipoPago, cuentaId, fechaReal, total }) {
       const conceptos = carritoSala.map(c => `${c.cantidad || 1}x ${c.nombre}`);
       const extra = parseFloat(document.getElementById('salaMontoExtra').value) || 0;
       if (extra > 0) conceptos.push(`Cargo manual (${formatCOP(extra)})`);
