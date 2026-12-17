@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
   <title>Ecosistema Apex</title>
-  
+
   <!-- CONFIGURACIÓN PWA & ICONOS OFICIALES -->
   <link rel="manifest" href="./manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,12 +21,12 @@
     :root {
       --bg: #000000;
       --surface-matte: #0a0a0d;
-      --card-bg: rgba(8, 8, 10, 0.94);
+      --bubble-bg: #0e0e12;
       --border: rgba(255, 255, 255, 0.14);
-      --border-strong: rgba(255, 255, 255, 0.22);
+      --border-bubble: rgba(255, 255, 255, 0.18);
       --accent: #e50914;
-      --accent-gradient: linear-gradient(135deg, #e50914 0%, #3a0306 60%, #0a0a0d 100%);
-      --accent-gradient-hover: linear-gradient(135deg, #ff1622 0%, #520408 60%, #0f0f14 100%);
+      --accent-gradient: linear-gradient(135deg, #e50914 0%, #5a0409 65%, #0a0a0d 100%);
+      --accent-gradient-active: linear-gradient(135deg, #e50914 0%, #4d0307 75%, #000000 100%);
       --text-main: #ffffff;
       --text-muted: #8e8e98;
       --status-ok: #22c55e;
@@ -72,7 +72,9 @@
       100% { opacity: 0; transform: scale(1.03); filter: blur(6px); }
     }
 
-    /* PORTAL DE ACCESO (LOGIN / REGISTRO) - NEGRO ABSOLUTO ESTÁTICO */
+    /* ==========================================================================
+       PORTAL DE ACCESO (LOGIN / REGISTRO) - NEGRO ABSOLUTO ESTÁTICO
+       ========================================================================== */
     .login-overlay {
       position: fixed;
       inset: 0;
@@ -93,10 +95,10 @@
     }
     .login-box {
       position: relative;
-      background: rgba(8, 8, 10, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--surface-matte);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 26px;
+      padding: 36px 28px 34px 28px;
       max-width: 386px;
       width: 100%;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.95);
@@ -117,6 +119,7 @@
       text-align: center;
       margin-bottom: 6px;
       letter-spacing: 1.2px;
+      color: #ffffff;
     }
     .login-title span {
       color: var(--accent);
@@ -125,7 +128,7 @@
       font-size: 0.72rem;
       color: #8e8e98;
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 24px;
       text-transform: uppercase;
       font-weight: 800;
       letter-spacing: 0.8px;
@@ -136,7 +139,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      background: rgba(12, 12, 16, 0.9);
+      background: #0e0e12;
       border: 1px solid transparent;
       border-radius: 8px;
       padding: 0 10px;
@@ -175,7 +178,7 @@
       justify-content: center;
       font-weight: 900;
       font-size: 0.8rem;
-      color: #fff;
+      color: #ffffff;
       flex-shrink: 0;
       overflow: hidden;
     }
@@ -190,7 +193,7 @@
     }
     .identity-text strong {
       font-size: 0.85rem;
-      color: #fff;
+      color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -207,7 +210,7 @@
 
     /* BANNER DE MENSAJES / ALERTAS SOBRIO (TRANSICIÓN SUAVE) */
     .login-message-banner {
-      background: rgba(14, 14, 18, 0.92);
+      background: #0e0e12;
       border: 1px solid transparent;
       border-radius: 6px;
       padding: 0 12px;
@@ -249,7 +252,7 @@
     }
 
     .form-group {
-      margin-bottom: 12px;
+      margin-bottom: 18px;
     }
     .form-group label {
       display: block;
@@ -263,9 +266,9 @@
     .form-control {
       width: 100%;
       padding: 10px 12px;
-      background: rgba(6, 6, 8, 0.96);
+      background: #050507;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #fff;
+      color: #ffffff;
       border-radius: 6px;
       font-weight: 700;
       outline: none;
@@ -312,58 +315,60 @@
       display: block;
     }
 
-    /* BOTÓN ESTILO APEX (GRADIENTE ROJO A NEGRO) */
+    /* BOTÓN ESTILO APEX v1.0 */
     .btn {
       background: var(--accent-gradient);
-      color: #fff;
-      border: 1px solid rgba(229, 9, 20, 0.55);
-      padding: 12px;
+      color: #ffffff;
+      border: 1px solid rgba(229, 9, 20, 0.65);
+      padding: 13px;
       width: 100%;
       font-weight: 900;
       text-transform: uppercase;
       border-radius: 6px;
       cursor: pointer;
-      margin-top: 6px;
+      margin-top: 12px;
       font-size: 0.85rem;
       letter-spacing: 0.6px;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 14px rgba(229, 9, 20, 0.18);
+      transition: filter 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 4px 14px rgba(229, 9, 20, 0.22);
     }
     .btn:hover {
-      background: var(--accent-gradient-hover);
       border-color: var(--accent);
-      box-shadow: 0 6px 20px rgba(229, 9, 20, 0.28);
+      filter: brightness(1.1);
+      box-shadow: 0 6px 20px rgba(229, 9, 20, 0.34);
     }
     .btn:active {
-      filter: brightness(0.9);
+      filter: brightness(0.88);
       transform: scale(0.99);
     }
     .btn:disabled {
-      background: #111;
-      color: #666;
-      border-color: #222;
+      background: #111114;
+      color: #66666e;
+      border-color: #222228;
       box-shadow: none;
       cursor: not-allowed;
+      filter: none;
     }
     .btn-secondary {
-      background: rgba(18, 18, 22, 0.85);
+      background: #111115;
       border: 1px solid var(--border);
-      color: #aaa;
+      color: #b4b4be;
       margin-top: 8px;
       box-shadow: none;
     }
     .btn-secondary:hover {
-      background: rgba(26, 26, 32, 0.95);
+      background: #18181f;
       border-color: rgba(255, 255, 255, 0.28);
-      color: #fff;
+      color: #ffffff;
       box-shadow: none;
+      filter: none;
     }
 
     .form-switch-text {
       text-align: center;
       font-size: 0.75rem;
       color: #8e8e98;
-      margin-top: 14px;
+      margin-top: 20px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -371,201 +376,230 @@
       color: var(--accent);
       text-decoration: underline;
     }
+    .forgot-password-link {
+      text-align: center;
+      font-size: 0.68rem;
+      color: #63636c;
+      margin-top: 14px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+    .forgot-password-link:hover {
+      color: #a8a8b2;
+    }
+    .form-switch-text span {
+      color: var(--accent);
+      text-decoration: underline;
+    }
 
-    /* APLICACIÓN PRINCIPAL */
+    /* ==========================================================================
+       APLICACIÓN PRINCIPAL & BARRA SUPERIOR MINIMALISTA v1.0 (24px)
+       ========================================================================== */
     .app-container {
       display: none;
       width: 100vw;
       height: 100vh;
+      flex-direction: column;
       position: relative;
       opacity: 0;
       transform: scale(0.985);
       transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .app-container.active {
-      display: block;
+      display: flex;
     }
     .app-container.revealed {
       opacity: 1;
       transform: scale(1);
     }
 
-    /* BARRA SUPERIOR FLOTANTE TRANSPARENTE (CERO BARRA NEGRA) */
+    /* FRANJA SUPERIOR MÍNIMA: 24px EN NEGRO ABSOLUTO (NO TAPA LOS IFRAMES) */
     .apex-global-header {
-      position: fixed;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 150;
-      background: transparent;
-      border: none;
-      padding: 0;
-      height: auto;
-      pointer-events: none;
+      position: relative;
+      height: 24px;
+      width: 100%;
+      background: #000000;
+      z-index: 100;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
-      justify-content: center;
-      max-width: 96vw;
+      justify-content: flex-start;
+      padding: 0 8px;
+      overflow: hidden;
     }
 
-    /* TEXTO FLOTANTE MINIMIZADO (POR DEFECTO) */
+    /* ESTADO COLAPSADO: SOLO "APEX BOXING CORE" + PUNTO VERDE (IZQUIERDA, 25% MÁS CHICO) */
     .apex-floating-trigger {
-      pointer-events: auto;
-      cursor: pointer;
       background: transparent;
       border: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
+      gap: 5px;
+      padding: 2px 4px;
+      cursor: pointer;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       opacity: 1;
       filter: blur(0px);
       transform: scale(1);
       transition:
-        opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.28s ease;
+        opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.25s ease;
     }
     .apex-global-header.expanded .apex-floating-trigger {
       opacity: 0;
-      filter: blur(4px);
+      filter: blur(3px);
       transform: scale(0.9);
       pointer-events: none;
       position: absolute;
+      left: 8px;
     }
 
     .apex-brand {
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 1.4px;
+      letter-spacing: 0.8px;
       color: #ffffff;
       line-height: 1;
       white-space: nowrap;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95), 0 0 12px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
     }
     .apex-brand span {
       color: var(--accent);
     }
 
+    .connection-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: transparent;
+      padding: 0;
+      border: none;
+    }
     .status-dot {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--status-ok);
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8), 0 1px 4px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.85);
       flex-shrink: 0;
     }
     .status-dot.offline {
       background: var(--accent);
-      box-shadow: 0 0 8px rgba(229, 9, 20, 0.85), 0 1px 4px rgba(0, 0, 0, 0.95);
+      box-shadow: 0 0 6px rgba(229, 9, 20, 0.85);
     }
 
-    /* CÁPSULA FLOTANTE EXPANDIDA (EN LA MISMA LÍNEA HORIZONTAL) */
+    /* PANEL EXPANDIDO: SIN RECUADRO EXTERIOR, SOLO BURBUJAS FLOTANTES */
     .apex-floating-panel {
-      pointer-events: none;
-      background: rgba(8, 8, 10, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-      padding: 4px 8px;
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 0;
+      bottom: 0;
       display: flex;
       align-items: center;
-      gap: 6px;
-      max-width: 96vw;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+      gap: 4px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      pointer-events: none;
       opacity: 0;
-      filter: blur(4px);
-      transform: scale(0.92);
-      position: absolute;
+      filter: blur(3px);
+      transform: scale(0.96);
       transition:
-        opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.28s ease;
+        opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.25s ease;
     }
     .apex-global-header.expanded .apex-floating-panel {
       pointer-events: auto;
       opacity: 1;
       filter: blur(0px);
       transform: scale(1);
-      position: relative;
     }
 
     .apex-nav-container {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       overflow-x: auto;
       scrollbar-width: none;
       align-items: center;
-      max-width: calc(96vw - 88px);
+      max-width: calc(100vw - 68px);
     }
     .apex-nav-container::-webkit-scrollbar {
       display: none;
     }
 
     .nav-tab-btn {
-      background: rgba(20, 20, 26, 0.8);
-      border: 1px solid var(--border);
-      color: #b4b4be;
-      padding: 5px 10px;
+      background: var(--bubble-bg);
+      border: 1px solid var(--border-bubble);
+      color: #ffffff;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.62rem;
+      font-size: 0.56rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s ease;
+      line-height: 1.1;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
     }
+    .nav-tab-btn:hover,
     .nav-tab-btn.active {
-      background: var(--accent-gradient);
-      color: #fff;
-      border-color: rgba(229, 9, 20, 0.7);
-      box-shadow: 0 2px 10px rgba(229, 9, 20, 0.35);
+      background: var(--accent-gradient-active);
+      border-color: rgba(229, 9, 20, 0.85);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(229, 9, 20, 0.35);
+    }
+    .nav-tab-btn:active {
+      transform: scale(0.96);
     }
 
     .global-actions {
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: 4px;
       flex-shrink: 0;
-      padding-left: 4px;
-      border-left: 1px solid rgba(255, 255, 255, 0.14);
     }
     .icon-btn {
-      background: transparent;
-      border: none;
-      color: #e4e4ec;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
+      background: var(--bubble-bg);
+      border: 1px solid var(--border-bubble);
+      color: #ffffff;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      font-size: 0.98rem;
-      transition: background 0.2s ease, opacity 0.2s ease;
+      font-size: 0.68rem;
       padding: 0;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
     .icon-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
+      background: var(--accent-gradient-active);
+      border-color: rgba(229, 9, 20, 0.85);
+      box-shadow: 0 0 8px rgba(229, 9, 20, 0.35);
     }
     .icon-btn:active {
-      opacity: 0.6;
+      opacity: 0.7;
     }
     .icon-svg {
-      width: 16px;
-      height: 16px;
+      width: 11px;
+      height: 11px;
       fill: currentColor;
       display: block;
     }
 
+    /* VIEWPORT DE MÓDULOS */
     .apex-viewport-container {
-      width: 100vw;
-      height: 100vh;
+      flex: 1;
+      width: 100%;
       position: relative;
       background: var(--bg);
       overflow: hidden;
@@ -677,7 +711,7 @@
       display: flex;
     }
     .modal-box {
-      background: #0c0c10;
+      background: var(--surface-matte);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
@@ -693,7 +727,7 @@
       text-transform: uppercase;
       margin-bottom: 14px;
       text-align: center;
-      color: #fff;
+      color: #ffffff;
     }
     .profile-preview-wrapper {
       position: relative;
@@ -723,7 +757,7 @@
       bottom: -2px;
       right: -2px;
       background: var(--accent-gradient);
-      color: #fff;
+      color: #ffffff;
       border-radius: 50%;
       width: 24px;
       height: 24px;
@@ -731,7 +765,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2px solid #000;
+      border: 2px solid #000000;
     }
     .upload-hint {
       text-align: center;
@@ -764,10 +798,9 @@
   <!-- PORTAL DE ACCESO -->
   <div class="login-overlay" id="loginOverlay">
     <div class="login-box">
-      
+
       <!-- INICIO DE SESIÓN -->
       <div id="loginFormSection">
-        <div class="login-kicker">Sistema Operativo · Acceso Táctico</div>
         <div class="login-title">Apex Boxing <span>Core</span></div>
         <div class="login-sub">Iniciar Sesión</div>
 
@@ -782,7 +815,7 @@
             <span id="identityRoleSub">Striker Identificado</span>
           </div>
         </div>
-        
+
         <div class="form-group">
           <label>Correo Electrónico</label>
           <input type="email" id="loginEmail" class="form-control" placeholder="usuario@apex.com" oninput="programarIdentificacionCorreo(this.value)" onblur="identificarUsuarioPorCorreo(this.value)">
@@ -800,11 +833,11 @@
 
         <button class="btn" id="btnLoginSubmit" onclick="realizarLogin()">Entrar</button>
         <div class="form-switch-text" onclick="toggleFormMode('register')">¿No tienes cuenta? <span>Regístrate aquí</span></div>
+        <div class="forgot-password-link" onclick="abrirWhatsappRecuperacion()">¿Olvidaste tu contraseña?</div>
       </div>
 
       <!-- REGISTRO PÚBLICO -->
       <div id="registerFormSection" style="display: none;">
-        <div class="login-kicker">Alta de Miembro · Ecosistema Apex</div>
         <div class="login-title">Apex Boxing <span>Core</span></div>
         <div class="login-sub">Crear Nueva Cuenta</div>
 
@@ -837,16 +870,18 @@
 
   <!-- APLICACIÓN PRINCIPAL (APP SHELL) -->
   <div class="app-container" id="appContainer">
-    <!-- BARRA SUPERIOR FLOTANTE TRANSPARENTE (CERO BARRA NEGRA) -->
+    <!-- FRANJA SUPERIOR MINIMALISTA DE 24px (NEGRO ABSOLUTO) -->
     <header class="apex-global-header" id="apexGlobalHeader">
       <!-- TEXTO FLOTANTE MINIMIZADO -->
       <button type="button" class="apex-floating-trigger" id="apexFloatingTrigger" onclick="toggleHeaderDrawer()" aria-label="Abrir selector de herramientas">
         <span class="apex-brand">Apex Boxing <span>Core</span></span>
-        <span class="status-dot" id="netStatusDot" title="En Línea"></span>
-        <span id="netStatusText" class="sr-only">En Línea</span>
+        <span class="connection-status-pill" id="netStatusPill">
+          <span class="status-dot" id="netStatusDot" title="En Línea"></span>
+          <span id="netStatusText" class="sr-only">En Línea</span>
+        </span>
       </button>
 
-      <!-- CÁPSULA HORIZONTAL EXPANDIDA -->
+      <!-- BURBUJAS HORIZONTALES EXPANDIDAS (SIN RECUADRO EXTERIOR) -->
       <div class="apex-floating-panel" id="apexFloatingPanel" onmouseenter="reiniciarTimerHeader()" ontouchstart="reiniciarTimerHeader()" onclick="reiniciarTimerHeader()">
         <nav class="apex-nav-container" id="apexNavBar" onscroll="reiniciarTimerHeader()"></nav>
         <div class="global-actions">
@@ -879,7 +914,7 @@
   <div class="modal-overlay" id="configModal">
     <div class="modal-box">
       <div class="modal-title">Ajustes de Cuenta</div>
-      
+
       <!-- INPUT NATIVO PARA CÁMARA Y ARCHIVOS -->
       <input type="file" id="inputFotoDispositivo" accept="image/*" style="display: none;" onchange="subirFotoDesdeDispositivo(this.files)">
 
@@ -953,7 +988,7 @@
       if (!header || !header.classList.contains('expanded')) return;
       headerAutoCloseTimer = setTimeout(() => {
         cerrarHeaderDrawer();
-      }, 2800);
+      }, 3500);
     }
 
     function cerrarHeaderDrawer() {
@@ -991,8 +1026,8 @@
     }
 
     /* ==========================================================================
-        GESTOR DE RED Y NOTIFICACIÓN PROFESIONAL OFFLINE
-        ========================================================================== */
+       GESTOR DE RED Y NOTIFICACIÓN PROFESIONAL OFFLINE
+       ========================================================================== */
     window.addEventListener('online', () => {
       actualizarEstadoRed(true);
     });
@@ -1047,7 +1082,7 @@
           .select('name, email, photo_url, avatar_url, role, profile_id')
           .eq('email', email)
           .maybeSingle();
-        
+
         if (error || !data) {
           if (previewBox) previewBox.classList.remove('visible');
           return null;
@@ -1079,9 +1114,9 @@
     }
 
     /* ==========================================================================
-        EVALUACIÓN DE ESTADO: SUSPENSIÓN (CUALQUIER USUARIO EXCEPTO ADMIN)
-        Y MEMBRESÍA INACTIVADA (NO STAFF)
-        ========================================================================== */
+       EVALUACIÓN DE ESTADO: SUSPENSIÓN (CUALQUIER USUARIO EXCEPTO ADMIN)
+       Y MEMBRESÍA INACTIVADA (NO STAFF)
+       ========================================================================== */
     function esCuentaAdmin(profileData) {
       if (!profileData) return false;
       const rol = (profileData.role || '').toLowerCase();
@@ -1093,7 +1128,7 @@
       if (!profileData) return false;
       const rolActual = (profileData.role || '').toLowerCase();
       const perfilActual = (profileData.profile_id || '').toLowerCase();
-      return ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(rolActual) || 
+      return ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(rolActual) ||
              ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(perfilActual);
     }
 
@@ -1203,37 +1238,34 @@
     }
 
     /* ==========================================================================
-        FUNCIÓN MEJORADA: PURGA DE CACHÉ Y RECARGA FORZADA (ÁMBITO LOCAL)
-        ========================================================================== */
+       PURGA DE CACHÉ Y RECARGA FORZADA
+       ========================================================================== */
     async function forzarActualizacionTotal() {
       if (!navigator.onLine) {
-        alert("⚠️ Estás offline. Conéctate a internet para actualizar la aplicación.");
+        console.warn("Offline: conéctate a internet para actualizar la aplicación.");
         return;
       }
-      
-      if (confirm("¿Deseas purgar la memoria local y actualizar todas las herramientas del ecosistema?")) {
-        try {
-          if ('serviceWorker' in navigator) {
-            const registrations = await navigator.serviceWorker.getRegistrations();
-            for (const registration of registrations) {
-              await registration.unregister();
-            }
-          }
 
-          if ('caches' in window) {
-            const cacheNames = await caches.keys();
-            for (const name of cacheNames) {
-              await caches.delete(name);
-            }
+      try {
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          for (const registration of registrations) {
+            await registration.unregister();
           }
-
-          const timestamp = new Date().getTime();
-          window.location.href = window.location.pathname + '?v=' + timestamp;
-          
-        } catch (error) {
-          console.error("Error al purgar la caché de Apex:", error);
-          window.location.reload(true);
         }
+
+        if ('caches' in window) {
+          const cacheNames = await caches.keys();
+          for (const name of cacheNames) {
+            await caches.delete(name);
+          }
+        }
+
+        const timestamp = new Date().getTime();
+        window.location.href = window.location.pathname + '?v=' + timestamp;
+      } catch (error) {
+        console.error("Error al purgar la caché de Apex:", error);
+        window.location.reload(true);
       }
     }
 
@@ -1263,10 +1295,7 @@
     });
 
     async function dispararInstalacionPWA() {
-      if (!deferredPrompt) {
-        alert('Para instalar la aplicación, usa las opciones de tu navegador o ya se encuentra instalada.');
-        return;
-      }
+      if (!deferredPrompt) return;
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
@@ -1308,7 +1337,7 @@
     async function validarYCargarSesionOffline(profileData) {
       currentSessionUser = profileData;
       iniciarControlVigenciaDiaria(profileData.id);
-      
+
       let userModules = JSON.parse(localStorage.getItem('apex_user_modules') || '[]');
       if (userModules.length === 0) {
         userModules = [{ id: 'b_usuario', title: 'Ficha Estudiante', url: 'usuario.html' }];
@@ -1331,12 +1360,13 @@
       document.getElementById('registerFormSection').style.display = mode === 'register' ? 'block' : 'none';
     }
 
-    async function realizarRegistro() {
-      if (!navigator.onLine) {
-        mostrarMensajeLogin('⚠️ Estás offline. Conéctate a internet para registrar una nueva cuenta.', 'error');
-        return;
-      }
+    function abrirWhatsappRecuperacion() {
+      const telefonoApex = '573137748937'; // WhatsApp oficial de Apex Boxing (con indicativo 57)
+      const mensaje = encodeURIComponent('Hola, profe, olvidé mi contraseña, ¿me ayudas?');
+      window.open(`https://wa.me/${telefonoApex}?text=${mensaje}`, '_blank');
+    }
 
+    async function realizarRegistro() {
       const name = document.getElementById('regName').value.trim();
       const email = document.getElementById('regEmail').value.trim();
       const password = document.getElementById('regPassword').value.trim();
@@ -1351,8 +1381,8 @@
         return;
       }
 
-      const { data, error } = await sb.auth.signUp({ 
-        email, 
+      const { data, error } = await sb.auth.signUp({
+        email,
         password,
         options: { data: { name: name, role: 'estudiante', profile_id: 'estudiante' } }
       });
@@ -1364,14 +1394,22 @@
 
       if (data.user) {
         await sb.from('apex_users').upsert([
-          { 
-            id: data.user.id, email, name, role: 'estudiante', profile_id: 'estudiante', 
-            photo_url: null, avatar_url: null, is_active: true, 
-            subscription_status: 'activo', suspendido: false, last_active_at: new Date().toISOString()
+          {
+            id: data.user.id,
+            email,
+            name,
+            role: 'estudiante',
+            profile_id: 'estudiante',
+            photo_url: null,
+            avatar_url: null,
+            is_active: true,
+            subscription_status: 'activo',
+            suspendido: false,
+            last_active_at: new Date().toISOString()
           }
         ]);
-        alert('¡Usuario registrado con éxito! Ya puedes iniciar sesión.');
         toggleFormMode('login');
+        mostrarMensajeLogin('¡Usuario registrado con éxito! Ya puedes iniciar sesión.', 'success');
         document.getElementById('loginEmail').value = email;
         identificarUsuarioPorCorreo(email);
       }
@@ -1431,10 +1469,7 @@
     }
 
     async function cargarDatosUsuario(userId, conTransicion = false) {
-      if (!navigator.onLine) {
-        alert('⚠️ Estás offline. No es posible sincronizar datos remotos del usuario.');
-        return;
-      }
+      if (!navigator.onLine) return;
 
       let profileData = null;
       try {
@@ -1450,7 +1485,17 @@
       }
 
       if (!profileData) {
-        profileData = { id: userId, email: '', name: 'Usuario Apex', profile_id: 'estudiante', role: 'estudiante', photo_url: null, avatar_url: null, subscription_status: 'activo', suspendido: false };
+        profileData = {
+          id: userId,
+          email: '',
+          name: 'Usuario Apex',
+          profile_id: 'estudiante',
+          role: 'estudiante',
+          photo_url: null,
+          avatar_url: null,
+          subscription_status: 'activo',
+          suspendido: false
+        };
       }
 
       currentSessionUser = profileData;
@@ -1571,9 +1616,7 @@
     }
 
     async function cerrarSesion() {
-      if (confirm("¿Estás seguro de que deseas cerrar sesión?")) {
-        await cerrarSesionSinConfirmar();
-      }
+      await cerrarSesionSinConfirmar();
     }
 
     function openConfigModal() {
@@ -1599,16 +1642,17 @@
     }
 
     async function subirFotoDesdeDispositivo(files) {
+      const hint = document.getElementById('txtUploadState');
       if (!navigator.onLine) {
-        alert("⚠️ Estás offline. No puedes subir archivos ni actualizar la foto de perfil sin conexión.");
+        hint.innerText = 'Sin conexión para subir imagen';
+        hint.style.color = 'var(--accent)';
         return;
       }
       if (!files || files.length === 0 || !currentSessionUser) return;
-      
+
       const file = files[0];
-      const hint = document.getElementById('txtUploadState');
       const btnGuardar = document.getElementById('btnGuardarAjustes');
-      
+
       hint.innerText = 'Subiendo imagen a Apex...';
       hint.style.color = 'var(--status-ok)';
       btnGuardar.disabled = true;
@@ -1623,10 +1667,10 @@
         const { data: urlData } = sb.storage.from('avatars').getPublicUrl(filePath);
         const publicUrl = urlData.publicUrl;
 
-        await sb.from('apex_users').update({ 
-          photo_url: publicUrl, 
-          avatar_url: publicUrl, 
-          last_active_at: new Date().toISOString() 
+        await sb.from('apex_users').update({
+          photo_url: publicUrl,
+          avatar_url: publicUrl,
+          last_active_at: new Date().toISOString()
         }).eq('id', currentSessionUser.id);
 
         currentSessionUser.photo_url = publicUrl;
@@ -1638,8 +1682,7 @@
         hint.innerText = '¡Foto actualizada con éxito!';
         hint.style.color = 'var(--status-ok)';
       } catch (err) {
-        alert('Error al subir la imagen: ' + err.message);
-        hint.innerText = 'Error al subir imagen';
+        hint.innerText = 'Error al subir imagen: ' + err.message;
         hint.style.color = 'var(--accent)';
       }
 
@@ -1647,8 +1690,10 @@
     }
 
     async function guardarAjustes() {
+      const hint = document.getElementById('txtUploadState');
       if (!navigator.onLine) {
-        alert("⚠ Estás offline. Conéctate a internet para guardar los ajustes en el servidor.");
+        hint.innerText = 'Offline: no se pueden guardar cambios';
+        hint.style.color = 'var(--accent)';
         return;
       }
 
@@ -1660,19 +1705,23 @@
         .eq('id', currentSessionUser.id);
 
       if (error) {
-        alert('Error al guardar ajustes: ' + error.message);
+        hint.innerText = 'Error: ' + error.message;
+        hint.style.color = 'var(--accent)';
         return;
       }
 
       currentSessionUser.name = newName;
       localStorage.setItem('apex_session_user', JSON.stringify(currentSessionUser));
-      alert('¡Ajustes guardados con éxito!');
-      closeConfigModal();
+      hint.innerText = '¡Ajustes guardados con éxito!';
+      hint.style.color = 'var(--status-ok)';
+      setTimeout(() => closeConfigModal(), 600);
     }
 
     async function actualizarContrasenaCuenta() {
+      const hint = document.getElementById('txtUploadState');
       if (!navigator.onLine) {
-        alert('⚠️ Estás offline. No es posible actualizar la contraseña sin conexión a internet.');
+        hint.innerText = 'Offline: requiere conexión';
+        hint.style.color = 'var(--accent)';
         return;
       }
 
@@ -1680,23 +1729,27 @@
       const p2 = document.getElementById('cfgConfirmPassword').value.trim();
 
       if (!p1 || p1.length < 6) {
-        alert('La nueva contraseña debe tener al menos 6 caracteres.');
+        hint.innerText = 'Mínimo 6 caracteres para la contraseña';
+        hint.style.color = 'var(--accent)';
         return;
       }
       if (p1 !== p2) {
-        alert('Las contraseñas no coinciden.');
+        hint.innerText = 'Las contraseñas no coinciden';
+        hint.style.color = 'var(--accent)';
         return;
       }
 
       const { error } = await sb.auth.updateUser({ password: p1 });
 
       if (error) {
-        alert('Error al actualizar la contraseña: ' + error.message);
+        hint.innerText = 'Error: ' + error.message;
+        hint.style.color = 'var(--accent)';
       } else {
-        alert('¡Contraseña actualizada con éxito!');
+        hint.innerText = '¡Contraseña actualizada con éxito!';
+        hint.style.color = 'var(--status-ok)';
         document.getElementById('cfgNewPassword').value = '';
         document.getElementById('cfgConfirmPassword').value = '';
-        closeConfigModal();
+        setTimeout(() => closeConfigModal(), 600);
       }
     }
 
