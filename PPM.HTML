@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <title>APEX BOXING // Telemetría Dual v1.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #070709;
+            --sub: #0e0e12;
+            --border: #1c1c22;
+            --accent: #e50914;
+            --accent-dim: rgba(229, 9, 20, 0.16);
+            --text: #ffffff;
+            --muted: #7a7a82;
+            --ok: #22c55e;
+            --warn: #f59e0b;
+            --cold: #00e5ff;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        /* Header minimalista v1.0 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+        .brand {
+            font-size: 0.95rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .brand span {
+            color: var(--accent);
+        }
+        .db-status {
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 4px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--card);
+        }
+        .db-status.online {
+            color: var(--ok);
+            border-color: rgba(34, 197, 94, 0.35);
+        }
+
+        /* Barra de control global (Tests en simultáneo) */
+        .global-controls {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .row > * {
+            flex: 1;
+        }
+        .label-xs {
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        /* Controles */
+        input, select {
+            width: 100%;
+            background: #000000;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 9px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            outline: none;
+        }
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+        button {
+            width: 100%;
+            background: var(--sub);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.68rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        button:active {
+            opacity: 0.85;
+        }
+        button.btn-accent {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+        button.btn-danger {
+            background: var(--accent-dim);
+            border-color: rgba(229, 9, 20, 0.45);
+            color: var(--accent);
+        }
+        button.btn-sm {
+            padding: 7px 10px;
+            font-size: 0.62rem;
+        }
+        button:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        /* Tarjeta de cada Línea (Slot) */
+        .slot-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+            transition: border-color 0.25s;
+        }
+        .slot-card.alarm {
+            border-color: var(--accent);
+            animation: pulseBorder 0.5s infinite alternate;
+        }
+        @keyframes pulseBorder {
+            from { box-shadow: inset 0 0 0 0 rgba(229, 9, 20, 0); }
+            to { box-shadow: inset 0 0 24px 0 rgba(229, 9, 20, 0.35); }
+        }
+
+        .slot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+        .slot-title {
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .slot-status {
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 3px 6px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+        .slot-status.connected {
+            color: var(--ok);
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+
+        /* Perfil vinculado */
+        .athlete-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--sub);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+        }
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #16161c;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .athlete-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .athlete-name {
+            font-size: 0.84rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .athlete-meta {
+            font-size: 0.62rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* Telemetría BPM */
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+        .bpm-box {
+            text-align: center;
+            padding: 8px 0;
+            background: #000000;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .bpm-num {
+            font-size: 3.1rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -2px;
+            color: #ffffff;
+            transition: color 0.2s;
+        }
+        .bpm-unit {
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+        .ecg-wrap {
+            height: 82px;
+            background: #000000;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .ecg-wrap canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .metrics-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+        .metric-pill {
+            background: var(--sub);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 4px;
+        }
+        .metric-pill .m-lbl {
+            font-size: 0.52rem;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .metric-pill .m-val {
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 2px;
+        }
+
+        /* Panel de Test individual dentro de la línea */
+        .test-box {
+            background: #050507;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .test-phase {
+            font-size: 0.65rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .test-timer {
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        /* Modales */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 14px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-card {
+            background: #0a0a0d;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 440px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+        .modal-title {
+            font-size: 0.8rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn-close {
+            width: auto;
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            background: transparent;
+            border-color: var(--border);
+        }
+
+        /* Sugerencias buscador inteligente */
+        .suggestions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .suggestion-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: var(--sub);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .suggestion-item:active {
+            border-color: var(--accent);
+        }
+
+        /* Reporte exportable 9:16 oculto */
+        #exportContainer {
+            position: fixed;
+            top: -9999px;
+            left: -9999px;
+            width: 400px;
+            height: 711px;
+            background: #000000;
+            color: #ffffff;
+            padding: 20px 18px;
+            border: 2px solid var(--accent);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #ffffff;
+            color: #000000;
+            padding: 8px 14px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.25s ease;
+            z-index: 2000;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="brand">APEX <span>TELEMETRIA</span></div>
+        <div id="dbStatusBadge" class="db-status">DB: CONECTANDO</div>
+    </div>
+
+    <!-- Control global de pruebas en simultáneo -->
+    <div class="global-controls">
+        <div class="row">
+            <div>
+                <span class="label-xs">Modo de Prueba</span>
+                <select id="globalModeSelect" onchange="onChangeGlobalMode()">
+                    <option value="libre">Monitor Libre</option>
+                    <option value="recuperacion">Recuperación Guiada (95s)</option>
+                    <option value="cronometrado">Medición Cronometrada</option>
+                    <option value="limitador">Limitador de Sparring</option>
+                </select>
+            </div>
+        </div>
+        <div id="globalExtraCrono" class="row hidden">
+            <div>
+                <span class="label-xs">Duración (s)</span>
+                <input type="number" id="globalCronoSec" value="60" min="5" max="1800">
+            </div>
+            <div>
+                <span class="label-xs">Tope BPM Gráfica</span>
+                <input type="number" id="globalCronoTop" value="165" min="80" max="220">
+            </div>
+        </div>
+        <div id="globalExtraLimitador" class="row hidden">
+            <div>
+                <span class="label-xs">Límite Alarma BPM</span>
+                <input type="number" id="globalLimiterBpm" value="160" min="80" max="220">
+            </div>
+        </div>
+        <div class="row">
+            <button id="btnStartBoth" class="btn-accent" onclick="iniciarAmbasLineas()">Iniciar Ambas (Simultáneo)</button>
+            <button class="btn-sm" onclick="recargarUsuariosSupabase()">Sincronizar DB</button>
+        </div>
+    </div>
+
+    <!-- Contenedor dinámico para las 2 líneas -->
+    <div id="slotsContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
+
+    <!-- MODAL BUSCADOR INTELIGENTE DE STRIKER -->
+    <div id="searchModal" class="modal-overlay" onclick="if(event.target === this) cerrarSearchModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <div class="modal-title" id="searchModalTitle">Vincular Striker</div>
+                <button class="btn-close" onclick="cerrarSearchModal()">CERRAR</button>
+            </div>
+            <div>
+                <span class="label-xs">Buscar en Supabase (apex_users)</span>
+                <input type="text" id="strikerSearchInput" placeholder="Escribe nombre o correo..." autocomplete="off" oninput="filtrarStrikersModal(this.value)">
+            </div>
+            <div id="strikerSuggestions" class="suggestions-list"></div>
+
+            <!-- Confirmación de datos del striker seleccionado -->
+            <div id="selectedPreviewBox" class="hidden" style="border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                <div class="athlete-row">
+                    <div id="prevAvatar" class="avatar">ST</div>
+                    <div class="athlete-info">
+                        <div id="prevName" class="athlete-name">--</div>
+                        <div id="prevEmail" class="athlete-meta">--</div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div>
+                        <span class="label-xs">Edad (Años)</span>
+                        <input type="number" id="prevAgeInput" placeholder="25" min="5" max="100">
+                    </div>
+                    <div>
+                        <span class="label-xs">Peso (kg)</span>
+                        <input type="number" id="prevWeightInput" placeholder="70" min="15" max="250">
+                    </div>
+                </div>
+                <button class="btn-accent" onclick="confirmarVinculacionStriker()">Confirmar Vinculación</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL REPORTE INDEPENDIENTE -->
+    <div id="reportModal" class="modal-overlay" onclick="if(event.target === this) cerrarReportModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <div class="modal-title" id="repModalTitle">Reporte de Telemetría</div>
+                <button class="btn-close" onclick="cerrarReportModal()">CERRAR</button>
+            </div>
+            <div style="background:#000; border:1px solid var(--border); border-radius:6px; padding:6px;">
+                <canvas id="previewCanvas" width="360" height="220" style="width:100%; height:200px; display:block;"></canvas>
+            </div>
+            <div style="text-align:center;">
+                <div id="repModalAthlete" style="font-size:0.85rem; font-weight:900; text-transform:uppercase;">--</div>
+                <div id="repModalVerdict" style="font-size:0.74rem; font-weight:900; text-transform:uppercase; margin-top:4px; color:var(--ok);">--</div>
+                <div id="repModalSubida" style="font-size:0.65rem; color:var(--muted); margin-top:4px;">--</div>
+                <div id="repModalRecu" style="font-size:0.65rem; color:#fff; margin-top:2px;">--</div>
+            </div>
+            <div class="row">
+                <button class="btn-danger" onclick="cerrarReportModal()">Descartar</button>
+                <button class="btn-accent" onclick="descargarJPGReporte()">Descargar JPG 9:16</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR OCULTO EXPORTACIÓN 9:16 -->
+    <div id="exportContainer">
+        <div>
+            <div style="font-size:1.1rem; font-weight:900; letter-spacing:2px; text-transform:uppercase; color:var(--accent); text-align:center;">APEX BOXING</div>
+            <div id="expTitle" style="font-size:0.55rem; font-weight:800; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); text-align:center; margin-top:2px;">REPORTE TELEMETRIA</div>
+            <div id="expAthlete" style="font-size:0.8rem; font-weight:900; text-transform:uppercase; text-align:center; background:#0e0e12; border:1px solid var(--border); padding:10px; border-radius:6px; margin-top:12px;">--</div>
+        </div>
+        <div style="background:#070709; border:1px solid var(--border); border-radius:8px; padding:12px;">
+            <div style="font-size:0.6rem; color:var(--muted); text-transform:uppercase; text-align:center; margin-bottom:6px;">Intensidad vs Tiempo</div>
+            <canvas id="expCanvas" width="360" height="280" style="width:100%; height:250px; display:block; background:#000; border-radius:4px;"></canvas>
+            <div id="expPhases" style="display:flex; justify-content:space-between; font-size:0.55rem; color:var(--muted); font-weight:800; text-transform:uppercase; margin-top:6px;">
+                <span>Inicio</span>
+                <span>Máx Intensidad</span>
+                <span>Recuperación</span>
+            </div>
+        </div>
+        <div style="background:#0e0e12; border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center;">
+            <div id="expVerdict" style="font-size:0.78rem; font-weight:900; text-transform:uppercase;">--</div>
+            <div id="expSubida" style="font-size:0.65rem; color:#ccc; margin-top:4px;">--</div>
+            <div id="expRecu" style="font-size:0.65rem; color:#fff; margin-top:2px;">--</div>
+        </div>
+        <div style="text-align:center; font-size:0.58rem; color:var(--muted); border-top:1px solid var(--border); padding-top:8px;">
+            ECOSISTEMA APEX // TELEMETRIA DUAL v1.0
+        </div>
+    </div>
+
+    <div id="toast">LISTO</div>
+
+    <script>
+        /* ========== SUPABASE ========== */
+        const SUPABASE_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
+        const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        let dbUsers = [];
+        let activeSearchSlotIndex = null;
+        let pendingUserSelection = null;
+        let activeReportData = null;
+        let audioCtx = null;
+
+        /* ========== ESTADO INDEPENDIENTE DE LAS 2 LÍNEAS ========== */
+        function crearEstadoSlot(id) {
+            return {
+                id,
+                device: null,
+                deviceName: '',
+                characteristic: null,
+                connected: false,
+                athlete: null, // { id, name, email, photo, age, weight, fcMax }
+                bpm: 0,
+                rr: 0,
+                ecgData: new Array(90).fill(41),
+                ecgIndex: 0,
+                testRunning: false,
+                testMode: 'libre',
+                testInterval: null,
+                testLog: [],
+                phaseLabel: 'En espera',
+                timerText: '--:--',
+                bpmInicioRec: 0,
+                bpmFinRec: 0,
+                lastVoiceAlarm: 0,
+                cronoTop: 165
+            };
+        }
+
+        const slots = [crearEstadoSlot(0), crearEstadoSlot(1)];
+
+        /* ========== UTILIDADES ========== */
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2200);
+        }
+
+        function beep(freq = 880, dur = 0.12, vol = 0.08) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        function hablar(texto) {
+            try {
+                if ('speechSynthesis' in window) {
+                    const u = new SpeechSynthesisUtterance(texto);
+                    u.lang = 'es-ES';
+                    u.rate = 1.05;
+                    window.speechSynthesis.speak(u);
+                }
+            } catch (e) {}
+        }
+
+        function calcularFcMax(edad) {
+            const e = parseInt(edad, 10);
+            if (isNaN(e) || e <= 0 || e > 110) return 195;
+            return 220 - e;
+        }
+
+        function iniciales(nombre) {
+            const s = (nombre || 'ST').trim();
+            return s.substring(0, 2).toUpperCase();
+        }
+
+        function formatMMSS(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        /* ========== CARGA DE USUARIOS DESDE SUPABASE ========== */
+        async function recargarUsuariosSupabase() {
+            const badge = document.getElementById('dbStatusBadge');
+            badge.innerText = 'DB: SINCRONIZANDO';
+            badge.classList.remove('online');
+
+            if (!sb) {
+                badge.innerText = 'DB: SIN SDK';
+                return;
+            }
+            try {
+                const { data, error } = await sb.from('apex_users').select('*');
+                if (error) throw error;
+                dbUsers = Array.isArray(data) ? data : [];
+                badge.innerText = `DB: ${dbUsers.length} USUARIOS`;
+                badge.classList.add('online');
+                showToast(`${dbUsers.length} usuarios cargados`);
+            } catch (err) {
+                console.error('Supabase error:', err);
+                badge.innerText = 'DB: ERROR';
+                showToast('Error conectando a Supabase');
+            }
+        }
+
+        /* ========== RENDERIZADO DE LAS 2 LÍNEAS ========== */
+        function renderSlots() {
+            const container = document.getElementById('slotsContainer');
+            container.innerHTML = '';
+
+            slots.forEach((slot, idx) => {
+                const card = document.createElement('div');
+                card.className = 'slot-card';
+                card.id = `slotCard_${idx}`;
+
+                const statusText = slot.connected
+                    ? (slot.deviceName || 'BANDA CONECTADA')
+                    : 'DESCONECTADA';
+
+                let athleteHTML = '';
+                if (slot.athlete) {
+                    const av = slot.athlete.photo
+                        ? `<img src="${slot.athlete.photo}" alt="${slot.athlete.name}">`
+                        : iniciales(slot.athlete.name);
+                    const metaEdad = slot.athlete.age ? `${slot.athlete.age} AÑOS` : 'EDAD N/D';
+                    const metaPeso = slot.athlete.weight ? `${slot.athlete.weight} KG` : 'PESO N/D';
+                    athleteHTML = `
+                        <div class="athlete-row">
+                            <div class="avatar">${av}</div>
+                            <div class="athlete-info">
+                                <div class="athlete-name">${slot.athlete.name}</div>
+                                <div class="athlete-meta">${metaEdad} | ${metaPeso} | MAX ${slot.athlete.fcMax} BPM</div>
+                            </div>
+                            <button class="btn-sm" style="width:auto;" onclick="abrirSearchModal(${idx})">Cambiar</button>
+                        </div>
+                    `;
+                } else {
+                    athleteHTML = `
+                        <div class="athlete-row">
+                            <div class="avatar">--</div>
+                            <div class="athlete-info">
+                                <div class="athlete-name" style="color:var(--muted);">SIN STRIKER VINCULADO</div>
+                                <div class="athlete-meta">${slot.connected ? 'Banda lista para vincular' : 'Conecta una banda primero'}</div>
+                            </div>
+                            <button class="btn-sm ${slot.connected ? 'btn-accent' : ''}" style="width:auto;" onclick="abrirSearchModal(${idx})">Vincular</button>
+                        </div>
+                    `;
+                }
+
+                const btnConnectHTML = slot.connected
+                    ? `<button class="btn-danger btn-sm" style="width:auto;" onclick="desconectarBanda(${idx})">Desconectar</button>`
+                    : `<button class="btn-accent btn-sm" style="width:auto;" onclick="conectarBanda(${idx})">Conectar BLE</button>`;
+
+                const fcMaxActual = slot.athlete ? slot.athlete.fcMax : 195;
+
+                card.innerHTML = `
+                    <div class="slot-header">
+                        <div class="slot-title">LÍNEA 0${idx + 1}</div>
+                        <div style="display:flex; gap:6px; align-items:center;">
+                            <div class="slot-status ${slot.connected ? 'connected' : ''}" id="slotStatus_${idx}">${statusText}</div>
+                            ${btnConnectHTML}
+                        </div>
+                    </div>
+
+                    ${athleteHTML}
+
+                    <div class="telemetry-grid">
+                        <div class="bpm-box">
+                            <div class="bpm-num" id="bpmNum_${idx}">${slot.bpm > 0 ? slot.bpm : '--'}</div>
+                            <div class="bpm-unit">BPM</div>
+                        </div>
+                        <div class="ecg-wrap">
+                            <canvas id="ecgCanvas_${idx}"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="metrics-strip">
+                        <div class="metric-pill">
+                            <div class="m-lbl">R-R (ms)</div>
+                            <div class="m-val" id="rrVal_${idx}">${slot.rr > 0 ? slot.rr : '--'}</div>
+                        </div>
+                        <div class="metric-pill">
+                            <div class="m-lbl">% FC Máx</div>
+                            <div class="m-val" id="pctVal_${idx}">--</div>
+                        </div>
+                        <div class="metric-pill">
+                            <div class="m-lbl">Límite 90%</div>
+                            <div class="m-val">${Math.round(fcMaxActual * 0.9)}</div>
+                        </div>
+                    </div>
+
+                    <div class="test-box" id="testBox_${idx}">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div class="test-phase" id="phaseLbl_${idx}">${slot.phaseLabel}</div>
+                            <div class="test-timer" id="timerVal_${idx}">${slot.timerText}</div>
+                        </div>
+                        <div class="row">
+                            <button class="btn-sm btn-accent" id="btnRun_${idx}" onclick="iniciarTestSlot(${idx})">${slot.testRunning ? 'En curso...' : 'Iniciar esta línea'}</button>
+                            <button class="btn-sm btn-danger" id="btnStop_${idx}" onclick="detenerTestSlot(${idx})" ${slot.testRunning ? '' : 'disabled'}>Detener</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                const c = document.getElementById(`ecgCanvas_${idx}`);
+                if (c) {
+                    c.width = c.parentElement.clientWidth || 180;
+                    c.height = c.parentElement.clientHeight || 82;
+                }
+            });
+            actualizarVisibilidadModos();
+        }
+
+        /* ========== MODO GLOBAL ========== */
+        function onChangeGlobalMode() {
+            const modo = document.getElementById('globalModeSelect').value;
+            document.getElementById('globalExtraCrono').classList.toggle('hidden', modo !== 'cronometrado');
+            document.getElementById('globalExtraLimitador').classList.toggle('hidden', modo !== 'limitador');
+            actualizarVisibilidadModos();
+        }
+
+        function actualizarVisibilidadModos() {
+            const modo = document.getElementById('globalModeSelect').value;
+            const isLibre = modo === 'libre';
+            document.getElementById('btnStartBoth').disabled = isLibre || modo === 'limitador';
+            slots.forEach((slot, idx) => {
+                const box = document.getElementById(`testBox_${idx}`);
+                if (!box) return;
+                box.classList.toggle('hidden', isLibre || modo === 'limitador');
+            });
+        }
+
+        /* ========== CONEXIÓN WEB BLUETOOTH POR LÍNEA ========== */
+        async function conectarBanda(idx) {
+            if (!navigator.bluetooth) {
+                alert('Tu navegador no soporta Web Bluetooth. Usa Google Chrome en Android.');
+                return;
+            }
+            const slot = slots[idx];
+            try {
+                const statusEl = document.getElementById(`slotStatus_${idx}`);
+                if (statusEl) statusEl.innerText = 'BUSCANDO...';
+
+                const device = await navigator.bluetooth.requestDevice({
+                    filters: [{ services: ['heart_rate'] }],
+                    optionalServices: ['heart_rate']
+                });
+
+                if (statusEl) statusEl.innerText = 'CONECTANDO...';
+                const server = await device.gatt.connect();
+                const hrService = await server.getPrimaryService('heart_rate');
+                const characteristic = await hrService.getCharacteristic('heart_rate_measurement');
+
+                await characteristic.startNotifications();
+                characteristic.addEventListener('characteristicvaluechanged', (ev) => manejarPulsoSlot(idx, ev));
+
+                slot.device = device;
+                slot.deviceName = device.name || `BANDA 0${idx + 1}`;
+                slot.characteristic = characteristic;
+                slot.connected = true;
+
+                device.addEventListener('gattserverdisconnected', () => onSlotDisconnected(idx));
+
+                showToast(`Línea 0${idx + 1} conectada (${slot.deviceName})`);
+                renderSlots();
+            } catch (err) {
+                console.error(err);
+                if (err.name !== 'NotFoundError') {
+                    alert(`Error BLE Línea 0${idx + 1}: ${err.message}`);
+                }
+                renderSlots();
+            }
+        }
+
+        function desconectarBanda(idx) {
+            const slot = slots[idx];
+            if (slot.characteristic) {
+                slot.characteristic.stopNotifications().catch(() => {});
+            }
+            if (slot.device && slot.device.gatt.connected) {
+                slot.device.gatt.disconnect();
+            }
+            onSlotDisconnected(idx);
+        }
+
+        function onSlotDisconnected(idx) {
+            const slot = slots[idx];
+            slot.connected = false;
+            slot.device = null;
+            slot.characteristic = null;
+            slot.bpm = 0;
+            slot.rr = 0;
+            showToast(`Línea 0${idx + 1} desconectada`);
+            renderSlots();
+        }
+
+        function manejarPulsoSlot(idx, event) {
+            const slot = slots[idx];
+            const value = event.target.value;
+            const flags = value.getUint8(0);
+            const rate16Bits = flags & 0x1;
+            const bpm = rate16Bits ? value.getUint16(1, true) : value.getUint8(1);
+
+            slot.bpm = bpm;
+            const hasRr = flags & 0x10;
+            if (hasRr) {
+                const offset = rate16Bits ? 3 : 2;
+                if (value.byteLength >= offset + 2) {
+                    slot.rr = value.getUint16(offset, true);
+                }
+            }
+
+            const bpmEl = document.getElementById(`bpmNum_${idx}`);
+            const rrEl = document.getElementById(`rrVal_${idx}`);
+            const pctEl = document.getElementById(`pctVal_${idx}`);
+            const cardEl = document.getElementById(`slotCard_${idx}`);
+
+            const fcMax = slot.athlete ? slot.athlete.fcMax : 195;
+            const pct = Math.round((bpm / fcMax) * 100);
+
+            if (bpmEl) {
+                bpmEl.innerText = bpm;
+                if (bpm >= fcMax * 0.9) bpmEl.style.color = 'var(--accent)';
+                else if (bpm >= 140) bpmEl.style.color = 'var(--warn)';
+                else if (bpm >= 100) bpmEl.style.color = 'var(--cold)';
+                else bpmEl.style.color = '#ffffff';
+            }
+            if (rrEl) rrEl.innerText = slot.rr > 0 ? slot.rr : '--';
+            if (pctEl) pctEl.innerText = `${pct}%`;
+
+            const modoGlobal = document.getElementById('globalModeSelect').value;
+            const limiteManual = parseInt(document.getElementById('globalLimiterBpm').value, 10) || 160;
+            const superaLimite = (bpm >= fcMax * 0.9) || (modoGlobal === 'limitador' && bpm >= limiteManual);
+
+            if (cardEl) cardEl.classList.toggle('alarm', superaLimite);
+            if (superaLimite) {
+                beep(880, 0.1, 0.06);
+                const now = Date.now();
+                if (now - slot.lastVoiceAlarm > 15000) {
+                    slot.lastVoiceAlarm = now;
+                    const who = slot.athlete ? slot.athlete.name : `Línea ${idx + 1}`;
+                    hablar(`Precaución, ${who} cerca del límite cardíaco.`);
+                }
+            }
+        }
+
+        /* ========== BUSCADOR INTELIGENTE DE STRIKERS ========== */
+        function abrirSearchModal(idx) {
+            activeSearchSlotIndex = idx;
+            pendingUserSelection = null;
+            document.getElementById('searchModalTitle').innerText = `Vincular Striker - Línea 0${idx + 1}`;
+            document.getElementById('strikerSearchInput').value = '';
+            document.getElementById('selectedPreviewBox').classList.add('hidden');
+            filtrarStrikersModal('');
+            document.getElementById('searchModal').classList.add('active');
+            setTimeout(() => document.getElementById('strikerSearchInput').focus(), 100);
+        }
+
+        function cerrarSearchModal() {
+            document.getElementById('searchModal').classList.remove('active');
+        }
+
+        function filtrarStrikersModal(query) {
+            const box = document.getElementById('strikerSuggestions');
+            box.innerHTML = '';
+            const q = (query || '').trim().toLowerCase();
+
+            if (dbUsers.length === 0) {
+                box.innerHTML = `<div style="font-size:0.72rem; color:var(--muted); padding:8px;">No hay usuarios cargados de Supabase. Presiona "Sincronizar DB".</div>`;
+                return;
+            }
+
+            const matches = dbUsers.filter(u => {
+                if (!q) return true;
+                const n = (u.name || '').toLowerCase();
+                const e = (u.email || '').toLowerCase();
+                return n.includes(q) || e.includes(q);
+            }).slice(0, 20);
+
+            if (matches.length === 0) {
+                box.innerHTML = `<div style="font-size:0.72rem; color:var(--muted); padding:8px;">Sin coincidencias.</div>`;
+                return;
+            }
+
+            matches.forEach(u => {
+                const name = u.name || 'Sin nombre';
+                const photo = u.photo_url || u.avatar_url || '';
+                const avHTML = (photo && photo.startsWith('http'))
+                    ? `<img src="${photo}" alt="${name}">`
+                    : iniciales(name);
+
+                const item = document.createElement('div');
+                item.className = 'suggestion-item';
+                item.innerHTML = `
+                    <div class="avatar" style="width:36px; height:36px; font-size:0.7rem;">${avHTML}</div>
+                    <div style="min-width:0; flex:1;">
+                        <div style="font-size:0.78rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${name}</div>
+                        <div style="font-size:0.65rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.email || ''}</div>
+                    </div>
+                `;
+                item.onclick = () => preseleccionarStriker(u);
+                box.appendChild(item);
+            });
+        }
+
+        function preseleccionarStriker(u) {
+            pendingUserSelection = u;
+            const name = u.name || 'Sin nombre';
+            const photo = u.photo_url || u.avatar_url || '';
+            const ageVal = u.age ?? u.edad ?? '';
+            const weightVal = u.weight ?? u.peso ?? '';
+
+            document.getElementById('prevAvatar').innerHTML = (photo && photo.startsWith('http'))
+                ? `<img src="${photo}" alt="${name}">`
+                : iniciales(name);
+            document.getElementById('prevName').innerText = name;
+            document.getElementById('prevEmail').innerText = u.email || 'Sin correo';
+            document.getElementById('prevAgeInput').value = ageVal;
+            document.getElementById('prevWeightInput').value = weightVal;
+
+            document.getElementById('selectedPreviewBox').classList.remove('hidden');
+        }
+
+        function confirmarVinculacionStriker() {
+            if (activeSearchSlotIndex === null || !pendingUserSelection) return;
+            const u = pendingUserSelection;
+            const ageRaw = document.getElementById('prevAgeInput').value.trim();
+            const weightRaw = document.getElementById('prevWeightInput').value.trim();
+
+            const age = ageRaw !== '' ? parseInt(ageRaw, 10) : null;
+            const weight = weightRaw !== '' ? parseFloat(weightRaw) : null;
+            const fcMax = calcularFcMax(age);
+
+            slots[activeSearchSlotIndex].athlete = {
+                id: u.id || '',
+                name: u.name || 'Striker',
+                email: u.email || '',
+                photo: (u.photo_url || u.avatar_url || '').startsWith('http') ? (u.photo_url || u.avatar_url) : '',
+                age,
+                weight,
+                fcMax
+            };
+
+            cerrarSearchModal();
+            renderSlots();
+            showToast(`Vinculado en Línea 0${activeSearchSlotIndex + 1}`);
+        }
+
+        /* ========== TESTS INDEPENDIENTES Y EN SIMULTÁNEO ========== */
+        function iniciarAmbasLineas() {
+            iniciarTestSlot(0);
+            iniciarTestSlot(1);
+        }
+
+        function detenerTestSlot(idx) {
+            const slot = slots[idx];
+            if (slot.testInterval) {
+                clearInterval(slot.testInterval);
+                slot.testInterval = null;
+            }
+            slot.testRunning = false;
+            slot.phaseLabel = 'Detenido';
+            slot.timerText = '--:--';
+            actualizarUITestSlot(idx);
+        }
+
+        function actualizarUITestSlot(idx) {
+            const slot = slots[idx];
+            const ph = document.getElementById(`phaseLbl_${idx}`);
+            const tm = document.getElementById(`timerVal_${idx}`);
+            const bRun = document.getElementById(`btnRun_${idx}`);
+            const bStop = document.getElementById(`btnStop_${idx}`);
+            if (ph) ph.innerText = slot.phaseLabel;
+            if (tm) tm.innerText = slot.timerText;
+            if (bRun) {
+                bRun.innerText = slot.testRunning ? 'En curso...' : 'Iniciar esta línea';
+                bRun.disabled = slot.testRunning;
+            }
+            if (bStop) bStop.disabled = !slot.testRunning;
+        }
+
+        function iniciarTestSlot(idx) {
+            const modo = document.getElementById('globalModeSelect').value;
+            if (modo === 'libre' || modo === 'limitador') return;
+
+            const slot = slots[idx];
+            if (slot.testRunning) return;
+
+            slot.testMode = modo;
+            slot.testRunning = true;
+            slot.testLog = [];
+            slot.bpmInicioRec = 0;
+            slot.bpmFinRec = 0;
+
+            beep(1046, 0.2, 0.1);
+            const who = slot.athlete ? slot.athlete.name : `Línea ${idx + 1}`;
+
+            if (modo === 'recuperacion') {
+                // 0-5s reposo | 5-35s máxima intensidad | 35-95s recuperación (Total 95s)
+                let elapsed = 0;
+                const total = 95;
+                hablar(`Iniciando test de recuperación para ${who}.`);
+
+                slot.testInterval = setInterval(() => {
+                    const lectura = slot.bpm > 0 ? slot.bpm : 0;
+                    slot.testLog.push(lectura);
+
+                    if (elapsed < 5) {
+                        slot.phaseLabel = 'FASE 1: REPOSO';
+                        slot.timerText = formatMMSS(total - elapsed);
+                    } else if (elapsed < 35) {
+                        if (elapsed === 5) hablar(`${who}, máxima intensidad.`);
+                        slot.phaseLabel = 'FASE 2: MÁXIMA INTENSIDAD';
+                        slot.timerText = formatMMSS(total - elapsed);
+                    } else {
+                        if (elapsed === 35) {
+                            slot.bpmInicioRec = lectura;
+                            hablar(`${who}, recuperación pasiva.`);
+                        }
+                        slot.phaseLabel = 'FASE 3: RECUPERACIÓN';
+                        slot.timerText = formatMMSS(total - elapsed);
+                        if (elapsed === total - 1) {
+                            slot.bpmFinRec = lectura;
+                        }
+                    }
+
+                    actualizarUITestSlot(idx);
+                    elapsed++;
+
+                    if (elapsed >= total) {
+                        clearInterval(slot.testInterval);
+                        slot.testInterval = null;
+                        slot.testRunning = false;
+                        slot.phaseLabel = 'COMPLETADO';
+                        slot.timerText = '00:00';
+                        actualizarUITestSlot(idx);
+                        hablar(`Test finalizado para ${who}.`);
+                        generarReporteSlot(idx);
+                    }
+                }, 1000);
+            } else if (modo === 'cronometrado') {
+                const duracion = Math.max(5, parseInt(document.getElementById('globalCronoSec').value, 10) || 60);
+                slot.cronoTop = parseInt(document.getElementById('globalCronoTop').value, 10) || 165;
+                let restante = duracion;
+                hablar(`Medición cronometrada iniciada para ${who}.`);
+
+                slot.testInterval = setInterval(() => {
+                    const lectura = slot.bpm > 0 ? slot.bpm : 0;
+                    slot.testLog.push(lectura);
+                    slot.phaseLabel = `CRONOMETRADO (${duracion}s)`;
+                    slot.timerText = formatMMSS(restante);
+                    actualizarUITestSlot(idx);
+
+                    restante--;
+                    if (restante < 0) {
+                        clearInterval(slot.testInterval);
+                        slot.testInterval = null;
+                        slot.testRunning = false;
+                        slot.phaseLabel = 'COMPLETADO';
+                        slot.timerText = '00:00';
+                        actualizarUITestSlot(idx);
+                        hablar(`Medición finalizada para ${who}.`);
+                        generarReporteSlot(idx);
+                    }
+                }, 1000);
+            }
+        }
+
+        /* ========== REPORTES Y GRÁFICAS ========== */
+        function dibujarGrafica(canvas, log, mode, topLimit) {
+            const c = canvas.getContext('2d');
+            c.fillStyle = '#000000';
+            c.fillRect(0, 0, canvas.width, canvas.height);
+
+            const pL = 36, pR = 14, pT = 18, pB = 22;
+            const w = canvas.width - pL - pR;
+            const h = canvas.height - pT - pB;
+            const baseY = canvas.height - pB;
+
+            c.strokeStyle = '#24242c';
+            c.lineWidth = 1;
+            c.beginPath();
+            c.moveTo(pL, pT);
+            c.lineTo(pL, baseY);
+            c.lineTo(canvas.width - pR, baseY);
+            c.stroke();
+
+            if (mode === 'recuperacion') {
+                const x1 = pL + (5 / 95) * w;
+                const x2 = pL + (35 / 95) * w;
+                c.strokeStyle = '#666';
+                c.setLineDash([3, 3]);
+                c.beginPath();
+                c.moveTo(x1, pT); c.lineTo(x1, baseY);
+                c.moveTo(x2, pT); c.lineTo(x2, baseY);
+                c.stroke();
+                c.setLineDash([]);
+            } else {
+                const yTop = baseY - ((Math.min(220, Math.max(40, topLimit)) - 40) / 180) * h;
+                c.strokeStyle = '#ffffff';
+                c.setLineDash([2, 3]);
+                c.beginPath();
+                c.moveTo(pL, yTop);
+                c.lineTo(canvas.width - pR, yTop);
+                c.stroke();
+                c.setLineDash([]);
+                c.fillStyle = '#fff';
+                c.font = '9px sans-serif';
+                c.fillText(`TOPE ${topLimit} BPM`, pL + 4, yTop - 4);
+            }
+
+            if (log.length > 1) {
+                const stepX = w / (log.length - 1);
+                c.strokeStyle = '#e50914';
+                c.lineWidth = 1.5;
+                c.beginPath();
+                log.forEach((bpm, i) => {
+                    const val = Math.min(220, Math.max(40, bpm || 40));
+                    const px = pL + i * stepX;
+                    const py = baseY - ((val - 40) / 180) * h;
+                    if (i === 0) c.moveTo(px, py);
+                    else c.lineTo(px, py);
+                });
+                c.stroke();
+            }
+        }
+
+        function generarReporteSlot(idx) {
+            const slot = slots[idx];
+            const log = slot.testLog;
+            const nombre = slot.athlete ? slot.athlete.name : `Línea 0${idx + 1}`;
+            const ageStr = (slot.athlete && slot.athlete.age) ? `${slot.athlete.age}a` : 'Edad N/D';
+            const weightStr = (slot.athlete && slot.athlete.weight) ? `${slot.athlete.weight}kg` : 'Peso N/D';
+            const headerTxt = `${nombre} (${ageStr}, ${weightStr})`;
+
+            let title = 'Reporte Test de Recuperación';
+            let verdict = 'COMPLETADO';
+            let color = '#22c55e';
+            let subidaTxt = '';
+            let recuTxt = '';
+
+            if (slot.testMode === 'recuperacion') {
+                // Índices exactos: 0-5 reposo, 5-35 máx, 35-95 recuperación
+                const baseArr = log.slice(0, 5).filter(v => v > 0);
+                const maxArr = log.slice(5, 35).filter(v => v > 0);
+                const baseAvg = baseArr.length ? Math.round(baseArr.reduce((a, b) => a + b, 0) / baseArr.length) : 0;
+                const peakMax = maxArr.length ? Math.max(...maxArr) : 0;
+                const deltaSubida = peakMax - baseAvg;
+                const deltaRec = slot.bpmInicioRec - slot.bpmFinRec;
+
+                subidaTxt = `Subida: +${deltaSubida} BPM (Pico: ${peakMax} BPM)`;
+                recuTxt = `Recuperación 60s: -${deltaRec} BPM`;
+
+                if (peakMax === 0) {
+                    verdict = 'SIN SEÑAL BLE';
+                    color = '#e50914';
+                } else if (deltaSubida < 15 || peakMax < 100) {
+                    verdict = 'ESFUERZO INSUFICIENTE';
+                    color = '#e50914';
+                } else if (deltaRec >= 30) {
+                    verdict = 'RECUPERACIÓN ÉLITE';
+                    color = '#22c55e';
+                } else if (deltaRec >= 18) {
+                    verdict = 'RECUPERACIÓN ESTÁNDAR';
+                    color = '#f59e0b';
+                } else {
+                    verdict = 'RECUPERACIÓN LENTA';
+                    color = '#e50914';
+                }
+            } else {
+                title = 'Reporte Medición Cronometrada';
+                const validos = log.filter(v => v > 0);
+                const maxReg = validos.length ? Math.max(...validos) : 0;
+                const supero = validos.some(v => v > slot.cronoTop);
+                subidaTxt = `Pico Máximo: ${maxReg} BPM`;
+                recuTxt = `Umbral: ${slot.cronoTop} BPM`;
+                if (maxReg === 0) {
+                    verdict = 'SIN SEÑAL BLE';
+                    color = '#e50914';
+                } else if (supero) {
+                    verdict = 'TOPE SUPERADO';
+                    color = '#e50914';
+                } else {
+                    verdict = 'DENTRO DEL TOPE';
+                    color = '#22c55e';
+                }
+            }
+
+            activeReportData = { nombre, headerTxt, title, verdict, color, subidaTxt, recuTxt, log, mode: slot.testMode, topLimit: slot.cronoTop };
+
+            document.getElementById('repModalTitle').innerText = title;
+            document.getElementById('repModalAthlete').innerText = headerTxt;
+            document.getElementById('repModalVerdict').innerText = verdict;
+            document.getElementById('repModalVerdict').style.color = color;
+            document.getElementById('repModalSubida').innerText = subidaTxt;
+            document.getElementById('repModalRecu').innerText = recuTxt;
+            dibujarGrafica(document.getElementById('previewCanvas'), log, slot.testMode, slot.cronoTop);
+
+            document.getElementById('expTitle').innerText = title.toUpperCase();
+            document.getElementById('expAthlete').innerText = headerTxt;
+            document.getElementById('expVerdict').innerText = verdict;
+            document.getElementById('expVerdict').style.color = color;
+            document.getElementById('expSubida').innerText = subidaTxt;
+            document.getElementById('expRecu').innerText = recuTxt;
+            document.getElementById('expPhases').style.display = slot.testMode === 'recuperacion' ? 'flex' : 'none';
+            dibujarGrafica(document.getElementById('expCanvas'), log, slot.testMode, slot.cronoTop);
+
+            document.getElementById('reportModal').classList.add('active');
+        }
+
+        function cerrarReportModal() {
+            document.getElementById('reportModal').classList.remove('active');
+        }
+
+        function descargarJPGReporte() {
+            if (!window.html2canvas) {
+                alert('html2canvas no está cargado.');
+                return;
+            }
+            const el = document.getElementById('exportContainer');
+            html2canvas(el, { scale: 2, useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                const safeName = (activeReportData?.nombre || 'Striker').replace(/\s+/g, '_');
+                link.download = `Reporte_Apex_${safeName}.jpg`;
+                link.href = canvas.toDataURL('image/jpeg', 0.95);
+                link.click();
+                showToast('JPG descargado');
+                cerrarReportModal();
+            });
+        }
+
+        /* ========== BUCLE ECG PARA AMBAS LÍNEAS ========== */
+        function tickEcg() {
+            slots.forEach((slot, idx) => {
+                const canvas = document.getElementById(`ecgCanvas_${idx}`);
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                const cy = canvas.height / 2;
+                let y = cy;
+
+                if (slot.bpm > 0) {
+                    slot.ecgIndex++;
+                    const cycle = Math.max(6, Math.floor(28 - (slot.bpm / 10)));
+                    const mod = slot.ecgIndex % cycle;
+                    if (mod === 1) y = cy - 26;
+                    else if (mod === 2) y = cy + 20;
+                    else if (mod === 4) y = cy - 8;
+                    else y = cy + (Math.random() * 2 - 1);
+                } else {
+                    y = cy + (Math.random() * 1 - 0.5);
+                }
+
+                slot.ecgData.shift();
+                slot.ecgData.push(y);
+
+                ctx.fillStyle = '#000000';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.strokeStyle = slot.bpm > 0 ? '#ffffff' : '#33333b';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                const step = canvas.width / slot.ecgData.length;
+                slot.ecgData.forEach((pt, i) => {
+                    if (i === 0) ctx.moveTo(0, pt);
+                    else ctx.lineTo(i * step, pt);
+                });
+                ctx.stroke();
+            });
+        }
+
+        setInterval(tickEcg, 50);
+
+        /* ========== INICIALIZACIÓN ========== */
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSlots();
+            recargarUsuariosSupabase();
+        });
+    </script>
+</body>
+</html>
