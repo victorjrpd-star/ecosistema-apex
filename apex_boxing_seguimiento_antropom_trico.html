@@ -1028,7 +1028,7 @@
         <div class="photo-status-bar" id="statusBarFrontal" onclick="event.stopPropagation()"></div>
         <button type="button" class="photo-upload-btn" onclick="event.stopPropagation(); document.getElementById('inputFrontal').click()">Cargar</button>
         <img id="imgFrontal" alt="Foto frontal" style="display:none;">
-        <div class="photo-placeholder" id="phFrontal">
+        <div class="photo-placeholder" id="phFrontal" onclick="event.stopPropagation(); document.getElementById('inputFrontal').click()">
           <span>＋</span>
           <small>Cargar frontal</small>
         </div>
@@ -1041,7 +1041,7 @@
         <div class="photo-status-bar" id="statusBarLateral" onclick="event.stopPropagation()"></div>
         <button type="button" class="photo-upload-btn" onclick="event.stopPropagation(); document.getElementById('inputLateral').click()">Cargar</button>
         <img id="imgLateral" alt="Foto lateral" style="display:none;">
-        <div class="photo-placeholder" id="phLateral">
+        <div class="photo-placeholder" id="phLateral" onclick="event.stopPropagation(); document.getElementById('inputLateral').click()">
           <span>＋</span>
           <small>Cargar lateral</small>
         </div>
@@ -1245,12 +1245,55 @@
       const roleEl = document.getElementById('userRole');
       if (roleEl) roleEl.textContent = rolSimulado;
       actualizarUIModo();
-      if (modoActual === 'coach' && typeof cargarListaAtletas === 'function') {
+      if (modoActual === 'coach') {
         await cargarListaAtletas();
       } else {
         atletaSeleccionado = usuarioActual;
       }
       await cargarCatalogoYEntradas();
+    }
+
+    // Carga la lista de atletas desde apex_users para el selector del modo Coach
+    async function cargarListaAtletas() {
+      const sel = document.getElementById('selectAtleta');
+      if (!sel) return;
+
+      let atletas = [];
+      if (sb && navigator.onLine) {
+        try {
+          const { data, error } = await sb
+            .from('apex_users')
+            .select('name, email, role, photo_url')
+            .order('name', { ascending: true });
+          if (error) throw error;
+          if (Array.isArray(data) && data.length > 0) {
+            atletas = data.filter(u => u.email);
+          }
+        } catch (err) {
+          console.warn('No se pudo cargar apex_users para modo Coach:', err.message);
+        }
+      }
+
+      if (atletas.length === 0) {
+        atletas = [{
+          name: usuarioActual?.name || 'Atleta Actual',
+          email: usuarioActual?.email || 'demo@apexboxing.co',
+          role: usuarioActual?.role || 'estudiante'
+        }];
+      }
+
+      listaAtletas = atletas;
+      const emailPrev = atletaSeleccionado?.email || usuarioActual?.email;
+      sel.innerHTML = listaAtletas.map(a => {
+        const label = a.name ? `${a.name} (${a.email})` : a.email;
+        return `<option value="${a.email}">${label}</option>`;
+      }).join('');
+
+      const match = listaAtletas.find(a => a.email === emailPrev) || listaAtletas[0];
+      if (match) {
+        atletaSeleccionado = match;
+        sel.value = match.email;
+      }
     }
 
     // Permite al coach alternar libremente entre vista Usuario y vista Coach
@@ -1857,11 +1900,35 @@
         } catch (err) {
           console.warn('No se pudo subir la foto a la nube (queda en vista previa local):', err.message);
           setDbState(false, 'Foto local (pendiente de subir)');
+          guardarFotoEnRespaldoLocal(email, codigo, fecha, localUrl);
         }
       } else {
         setDbState(false, 'Foto local (sin conexión)');
+        guardarFotoEnRespaldoLocal(email, codigo, fecha, localUrl);
       }
       event.target.value = '';
+    }
+
+    // Respalda la foto en memoria y localStorage cuando no hay conexión o falla Storage
+    function guardarFotoEnRespaldoLocal(email, codigo, fecha, dataUrl) {
+      const registroLocal = {
+        id: 'loc_' + Date.now(),
+        user_email: email,
+        metric_codigo: codigo,
+        fecha,
+        valor_texto: dataUrl,
+        estado: (esStaff() && modoActual === 'coach') ? 'aprobado' : 'pendiente'
+      };
+      entradas = entradas.filter(
+        e => !(e.user_email === email && e.fecha === fecha && e.metric_codigo === codigo)
+      );
+      entradas.unshift(registroLocal);
+      try {
+        localStorage.setItem('apex_metric_entries_local', JSON.stringify(entradas));
+      } catch (e) {
+        console.warn('No se pudo persistir foto en localStorage:', e);
+      }
+      renderTodo();
     }
 
     function toggleMaximizar3D(forzar) {
