@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#000000">
   <title>Apex Boxing · Seguimiento Antropométrico</title>
-  <!-- CDN Oficial de Supabase JS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- Three.js para la silueta 3D en malla y alambre -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -44,43 +42,22 @@
       padding: 16px 14px 96px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
     /* ENCABEZADO DE MARCA */
     .brand-header {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      padding: 2px 2px 0;
-    }
-    /* SELECTOR RÁPIDO DE ITERACIÓN (TEMPORAL: ESTUDIANTE | COACH) */
-    .dev-role-switch {
-      display: inline-flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-left {
+      display: flex;
+      flex-direction: column;
       gap: 2px;
-      background: var(--surface-2);
-      border: 1px dashed rgba(234, 179, 8, 0.45);
-      border-radius: 999px;
-      padding: 3px;
-      margin-bottom: 6px;
-    }
-    .dev-role-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      font-size: 0.58rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .dev-role-btn.active {
-      background: var(--accent-grad);
-      color: #fff;
     }
     .brand-title {
       font-size: 1.05rem;
@@ -91,99 +68,14 @@
       line-height: 1.1;
     }
     .brand-subtitle {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       letter-spacing: 1px;
       color: var(--muted);
       text-transform: uppercase;
     }
 
-    /* AVISO DISCRETO DE SINCRONIZACIÓN LOCAL (OFFLINE) */
-    .offline-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(234, 179, 8, 0.08);
-      border: 1px solid rgba(234, 179, 8, 0.35);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #fde047;
-    }
-    .offline-banner.visible {
-      display: flex;
-    }
-
-    /* HEADER DE IDENTIDAD (HEREDADO DE INDEX) */
-    .user-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .user-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-    .avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: #16161c;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 0.85rem;
-      overflow: hidden;
-      flex-shrink: 0;
-      color: #fff;
-    }
-    .avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .user-meta {
-      min-width: 0;
-    }
-    .user-name {
-      font-size: 0.95rem;
-      font-weight: 900;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .user-sub {
-      font-size: 0.68rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .role-badge {
-      font-size: 0.6rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      color: #fff;
-      white-space: nowrap;
-    }
-
-    /* CONMUTADOR DE MODO COACH / USUARIO (SOLO VISIBLE PARA STAFF) */
+    /* SELECTOR DE MODO (SOLO STAFF) */
     .mode-switch {
       display: none;
       align-items: center;
@@ -194,9 +86,7 @@
       gap: 2px;
       flex-shrink: 0;
     }
-    .mode-switch.visible {
-      display: inline-flex;
-    }
+    .mode-switch.visible { display: inline-flex; }
     .mode-btn {
       background: transparent;
       border: none;
@@ -208,248 +98,238 @@
       padding: 5px 10px;
       border-radius: 999px;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
     }
     .mode-btn.active {
       background: var(--accent-grad);
       color: #fff;
     }
 
-    /* BARRA DE SELECCIÓN DE ATLETA (SOLO MODO COACH) */
-    .coach-bar {
+    /* AVISO OFFLINE */
+    .offline-banner {
       display: none;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fde047;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(234, 179, 8, 0.35);
+    }
+    .offline-banner.visible { display: block; }
+
+    /* IDENTIDAD (SIN CAJA PESADA) */
+    .user-strip {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      gap: 12px;
     }
-    .coach-bar.visible {
+    .user-left {
       display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-    .coach-bar label {
-      font-size: 0.62rem;
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #16161c;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.8rem;
+      overflow: hidden;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .user-meta { min-width: 0; }
+    .user-name {
+      font-size: 0.92rem;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-sub {
+      font-size: 0.66rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .role-badge {
+      font-size: 0.58rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.8px;
       color: var(--muted);
       white-space: nowrap;
     }
-    .coach-bar .select {
-      padding: 7px 10px;
-      font-size: 0.8rem;
-      flex: 1;
-    }
 
-    /* PANEL PROTAGONISTA DE FOTOS FRONTAL Y LATERAL (LADO A LADO) */
-    .photos-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 560px) {
-      .photos-grid {
-        gap: 8px;
-      }
-    }
-    .photo-card {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      aspect-ratio: 3 / 4;
-      overflow: hidden;
-      display: flex;
+    /* BUSCADOR INTELIGENTE & ACCESO (SOLO MODO COACH) */
+    .coach-controls {
+      display: none;
       flex-direction: column;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .coach-controls.visible { display: flex; }
+
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .suggestions-box {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #0a0a0d;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 150;
+      display: none;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.95);
+    }
+    .suggestions-box.open { display: block; }
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .suggestion-item:last-child { border-bottom: none; }
+    .suggestion-item:hover { background: #14141b; }
+    .s-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .s-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #16161c;
+      border: 1px solid var(--border);
+      display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: border-color 0.2s ease;
-    }
-    .photo-card:hover {
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-    .photo-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: grayscale(100%) contrast(1.12);
-    }
-    .photo-label {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(0, 0, 0, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 0.62rem;
+      font-size: 0.65rem;
       font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 3;
+      overflow: hidden;
+      flex-shrink: 0;
     }
-    .photo-upload-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(0, 0, 0, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+    .s-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .s-info { min-width: 0; }
+    .s-name { font-size: 0.8rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s-email { font-size: 0.64rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .access-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.72rem;
+    }
+    .access-label {
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .access-label strong { color: #fff; }
+    .btn-toggle-access {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       color: #fff;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 0.58rem;
+      font-size: 0.62rem;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.6px;
+      padding: 6px 12px;
+      border-radius: 999px;
       cursor: pointer;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 4;
+      white-space: nowrap;
     }
-    .photo-upload-btn:hover {
-      border-color: rgba(255, 255, 255, 0.55);
-    }
-    .photo-status-bar {
-      position: absolute;
-      top: 38px;
-      left: 10px;
-      display: none;
-      align-items: center;
-      gap: 5px;
-      z-index: 4;
-    }
-    .photo-status-bar.visible {
-      display: inline-flex;
-    }
-    .photo-status-bar .badge-estado {
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-    .photo-status-bar .btn-mini {
-      padding: 2px 7px;
-      font-size: 0.56rem;
-    }
-    .photo-placeholder {
-      text-align: center;
-      color: var(--muted);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    .photo-placeholder span {
-      font-size: 1.5rem;
-      opacity: 0.65;
-    }
-    .photo-placeholder small {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .photo-overlay-metrics {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 18px 8px 8px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 60%, transparent 100%);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      pointer-events: none;
-      z-index: 2;
-    }
-    .overlay-chip {
-      background: rgba(12, 12, 16, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 0.58rem;
-      font-weight: 800;
-      color: #fff;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-    }
-    .overlay-chip small {
-      color: #a1a1aa;
-      font-weight: 700;
-      margin-left: 2px;
+    .btn-toggle-access.active {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
     }
 
-    /* LIGHTBOX DE FOTOS (TAP TO ZOOM) */
-    .photo-lightbox {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.94);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+    /* VISTA VITRINA (CUANDO EL STRIKER NO TIENE ACCESO HABILITADO) */
+    .vitrina-view {
       display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      padding: 18px 8px 28px;
+    }
+    .vitrina-view.visible { display: flex; }
+    .vitrina-stage {
+      width: min(82vw, 300px);
+      aspect-ratio: 9 / 14;
+      position: relative;
+    }
+    .vitrina-title {
+      font-size: 1.1rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #fff;
+    }
+    .vitrina-text {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 360px;
+    }
+    .btn-wpp {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 360;
-      cursor: zoom-out;
-    }
-    .photo-lightbox.open {
-      display: flex;
-    }
-    .photo-lightbox-inner {
-      position: relative;
-      max-width: 96vw;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-    .photo-lightbox-inner img {
-      max-width: 96vw;
-      max-height: 86vh;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      filter: grayscale(100%) contrast(1.12);
-      object-fit: contain;
-    }
-    .photo-lightbox-hint {
-      font-size: 0.62rem;
-      font-weight: 800;
+      background: var(--accent-grad);
+      border: 1px solid rgba(229, 9, 20, 0.65);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      color: var(--muted);
+      padding: 13px 22px;
+      border-radius: 10px;
+      margin-top: 4px;
     }
 
-    /* VISOR 3D EN MALLA Y ALAMBRE (CHICO 9:16 + MAXIMIZABLE) */
+    /* CONTENIDO PRINCIPAL (EXPEDIENTE COMPLETO) */
+    .main-view {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .main-view.hidden { display: none; }
+
+    /* SILUETA 3D COMPACTA */
     .viewer-3d-mini-wrap {
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 12px;
+      gap: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
     .viewer-3d-card {
       position: relative;
       background: radial-gradient(circle at 50% 35%, #16161d 0%, #050507 70%, #000000 100%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 12px;
       width: 68px;
       aspect-ratio: 9 / 16;
       overflow: hidden;
       flex-shrink: 0;
       cursor: pointer;
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
-    }
-    .viewer-3d-card:hover {
-      border-color: rgba(255, 255, 255, 0.5);
-      transform: scale(1.03);
     }
     .viewer-3d-card.maximized {
       position: fixed;
@@ -457,11 +337,8 @@
       margin: auto;
       width: min(92vw, 430px);
       height: min(90vh, calc(92vw * 16 / 9));
-      aspect-ratio: 9 / 16;
       border-radius: 18px;
       z-index: 350;
-      border-color: rgba(255, 255, 255, 0.35);
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.96);
       cursor: grab;
     }
     .viewer-3d-backdrop {
@@ -469,18 +346,11 @@
       inset: 0;
       background: rgba(0, 0, 0, 0.88);
       backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       z-index: 340;
       display: none;
     }
-    .viewer-3d-backdrop.open {
-      display: block;
-    }
-    #wireframe3dContainer {
-      width: 100%;
-      height: 100%;
-      touch-action: none;
-    }
+    .viewer-3d-backdrop.open { display: block; }
+    #wireframe3dContainer { width: 100%; height: 100%; touch-action: none; }
     .viewer-3d-close {
       position: absolute;
       top: 12px;
@@ -492,17 +362,12 @@
       font-size: 0.62rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
       padding: 6px 10px;
       border-radius: 999px;
       cursor: pointer;
       z-index: 6;
     }
-    .viewer-3d-card.maximized .viewer-3d-close {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
+    .viewer-3d-card.maximized .viewer-3d-close { display: inline-flex; }
     .viewer-3d-badge {
       position: absolute;
       top: 10px;
@@ -515,13 +380,9 @@
       font-size: 0.58rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
-      pointer-events: none;
       z-index: 5;
     }
-    .viewer-3d-card.maximized .viewer-3d-badge {
-      display: block;
-    }
+    .viewer-3d-card.maximized .viewer-3d-badge { display: block; }
     .viewer-3d-hint {
       position: absolute;
       bottom: 12px;
@@ -533,13 +394,9 @@
       color: var(--muted);
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      pointer-events: none;
       z-index: 5;
     }
-    .viewer-3d-card.maximized .viewer-3d-hint {
-      display: block;
-    }
+    .viewer-3d-card.maximized .viewer-3d-hint { display: block; }
     .viewer-3d-labels {
       position: absolute;
       inset: 0;
@@ -548,9 +405,7 @@
       overflow: hidden;
       z-index: 4;
     }
-    .viewer-3d-card.maximized .viewer-3d-labels {
-      display: block;
-    }
+    .viewer-3d-card.maximized .viewer-3d-labels { display: block; }
     .metric-orbit-tag {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -559,104 +414,160 @@
       border-radius: 8px;
       padding: 4px 8px;
       white-space: nowrap;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .metric-orbit-tag.front {
-      border-color: rgba(255, 255, 255, 0.75);
-      box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
-    }
-    .metric-orbit-tag .t-k {
-      font-size: 0.52rem;
-      color: #a1a1aa;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      display: block;
-      line-height: 1.1;
-    }
-    .metric-orbit-tag .t-v {
-      font-size: 0.76rem;
-      color: #fff;
-      font-weight: 900;
-      line-height: 1.15;
-    }
-    .viewer-3d-summary-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-      flex: 1;
-    }
-    .viewer-3d-summary-title {
-      font-size: 0.78rem;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: #fff;
-    }
-    .viewer-3d-summary-sub {
-      font-size: 0.68rem;
-      color: var(--muted);
-      line-height: 1.35;
-    }
+    .metric-orbit-tag.front { border-color: rgba(255, 255, 255, 0.78); }
+    .metric-orbit-tag .t-k { font-size: 0.5rem; color: #a1a1aa; font-weight: 800; text-transform: uppercase; display: block; }
+    .metric-orbit-tag .t-v { font-size: 0.74rem; color: #fff; font-weight: 900; }
+    .viewer-3d-summary-title { font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.7px; }
+    .viewer-3d-summary-sub { font-size: 0.68rem; color: var(--muted); line-height: 1.35; }
 
-    /* BUSCADOR DE FECHA Y BARRA DESLIZANTE DE SESIONES */
-    .session-controls {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
+    /* FOTOS FRONTAL Y LATERAL */
+    .photos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
-    .session-search-row {
+    .photo-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
       display: flex;
-      gap: 8px;
       align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
-    .session-search-row .input {
-      padding: 8px 10px;
-      font-size: 0.78rem;
-      flex: 1;
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(1.12);
     }
+    .photo-label {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 0.58rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      z-index: 3;
+    }
+    .photo-upload-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 0.56rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      z-index: 4;
+    }
+    .photo-status-bar {
+      position: absolute;
+      top: 34px;
+      left: 8px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      z-index: 4;
+    }
+    .photo-status-bar.visible { display: inline-flex; }
+    .photo-placeholder {
+      text-align: center;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .photo-placeholder span { font-size: 1.4rem; opacity: 0.65; }
+    .photo-placeholder small { font-size: 0.64rem; font-weight: 700; text-transform: uppercase; }
+    .photo-overlay-metrics {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 16px 6px 6px;
+      background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, transparent 100%);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .overlay-chip {
+      background: rgba(12, 12, 16, 0.75);
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .overlay-chip small { color: #a1a1aa; margin-left: 2px; }
+
+    /* LIGHTBOX */
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 360;
+      cursor: zoom-out;
+    }
+    .photo-lightbox.open { display: flex; }
+    .photo-lightbox img {
+      max-width: 96vw;
+      max-height: 86vh;
+      border-radius: 10px;
+      filter: grayscale(100%) contrast(1.12);
+      object-fit: contain;
+    }
+
+    /* CONTROLES DE SESIÓN (SIN CAJA) */
+    .session-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .session-search-row { display: flex; gap: 8px; align-items: center; }
     .btn-today {
-      background: var(--surface-2);
+      background: transparent;
       border: 1px solid var(--border);
       color: #fff;
       padding: 8px 12px;
       border-radius: 8px;
-      font-size: 0.65rem;
+      font-size: 0.62rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
       cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-today:hover {
-      border-color: rgba(255, 255, 255, 0.4);
     }
     .slider-meta {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       color: var(--muted);
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
-    .slider-meta strong {
-      color: #fff;
-      font-size: 0.74rem;
-    }
+    .slider-meta strong { color: #fff; }
     .session-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 5px;
+      height: 4px;
       border-radius: 999px;
       background: #1d1d26;
       outline: none;
@@ -664,34 +575,12 @@
     }
     .session-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: #ffffff;
       border: 2px solid var(--accent);
-      box-shadow: 0 0 12px rgba(229, 9, 20, 0.65);
       cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-    .session-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.18);
-    }
-    .session-slider::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 2px solid var(--accent);
-      box-shadow: 0 0 12px rgba(229, 9, 20, 0.65);
-      cursor: pointer;
-    }
-    .session-content-fade {
-      transition: opacity 0.22s ease, transform 0.22s ease;
-    }
-    .session-content-fade.switching {
-      opacity: 0.45;
-      transform: translateY(3px);
     }
 
     /* ENCABEZADOS DE SECCIÓN */
@@ -699,252 +588,192 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 4px;
+      padding-top: 2px;
     }
     .section-title {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 1.2px;
       color: var(--muted);
     }
     .status-chip {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 800;
       color: var(--muted);
       display: flex;
       align-items: center;
       gap: 5px;
     }
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-    }
-    .dot.warn {
-      background: var(--warn);
-      box-shadow: 0 0 8px rgba(234, 179, 8, 0.6);
-    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+    .dot.warn { background: var(--warn); }
 
-    /* RESUMEN DE ÚLTIMAS MÉTRICAS */
-    .metrics-pills {
+    /* MÉTRICAS MINIMALISTAS (SIN CAJAS) */
+    .metrics-line {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 12px 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
-    .metric-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .metric-pill .m-name {
-      font-size: 0.65rem;
-      color: var(--muted);
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-    .metric-pill .m-val {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #fff;
-    }
-    .metric-pill .m-date {
-      font-size: 0.6rem;
-      color: #6c6c78;
-    }
+    .metric-stat .m-name { font-size: 0.6rem; color: var(--muted); font-weight: 800; text-transform: uppercase; }
+    .metric-stat .m-val { font-size: 1.15rem; font-weight: 900; color: #fff; }
+    .metric-stat .m-val small { font-size: 0.68rem; color: var(--muted); font-weight: 700; }
 
-    /* LISTA VERTICAL DE ENTRADAS */
-    .entries-list {
+    /* FILAS PLANAS (MÉTRICAS Y COMIDAS) */
+    .flat-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }
-    .entry-row {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+    .flat-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .entry-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .entry-title {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #fff;
-    }
-    .entry-date {
-      font-size: 0.66rem;
-      color: var(--muted);
-    }
-    .entry-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .flat-row:last-child { border-bottom: none; }
+    .entry-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .entry-title { font-size: 0.82rem; font-weight: 800; color: #fff; }
+    .entry-desc { font-size: 0.72rem; color: #b4b4c0; line-height: 1.3; }
+    .entry-date { font-size: 0.62rem; color: var(--muted); }
+    .entry-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .entry-value { font-size: 0.9rem; font-weight: 900; color: #fff; }
+    .meal-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      cursor: pointer;
       flex-shrink: 0;
     }
-    .entry-value {
-      font-size: 0.95rem;
-      font-weight: 900;
-      color: #fff;
-    }
+
     .badge-estado {
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 900;
       text-transform: uppercase;
-      padding: 3px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
       border: 1px solid;
+      white-space: nowrap;
     }
-    .badge-estado.pendiente {
-      color: #fde047;
-      border-color: rgba(234, 179, 8, 0.4);
-      background: rgba(234, 179, 8, 0.1);
-    }
-    .badge-estado.aprobado {
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.4);
-      background: rgba(34, 197, 94, 0.1);
-    }
+    .badge-estado.pendiente { color: #fde047; border-color: rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.08); }
+    .badge-estado.aprobado { color: #86efac; border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.08); }
+    .badge-estado.inactivo { color: #a1a1aa; border-color: var(--border); }
+
     .btn-mini {
-      background: var(--surface-2);
+      background: transparent;
       border: 1px solid var(--border);
       color: #fff;
-      font-size: 0.62rem;
+      font-size: 0.58rem;
       font-weight: 800;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
       cursor: pointer;
       text-transform: uppercase;
-      transition: border-color 0.2s ease, color 0.2s ease;
     }
-    .btn-mini:hover {
-      border-color: var(--ok);
-      color: var(--ok);
-    }
+    .btn-mini:hover { border-color: var(--ok); color: var(--ok); }
 
-    .empty-box {
-      background: var(--surface);
-      border: 1px dashed rgba(255, 255, 255, 0.16);
-      border-radius: 10px;
-      padding: 20px;
-      text-align: center;
-      font-size: 0.78rem;
+    .empty-text {
+      font-size: 0.74rem;
       color: var(--muted);
+      padding: 8px 0;
     }
 
-    /* BOTÓN FLOTANTE + (AGREGAR MÉTRICA INDIVIDUAL) */
+    /* INPUTS GENERALES */
+    .input, .select, .textarea {
+      width: 100%;
+      background: #07070a;
+      border: 1px solid var(--border);
+      color: #fff;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      outline: none;
+      color-scheme: dark;
+    }
+    .textarea { min-height: 68px; resize: vertical; font-weight: 600; }
+    .input:focus, .select:focus, .textarea:focus { border-color: rgba(255, 255, 255, 0.4); }
+
+    /* BOTÓN FLOTANTE + */
     .fab-add {
       position: fixed;
-      right: 20px;
-      bottom: 20px;
-      width: 56px;
-      height: 56px;
+      right: 18px;
+      bottom: 18px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: var(--accent-grad);
       color: #fff;
-      font-size: 1.7rem;
-      font-weight: 400;
+      font-size: 1.6rem;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(229, 9, 20, 0.35);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
       z-index: 100;
     }
-    .fab-add:hover {
-      transform: scale(1.06);
-      box-shadow: 0 10px 28px rgba(229, 9, 20, 0.5);
-    }
-    .fab-add:active {
-      transform: scale(0.96);
-    }
+    .fab-add.hidden { display: none; }
 
-    /* MODAL MINIMALISTA */
+    /* MODALES */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 18px;
       z-index: 200;
     }
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%;
       max-width: 360px;
       background: #0c0c10;
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 14px;
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
-    .modal-title {
-      font-size: 0.95rem;
+    .modal-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .modal-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.7rem;
       font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .field label {
-      font-size: 0.66rem;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
       letter-spacing: 0.6px;
+      padding: 6px;
+      cursor: pointer;
+      border-radius: 6px;
     }
-    .input, .select {
-      width: 100%;
-      background: #050507;
-      border: 1px solid var(--border);
+    .modal-tab.active {
+      background: var(--accent-grad);
       color: #fff;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      outline: none;
-      color-scheme: dark;
     }
-    .input:focus, .select:focus {
-      border-color: rgba(255, 255, 255, 0.45);
-    }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 4px;
-    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.62rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
     .btn {
       flex: 1;
       padding: 11px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 900;
       text-transform: uppercase;
       letter-spacing: 0.6px;
@@ -952,13 +781,6 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: #fff;
-      transition: filter 0.2s ease, transform 0.15s ease;
-    }
-    .btn:hover {
-      filter: brightness(1.12);
-    }
-    .btn:active {
-      transform: scale(0.98);
     }
     .btn-primary {
       background: var(--accent-grad);
@@ -968,189 +790,216 @@
 </head>
 <body>
   <div class="app">
-    <!-- ENCABEZADO DE MARCA -->
+    <!-- ENCABEZADO -->
     <header class="brand-header">
-      <!-- [TEMPORAL] Selector rápido para iterar entre Estudiante y Coach -->
-      <div class="dev-role-switch" id="devRoleSwitch">
-        <button type="button" class="dev-role-btn active" id="devBtnEstudiante" onclick="simularRolDev('estudiante')">Estudiante</button>
-        <button type="button" class="dev-role-btn" id="devBtnCoach" onclick="simularRolDev('coach')">Coach</button>
+      <div class="brand-left">
+        <div class="brand-title">APEX BOXING</div>
+        <div class="brand-subtitle">Seguimiento Antropométrico</div>
       </div>
-      <div class="brand-title">APEX BOXING</div>
-      <div class="brand-subtitle">Seguimiento Antropométrico</div>
-    </header>
-
-    <!-- AVISO DE GUARDADO LOCAL (OFFLINE) -->
-    <div class="offline-banner" id="offlineBanner">
-      <span>Guardado en este dispositivo (pendiente de subir a la nube)</span>
-    </div>
-
-    <!-- IDENTIDAD AUTOMÁTICA DEL USUARIO (HEREDADO DE INDEX) -->
-    <div class="user-strip">
-      <div class="user-left">
-        <div class="avatar" id="userAvatar">VX</div>
-        <div class="user-meta">
-          <div class="user-name" id="userName">Cargando usuario...</div>
-          <div class="user-sub" id="userEmail">Conectando sesión Apex...</div>
-        </div>
-      </div>
-      <div class="role-badge" id="userRole">Striker</div>
       <div class="mode-switch" id="modeSwitch">
         <button type="button" class="mode-btn active" id="btnModeUsuario" onclick="cambiarModo('usuario')">Usuario</button>
         <button type="button" class="mode-btn" id="btnModeCoach" onclick="cambiarModo('coach')">Coach</button>
       </div>
-    </div>
+    </header>
 
-    <!-- BARRA DE SELECCIÓN DE ATLETA (SOLO MODO COACH) -->
-    <div class="coach-bar" id="coachBar">
-      <label for="selectAtleta">Atleta</label>
-      <select class="select" id="selectAtleta" onchange="seleccionarAtleta(this.value)"></select>
-    </div>
+    <!-- AVISO OFFLINE -->
+    <div class="offline-banner" id="offlineBanner">Guardado localmente (pendiente de sincronizar con Supabase)</div>
 
-    <!-- SILUETA 3D COMPACTA 9:16 (SUPERIOR IZQUIERDA, MAXIMIZABLE AL TOCAR) -->
-    <div class="viewer-3d-mini-wrap">
-      <div class="viewer-3d-card" id="viewer3dCard" onclick="toggleMaximizar3D()">
-        <span class="viewer-3d-badge">Antropometría 3D</span>
-        <button type="button" class="viewer-3d-close" onclick="event.stopPropagation(); toggleMaximizar3D(false)">Minimizar ✕</button>
-        <div id="wireframe3dContainer"></div>
-        <div class="viewer-3d-labels" id="viewer3dLabels"></div>
-        <span class="viewer-3d-hint">Arrastra para rotar · Toca Minimizar</span>
-      </div>
-      <div class="viewer-3d-summary-info">
-        <div class="viewer-3d-summary-title">Antropometría 3D</div>
-        <div class="viewer-3d-summary-sub">Toca el recuadro para maximizar el modelo y ver tus métricas orbitando alrededor en 360°.</div>
-      </div>
-    </div>
-
-    <!-- PANEL PROTAGONISTA: DOS FOTOS (FRONTAL Y LATERAL 3:4) CON MÉTRICAS SUPERPUESTAS -->
-    <div class="photos-grid">
-      <div class="photo-card" onclick="toggleMaximizarFoto('frontal')">
-        <span class="photo-label">Frontal</span>
-        <div class="photo-status-bar" id="statusBarFrontal" onclick="event.stopPropagation()"></div>
-        <button type="button" class="photo-upload-btn" onclick="event.stopPropagation(); document.getElementById('inputFrontal').click()">Cargar</button>
-        <img id="imgFrontal" alt="Foto frontal" style="display:none;">
-        <div class="photo-placeholder" id="phFrontal" onclick="event.stopPropagation(); document.getElementById('inputFrontal').click()">
-          <span>＋</span>
-          <small>Cargar frontal</small>
+    <!-- IDENTIDAD -->
+    <div class="user-strip">
+      <div class="user-left">
+        <div class="avatar" id="userAvatar">AP</div>
+        <div class="user-meta">
+          <div class="user-name" id="userName">Cargando...</div>
+          <div class="user-sub" id="userEmail">Conectando sesión Apex...</div>
         </div>
-        <div class="photo-overlay-metrics" id="overlayFrontal"></div>
-        <input type="file" id="inputFrontal" accept="image/*" hidden onchange="cargarFotoLocal(event, 'frontal')">
       </div>
+      <div class="role-badge" id="userRole">Striker</div>
+    </div>
 
-      <div class="photo-card" onclick="toggleMaximizarFoto('lateral')">
-        <span class="photo-label">Lateral</span>
-        <div class="photo-status-bar" id="statusBarLateral" onclick="event.stopPropagation()"></div>
-        <button type="button" class="photo-upload-btn" onclick="event.stopPropagation(); document.getElementById('inputLateral').click()">Cargar</button>
-        <img id="imgLateral" alt="Foto lateral" style="display:none;">
-        <div class="photo-placeholder" id="phLateral" onclick="event.stopPropagation(); document.getElementById('inputLateral').click()">
-          <span>＋</span>
-          <small>Cargar lateral</small>
+    <!-- CONTROLES COACH: BUSCADOR INTELIGENTE + INTERRUPTOR DE ACCESO -->
+    <div class="coach-controls" id="coachControls">
+      <div class="search-wrap">
+        <input type="text" class="input" id="coachSearchInput" placeholder="Buscar striker por nombre o correo..." autocomplete="off" oninput="filtrarSugerenciasAtletas(this.value)" onfocus="filtrarSugerenciasAtletas(this.value)">
+        <div class="suggestions-box" id="coachSuggestions"></div>
+      </div>
+      <div class="access-row">
+        <div class="access-label">Seguimiento para <strong id="accessTargetName">—</strong>: <span class="badge-estado inactivo" id="accessStatusBadge">SIN ACCESO</span></div>
+        <button type="button" class="btn-toggle-access" id="btnToggleAccess" onclick="alternarAccesoAntropometria()">Habilitar</button>
+      </div>
+    </div>
+
+    <!-- VISTA VITRINA (STRIKER SIN ACCESO HABILITADO) -->
+    <section class="vitrina-view" id="vitrinaView">
+      <div class="vitrina-stage" id="vitrina3dSlot"></div>
+      <div class="vitrina-title">Activa tu Seguimiento</div>
+      <p class="vitrina-text">Lleva tu control fotográfico, medidas corporales, evolución en 3D y auditoría de alimentación junto a tu coach de Apex Boxing.</p>
+      <a class="btn-wpp" id="btnActivarWpp" href="https://wa.me/573137748937?text=Hola%2C%20profe%2C%20quiero%20activar%20mi%20Seguimiento%20Antropom%C3%A9trico%20en%20Apex%20Boxing." target="_blank" rel="noopener">Contactar a mi Coach</a>
+    </section>
+
+    <!-- EXPEDIENTE COMPLETO -->
+    <main class="main-view" id="mainView">
+      <!-- SILUETA 3D COMPACTA -->
+      <div class="viewer-3d-mini-wrap">
+        <div class="viewer-3d-card" id="viewer3dCard" onclick="toggleMaximizar3D()">
+          <span class="viewer-3d-badge">Antropometría 3D</span>
+          <button type="button" class="viewer-3d-close" onclick="event.stopPropagation(); toggleMaximizar3D(false)">Minimizar ✕</button>
+          <div id="wireframe3dContainer"></div>
+          <div class="viewer-3d-labels" id="viewer3dLabels"></div>
+          <span class="viewer-3d-hint">Arrastra para rotar</span>
         </div>
-        <div class="photo-overlay-metrics" id="overlayLateral"></div>
-        <input type="file" id="inputLateral" accept="image/*" hidden onchange="cargarFotoLocal(event, 'lateral')">
+        <div>
+          <div class="viewer-3d-summary-title">Antropometría 3D</div>
+          <div class="viewer-3d-summary-sub">Toca para maximizar la silueta y ver tus métricas orbitando en 360°.</div>
+        </div>
       </div>
-    </div>
 
-    <!-- BUSCADOR DE FECHA Y BARRA DESLIZANTE DE SESIONES -->
-    <div class="session-controls">
-      <div class="session-search-row">
-        <input type="text" class="input" id="inputBuscarFecha" placeholder="Buscar por mes o día (ej: abril, 2026-04, 17)" oninput="filtrarSesionesPorTexto(this.value)">
-        <button type="button" class="btn-today" onclick="irASesionActual()">Hoy</button>
+      <!-- FOTOS FRONTAL Y LATERAL -->
+      <div class="photos-grid">
+        <div class="photo-card" onclick="toggleMaximizarFoto('frontal')">
+          <span class="photo-label">Frontal</span>
+          <div class="photo-status-bar" id="statusBarFrontal" onclick="event.stopPropagation()"></div>
+          <button type="button" class="photo-upload-btn" onclick="event.stopPropagation(); document.getElementById('inputFrontal').click()">Cargar</button>
+          <img id="imgFrontal" alt="Foto frontal" style="display:none;">
+          <div class="photo-placeholder" id="phFrontal" onclick="event.stopPropagation(); document.getElementById('inputFrontal').click()">
+            <span>＋</span><small>Frontal</small>
+          </div>
+          <div class="photo-overlay-metrics" id="overlayFrontal"></div>
+          <input type="file" id="inputFrontal" accept="image/*" hidden onchange="cargarFotoLocal(event, 'frontal')">
+        </div>
+
+        <div class="photo-card" onclick="toggleMaximizarFoto('lateral')">
+          <span class="photo-label">Lateral</span>
+          <div class="photo-status-bar" id="statusBarLateral" onclick="event.stopPropagation()"></div>
+          <button type="button" class="photo-upload-btn" onclick="event.stopPropagation(); document.getElementById('inputLateral').click()">Cargar</button>
+          <img id="imgLateral" alt="Foto lateral" style="display:none;">
+          <div class="photo-placeholder" id="phLateral" onclick="event.stopPropagation(); document.getElementById('inputLateral').click()">
+            <span>＋</span><small>Lateral</small>
+          </div>
+          <div class="photo-overlay-metrics" id="overlayLateral"></div>
+          <input type="file" id="inputLateral" accept="image/*" hidden onchange="cargarFotoLocal(event, 'lateral')">
+        </div>
       </div>
-      <div class="slider-meta">
-        <span>Sesión activa: <strong id="labelSesionActiva">Últimas medidas (Hoy)</strong></span>
-        <span id="labelSesionIndice">0 / 0</span>
+
+      <!-- BARRA DESLIZANTE DE FECHAS -->
+      <div class="session-controls">
+        <div class="session-search-row">
+          <input type="text" class="input" id="inputBuscarFecha" placeholder="Buscar fecha o mes (ej: abril, 2026-12)" oninput="filtrarSesionesPorTexto(this.value)">
+          <button type="button" class="btn-today" onclick="irASesionActual()">Hoy</button>
+        </div>
+        <div class="slider-meta">
+          <span>Sesión: <strong id="labelSesionActiva">Hoy</strong></span>
+          <span id="labelSesionIndice">0 / 0</span>
+        </div>
+        <input type="range" class="session-slider" id="sessionSlider" min="0" max="0" value="0" oninput="onSlideSesion(this.value)">
       </div>
-      <input type="range" class="session-slider" id="sessionSlider" min="0" max="0" value="0" oninput="onSlideSesion(this.value)">
-    </div>
 
-    <!-- RESUMEN DE ÚLTIMO VALOR POR MÉTRICA -->
-    <div class="section-head">
-      <div class="section-title">Métricas de la sesión</div>
-      <div class="status-chip"><span class="dot" id="dbDot"></span><span id="dbStatus">Supabase</span></div>
-    </div>
-    <div class="metrics-pills session-content-fade" id="metricsSummary"></div>
+      <!-- RESUMEN DE MÉTRICAS -->
+      <div class="section-head">
+        <div class="section-title">Métricas de la sesión</div>
+        <div class="status-chip"><span class="dot" id="dbDot"></span><span id="dbStatus">Supabase</span></div>
+      </div>
+      <div class="metrics-line" id="metricsSummary"></div>
 
-    <!-- HISTORIAL VERTICAL -->
-    <div class="section-head">
-      <div class="section-title">Registro vertical</div>
-      <div class="status-chip" id="entriesCount">0 registros</div>
-    </div>
-    <div class="entries-list session-content-fade" id="entriesList"></div>
+      <!-- ALIMENTACIÓN / COMIDAS -->
+      <div class="section-head">
+        <div class="section-title">Alimentación</div>
+        <div class="status-chip" id="mealsCount">0 comidas</div>
+      </div>
+      <div class="flat-list" id="mealsList"></div>
+
+      <!-- REGISTRO VERTICAL -->
+      <div class="section-head">
+        <div class="section-title">Registro antropométrico</div>
+        <div class="status-chip" id="entriesCount">0 registros</div>
+      </div>
+      <div class="flat-list" id="entriesList"></div>
+    </main>
   </div>
 
-  <!-- FONDO OSCURO PARA MODO 3D MAXIMIZADO -->
   <div class="viewer-3d-backdrop" id="viewer3dBackdrop" onclick="toggleMaximizar3D(false)"></div>
 
-  <!-- LIGHTBOX PARA MAXIMIZAR / MINIMIZAR FOTOS AL TOCAR -->
   <div class="photo-lightbox" id="photoLightbox" onclick="cerrarLightbox()">
-    <div class="photo-lightbox-inner">
-      <span class="photo-lightbox-hint">Toca para minimizar</span>
-      <img id="lightboxImg" alt="Vista maximizada">
-    </div>
+    <img id="lightboxImg" alt="Vista ampliada">
   </div>
 
-  <!-- BOTÓN FLOTANTE + PARA INGRESAR UNA MÉTRICA INDIVIDUAL -->
-  <button class="fab-add" onclick="abrirModalMetrica()" title="Agregar métrica">+</button>
+  <button class="fab-add" id="fabAdd" onclick="abrirModalRegistro('metrica')" title="Registrar">+</button>
 
-  <!-- MODAL DE MÉTRICA INDIVIDUAL -->
-  <div class="modal-backdrop" id="metricModal" onclick="cerrarModalSiFondo(event)">
+  <!-- MODAL UNIFICADO (MÉTRICA / COMIDA) -->
+  <div class="modal-backdrop" id="registroModal" onclick="if(event.target.id==='registroModal') cerrarModalRegistro()">
     <div class="modal-card">
-      <div class="modal-title">Registrar métrica</div>
-
-      <div class="field">
-        <label for="selectMetrica">Métrica</label>
-        <select class="select" id="selectMetrica" onchange="actualizarUnidadLabel()"></select>
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" id="tabRegMetrica" onclick="switchModalTab('metrica')">Métrica</button>
+        <button type="button" class="modal-tab" id="tabRegComida" onclick="switchModalTab('comida')">Comida</button>
       </div>
 
-      <div class="field">
-        <label for="inputValor" id="labelValor">Valor</label>
-        <input type="number" step="0.01" class="input" id="inputValor" placeholder="Ej: 78.5">
+      <div id="formMetrica">
+        <div class="field">
+          <label for="selectMetrica">Métrica</label>
+          <select class="select" id="selectMetrica" onchange="actualizarUnidadLabel()"></select>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="inputValor" id="labelValor">Valor</label>
+          <input type="number" step="0.01" class="input" id="inputValor" placeholder="Ej: 78.5">
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="inputFecha">Fecha</label>
+          <input type="date" class="input" id="inputFecha">
+        </div>
       </div>
 
-      <div class="field">
-        <label for="inputFecha">Fecha de la sesión</label>
-        <input type="date" class="input" id="inputFecha">
+      <div id="formComida" style="display:none;">
+        <div class="field">
+          <label for="selectTipoComida">Tipo</label>
+          <select class="select" id="selectTipoComida">
+            <option value="Desayuno">Desayuno</option>
+            <option value="Almuerzo">Almuerzo</option>
+            <option value="Cena">Cena</option>
+            <option value="Snack">Snack</option>
+            <option value="Pre-entreno">Pre-entreno</option>
+            <option value="Post-entreno">Post-entreno</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="inputComidaDesc">Descripción</label>
+          <textarea class="textarea" id="inputComidaDesc" placeholder="Ej: Carne asada, aguacate y ensalada verde"></textarea>
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="inputComidaAdherencia">Adherencia (1–10, opcional)</label>
+          <input type="number" min="1" max="10" class="input" id="inputComidaAdherencia" placeholder="Ej: 9">
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="inputComidaFoto">Foto (opcional)</label>
+          <input type="file" accept="image/*" class="input" id="inputComidaFoto">
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="inputComidaFecha">Fecha</label>
+          <input type="date" class="input" id="inputComidaFecha">
+        </div>
       </div>
 
       <div class="modal-actions">
-        <button class="btn" type="button" onclick="cerrarModalMetrica()">Cancelar</button>
-        <button class="btn btn-primary" type="button" id="btnGuardarMetrica" onclick="guardarMetricaIndividual()">Guardar</button>
+        <button class="btn" type="button" onclick="cerrarModalRegistro()">Cancelar</button>
+        <button class="btn btn-primary" type="button" id="btnGuardarRegistro" onclick="guardarRegistroModal()">Guardar</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Credenciales oficiales de Supabase Apex Boxing
     const SUPABASE_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-    // Respaldo local del catálogo de métricas
     const CATALOGO_DEFAULT = [
-      { codigo: 'peso_kg', nombre: 'Peso Corporal', unidad: 'kg', categoria: 'Biometría', orden: 1 },
-      { codigo: 'cintura_cm', nombre: 'Cintura', unidad: 'cm', categoria: 'Composición', orden: 2 },
-      { codigo: 'pecho_cm', nombre: 'Pecho', unidad: 'cm', categoria: 'Composición', orden: 3 },
-      { codigo: 'brazo_cm', nombre: 'Brazo', unidad: 'cm', categoria: 'Composición', orden: 4 },
-      { codigo: 'muslo_cm', nombre: 'Muslo', unidad: 'cm', categoria: 'Composición', orden: 5 },
-      { codigo: 'adherencia', nombre: 'Adherencia', unidad: '/10', categoria: 'Hábitos', orden: 6 },
-      { codigo: 'bpm_reposo', nombre: 'Pulso en Reposo', unidad: 'BPM', categoria: 'Biometría', orden: 7 },
-      { codigo: 'molestia_pct', nombre: 'Nivel de Molestia', unidad: '%', categoria: 'Molestias', orden: 8 }
+      { codigo: 'peso_kg', nombre: 'Peso Corporal', unidad: 'kg', orden: 1 },
+      { codigo: 'cintura_cm', nombre: 'Cintura', unidad: 'cm', orden: 2 },
+      { codigo: 'pecho_cm', nombre: 'Pecho', unidad: 'cm', orden: 3 },
+      { codigo: 'brazo_cm', nombre: 'Brazo', unidad: 'cm', orden: 4 },
+      { codigo: 'muslo_cm', nombre: 'Muslo', unidad: 'cm', orden: 5 },
+      { codigo: 'adherencia', nombre: 'Adherencia', unidad: '/10', orden: 6 },
+      { codigo: 'bpm_reposo', nombre: 'Pulso en Reposo', unidad: 'BPM', orden: 7 },
+      { codigo: 'molestia_pct', nombre: 'Nivel de Molestia', unidad: '%', orden: 8 }
     ];
-
-    let usuarioActual = null;
-    let atletaSeleccionado = null;
-    let listaAtletas = [];
-    let modoActual = 'usuario'; // 'usuario' | 'coach'
-    let catalogo = [...CATALOGO_DEFAULT];
-    let entradas = [];
-    let sesionesOrdenadas = []; // ['2026-04-01', ..., 'hoy']
-    let sesionesFiltradas = [];
-    let sesionActivaFecha = null; // null => Hoy / últimas medidas
-    let usandoRespaldoLocal = false;
-    let is3DMaximized = false;
-    let resize3DFn = null;
-    let actualizarMetricasOrbitFn = null;
-    let ultimasMetricasGlobales = [];
 
     const MESES_ES = {
       enero: '-01-', febrero: '-02-', marzo: '-03-', abril: '-04-',
@@ -1159,46 +1008,71 @@
       noviembre: '-11-', diciembre: '-12-'
     };
 
-    // Devuelve la fecha actual local en formato YYYY-MM-DD
+    let usuarioActual = null;
+    let atletaSeleccionado = null;
+    let listaAtletas = [];
+    let modoActual = 'usuario';
+    let modalTabActual = 'metrica';
+    let catalogo = [...CATALOGO_DEFAULT];
+    let entradas = [];
+    let comidas = [];
+    let sesionesOrdenadas = [];
+    let sesionesFiltradas = [];
+    let sesionActivaFecha = null;
+    let usandoRespaldoLocal = false;
+    let is3DMaximized = false;
+    let resize3DFn = null;
+    let actualizarMetricasOrbitFn = null;
+    let ultimasMetricasGlobales = [];
+
     function hoyISO() {
       const d = new Date();
-      const offset = d.getTimezoneOffset();
-      return new Date(d.getTime() - offset * 60000).toISOString().split('T')[0];
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
     }
 
-    // Hereda la identidad automática guardada por index.html en localStorage
+    function esStaff() {
+      const r = (usuarioActual?.role || usuarioActual?.profile_id || '').toLowerCase();
+      return ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(r);
+    }
+
+    function emailObjetivo() {
+      if (esStaff() && modoActual === 'coach' && atletaSeleccionado?.email) return atletaSeleccionado.email;
+      return usuarioActual.email;
+    }
+
+    function setDbState(online, text) {
+      const dot = document.getElementById('dbDot');
+      const txt = document.getElementById('dbStatus');
+      const banner = document.getElementById('offlineBanner');
+      if (dot) dot.className = online ? 'dot' : 'dot warn';
+      if (txt) txt.textContent = text;
+      if (banner) banner.classList.toggle('visible', !online);
+    }
+
     function cargarUsuarioDesdeIndex() {
       try {
         const raw = localStorage.getItem('apex_session_user');
-        if (raw) {
-          usuarioActual = JSON.parse(raw);
-        }
-      } catch (e) {
-        console.warn('No se pudo leer apex_session_user:', e);
-      }
+        if (raw) usuarioActual = JSON.parse(raw);
+      } catch (e) {}
 
       if (!usuarioActual) {
         usuarioActual = {
-          name: 'Usuario Apex (Vista Previa)',
+          name: 'Usuario Apex',
           email: localStorage.getItem('apex_user_email') || 'demo@apexboxing.co',
           role: localStorage.getItem('apex_user_profile') || 'estudiante',
-          photo_url: localStorage.getItem('apex_user_avatar') || null
+          photo_url: localStorage.getItem('apex_user_avatar') || null,
+          antropometria_habilitada: false
         };
       }
 
-      const nameEl = document.getElementById('userName');
-      const emailEl = document.getElementById('userEmail');
-      const roleEl = document.getElementById('userRole');
+      document.getElementById('userName').textContent = usuarioActual.name || 'Usuario Apex';
+      document.getElementById('userEmail').textContent = usuarioActual.email || '';
+      document.getElementById('userRole').textContent = usuarioActual.role || usuarioActual.profile_id || 'Striker';
+
       const avatarEl = document.getElementById('userAvatar');
-
-      nameEl.textContent = usuarioActual.name || 'Usuario Apex';
-      emailEl.textContent = usuarioActual.email || 'sin-correo';
-      const rol = usuarioActual.role || usuarioActual.profile_id || 'estudiante';
-      roleEl.textContent = rol;
-
       const foto = usuarioActual.photo_url || usuarioActual.avatar_url;
       if (foto && foto.startsWith('http')) {
-        avatarEl.innerHTML = `<img src="${foto}" alt="Avatar" onerror="this.remove(); document.getElementById('userAvatar').textContent='${(usuarioActual.name || 'AP').substring(0, 2).toUpperCase()}'">`;
+        avatarEl.innerHTML = `<img src="${foto}" alt="Avatar" onerror="this.remove(); document.getElementById('userAvatar').textContent='${(usuarioActual.name || 'AP').substring(0,2).toUpperCase()}'">`;
       } else {
         avatarEl.textContent = (usuarioActual.name || 'AP').substring(0, 2).toUpperCase();
       }
@@ -1207,216 +1081,234 @@
       actualizarUIModo();
     }
 
-    // Actualiza visibilidad del conmutador (solo staff) y la barra de atletas
-    function actualizarUIModo() {
-      const staff = esStaff();
-      const modeSwitch = document.getElementById('modeSwitch');
-      const roleBadge = document.getElementById('userRole');
-      const coachBar = document.getElementById('coachBar');
-      const btnUsuario = document.getElementById('btnModeUsuario');
-      const btnCoach = document.getElementById('btnModeCoach');
-
-      if (staff) {
-        modeSwitch.classList.add('visible');
-        roleBadge.style.display = 'none';
-      } else {
-        modeSwitch.classList.remove('visible');
-        roleBadge.style.display = '';
-        modoActual = 'usuario';
+    async function verificarAccesoUsuario() {
+      if (esStaff()) {
+        aplicarEstadoVitrina(false);
+        return true;
       }
-
-      btnUsuario.classList.toggle('active', modoActual === 'usuario');
-      btnCoach.classList.toggle('active', modoActual === 'coach');
-      coachBar.classList.toggle('visible', staff && modoActual === 'coach');
-
-      const devEst = document.getElementById('devBtnEstudiante');
-      const devCoach = document.getElementById('devBtnCoach');
-      if (devEst && devCoach) {
-        devEst.classList.toggle('active', modoActual === 'usuario');
-        devCoach.classList.toggle('active', modoActual === 'coach');
-      }
-    }
-
-    // [TEMPORAL] Alterna rápidamente entre vista Estudiante y vista Coach para iterar
-    async function simularRolDev(rolSimulado) {
-      if (!usuarioActual) return;
-      usuarioActual.role = rolSimulado;
-      modoActual = rolSimulado === 'coach' ? 'coach' : 'usuario';
-      const roleEl = document.getElementById('userRole');
-      if (roleEl) roleEl.textContent = rolSimulado;
-      actualizarUIModo();
-      if (modoActual === 'coach') {
-        await cargarListaAtletas();
-      } else {
-        atletaSeleccionado = usuarioActual;
-      }
-      await cargarCatalogoYEntradas();
-    }
-
-    // Carga la lista de atletas desde apex_users para el selector del modo Coach
-    async function cargarListaAtletas() {
-      const sel = document.getElementById('selectAtleta');
-      if (!sel) return;
-
-      let atletas = [];
-      if (sb && navigator.onLine) {
+      let habilitado = Boolean(usuarioActual?.antropometria_habilitada);
+      if (sb && navigator.onLine && usuarioActual?.email) {
         try {
-          const { data, error } = await sb
+          const { data } = await sb
             .from('apex_users')
-            .select('name, email, role, photo_url')
-            .order('name', { ascending: true });
-          if (error) throw error;
-          if (Array.isArray(data) && data.length > 0) {
-            atletas = data.filter(u => u.email);
+            .select('antropometria_habilitada')
+            .eq('email', usuarioActual.email)
+            .maybeSingle();
+          if (data && typeof data.antropometria_habilitada === 'boolean') {
+            habilitado = data.antropometria_habilitada;
+            usuarioActual.antropometria_habilitada = habilitado;
+            localStorage.setItem('apex_session_user', JSON.stringify(usuarioActual));
           }
-        } catch (err) {
-          console.warn('No se pudo cargar apex_users para modo Coach:', err.message);
+        } catch (e) {}
+      }
+      aplicarEstadoVitrina(!habilitado);
+      return habilitado;
+    }
+
+    function aplicarEstadoVitrina(mostrarVitrina) {
+      const vitrina = document.getElementById('vitrinaView');
+      const mainView = document.getElementById('mainView');
+      const fab = document.getElementById('fabAdd');
+      const card3d = document.getElementById('viewer3dCard');
+      const miniWrap = document.querySelector('.viewer-3d-mini-wrap');
+      const vitrinaSlot = document.getElementById('vitrina3dSlot');
+
+      if (mostrarVitrina) {
+        vitrina.classList.add('visible');
+        mainView.classList.add('hidden');
+        fab.classList.add('hidden');
+        if (card3d && vitrinaSlot && card3d.parentElement !== vitrinaSlot) {
+          card3d.style.width = '100%';
+          card3d.style.height = '100%';
+          vitrinaSlot.appendChild(card3d);
+        }
+      } else {
+        vitrina.classList.remove('visible');
+        mainView.classList.remove('hidden');
+        fab.classList.remove('hidden');
+        if (card3d && miniWrap && card3d.parentElement !== miniWrap) {
+          card3d.style.width = '';
+          card3d.style.height = '';
+          miniWrap.insertBefore(card3d, miniWrap.firstChild);
         }
       }
-
-      if (atletas.length === 0) {
-        atletas = [{
-          name: usuarioActual?.name || 'Atleta Actual',
-          email: usuarioActual?.email || 'demo@apexboxing.co',
-          role: usuarioActual?.role || 'estudiante'
-        }];
-      }
-
-      listaAtletas = atletas;
-      const emailPrev = atletaSeleccionado?.email || usuarioActual?.email;
-      sel.innerHTML = listaAtletas.map(a => {
-        const label = a.name ? `${a.name} (${a.email})` : a.email;
-        return `<option value="${a.email}">${label}</option>`;
-      }).join('');
-
-      const match = listaAtletas.find(a => a.email === emailPrev) || listaAtletas[0];
-      if (match) {
-        atletaSeleccionado = match;
-        sel.value = match.email;
-      }
+      setTimeout(() => { if (resize3DFn) resize3DFn(); }, 40);
     }
 
-    // Permite al coach alternar libremente entre vista Usuario y vista Coach
+    function actualizarUIModo() {
+      const staff = esStaff();
+      document.getElementById('modeSwitch').classList.toggle('visible', staff);
+      document.getElementById('userRole').style.display = staff ? 'none' : '';
+      document.getElementById('btnModeUsuario').classList.toggle('active', modoActual === 'usuario');
+      document.getElementById('btnModeCoach').classList.toggle('active', modoActual === 'coach');
+      document.getElementById('coachControls').classList.toggle('visible', staff && modoActual === 'coach');
+    }
+
     async function cambiarModo(nuevoModo) {
       if (!esStaff()) return;
       modoActual = nuevoModo;
       actualizarUIModo();
-
       if (modoActual === 'coach') {
         await cargarListaAtletas();
+        aplicarEstadoVitrina(false);
       } else {
         atletaSeleccionado = usuarioActual;
       }
-
-      await cargarCatalogoYEntradas();
+      await cargarDatos();
     }
 
-    // Limpia inmediatamente la UI antes de cargar los datos de otro atleta en modo Coach
+    async function cargarListaAtletas() {
+      if (sb && navigator.onLine) {
+        try {
+          const { data } = await sb
+            .from('apex_users')
+            .select('name, email, role, photo_url, antropometria_habilitada')
+            .order('name', { ascending: true });
+          if (Array.isArray(data) && data.length > 0) {
+            listaAtletas = data.filter(u => u.email);
+          }
+        } catch (e) {}
+      }
+      if (listaAtletas.length === 0) listaAtletas = [usuarioActual];
+      const match = listaAtletas.find(a => a.email === atletaSeleccionado?.email) || listaAtletas[0];
+      atletaSeleccionado = match;
+      document.getElementById('coachSearchInput').value = match ? `${match.name || match.email}` : '';
+      actualizarBarraAccesoCoach();
+    }
+
+    function filtrarSugerenciasAtletas(query) {
+      const box = document.getElementById('coachSuggestions');
+      if (!box) return;
+      const q = (query || '').trim().toLowerCase();
+      const matches = listaAtletas.filter(u =>
+        !q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)
+      ).slice(0, 12);
+
+      if (matches.length === 0) {
+        box.innerHTML = '<div style="padding:10px;font-size:0.74rem;color:#8a8a96;">Sin coincidencias</div>';
+      } else {
+        box.innerHTML = matches.map(u => {
+          const nombre = u.name || 'Sin nombre';
+          const av = u.photo_url && u.photo_url.startsWith('http')
+            ? `<img src="${u.photo_url}" alt="">`
+            : nombre.substring(0, 2).toUpperCase();
+          const badge = u.antropometria_habilitada
+            ? '<span class="badge-estado aprobado">Habilitado</span>'
+            : '<span class="badge-estado inactivo">Sin acceso</span>';
+          return `
+            <div class="suggestion-item" onclick="seleccionarAtleta('${u.email}')">
+              <div class="s-left">
+                <div class="s-avatar">${av}</div>
+                <div class="s-info">
+                  <div class="s-name">${nombre}</div>
+                  <div class="s-email">${u.email}</div>
+                </div>
+              </div>
+              ${badge}
+            </div>
+          `;
+        }).join('');
+      }
+      box.classList.add('open');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) {
+        const box = document.getElementById('coachSuggestions');
+        if (box) box.classList.remove('open');
+      }
+    });
+
+    async function seleccionarAtleta(email) {
+      const encontrado = listaAtletas.find(a => a.email === email);
+      if (!encontrado) return;
+      atletaSeleccionado = encontrado;
+      document.getElementById('coachSearchInput').value = encontrado.name || encontrado.email;
+      document.getElementById('coachSuggestions').classList.remove('open');
+      actualizarBarraAccesoCoach();
+      limpiarEstadoVisualAtleta();
+      await cargarDatos();
+    }
+
+    function actualizarBarraAccesoCoach() {
+      const nameEl = document.getElementById('accessTargetName');
+      const badgeEl = document.getElementById('accessStatusBadge');
+      const btnEl = document.getElementById('btnToggleAccess');
+      if (!atletaSeleccionado || !nameEl) return;
+
+      const hab = Boolean(atletaSeleccionado.antropometria_habilitada);
+      nameEl.textContent = atletaSeleccionado.name || atletaSeleccionado.email;
+      badgeEl.className = `badge-estado ${hab ? 'aprobado' : 'inactivo'}`;
+      badgeEl.textContent = hab ? 'HABILITADO' : 'SIN ACCESO';
+      btnEl.classList.toggle('active', hab);
+      btnEl.textContent = hab ? 'Deshabilitar' : 'Habilitar';
+    }
+
+    async function alternarAccesoAntropometria() {
+      if (!esStaff() || !atletaSeleccionado?.email || !sb) return;
+      const nuevoEstado = !Boolean(atletaSeleccionado.antropometria_habilitada);
+      const btn = document.getElementById('btnToggleAccess');
+      btn.disabled = true;
+      try {
+        const { error } = await sb
+          .from('apex_users')
+          .update({ antropometria_habilitada: nuevoEstado })
+          .eq('email', atletaSeleccionado.email);
+        if (error) throw error;
+        atletaSeleccionado.antropometria_habilitada = nuevoEstado;
+        const idx = listaAtletas.findIndex(a => a.email === atletaSeleccionado.email);
+        if (idx !== -1) listaAtletas[idx].antropometria_habilitada = nuevoEstado;
+        actualizarBarraAccesoCoach();
+      } catch (e) {
+        alert('Error al actualizar acceso: ' + e.message);
+      }
+      btn.disabled = false;
+    }
+
     function limpiarEstadoVisualAtleta() {
       entradas = [];
+      comidas = [];
       sesionesOrdenadas = [];
       sesionesFiltradas = [];
       sesionActivaFecha = null;
-      ultimasMetricasGlobales = [];
-
       ['Frontal', 'Lateral'].forEach(lado => {
         const img = document.getElementById('img' + lado);
         const ph = document.getElementById('ph' + lado);
         const bar = document.getElementById('statusBar' + lado);
         const ov = document.getElementById('overlay' + lado);
-        if (img) {
-          img.removeAttribute('src');
-          img.style.display = 'none';
-        }
+        if (img) { img.removeAttribute('src'); img.style.display = 'none'; }
         if (ph) ph.style.display = 'flex';
-        if (bar) {
-          bar.innerHTML = '';
-          bar.classList.remove('visible');
-        }
+        if (bar) { bar.innerHTML = ''; bar.classList.remove('visible'); }
         if (ov) ov.innerHTML = '';
       });
-
-      const slider = document.getElementById('sessionSlider');
-      if (slider) {
-        slider.min = 0;
-        slider.max = 0;
-        slider.value = 0;
-        slider.disabled = true;
-      }
-      const labelActiva = document.getElementById('labelSesionActiva');
-      const labelIndice = document.getElementById('labelSesionIndice');
-      if (labelActiva) labelActiva.textContent = 'Cargando...';
-      if (labelIndice) labelIndice.textContent = '0 / 0';
-
-      const summary = document.getElementById('metricsSummary');
-      const list = document.getElementById('entriesList');
-      const countEl = document.getElementById('entriesCount');
-      if (summary) summary.innerHTML = '';
-      if (list) list.innerHTML = '<div class="empty-box">Cargando registros del atleta...</div>';
-      if (countEl) countEl.textContent = '0 registros';
-
+      document.getElementById('metricsSummary').innerHTML = '';
+      document.getElementById('mealsList').innerHTML = '';
+      document.getElementById('entriesList').innerHTML = '<div class="empty-text">Cargando...</div>';
       if (actualizarMetricasOrbitFn) actualizarMetricasOrbitFn([]);
     }
 
-    async function seleccionarAtleta(email) {
-      const encontrado = listaAtletas.find(a => a.email === email);
-      if (!encontrado) return;
-      limpiarEstadoVisualAtleta();
-      atletaSeleccionado = encontrado;
-      await cargarCatalogoYEntradas();
-    }
-
-    function emailObjetivo() {
-      if (esStaff() && modoActual === 'coach' && atletaSeleccionado?.email) {
-        return atletaSeleccionado.email;
-      }
-      return usuarioActual.email;
-    }
-
-    // Determina si el usuario actual pertenece al staff para aprobar entradas
-    function esStaff() {
-      const r = (usuarioActual?.role || usuarioActual?.profile_id || '').toLowerCase();
-      return ['admin', 'administrador', 'coach', 'supervisor', 'coordinador'].includes(r);
-    }
-
-    // Actualiza el indicador visual de conexión
-    function setDbState(online, text) {
-      const dot = document.getElementById('dbDot');
-      const txt = document.getElementById('dbStatus');
-      const banner = document.getElementById('offlineBanner');
-      dot.className = online ? 'dot' : 'dot warn';
-      txt.textContent = text;
-      if (banner) banner.classList.toggle('visible', !online);
-    }
-
-    // Carga el catálogo y las entradas desde Supabase con fallback a localStorage
-    async function cargarCatalogoYEntradas() {
+    async function cargarDatos() {
       if (!sb || !navigator.onLine) {
         usarRespaldoLocal();
         return;
       }
       try {
-        const { data: catData, error: catErr } = await sb
-          .from('apex_metric_catalog')
-          .select('*')
-          .eq('activa', true)
-          .order('orden', { ascending: true });
-        if (catErr) throw catErr;
+        const { data: catData } = await sb.from('apex_metric_catalog').select('*').eq('activa', true).order('orden', { ascending: true });
         if (catData && catData.length > 0) catalogo = catData;
 
-        const { data: entData, error: entErr } = await sb
-          .from('apex_metric_entries')
-          .select('*')
-          .eq('user_email', emailObjetivo())
-          .order('fecha', { ascending: false })
-          .order('created_at', { ascending: false });
-        if (entErr) throw entErr;
+        const email = emailObjetivo();
+        const [entRes, mealRes] = await Promise.all([
+          sb.from('apex_metric_entries').select('*').eq('user_email', email).order('fecha', { ascending: false }).order('created_at', { ascending: false }),
+          sb.from('apex_meal_entries').select('*').eq('user_email', email).order('fecha', { ascending: false }).order('created_at', { ascending: false })
+        ]);
+        if (entRes.error) throw entRes.error;
+        if (mealRes.error) throw mealRes.error;
 
-        entradas = entData || [];
+        entradas = entRes.data || [];
+        comidas = mealRes.data || [];
         usandoRespaldoLocal = false;
-        setDbState(true, 'Supabase conectado');
+        setDbState(true, 'Supabase');
       } catch (e) {
-        console.warn('Usando respaldo local:', e.message);
         usarRespaldoLocal();
         return;
       }
@@ -1424,63 +1316,69 @@
       renderTodo();
     }
 
-    // Activa el respaldo local en localStorage si faltan las tablas o no hay red
     function usarRespaldoLocal() {
       usandoRespaldoLocal = true;
-      setDbState(false, 'Modo local (falta SQL)');
-      try {
-        const raw = localStorage.getItem('apex_metric_entries_local');
-        entradas = raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        entradas = [];
-      }
+      setDbState(false, 'Modo local');
+      try { entradas = JSON.parse(localStorage.getItem('apex_metric_entries_local') || '[]'); } catch (e) { entradas = []; }
+      try { comidas = JSON.parse(localStorage.getItem('apex_meal_entries_local') || '[]'); } catch (e) { comidas = []; }
       poblarSelectorMetricas();
       renderTodo();
     }
 
-    // Llena el selector de métricas en el modal
     function poblarSelectorMetricas() {
       const sel = document.getElementById('selectMetrica');
-      const metricasNumericas = catalogo.filter(m => m.codigo !== 'foto_frontal' && m.codigo !== 'foto_lateral');
-      sel.innerHTML = metricasNumericas.map(m =>
-        `<option value="${m.codigo}">${m.nombre} ${m.unidad ? '(' + m.unidad + ')' : ''}</option>`
-      ).join('');
+      const nums = catalogo.filter(m => m.codigo !== 'foto_frontal' && m.codigo !== 'foto_lateral');
+      sel.innerHTML = nums.map(m => `<option value="${m.codigo}">${m.nombre} ${m.unidad ? '(' + m.unidad + ')' : ''}</option>`).join('');
       actualizarUnidadLabel();
     }
 
-    // Actualiza la etiqueta del campo numérico según la unidad de la métrica elegida
     function actualizarUnidadLabel() {
       const codigo = document.getElementById('selectMetrica').value;
       const meta = catalogo.find(m => m.codigo === codigo);
       document.getElementById('labelValor').textContent = meta && meta.unidad ? `Valor (${meta.unidad})` : 'Valor';
     }
 
-    function abrirModalMetrica() {
-      document.getElementById('inputFecha').value = hoyISO();
+    function abrirModalRegistro(tab = 'metrica') {
+      document.getElementById('inputFecha').value = sesionActivaFecha || hoyISO();
+      document.getElementById('inputComidaFecha').value = sesionActivaFecha || hoyISO();
       document.getElementById('inputValor').value = '';
-      actualizarUnidadLabel();
-      document.getElementById('metricModal').classList.add('open');
-      setTimeout(() => document.getElementById('inputValor').focus(), 80);
+      document.getElementById('inputComidaDesc').value = '';
+      document.getElementById('inputComidaAdherencia').value = '';
+      document.getElementById('inputComidaFoto').value = '';
+      switchModalTab(tab);
+      document.getElementById('registroModal').classList.add('open');
     }
 
-    function cerrarModalMetrica() {
-      document.getElementById('metricModal').classList.remove('open');
+    function cerrarModalRegistro() {
+      document.getElementById('registroModal').classList.remove('open');
     }
 
-    function cerrarModalSiFondo(e) {
-      if (e.target.id === 'metricModal') cerrarModalMetrica();
+    function switchModalTab(tab) {
+      modalTabActual = tab;
+      document.getElementById('tabRegMetrica').classList.toggle('active', tab === 'metrica');
+      document.getElementById('tabRegComida').classList.toggle('active', tab === 'comida');
+      document.getElementById('formMetrica').style.display = tab === 'metrica' ? 'block' : 'none';
+      document.getElementById('formComida').style.display = tab === 'comida' ? 'block' : 'none';
     }
 
-    // Guarda una métrica individual en Supabase o localStorage
+    async function guardarRegistroModal() {
+      const btn = document.getElementById('btnGuardarRegistro');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+      try {
+        if (modalTabActual === 'metrica') await guardarMetricaIndividual();
+        else await guardarComidaIndividual();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar';
+      }
+    }
+
     async function guardarMetricaIndividual() {
       const codigo = document.getElementById('selectMetrica').value;
       const valorRaw = document.getElementById('inputValor').value;
       const fecha = document.getElementById('inputFecha').value || hoyISO();
-
-      if (valorRaw === '' || isNaN(Number(valorRaw))) {
-        document.getElementById('inputValor').focus();
-        return;
-      }
+      if (valorRaw === '' || isNaN(Number(valorRaw))) return;
 
       const registro = {
         user_email: emailObjetivo(),
@@ -1490,105 +1388,113 @@
         estado: (esStaff() && modoActual === 'coach') ? 'aprobado' : 'pendiente'
       };
 
-      const btn = document.getElementById('btnGuardarMetrica');
-      btn.disabled = true;
-      btn.textContent = 'Guardando...';
-
       if (!usandoRespaldoLocal && sb && navigator.onLine) {
-        try {
-          // Cero duplicados en la misma fecha: UPDATE si ya existe, INSERT si es nueva
-          const { data: existente, error: findErr } = await sb
-            .from('apex_metric_entries')
-            .select('id')
-            .eq('user_email', registro.user_email)
-            .eq('fecha', registro.fecha)
-            .eq('metric_codigo', registro.metric_codigo)
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          if (findErr) throw findErr;
+        const { data: existente } = await sb
+          .from('apex_metric_entries')
+          .select('id')
+          .eq('user_email', registro.user_email)
+          .eq('fecha', registro.fecha)
+          .eq('metric_codigo', registro.metric_codigo)
+          .limit(1)
+          .maybeSingle();
 
-          let savedRow;
-          if (existente?.id) {
-            const { data, error } = await sb
-              .from('apex_metric_entries')
-              .update({
-                valor_num: registro.valor_num,
-                estado: registro.estado
-              })
-              .eq('id', existente.id)
-              .select()
-              .single();
-            if (error) throw error;
-            savedRow = data;
-          } else {
-            const { data, error } = await sb
-              .from('apex_metric_entries')
-              .insert([registro])
-              .select()
-              .single();
-            if (error) throw error;
-            savedRow = data;
-          }
+        const res = existente?.id
+          ? await sb.from('apex_metric_entries').update({ valor_num: registro.valor_num, estado: registro.estado }).eq('id', existente.id).select().single()
+          : await sb.from('apex_metric_entries').insert([registro]).select().single();
+        if (res.error) throw res.error;
 
-          entradas = entradas.filter(
-            e => !(e.user_email === savedRow.user_email && e.fecha === savedRow.fecha && e.metric_codigo === savedRow.metric_codigo)
-          );
-          entradas.unshift(savedRow);
-          setDbState(true, 'Supabase conectado');
-        } catch (err) {
-          console.warn('Fallo guardado en Supabase, guardando local:', err.message);
-          usandoRespaldoLocal = true;
-          setDbState(false, 'Modo local (offline)');
-          entradas = entradas.filter(
-            e => !(e.user_email === registro.user_email && e.fecha === registro.fecha && e.metric_codigo === registro.metric_codigo)
-          );
-          entradas.unshift({ ...registro, id: 'loc_' + Date.now() });
-          localStorage.setItem('apex_metric_entries_local', JSON.stringify(entradas));
-        }
+        entradas = entradas.filter(e => !(e.user_email === res.data.user_email && e.fecha === res.data.fecha && e.metric_codigo === res.data.metric_codigo));
+        entradas.unshift(res.data);
       } else {
-        setDbState(false, 'Modo local (offline)');
-        entradas = entradas.filter(
-          e => !(e.user_email === registro.user_email && e.fecha === registro.fecha && e.metric_codigo === registro.metric_codigo)
-        );
+        entradas = entradas.filter(e => !(e.user_email === registro.user_email && e.fecha === registro.fecha && e.metric_codigo === registro.metric_codigo));
         entradas.unshift({ ...registro, id: 'loc_' + Date.now() });
         localStorage.setItem('apex_metric_entries_local', JSON.stringify(entradas));
       }
-
-      btn.disabled = false;
-      btn.textContent = 'Guardar';
-      cerrarModalMetrica();
+      cerrarModalRegistro();
       renderTodo();
     }
 
-    // Aprueba una entrada (solo visible para staff)
+    async function guardarComidaIndividual() {
+      const tipo_comida = document.getElementById('selectTipoComida').value;
+      const descripcion = document.getElementById('inputComidaDesc').value.trim();
+      const adhRaw = document.getElementById('inputComidaAdherencia').value;
+      const fecha = document.getElementById('inputComidaFecha').value || hoyISO();
+      const file = document.getElementById('inputComidaFoto').files?.[0];
+
+      if (!descripcion && !file) return;
+
+      let foto_url = null;
+      const email = emailObjetivo();
+      if (file && sb && navigator.onLine) {
+        try {
+          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+          const safeEmail = email.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const path = `comidas/${safeEmail}/${fecha}/${Date.now()}.${ext}`;
+          const { error: upErr } = await sb.storage.from('recovery_photos').upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' });
+          if (!upErr) {
+            const { data: pub } = sb.storage.from('recovery_photos').getPublicUrl(path);
+            foto_url = pub?.publicUrl || null;
+          }
+        } catch (e) {}
+      } else if (file) {
+        foto_url = URL.createObjectURL(file);
+      }
+
+      const registro = {
+        user_email: email,
+        fecha,
+        tipo_comida,
+        descripcion: descripcion || null,
+        foto_url,
+        adherencia: adhRaw !== '' ? Math.max(1, Math.min(10, Number(adhRaw))) : null,
+        estado: (esStaff() && modoActual === 'coach') ? 'aprobado' : 'pendiente'
+      };
+
+      if (!usandoRespaldoLocal && sb && navigator.onLine) {
+        const { data, error } = await sb.from('apex_meal_entries').insert([registro]).select().single();
+        if (error) throw error;
+        comidas.unshift(data);
+      } else {
+        comidas.unshift({ ...registro, id: 'mloc_' + Date.now() });
+        localStorage.setItem('apex_meal_entries_local', JSON.stringify(comidas));
+      }
+      cerrarModalRegistro();
+      renderTodo();
+    }
+
     async function aprobarEntrada(id) {
       const idx = entradas.findIndex(e => String(e.id) === String(id));
       if (idx === -1) return;
       entradas[idx].estado = 'aprobado';
-
       if (!usandoRespaldoLocal && sb && navigator.onLine && !String(id).startsWith('loc_')) {
-        try {
-          await sb.from('apex_metric_entries').update({ estado: 'aprobado' }).eq('id', id);
-        } catch (e) {
-          console.warn('Error al aprobar en Supabase:', e);
-        }
+        await sb.from('apex_metric_entries').update({ estado: 'aprobado' }).eq('id', id);
       } else {
         localStorage.setItem('apex_metric_entries_local', JSON.stringify(entradas));
       }
       renderTodo();
     }
 
-    // Renderiza el resumen de últimas métricas y el historial vertical
+    async function aprobarComida(id) {
+      const idx = comidas.findIndex(c => String(c.id) === String(id));
+      if (idx === -1) return;
+      comidas[idx].estado = 'aprobado';
+      if (!usandoRespaldoLocal && sb && navigator.onLine && !String(id).startsWith('mloc_')) {
+        await sb.from('apex_meal_entries').update({ estado: 'aprobado' }).eq('id', id);
+      } else {
+        localStorage.setItem('apex_meal_entries_local', JSON.stringify(comidas));
+      }
+      renderTodo();
+    }
+
     function actualizarSesiones() {
-      const fechasSet = new Set(entradas.map(e => e.fecha).filter(Boolean));
+      const fechasSet = new Set([
+        ...entradas.map(e => e.fecha),
+        ...comidas.map(c => c.fecha)
+      ].filter(Boolean));
       sesionesOrdenadas = Array.from(fechasSet).sort((a, b) => a.localeCompare(b));
       const filtro = (document.getElementById('inputBuscarFecha')?.value || '').trim();
-      if (filtro) {
-        filtrarSesionesPorTexto(filtro, false);
-      } else {
-        sesionesFiltradas = [...sesionesOrdenadas];
-      }
+      if (filtro) filtrarSesionesPorTexto(filtro, false);
+      else sesionesFiltradas = [...sesionesOrdenadas];
       sincronizarSlider();
     }
 
@@ -1596,31 +1502,21 @@
       const slider = document.getElementById('sessionSlider');
       const labelActiva = document.getElementById('labelSesionActiva');
       const labelIndice = document.getElementById('labelSesionIndice');
-      if (!slider) return;
-
       const total = sesionesFiltradas.length;
       if (total === 0) {
-        slider.min = 0;
-        slider.max = 0;
-        slider.value = 0;
-        slider.disabled = true;
+        slider.min = 0; slider.max = 0; slider.value = 0; slider.disabled = true;
         labelActiva.textContent = `Hoy (${hoyISO()})`;
         labelIndice.textContent = '0 / 0';
         return;
       }
-
       slider.disabled = false;
       slider.min = 0;
       slider.max = total - 1;
-
       let idx = sesionActivaFecha ? sesionesFiltradas.indexOf(sesionActivaFecha) : total - 1;
-      if (idx === -1) {
-        idx = total - 1;
-        sesionActivaFecha = sesionesFiltradas[idx];
-      }
+      if (idx === -1) { idx = total - 1; sesionActivaFecha = sesionesFiltradas[idx]; }
       slider.value = idx;
-      const fechaMostrada = sesionesFiltradas[idx];
-      labelActiva.textContent = fechaMostrada === hoyISO() ? `Hoy (${fechaMostrada})` : fechaMostrada;
+      const f = sesionesFiltradas[idx];
+      labelActiva.textContent = f === hoyISO() ? `Hoy (${f})` : f;
       labelIndice.textContent = `${idx + 1} / ${total}`;
     }
 
@@ -1629,15 +1525,7 @@
       if (!sesionesFiltradas[idx]) return;
       sesionActivaFecha = sesionesFiltradas[idx];
       sincronizarSlider();
-      const summary = document.getElementById('metricsSummary');
-      const list = document.getElementById('entriesList');
-      summary.classList.add('switching');
-      list.classList.add('switching');
-      setTimeout(() => {
-        renderTodo();
-        summary.classList.remove('switching');
-        list.classList.remove('switching');
-      }, 90);
+      renderTodo();
     }
 
     function filtrarSesionesPorTexto(query, redibujar = true) {
@@ -1646,307 +1534,200 @@
         sesionesFiltradas = [...sesionesOrdenadas];
       } else {
         const mesCode = Object.keys(MESES_ES).find(m => m.startsWith(q) || q.includes(m));
-        sesionesFiltradas = sesionesOrdenadas.filter(f => {
-          if (f.includes(q)) return true;
-          if (mesCode && f.includes(MESES_ES[mesCode])) return true;
-          return false;
-        });
+        sesionesFiltradas = sesionesOrdenadas.filter(f => f.includes(q) || (mesCode && f.includes(MESES_ES[mesCode])));
       }
-      if (sesionesFiltradas.length > 0) {
-        sesionActivaFecha = sesionesFiltradas[sesionesFiltradas.length - 1];
-      } else {
-        sesionActivaFecha = null;
-      }
+      sesionActivaFecha = sesionesFiltradas.length > 0 ? sesionesFiltradas[sesionesFiltradas.length - 1] : null;
       if (redibujar) renderTodo();
     }
 
+    function irASesionActual() {
+      document.getElementById('inputBuscarFecha').value = '';
+      sesionesFiltradas = [...sesionesOrdenadas];
+      sesionActivaFecha = sesionesFiltradas.length > 0 ? sesionesFiltradas[sesionesFiltradas.length - 1] : null;
+      renderTodo();
+    }
+
     function renderFotosDeSesion(entradasVisibles) {
-      // Periodicidad libre: solo se muestra la foto si existe en la sesión seleccionada
-      const buscarFotoEntrada = (codigo) =>
-        entradasVisibles.find(e => e.metric_codigo === codigo && e.valor_texto) || null;
-
+      const buscar = (codigo) => entradasVisibles.find(e => e.metric_codigo === codigo && e.valor_texto) || null;
       const aplicar = (tipo, entry) => {
-        const suffix = tipo === 'frontal' ? 'Frontal' : 'Lateral';
-        const img = document.getElementById('img' + suffix);
-        const ph = document.getElementById('ph' + suffix);
-        const bar = document.getElementById('statusBar' + suffix);
-        if (!img || !ph) return;
-
-        if (entry && entry.valor_texto) {
+        const s = tipo === 'frontal' ? 'Frontal' : 'Lateral';
+        const img = document.getElementById('img' + s);
+        const ph = document.getElementById('ph' + s);
+        const bar = document.getElementById('statusBar' + s);
+        if (entry?.valor_texto) {
           img.src = entry.valor_texto;
           img.style.display = 'block';
           ph.style.display = 'none';
-          if (bar) {
-            const estado = entry.estado || 'pendiente';
-            const canApprove = esStaff() && modoActual === 'coach' && estado === 'pendiente';
-            bar.innerHTML = `
-              <span class="badge-estado ${estado}">${estado}</span>
-              ${canApprove ? `<button type="button" class="btn-mini" onclick="event.stopPropagation(); aprobarEntrada('${entry.id}')">Aprobar</button>` : ''}
-            `;
-            bar.classList.add('visible');
-          }
+          const est = entry.estado || 'pendiente';
+          const canApp = esStaff() && modoActual === 'coach' && est === 'pendiente';
+          bar.innerHTML = `<span class="badge-estado ${est}">${est}</span>${canApp ? `<button type="button" class="btn-mini" onclick="event.stopPropagation(); aprobarEntrada('${entry.id}')">Aprobar</button>` : ''}`;
+          bar.classList.add('visible');
         } else {
           img.removeAttribute('src');
           img.style.display = 'none';
           ph.style.display = 'flex';
-          if (bar) {
-            bar.innerHTML = '';
-            bar.classList.remove('visible');
-          }
+          bar.innerHTML = '';
+          bar.classList.remove('visible');
         }
       };
-
-      aplicar('frontal', buscarFotoEntrada('foto_frontal'));
-      aplicar('lateral', buscarFotoEntrada('foto_lateral'));
+      aplicar('frontal', buscar('foto_frontal'));
+      aplicar('lateral', buscar('foto_lateral'));
     }
 
     function renderTodo() {
       actualizarSesiones();
 
-      const summary = document.getElementById('metricsSummary');
-      const list = document.getElementById('entriesList');
-      const countEl = document.getElementById('entriesCount');
-
-      const entradasVisibles = sesionActivaFecha
-        ? entradas.filter(e => e.fecha === sesionActivaFecha)
-        : entradas;
+      const entradasVisibles = sesionActivaFecha ? entradas.filter(e => e.fecha === sesionActivaFecha) : entradas;
+      const comidasVisibles = sesionActivaFecha ? comidas.filter(c => c.fecha === sesionActivaFecha) : comidas;
 
       renderFotosDeSesion(entradasVisibles);
 
-      const entradasMetricas = entradasVisibles.filter(
-        e => e.metric_codigo !== 'foto_frontal' && e.metric_codigo !== 'foto_lateral'
-      );
-
-      countEl.textContent = `${entradasVisibles.length} registro${entradasVisibles.length === 1 ? '' : 's'}`;
-
-      // Obtener el último valor registrado por cada métrica (de la sesión activa o global)
+      const entradasMetricas = entradasVisibles.filter(e => e.metric_codigo !== 'foto_frontal' && e.metric_codigo !== 'foto_lateral');
       const ultimas = [];
       const vistas = new Set();
       for (const e of entradasMetricas) {
-        if (!vistas.has(e.metric_codigo)) {
-          vistas.add(e.metric_codigo);
-          ultimas.push(e);
-        }
+        if (!vistas.has(e.metric_codigo)) { vistas.add(e.metric_codigo); ultimas.push(e); }
       }
 
-      renderOverlayFotos(ultimas);
+      const overlayHtml = ultimas.slice(0, 6).map(e => {
+        const m = catalogo.find(x => x.codigo === e.metric_codigo) || { nombre: e.metric_codigo, unidad: '' };
+        return `<span class="overlay-chip">${m.nombre.replace(' Corporal','')} ${e.valor_num}<small>${m.unidad || ''}</small></span>`;
+      }).join('');
+      document.getElementById('overlayFrontal').innerHTML = overlayHtml;
+      document.getElementById('overlayLateral').innerHTML = overlayHtml;
+
       ultimasMetricasGlobales = ultimas;
       if (actualizarMetricasOrbitFn) actualizarMetricasOrbitFn(ultimas);
 
-      if (ultimas.length === 0) {
-        summary.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">Toca <strong>+</strong> para registrar tu primera métrica.</div>`;
-      } else {
-        summary.innerHTML = ultimas.map(e => {
-          const meta = catalogo.find(m => m.codigo === e.metric_codigo) || { nombre: e.metric_codigo, unidad: '' };
-          return `
-            <div class="metric-pill">
-              <div class="m-name">${meta.nombre}</div>
-              <div class="m-val">${e.valor_num} <small style="font-size:0.7rem;color:#8a8a96;">${meta.unidad || ''}</small></div>
-              <div class="m-date">${e.fecha}</div>
-            </div>
-          `;
-        }).join('');
-      }
+      const summary = document.getElementById('metricsSummary');
+      summary.innerHTML = ultimas.length === 0
+        ? '<div class="empty-text">Sin métricas en esta sesión.</div>'
+        : ultimas.map(e => {
+            const m = catalogo.find(x => x.codigo === e.metric_codigo) || { nombre: e.metric_codigo, unidad: '' };
+            return `<div class="metric-stat"><div class="m-name">${m.nombre}</div><div class="m-val">${e.valor_num} <small>${m.unidad || ''}</small></div></div>`;
+          }).join('');
 
-      if (entradasVisibles.length === 0) {
-        list.innerHTML = `<div class="empty-box">Sin registros todavía para <strong>${emailObjetivo()}</strong>.</div>`;
-      } else {
-        list.innerHTML = entradasVisibles.map(e => {
-          const meta = catalogo.find(m => m.codigo === e.metric_codigo) || { nombre: e.metric_codigo, unidad: '' };
-          const esFoto = e.metric_codigo === 'foto_frontal' || e.metric_codigo === 'foto_lateral';
-          const valorMostrar = esFoto
-            ? `<span style="font-size:0.72rem;color:#8a8a96;">Foto guardada</span>`
-            : `${e.valor_num} <small style="font-size:0.7rem;color:#8a8a96;">${meta.unidad || ''}</small>`;
-          const canApprove = esStaff() && modoActual === 'coach' && e.estado === 'pendiente';
-          return `
-            <div class="entry-row">
-              <div class="entry-left">
-                <div class="entry-title">${meta.nombre}</div>
-                <div class="entry-date">${e.fecha}</div>
+      document.getElementById('mealsCount').textContent = `${comidasVisibles.length} comida${comidasVisibles.length === 1 ? '' : 's'}`;
+      const mealsList = document.getElementById('mealsList');
+      mealsList.innerHTML = comidasVisibles.length === 0
+        ? '<div class="empty-text">Sin comidas registradas en esta fecha.</div>'
+        : comidasVisibles.map(c => {
+            const canApp = esStaff() && modoActual === 'coach' && c.estado === 'pendiente';
+            const thumb = c.foto_url ? `<img src="${c.foto_url}" class="meal-thumb" onclick="abrirLightboxUrl('${c.foto_url}')" alt="">` : '';
+            const adh = c.adherencia ? ` · Adherencia ${c.adherencia}/10` : '';
+            return `
+              <div class="flat-row">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  ${thumb}
+                  <div class="entry-left">
+                    <div class="entry-title">${c.tipo_comida}</div>
+                    ${c.descripcion ? `<div class="entry-desc">${c.descripcion}</div>` : ''}
+                    <div class="entry-date">${c.fecha}${adh}</div>
+                  </div>
+                </div>
+                <div class="entry-right">
+                  <span class="badge-estado ${c.estado}">${c.estado}</span>
+                  ${canApp ? `<button class="btn-mini" onclick="aprobarComida('${c.id}')">Aprobar</button>` : ''}
+                </div>
               </div>
-              <div class="entry-right">
-                <div class="entry-value">${valorMostrar}</div>
-                <span class="badge-estado ${e.estado}">${e.estado}</span>
-                ${canApprove ? `<button class="btn-mini" onclick="aprobarEntrada('${e.id}')">Aprobar</button>` : ''}
+            `;
+          }).join('');
+
+      document.getElementById('entriesCount').textContent = `${entradasVisibles.length} registro${entradasVisibles.length === 1 ? '' : 's'}`;
+      const list = document.getElementById('entriesList');
+      list.innerHTML = entradasVisibles.length === 0
+        ? '<div class="empty-text">Sin registros todavía.</div>'
+        : entradasVisibles.map(e => {
+            const m = catalogo.find(x => x.codigo === e.metric_codigo) || { nombre: e.metric_codigo, unidad: '' };
+            const esFoto = e.metric_codigo === 'foto_frontal' || e.metric_codigo === 'foto_lateral';
+            const val = esFoto ? '<span style="font-size:0.7rem;color:#8a8a96;">Foto</span>' : `${e.valor_num} <small style="font-size:0.68rem;color:#8a8a96;">${m.unidad || ''}</small>`;
+            const canApp = esStaff() && modoActual === 'coach' && e.estado === 'pendiente';
+            return `
+              <div class="flat-row">
+                <div class="entry-left">
+                  <div class="entry-title">${m.nombre}</div>
+                  <div class="entry-date">${e.fecha}</div>
+                </div>
+                <div class="entry-right">
+                  <div class="entry-value">${val}</div>
+                  <span class="badge-estado ${e.estado}">${e.estado}</span>
+                  ${canApp ? `<button class="btn-mini" onclick="aprobarEntrada('${e.id}')">Aprobar</button>` : ''}
+                </div>
               </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-    // Ir rápido a la sesión de hoy / últimas medidas
-    function irASesionActual() {
-      const inputBuscar = document.getElementById('inputBuscarFecha');
-      if (inputBuscar) inputBuscar.value = '';
-      sesionesFiltradas = [...sesionesOrdenadas];
-      sesionActivaFecha = sesionesFiltradas.length > 0
-        ? sesionesFiltradas[sesionesFiltradas.length - 1]
-        : null;
-      renderTodo();
+            `;
+          }).join('');
     }
 
-    // Renderiza las últimas métricas sobre las fotos Frontal y Lateral
-    function renderOverlayFotos(ultimas = []) {
-      const html = ultimas.slice(0, 6).map(e => {
-        const meta = catalogo.find(m => m.codigo === e.metric_codigo) || { nombre: e.metric_codigo, unidad: '' };
-        const nombreCorto = meta.nombre.replace(' Corporal', '').replace('Nivel de ', '');
-        return `<span class="overlay-chip">${nombreCorto} ${e.valor_num}<small>${meta.unidad || ''}</small></span>`;
-      }).join('');
-      const f = document.getElementById('overlayFrontal');
-      const l = document.getElementById('overlayLateral');
-      if (f) f.innerHTML = html;
-      if (l) l.innerHTML = html;
-    }
-
-    // Maximiza la foto Frontal o Lateral en el lightbox al tocarla
     function toggleMaximizarFoto(tipo) {
       const img = document.getElementById(tipo === 'frontal' ? 'imgFrontal' : 'imgLateral');
-      if (!img || !img.getAttribute('src')) return;
-      const lb = document.getElementById('photoLightbox');
-      const lbImg = document.getElementById('lightboxImg');
-      if (!lb || !lbImg) return;
-      lbImg.src = img.src;
-      lb.classList.add('open');
+      if (img?.getAttribute('src')) abrirLightboxUrl(img.src);
+    }
+
+    function abrirLightboxUrl(url) {
+      document.getElementById('lightboxImg').src = url;
+      document.getElementById('photoLightbox').classList.add('open');
     }
 
     function cerrarLightbox() {
-      const lb = document.getElementById('photoLightbox');
-      if (lb) lb.classList.remove('open');
+      document.getElementById('photoLightbox').classList.remove('open');
     }
 
-    // Sube fotos Frontal y Lateral a Supabase Storage (recovery_photos) y las registra en apex_metric_entries
     async function cargarFotoLocal(event, tipo) {
       const file = event.target.files?.[0];
       if (!file) return;
-
       const localUrl = URL.createObjectURL(file);
-      const img = document.getElementById(tipo === 'frontal' ? 'imgFrontal' : 'imgLateral');
-      const ph = document.getElementById(tipo === 'frontal' ? 'phFrontal' : 'phLateral');
-      if (img && ph) {
-        img.src = localUrl;
-        img.style.display = 'block';
-        ph.style.display = 'none';
-      }
-
       const fecha = sesionActivaFecha || hoyISO();
       const codigo = tipo === 'frontal' ? 'foto_frontal' : 'foto_lateral';
       const email = emailObjetivo();
 
       if (!usandoRespaldoLocal && sb && navigator.onLine) {
         try {
-          setDbState(true, 'Subiendo foto...');
           const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
           const safeEmail = email.replace(/[^a-zA-Z0-9._-]/g, '_');
           const path = `${safeEmail}/${fecha}/${tipo}_${Date.now()}.${ext}`;
-
-          const { error: upErr } = await sb.storage
-            .from('recovery_photos')
-            .upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' });
+          const { error: upErr } = await sb.storage.from('recovery_photos').upload(path, file, { upsert: true, contentType: file.type || 'image/jpeg' });
           if (upErr) throw upErr;
-
           const { data: pub } = sb.storage.from('recovery_photos').getPublicUrl(path);
           const publicUrl = pub?.publicUrl;
-          if (!publicUrl) throw new Error('No se obtuvo URL pública');
+          const estado = (esStaff() && modoActual === 'coach') ? 'aprobado' : 'pendiente';
 
-          const registro = {
-            user_email: email,
-            metric_codigo: codigo,
-            fecha,
-            valor_texto: publicUrl,
-            estado: (esStaff() && modoActual === 'coach') ? 'aprobado' : 'pendiente'
-          };
+          const { data: existente } = await sb.from('apex_metric_entries').select('id').eq('user_email', email).eq('fecha', fecha).eq('metric_codigo', codigo).limit(1).maybeSingle();
+          const res = existente?.id
+            ? await sb.from('apex_metric_entries').update({ valor_texto: publicUrl, estado }).eq('id', existente.id).select().single()
+            : await sb.from('apex_metric_entries').insert([{ user_email: email, metric_codigo: codigo, fecha, valor_texto: publicUrl, estado }]).select().single();
+          if (res.error) throw res.error;
 
-          // Cero duplicados en la misma fecha: UPDATE si ya existe la foto ese día
-          const { data: existente, error: findErr } = await sb
-            .from('apex_metric_entries')
-            .select('id')
-            .eq('user_email', email)
-            .eq('fecha', fecha)
-            .eq('metric_codigo', codigo)
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
-          if (findErr) throw findErr;
-
-          let row;
-          if (existente?.id) {
-            const { data, error: updErr } = await sb
-              .from('apex_metric_entries')
-              .update({
-                valor_texto: publicUrl,
-                estado: registro.estado
-              })
-              .eq('id', existente.id)
-              .select()
-              .single();
-            if (updErr) throw updErr;
-            row = data;
-          } else {
-            const { data, error: insErr } = await sb
-              .from('apex_metric_entries')
-              .insert([registro])
-              .select()
-              .single();
-            if (insErr) throw insErr;
-            row = data;
-          }
-
-          entradas = entradas.filter(
-            e => !(e.user_email === row.user_email && e.fecha === row.fecha && e.metric_codigo === row.metric_codigo)
-          );
-          entradas.unshift(row);
-          setDbState(true, 'Foto guardada');
+          entradas = entradas.filter(e => !(e.user_email === email && e.fecha === fecha && e.metric_codigo === codigo));
+          entradas.unshift(res.data);
+          setDbState(true, 'Supabase');
           renderTodo();
         } catch (err) {
-          console.warn('No se pudo subir la foto a la nube (queda en vista previa local):', err.message);
-          setDbState(false, 'Foto local (pendiente de subir)');
-          guardarFotoEnRespaldoLocal(email, codigo, fecha, localUrl);
+          guardarFotoLocalFallback(email, codigo, fecha, localUrl);
         }
       } else {
-        setDbState(false, 'Foto local (sin conexión)');
-        guardarFotoEnRespaldoLocal(email, codigo, fecha, localUrl);
+        guardarFotoLocalFallback(email, codigo, fecha, localUrl);
       }
       event.target.value = '';
     }
 
-    // Respalda la foto en memoria y localStorage cuando no hay conexión o falla Storage
-    function guardarFotoEnRespaldoLocal(email, codigo, fecha, dataUrl) {
-      const registroLocal = {
-        id: 'loc_' + Date.now(),
-        user_email: email,
-        metric_codigo: codigo,
-        fecha,
-        valor_texto: dataUrl,
-        estado: (esStaff() && modoActual === 'coach') ? 'aprobado' : 'pendiente'
-      };
-      entradas = entradas.filter(
-        e => !(e.user_email === email && e.fecha === fecha && e.metric_codigo === codigo)
-      );
-      entradas.unshift(registroLocal);
-      try {
-        localStorage.setItem('apex_metric_entries_local', JSON.stringify(entradas));
-      } catch (e) {
-        console.warn('No se pudo persistir foto en localStorage:', e);
-      }
+    function guardarFotoLocalFallback(email, codigo, fecha, dataUrl) {
+      setDbState(false, 'Modo local');
+      entradas = entradas.filter(e => !(e.user_email === email && e.fecha === fecha && e.metric_codigo === codigo));
+      entradas.unshift({ id: 'loc_' + Date.now(), user_email: email, metric_codigo: codigo, fecha, valor_texto: dataUrl, estado: (esStaff() && modoActual === 'coach') ? 'aprobado' : 'pendiente' });
+      try { localStorage.setItem('apex_metric_entries_local', JSON.stringify(entradas)); } catch (e) {}
       renderTodo();
     }
 
     function toggleMaximizar3D(forzar) {
+      if (document.getElementById('vitrinaView').classList.contains('visible')) return;
       const card = document.getElementById('viewer3dCard');
       const backdrop = document.getElementById('viewer3dBackdrop');
-      if (!card || !backdrop) return;
-
-      const nuevoEstado = typeof forzar === 'boolean' ? forzar : !is3DMaximized;
-      is3DMaximized = nuevoEstado;
+      is3DMaximized = typeof forzar === 'boolean' ? forzar : !is3DMaximized;
       card.classList.toggle('maximized', is3DMaximized);
       backdrop.classList.toggle('open', is3DMaximized);
-
-      setTimeout(() => {
-        if (resize3DFn) resize3DFn();
-      }, 40);
+      setTimeout(() => { if (resize3DFn) resize3DFn(); }, 40);
     }
 
-    // Inicializa la silueta 3D en malla y alambre de cuerpo completo (Opción A: procedural articulado)
     function iniciarSilueta3D() {
       const container = document.getElementById('wireframe3dContainer');
       const labelsLayer = document.getElementById('viewer3dLabels');
@@ -1955,8 +1736,6 @@
       const scene = new THREE.Scene();
       const width = container.clientWidth || 68;
       const height = container.clientHeight || 120;
-
-      // Cámara centrada y ajustada para encuadrar el cuerpo completo en formato 9:16
       const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
       camera.position.set(0, 0.98, 5.45);
 
@@ -1969,242 +1748,106 @@
       const rootGroup = new THREE.Group();
       scene.add(rootGroup);
 
-      // Núcleo opaco negro mate: oculta las líneas traseras de la malla
-      const occluderMat = new THREE.MeshBasicMaterial({
-        color: 0x050507,
-        polygonOffset: true,
-        polygonOffsetFactor: 1,
-        polygonOffsetUnits: 1
-      });
+      const occluderMat = new THREE.MeshBasicMaterial({ color: 0x050507, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      const wireMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.42 });
 
-      // Una sola malla blanca uniforme para toda la silueta
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.40
-      });
-      const accentMat = wireMat;
-      const jointMat = wireMat;
-
-      const addMesh = (parent, geo, x, y, z, mat = wireMat, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
+      const addMesh = (parent, geo, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => {
         const solid = new THREE.Mesh(geo, occluderMat);
-        solid.position.set(x, y, z);
-        solid.rotation.set(rx, ry, rz);
-        solid.scale.set(sx, sy, sz);
+        solid.position.set(x, y, z); solid.rotation.set(rx, ry, rz); solid.scale.set(sx, sy, sz);
         parent.add(solid);
-
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(x, y, z);
-        mesh.rotation.set(rx, ry, rz);
-        mesh.scale.set(sx, sy, sz);
+        const mesh = new THREE.Mesh(geo, wireMat);
+        mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz); mesh.scale.set(sx, sy, sz);
         parent.add(mesh);
-        return mesh;
       };
 
-      // Cabeza y cuello con densidad de malla uniforme (14–16 segmentos)
       const headPts = [
-        new THREE.Vector2(0.01, -0.145), // mentón
-        new THREE.Vector2(0.072, -0.125),
-        new THREE.Vector2(0.112, -0.068),
-        new THREE.Vector2(0.130, 0.01),
-        new THREE.Vector2(0.142, 0.09),
-        new THREE.Vector2(0.126, 0.16),
-        new THREE.Vector2(0.082, 0.21),
-        new THREE.Vector2(0.01, 0.222)
+        new THREE.Vector2(0.01, -0.145), new THREE.Vector2(0.072, -0.125),
+        new THREE.Vector2(0.112, -0.068), new THREE.Vector2(0.130, 0.01),
+        new THREE.Vector2(0.142, 0.09), new THREE.Vector2(0.126, 0.16),
+        new THREE.Vector2(0.082, 0.21), new THREE.Vector2(0.01, 0.222)
       ];
-      addMesh(rootGroup, new THREE.LatheGeometry(headPts, 16), 0, 2.09, 0.015, wireMat, 0.05, 0, 0, 0.92, 1.0, 1.05);
-      addMesh(rootGroup, new THREE.ConeGeometry(0.020, 0.060, 6), 0, 2.08, 0.142, wireMat, Math.PI * 0.42, 0, 0, 0.72, 1.0, 1.12);
-      addMesh(rootGroup, new THREE.LatheGeometry([
-        new THREE.Vector2(0.088, 0.0),
-        new THREE.Vector2(0.072, 0.08),
-        new THREE.Vector2(0.068, 0.15),
-        new THREE.Vector2(0.075, 0.21)
-      ], 14), 0, 1.74, 0, wireMat);
+      addMesh(rootGroup, new THREE.LatheGeometry(headPts, 16), 0, 2.09, 0.015, 0.05, 0, 0, 0.92, 1.0, 1.05);
+      addMesh(rootGroup, new THREE.LatheGeometry([new THREE.Vector2(0.088,0), new THREE.Vector2(0.072,0.08), new THREE.Vector2(0.068,0.15), new THREE.Vector2(0.075,0.21)], 14), 0, 1.74, 0);
 
-      // Torso anatómico continuo ligeramente más esbelto y con transición de hombros suavizada
-      const torsoPoints = [
-        new THREE.Vector2(0.02, -0.46),
-        new THREE.Vector2(0.175, -0.44), // base pélvica suave
-        new THREE.Vector2(0.222, -0.35), // cadera baja continua
-        new THREE.Vector2(0.236, -0.24), // cadera
-        new THREE.Vector2(0.194, -0.10), // cintura
-        new THREE.Vector2(0.210, 0.06),  // costillas bajas
-        new THREE.Vector2(0.258, 0.22),  // pecho medio
-        new THREE.Vector2(0.285, 0.34),  // pectorales / espalda alta
-        new THREE.Vector2(0.232, 0.42),  // transición suave hacia hombro/clavícula
-        new THREE.Vector2(0.155, 0.465), // trapecio suave
-        new THREE.Vector2(0.098, 0.49)   // base del cuello
+      const torsoPts = [
+        new THREE.Vector2(0.02, -0.46), new THREE.Vector2(0.175, -0.44),
+        new THREE.Vector2(0.222, -0.35), new THREE.Vector2(0.236, -0.24),
+        new THREE.Vector2(0.194, -0.10), new THREE.Vector2(0.210, 0.06),
+        new THREE.Vector2(0.258, 0.22), new THREE.Vector2(0.285, 0.34),
+        new THREE.Vector2(0.232, 0.42), new THREE.Vector2(0.155, 0.465),
+        new THREE.Vector2(0.098, 0.49)
       ];
-      addMesh(rootGroup, new THREE.LatheGeometry(torsoPoints, 16), 0, 1.32, 0, accentMat, 0, 0, 0, 1.05, 1, 0.69);
+      addMesh(rootGroup, new THREE.LatheGeometry(torsoPts, 16), 0, 1.32, 0, 0, 0, 0, 1.05, 1, 0.69);
+      addMesh(rootGroup, new THREE.SphereGeometry(0.218, 16, 12), 0, 0.90, -0.012, 0, 0, 0, 1.13, 0.82, 0.76);
 
-      // Pelvis / puente de cadera muy integrado y suave
-      addMesh(rootGroup, new THREE.SphereGeometry(0.218, 16, 12), 0, 0.90, -0.012, wireMat, 0, 0, 0, 1.13, 0.82, 0.76);
-      addMesh(rootGroup, new THREE.SphereGeometry(0.104, 14, 10), -0.076, 0.85, -0.038, wireMat, 0, 0, 0, 0.98, 1.05, 0.74);
-      addMesh(rootGroup, new THREE.SphereGeometry(0.104, 14, 10), 0.076, 0.85, -0.038, wireMat, 0, 0, 0, 0.98, 1.05, 0.74);
-
-      // Función constructora de brazo completo con hombros suavizados
       const buildArm = (side) => {
-        const shoulderPivot = new THREE.Group();
-        shoulderPivot.position.set(side * 0.315, 1.63, 0);
-        shoulderPivot.rotation.z = side * 0.13;
-        shoulderPivot.rotation.x = 0.03;
-        rootGroup.add(shoulderPivot);
-
-        // Deltoides más suave y ovalado para integrarse al torso
-        addMesh(shoulderPivot, new THREE.SphereGeometry(0.080, 14, 10), side * -0.012, 0.005, 0, jointMat, 0, 0, side * -0.18, 1.02, 1.14, 0.96);
-
-        // Brazo superior continuo (hombro -> codo)
-        const upperArmPts = [
-          new THREE.Vector2(0.050, -0.35),
-          new THREE.Vector2(0.064, -0.22),
-          new THREE.Vector2(0.071, -0.09),
-          new THREE.Vector2(0.064, 0.0)
-        ];
-        addMesh(shoulderPivot, new THREE.LatheGeometry(upperArmPts, 14), 0, 0, 0, wireMat);
-
-        const elbowPivot = new THREE.Group();
-        elbowPivot.position.set(0, -0.35, 0);
-        elbowPivot.rotation.x = -0.20;
-        elbowPivot.rotation.z = side * 0.04;
-        shoulderPivot.add(elbowPivot);
-
-        addMesh(elbowPivot, new THREE.SphereGeometry(0.052, 12, 8), 0, 0, 0, jointMat);
-
-        // Antebrazo continuo (codo -> muñeca)
-        const forearmPts = [
-          new THREE.Vector2(0.035, -0.32),
-          new THREE.Vector2(0.046, -0.19),
-          new THREE.Vector2(0.056, -0.06),
-          new THREE.Vector2(0.050, 0.0)
-        ];
-        addMesh(elbowPivot, new THREE.LatheGeometry(forearmPts, 14), 0, 0, 0, wireMat);
-
-        addMesh(elbowPivot, new THREE.SphereGeometry(0.035, 10, 8), 0, -0.325, 0, jointMat);
-        addMesh(elbowPivot, new THREE.SphereGeometry(0.050, 12, 8), 0, -0.40, 0.01, wireMat, 0, 0, 0, 0.65, 1.35, 0.90);
+        const sp = new THREE.Group();
+        sp.position.set(side * 0.315, 1.63, 0);
+        sp.rotation.z = side * 0.13;
+        sp.rotation.x = 0.03;
+        rootGroup.add(sp);
+        addMesh(sp, new THREE.SphereGeometry(0.080, 14, 10), side * -0.012, 0.005, 0, 0, 0, side * -0.18, 1.02, 1.14, 0.96);
+        addMesh(sp, new THREE.LatheGeometry([new THREE.Vector2(0.050,-0.35), new THREE.Vector2(0.064,-0.22), new THREE.Vector2(0.071,-0.09), new THREE.Vector2(0.064,0)], 14), 0, 0, 0);
+        const ep = new THREE.Group();
+        ep.position.set(0, -0.35, 0);
+        ep.rotation.x = -0.20;
+        sp.add(ep);
+        addMesh(ep, new THREE.SphereGeometry(0.052, 12, 8), 0, 0, 0);
+        addMesh(ep, new THREE.LatheGeometry([new THREE.Vector2(0.035,-0.32), new THREE.Vector2(0.046,-0.19), new THREE.Vector2(0.056,-0.06), new THREE.Vector2(0.050,0)], 14), 0, 0, 0);
+        addMesh(ep, new THREE.SphereGeometry(0.050, 12, 8), 0, -0.40, 0.01, 0, 0, 0, 0.65, 1.35, 0.90);
       };
+      buildArm(-1); buildArm(1);
 
-      buildArm(-1);
-      buildArm(1);
-
-      // Función constructora de pierna completa (más larga y proporcionada respecto al torso)
       const buildLeg = (side) => {
-        const hipPivot = new THREE.Group();
-        hipPivot.position.set(side * 0.118, 0.88, -0.01);
-        hipPivot.rotation.z = side * -0.020;
-        rootGroup.add(hipPivot);
-
-        addMesh(hipPivot, new THREE.SphereGeometry(0.104, 14, 10), 0, 0.01, 0, jointMat, 0, 0, 0, 1.02, 1.12, 0.96);
-
-        // Muslo alargado (0.62) para mejorar la proporción pierna/torso
-        const thighPts = [
-          new THREE.Vector2(0.072, -0.62),
-          new THREE.Vector2(0.094, -0.42),
-          new THREE.Vector2(0.116, -0.18),
-          new THREE.Vector2(0.114, -0.01),
-          new THREE.Vector2(0.098, 0.08),
-          new THREE.Vector2(0.068, 0.14)
-        ];
-        addMesh(hipPivot, new THREE.LatheGeometry(thighPts, 16), 0, 0, 0, wireMat);
-
-        const kneePivot = new THREE.Group();
-        kneePivot.position.set(0, -0.62, 0.01);
-        hipPivot.add(kneePivot);
-
-        addMesh(kneePivot, new THREE.SphereGeometry(0.068, 12, 8), 0, 0, 0, jointMat);
-
-        // Pantorrilla alargada (0.54) y estilizada
-        const calfPts = [
-          new THREE.Vector2(0.044, -0.54), // tobillo
-          new THREE.Vector2(0.058, -0.35),
-          new THREE.Vector2(0.084, -0.16), // gemelo
-          new THREE.Vector2(0.068, 0.0)
-        ];
-        addMesh(kneePivot, new THREE.LatheGeometry(calfPts, 14), 0, 0, -0.01, wireMat);
-
-        // Tobillo y pie apoyados sobre el anillo base
-        addMesh(kneePivot, new THREE.SphereGeometry(0.045, 10, 8), 0, -0.54, 0, jointMat);
-        addMesh(kneePivot, new THREE.SphereGeometry(0.065, 12, 8), 0, -0.58, 0.08, wireMat, 0, 0, 0, 0.85, 0.55, 1.95);
+        const hp = new THREE.Group();
+        hp.position.set(side * 0.118, 0.88, -0.01);
+        hp.rotation.z = side * -0.02;
+        rootGroup.add(hp);
+        addMesh(hp, new THREE.SphereGeometry(0.104, 14, 10), 0, 0.01, 0, 0, 0, 0, 1.02, 1.12, 0.96);
+        addMesh(hp, new THREE.LatheGeometry([new THREE.Vector2(0.072,-0.62), new THREE.Vector2(0.094,-0.42), new THREE.Vector2(0.116,-0.18), new THREE.Vector2(0.114,-0.01), new THREE.Vector2(0.068,0.14)], 16), 0, 0, 0);
+        const kp = new THREE.Group();
+        kp.position.set(0, -0.62, 0.01);
+        hp.add(kp);
+        addMesh(kp, new THREE.SphereGeometry(0.068, 12, 8), 0, 0, 0);
+        addMesh(kp, new THREE.LatheGeometry([new THREE.Vector2(0.044,-0.54), new THREE.Vector2(0.058,-0.35), new THREE.Vector2(0.084,-0.16), new THREE.Vector2(0.068,0)], 14), 0, 0, -0.01);
+        addMesh(kp, new THREE.SphereGeometry(0.065, 12, 8), 0, -0.58, 0.08, 0, 0, 0, 0.85, 0.55, 1.95);
       };
+      buildLeg(-1); buildLeg(1);
 
-      buildLeg(-1);
-      buildLeg(1);
-
-      // Base circular ajustada a la nueva altura de los pies
-      const ringGeo = new THREE.RingGeometry(0.56, 0.59, 56);
-      const ringMat = new THREE.MeshBasicMaterial({ color: 0x3f3f4e, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
-      const ring = new THREE.Mesh(ringGeo, ringMat);
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.56, 0.59, 56),
+        new THREE.MeshBasicMaterial({ color: 0x3f3f4e, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+      );
       ring.rotation.x = Math.PI / 2;
       ring.position.y = -0.36;
       rootGroup.add(ring);
 
-      rootGroup.position.y = 0.04;
-      // Centrado vertical para mostrar desde la base hasta la cabeza
-      rootGroup.position.y = 0.02;
-
-      let dragging = false;
-      let prevX = 0;
-      let targetRotY = 0.35;
-
-      // Etiquetas orbitales 3D para las métricas (rotan con la silueta)
+      let dragging = false, prevX = 0, targetRotY = 0.35;
       const orbitItems = [];
       const construirOrbitLabels = (ultimas = []) => {
         if (!labelsLayer) return;
         labelsLayer.innerHTML = '';
         orbitItems.length = 0;
-
-        const baseMetricas = ultimas.map(e => {
-          const meta = catalogo.find(m => m.codigo === e.metric_codigo) || { nombre: e.metric_codigo, unidad: '' };
-          return {
-            label: meta.nombre.replace(' Corporal', '').replace('Nivel de ', ''),
-            val: `${e.valor_num}${meta.unidad ? ' ' + meta.unidad : ''}`
-          };
-        });
-
-        // Calcular IMC si existe peso_kg y estatura_cm
-        const pesoEntry = ultimas.find(e => e.metric_codigo === 'peso_kg');
-        const estaturaEntry = ultimas.find(e => e.metric_codigo === 'estatura_cm');
-        if (pesoEntry && estaturaEntry && Number(estaturaEntry.valor_num) > 0) {
-          const h = Number(estaturaEntry.valor_num) / 100;
-          const imc = (Number(pesoEntry.valor_num) / (h * h)).toFixed(1);
-          baseMetricas.push({ label: 'IMC', val: imc });
-        }
-
-        const lista = baseMetricas.length > 0 ? baseMetricas : [
-          { label: 'Peso', val: '-- kg' },
-          { label: 'Cintura', val: '-- cm' },
-          { label: 'Pecho', val: '-- cm' },
-          { label: 'Muslo', val: '-- cm' },
-          { label: 'IMC', val: '--' }
-        ];
-
-        const total = lista.length;
+        const lista = ultimas.length > 0
+          ? ultimas.map(e => {
+              const m = catalogo.find(x => x.codigo === e.metric_codigo) || { nombre: e.metric_codigo, unidad: '' };
+              return { label: m.nombre.replace(' Corporal', ''), val: `${e.valor_num}${m.unidad ? ' ' + m.unidad : ''}` };
+            })
+          : [{ label: 'Peso', val: '-- kg' }, { label: 'Cintura', val: '-- cm' }, { label: 'Pecho', val: '-- cm' }];
         lista.forEach((m, i) => {
           const el = document.createElement('div');
           el.className = 'metric-orbit-tag';
           el.innerHTML = `<span class="t-k">${m.label}</span><span class="t-v">${m.val}</span>`;
           labelsLayer.appendChild(el);
-          const angle = (i / total) * Math.PI * 2;
-          const yNorm = 0.24 + ((i % 4) / 3) * 0.50; // distribuye verticalmente a los lados
-          orbitItems.push({ el, angle, yNorm });
+          orbitItems.push({ el, angle: (i / lista.length) * Math.PI * 2, yNorm: 0.24 + ((i % 4) / 3) * 0.5 });
         });
       };
-
       actualizarMetricasOrbitFn = construirOrbitLabels;
       construirOrbitLabels(ultimasMetricasGlobales);
 
-      const onDown = (clientX) => {
-        if (!is3DMaximized) return;
-        dragging = true;
-        prevX = clientX;
-      };
-      const onMove = (clientX) => {
-        if (!dragging || !is3DMaximized) return;
-        targetRotY += (clientX - prevX) * 0.011;
-        prevX = clientX;
-      };
+      const onDown = (x) => { if (!is3DMaximized) return; dragging = true; prevX = x; };
+      const onMove = (x) => { if (!dragging || !is3DMaximized) return; targetRotY += (x - prevX) * 0.011; prevX = x; };
       const onUp = () => { dragging = false; };
-
       container.addEventListener('mousedown', (e) => onDown(e.clientX));
       window.addEventListener('mousemove', (e) => onMove(e.clientX));
       window.addEventListener('mouseup', onUp);
@@ -2219,31 +1862,24 @@
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
       };
-
       window.addEventListener('resize', resize3DFn);
 
       function animate() {
         requestAnimationFrame(animate);
-        if (!dragging) targetRotY += 0.0035;
+        if (!dragging) targetRotY += 0.004;
         rootGroup.rotation.y += (targetRotY - rootGroup.rotation.y) * 0.08;
         renderer.render(scene, camera);
 
         if (is3DMaximized && orbitItems.length > 0) {
           const w = container.clientWidth || 320;
           const h = container.clientHeight || 560;
-          const rot = rootGroup.rotation.y;
           orbitItems.forEach(item => {
-            const a = item.angle + rot;
-            const sinA = Math.sin(a);
-            const cosA = Math.cos(a);
-            const x = w * 0.5 + sinA * (w * 0.37);
-            const y = h * item.yNorm - cosA * 12;
-            const depth = (cosA + 1) / 2; // 1 = frontal a la cámara
-            item.el.style.left = `${x}px`;
-            item.el.style.top = `${y}px`;
+            const a = item.angle + rootGroup.rotation.y;
+            const depth = (Math.cos(a) + 1) / 2;
+            item.el.style.left = `${w * 0.5 + Math.sin(a) * (w * 0.37)}px`;
+            item.el.style.top = `${h * item.yNorm - Math.cos(a) * 12}px`;
             item.el.style.opacity = `${0.28 + depth * 0.72}`;
             item.el.style.transform = `translate(-50%, -50%) scale(${0.82 + depth * 0.24})`;
-            item.el.style.zIndex = `${Math.round(depth * 10)}`;
             item.el.classList.toggle('front', depth > 0.78);
           });
         }
@@ -2251,10 +1887,13 @@
       animate();
     }
 
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
       cargarUsuarioDesdeIndex();
-      cargarCatalogoYEntradas();
       iniciarSilueta3D();
+      const tieneAcceso = await verificarAccesoUsuario();
+      if (tieneAcceso || esStaff()) {
+        await cargarDatos();
+      }
     });
   </script>
 </body>
