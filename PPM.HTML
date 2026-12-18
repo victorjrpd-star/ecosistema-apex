@@ -4,23 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#000000">
-    <title>APEX BOXING // Telemetría Dual v1.0</title>
+    <title>Apex Boxing PPM</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
             --bg: #000000;
-            --card: #070709;
-            --sub: #0e0e12;
-            --border: #1c1c22;
+            --card: #040405;
+            --sub: #09090c;
+            --border: #17171c;
+            --border-hi: #2a2a33;
             --accent: #e50914;
-            --accent-dim: rgba(229, 9, 20, 0.16);
-            --text: #ffffff;
-            --muted: #7a7a82;
-            --ok: #22c55e;
+            --accent-grad: linear-gradient(135deg, #b80710 0%, #4d0307 55%, #0d0102 100%);
+            --accent-grad-h: linear-gradient(90deg, #b80710 0%, #2a0204 100%);
+            --text: #f5f5f7;
+            --muted: #707079;
             --warn: #f59e0b;
-            --cold: #00e5ff;
+            --ok: #22c55e;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
         }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -28,345 +31,453 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
-        body {
+
+        html, body {
             background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            max-width: 520px;
-            margin: 0 auto;
-            padding: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            position: relative;
+            width: 100%;
+            overflow-x: hidden;
         }
 
-        /* Header minimalista v1.0 */
+        body {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 8px 10px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Top bar minimalista con branding ampliado */
         .top-bar {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            margin: -8px -10px 0;
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
+            cursor: pointer;
+            transition: padding 0.3s var(--ease);
         }
+        .top-bar.collapsed { padding: 5px 12px; }
         .brand {
-            font-size: 0.95rem;
+            font-size: 1rem;
             font-weight: 900;
-            letter-spacing: 2px;
+            letter-spacing: 2.2px;
             text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1;
         }
-        .brand span {
-            color: var(--accent);
-        }
-        .db-status {
-            font-size: 0.6rem;
+        .brand span { color: var(--accent); }
+        .brand small {
+            display: block;
+            font-size: 0.48rem;
             font-weight: 800;
-            letter-spacing: 1px;
-            text-transform: uppercase;
+            letter-spacing: 3.4px;
             color: var(--muted);
-            padding: 4px 8px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            background: var(--card);
+            margin-top: 2px;
         }
-        .db-status.online {
-            color: var(--ok);
-            border-color: rgba(34, 197, 94, 0.35);
-        }
-
-        /* Barra de control global (Tests en simultáneo) */
-        .global-controls {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px;
+        .top-actions {
             display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .row {
-            display: flex;
-            gap: 8px;
+            gap: 5px;
             align-items: center;
         }
-        .row > * {
-            flex: 1;
-        }
-        .label-xs {
-            font-size: 0.6rem;
+        .pill-btn {
+            font-size: 0.54rem;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 0.9px;
             text-transform: uppercase;
             color: var(--muted);
-            margin-bottom: 4px;
-            display: block;
+            padding: 5px 8px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: #060608;
+            width: auto;
+            cursor: pointer;
+        }
+        .pill-btn.active {
+            color: #ffffff;
+            border-color: var(--border-hi);
         }
 
         /* Controles */
-        input, select {
+        input {
             width: 100%;
             background: #000000;
             color: var(--text);
             border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 9px 10px;
-            font-size: 0.78rem;
+            border-radius: 5px;
+            padding: 7px 9px;
+            font-size: 0.74rem;
             font-weight: 700;
             outline: none;
+            color-scheme: dark;
+            transition: border-color 0.2s var(--ease);
         }
-        input:focus, select:focus {
-            border-color: var(--accent);
-        }
+        input:focus { border-color: var(--border-hi); }
+
         button {
             width: 100%;
-            background: var(--sub);
+            background: #08080b;
             color: var(--text);
             border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 10px 12px;
-            font-size: 0.68rem;
+            border-radius: 5px;
+            padding: 8px 10px;
+            font-size: 0.58rem;
             font-weight: 900;
             letter-spacing: 1px;
             text-transform: uppercase;
             cursor: pointer;
-            transition: background 0.15s, border-color 0.15s;
+            transition: transform 0.14s var(--ease), border-color 0.2s var(--ease), opacity 0.2s var(--ease);
         }
-        button:active {
-            opacity: 0.85;
-        }
-        button.btn-accent {
-            background: var(--accent);
-            border-color: var(--accent);
+        button:active:not(:disabled) { transform: scale(0.97); }
+        button.btn-v1 {
+            background: var(--accent-grad);
+            border-color: rgba(184, 7, 16, 0.55);
             color: #ffffff;
         }
-        button.btn-danger {
-            background: var(--accent-dim);
-            border-color: rgba(229, 9, 20, 0.45);
-            color: var(--accent);
+        button.btn-ghost-danger {
+            background: #070709;
+            border-color: rgba(229, 9, 20, 0.35);
+            color: #d9434c;
         }
         button.btn-sm {
-            padding: 7px 10px;
-            font-size: 0.62rem;
+            padding: 6px 8px;
+            font-size: 0.54rem;
         }
-        button:disabled {
-            opacity: 0.35;
-            cursor: not-allowed;
-        }
+        button:disabled { opacity: 0.28; cursor: not-allowed; }
 
-        /* Tarjeta de cada Línea (Slot) */
-        .slot-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px;
+        .row {
             display: flex;
-            flex-direction: column;
-            gap: 10px;
-            position: relative;
-            transition: border-color 0.25s;
+            gap: 6px;
+            align-items: center;
         }
-        .slot-card.alarm {
-            border-color: var(--accent);
-            animation: pulseBorder 0.5s infinite alternate;
-        }
-        @keyframes pulseBorder {
-            from { box-shadow: inset 0 0 0 0 rgba(229, 9, 20, 0); }
-            to { box-shadow: inset 0 0 24px 0 rgba(229, 9, 20, 0.35); }
-        }
+        .row > * { flex: 1; }
 
-        .slot-header {
+        /* Barra limpia de operación rápida */
+        .quick-ops {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 8px;
+            gap: 8px;
         }
-        .slot-title {
-            font-size: 0.72rem;
-            font-weight: 900;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-        .slot-status {
-            font-size: 0.58rem;
+        .quick-status {
+            font-size: 0.56rem;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: 1.2px;
             text-transform: uppercase;
             color: var(--muted);
-            padding: 3px 6px;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-        }
-        .slot-status.connected {
-            color: var(--ok);
-            border-color: rgba(34, 197, 94, 0.4);
         }
 
-        /* Perfil vinculado */
-        .athlete-row {
+        /* Tarjeta de línea minimalista */
+        .slot-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
             display: flex;
-            align-items: center;
-            gap: 10px;
-            background: var(--sub);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 8px 10px;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            overflow: visible;
+            transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
         }
-        .avatar {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: #16161c;
-            border: 1px solid var(--border);
-            flex-shrink: 0;
+        .slot-card.warn-state { border-color: rgba(245, 158, 11, 0.55); }
+        .slot-card.crit-state {
+            border-color: var(--accent);
+            animation: critPulse 0.55s infinite alternate;
+        }
+        @keyframes critPulse {
+            from { box-shadow: inset 0 0 0 0 rgba(229, 9, 20, 0); }
+            to { box-shadow: inset 0 0 26px 0 rgba(229, 9, 20, 0.32); }
+        }
+
+        .slot-main {
+            display: grid;
+            grid-template-columns: 128px 1fr;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        /* Foto cuadrada grande con texto encima */
+        .photo-tile {
+            position: relative;
+            width: 128px;
+            height: 128px;
+            border-radius: 14px;
             overflow: hidden;
+            background: linear-gradient(145deg, #16161c 0%, #050506 100%);
+            border: 1px solid var(--border-hi);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
-            font-weight: 900;
-            color: #ffffff;
         }
-        .avatar img {
+        .photo-tile img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            display: block;
         }
-        .athlete-info {
-            flex: 1;
-            min-width: 0;
+        .photo-initials {
+            font-size: 2rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.22);
+            letter-spacing: 2px;
         }
-        .athlete-name {
+        .photo-dot {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #2f2f38;
+            z-index: 3;
+        }
+        .photo-dot.on {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+        .photo-line-tag {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-size: 0.56rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+            z-index: 3;
+        }
+        .photo-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 22px 8px 7px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0) 100%);
+            z-index: 2;
+        }
+        .photo-name {
             font-size: 0.84rem;
             font-weight: 900;
             text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1.08;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
         }
-        .athlete-meta {
-            font-size: 0.62rem;
-            font-weight: 700;
-            color: var(--muted);
+        .photo-meta {
+            font-size: 0.6rem;
+            font-weight: 800;
+            color: #d0d0d8;
             text-transform: uppercase;
             margin-top: 2px;
+            letter-spacing: 0.3px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
         }
 
-        /* Telemetría BPM */
-        .telemetry-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            align-items: center;
+        /* Columna derecha: PPM + ECG con HUD interno */
+        .slot-telemetry {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            min-width: 0;
         }
-        .bpm-box {
-            text-align: center;
-            padding: 8px 0;
-            background: #000000;
-            border: 1px solid var(--border);
-            border-radius: 8px;
+        .bpm-inline {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            padding: 0 2px;
+        }
+        .bpm-val-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
         }
         .bpm-num {
-            font-size: 3.1rem;
+            font-size: 2.65rem;
             font-weight: 900;
-            line-height: 1;
+            line-height: 0.95;
             letter-spacing: -2px;
             color: #ffffff;
-            transition: color 0.2s;
+            font-variant-numeric: tabular-nums;
+            transition: color 0.2s var(--ease), transform 0.12s var(--ease);
         }
+        .bpm-num.beat { transform: scale(1.05); }
         .bpm-unit {
-            font-size: 0.58rem;
+            font-size: 0.56rem;
             font-weight: 800;
-            letter-spacing: 2px;
+            letter-spacing: 1.5px;
             color: var(--muted);
-            margin-top: 4px;
-            text-transform: uppercase;
         }
-        .ecg-wrap {
-            height: 82px;
+        .timer-inline {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 1px;
+        }
+
+        .ecg-box {
+            position: relative;
+            height: 70px;
             background: #000000;
             border: 1px solid var(--border);
-            border-radius: 8px;
+            border-radius: 9px;
             overflow: hidden;
         }
-        .ecg-wrap canvas {
+        .ecg-box canvas {
             width: 100%;
             height: 100%;
             display: block;
         }
-
-        .metrics-strip {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            text-align: center;
+        .ecg-hud {
+            position: absolute;
+            top: 4px;
+            left: 7px;
+            right: 7px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 2;
         }
-        .metric-pill {
-            background: var(--sub);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 6px 4px;
-        }
-        .metric-pill .m-lbl {
+        .ecg-hud span {
             font-size: 0.52rem;
             font-weight: 800;
-            color: var(--muted);
+            letter-spacing: 0.6px;
+            color: rgba(255, 255, 255, 0.72);
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+            font-variant-numeric: tabular-nums;
         }
-        .metric-pill .m-val {
-            font-size: 0.72rem;
-            font-weight: 900;
+        .ecg-hud strong {
             color: #ffffff;
-            margin-top: 2px;
+            font-weight: 900;
         }
 
-        /* Panel de Test individual dentro de la línea */
-        .test-box {
-            background: #050507;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px;
+        .int-track {
+            width: 100%;
+            height: 3px;
+            background: #101014;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .int-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-grad-h);
+            transition: width 0.3s var(--ease);
+        }
+
+        /* Controles de línea y selector custom Apex */
+        .slot-controls {
             display: flex;
-            flex-direction: column;
-            gap: 6px;
+            gap: 5px;
+            align-items: center;
+            position: relative;
         }
-        .test-phase {
-            font-size: 0.65rem;
-            font-weight: 900;
-            color: var(--accent);
+        .apex-select {
+            position: relative;
+            flex: 1.3;
+        }
+        .apex-select-trigger {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #070709;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 7px 9px;
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.7px;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            color: #ffffff;
+            cursor: pointer;
         }
-        .test-timer {
-            font-size: 1.25rem;
-            font-weight: 900;
-            letter-spacing: 1px;
+        .apex-select-menu {
+            position: absolute;
+            bottom: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #08080b;
+            border: 1px solid var(--border-hi);
+            border-radius: 7px;
+            overflow: hidden;
+            z-index: 300;
+            display: none;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.95);
+        }
+        .apex-select.open .apex-select-menu { display: block; }
+        .apex-select-opt {
+            padding: 9px 10px;
+            font-size: 0.6rem;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            color: #a1a1aa;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .apex-select-opt:last-child { border-bottom: none; }
+        .apex-select-opt.active {
+            background: var(--accent-grad);
+            color: #ffffff;
+        }
+
+        .slot-extra-params {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .slot-extra-params input {
+            padding: 6px 8px;
+            font-size: 0.7rem;
+        }
+        .phase-tag {
+            font-size: 0.54rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
         }
 
         /* Modales */
         .modal-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             z-index: 1000;
             display: none;
             justify-content: center;
             align-items: center;
-            padding: 14px;
+            padding: 10px;
         }
-        .modal-overlay.active {
-            display: flex;
-        }
+        .modal-overlay.active { display: flex; }
         .modal-card {
-            background: #0a0a0d;
-            border: 1px solid var(--border);
+            background: #060608;
+            border: 1px solid var(--border-hi);
             border-radius: 10px;
             width: 100%;
-            max-width: 440px;
-            max-height: 90vh;
+            max-width: 500px;
+            max-height: 92vh;
             overflow-y: auto;
-            padding: 16px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -377,26 +488,66 @@
             align-items: center;
             border-bottom: 1px solid var(--border);
             padding-bottom: 8px;
+            gap: 8px;
         }
         .modal-title {
-            font-size: 0.8rem;
+            font-size: 0.72rem;
             font-weight: 900;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 1.4px;
         }
         .btn-close {
             width: auto;
-            padding: 4px 8px;
-            font-size: 0.72rem;
+            padding: 4px 9px;
+            font-size: 0.56rem;
             background: transparent;
-            border-color: var(--border);
         }
 
-        /* Sugerencias buscador inteligente */
+        /* Config slots */
+        .cfg-slot-box {
+            background: var(--sub);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .cfg-slot-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.64rem;
+            font-weight: 900;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+        }
+        .cfg-striker-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .cfg-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: #141418;
+            border: 1px solid var(--border-hi);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        .cfg-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Buscador */
         .suggestions-list {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 5px;
             max-height: 220px;
             overflow-y: auto;
         }
@@ -404,238 +555,506 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 8px;
+            padding: 7px;
             background: var(--sub);
             border: 1px solid var(--border);
             border-radius: 6px;
             cursor: pointer;
         }
-        .suggestion-item:active {
-            border-color: var(--accent);
+
+        /* Bandeja de tests — Lista / Collage + Maximizar / Minimizar */
+        .tray-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+        .view-switch {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .view-switch button {
+            width: auto;
+            border: none;
+            border-radius: 0;
+            padding: 5px 10px;
+            font-size: 0.54rem;
+            background: #08080b;
+            color: var(--muted);
+        }
+        .view-switch button.active {
+            background: var(--accent-grad);
+            color: #ffffff;
         }
 
-        /* Reporte exportable 9:16 oculto */
+        .tray-container.collage {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .tray-container.list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .tray-item {
+            background: var(--sub);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            cursor: pointer;
+            transition: border-color 0.2s var(--ease);
+        }
+        .tray-item.expanded {
+            grid-column: 1 / -1;
+            border-color: var(--border-hi);
+            background: #08080b;
+            padding: 12px;
+        }
+        .tray-item-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tray-thumb {
+            width: 34px;
+            height: 34px;
+            border-radius: 7px;
+            background: #141418;
+            border: 1px solid var(--border-hi);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+        .tray-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .tray-item.expanded .tray-thumb {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+        }
+        .tray-item-info { min-width: 0; flex: 1; }
+        .tray-name {
+            font-size: 0.72rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .tray-item.expanded .tray-name { font-size: 0.92rem; }
+        .tray-meta {
+            font-size: 0.54rem;
+            color: var(--muted);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .tray-canvas {
+            width: 100%;
+            height: 76px;
+            background: #000000;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            display: block;
+        }
+        .tray-item.expanded .tray-canvas { height: 155px; }
+        .tray-verdict {
+            font-size: 0.58rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .tray-detail-grid {
+            display: none;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+        .tray-item.expanded .tray-detail-grid { display: grid; }
+        .td-cell {
+            background: #040405;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            padding: 6px 4px;
+            text-align: center;
+        }
+        .td-lbl {
+            font-size: 0.48rem;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .td-val {
+            font-size: 0.74rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 2px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Modo Cámara HUD */
+        .cam-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 9 / 16;
+            max-height: 62vh;
+            background: #000000;
+            border: 1px solid var(--border-hi);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        #hudCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+        .cam-rec-dot {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            display: none;
+            animation: blinkRec 0.9s infinite alternate;
+        }
+        .cam-rec-dot.on { display: block; }
+        @keyframes blinkRec {
+            from { opacity: 0.35; }
+            to { opacity: 1; }
+        }
+        .hud-src-tabs {
+            display: flex;
+            gap: 5px;
+        }
+        .hud-src-tabs button {
+            padding: 6px 8px;
+            font-size: 0.56rem;
+            color: var(--muted);
+            background: #08080b;
+        }
+        .hud-src-tabs button.active {
+            background: var(--accent-grad);
+            border-color: rgba(184, 7, 16, 0.55);
+            color: #ffffff;
+        }
+
+        /* Contenedor oculto exportación 9:16 JPG minimalista moderno */
         #exportContainer {
             position: fixed;
             top: -9999px;
             left: -9999px;
-            width: 400px;
-            height: 711px;
+            width: 420px;
+            height: 746px;
             background: #000000;
             color: #ffffff;
-            padding: 20px 18px;
-            border: 2px solid var(--accent);
+            padding: 24px 20px;
+            border: 1px solid #1e1e26;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
 
-        .hidden {
-            display: none !important;
-        }
+        .hidden { display: none !important; }
         #toast {
             position: fixed;
-            bottom: 20px;
+            bottom: 16px;
             left: 50%;
-            transform: translateX(-50%) translateY(100px);
-            background: #ffffff;
-            color: #000000;
-            padding: 8px 14px;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--accent-grad);
+            color: #ffffff;
+            border: 1px solid rgba(184, 7, 16, 0.55);
+            padding: 7px 14px;
             border-radius: 4px;
-            font-size: 0.65rem;
+            font-size: 0.58rem;
             font-weight: 900;
             text-transform: uppercase;
             letter-spacing: 1px;
-            transition: transform 0.25s ease;
-            z-index: 2000;
+            transition: transform 0.25s var(--ease);
+            z-index: 2500;
+            white-space: nowrap;
         }
-        #toast.show {
-            transform: translateX(-50%) translateY(0);
-        }
+        #toast.show { transform: translateX(-50%) translateY(0); }
     </style>
 </head>
 <body>
 
-    <div class="top-bar">
-        <div class="brand">APEX <span>TELEMETRIA</span></div>
-        <div id="dbStatusBadge" class="db-status">DB: CONECTANDO</div>
-    </div>
-
-    <!-- Control global de pruebas en simultáneo -->
-    <div class="global-controls">
-        <div class="row">
-            <div>
-                <span class="label-xs">Modo de Prueba</span>
-                <select id="globalModeSelect" onchange="onChangeGlobalMode()">
-                    <option value="libre">Monitor Libre</option>
-                    <option value="recuperacion">Recuperación Guiada (95s)</option>
-                    <option value="cronometrado">Medición Cronometrada</option>
-                    <option value="limitador">Limitador de Sparring</option>
-                </select>
-            </div>
-        </div>
-        <div id="globalExtraCrono" class="row hidden">
-            <div>
-                <span class="label-xs">Duración (s)</span>
-                <input type="number" id="globalCronoSec" value="60" min="5" max="1800">
-            </div>
-            <div>
-                <span class="label-xs">Tope BPM Gráfica</span>
-                <input type="number" id="globalCronoTop" value="165" min="80" max="220">
-            </div>
-        </div>
-        <div id="globalExtraLimitador" class="row hidden">
-            <div>
-                <span class="label-xs">Límite Alarma BPM</span>
-                <input type="number" id="globalLimiterBpm" value="160" min="80" max="220">
-            </div>
-        </div>
-        <div class="row">
-            <button id="btnStartBoth" class="btn-accent" onclick="iniciarAmbasLineas()">Iniciar Ambas (Simultáneo)</button>
-            <button class="btn-sm" onclick="recargarUsuariosSupabase()">Sincronizar DB</button>
+    <div class="top-bar" id="topBar" onclick="toggleTopBar()">
+        <div class="brand">APEX <span>BOXING</span><small>PPM</small></div>
+        <div class="top-actions" onclick="event.stopPropagation()">
+            <button class="pill-btn" onclick="abrirCamaraHUD()">HUD</button>
+            <button class="pill-btn" id="btnTray" onclick="abrirBandeja()">Tests (0)</button>
+            <button class="pill-btn active" onclick="abrirConfig()">Configurar</button>
         </div>
     </div>
 
-    <!-- Contenedor dinámico para las 2 líneas -->
-    <div id="slotsContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
+    <div class="quick-ops">
+        <div class="quick-status" id="quickStatus">SALA LISTA</div>
+        <button class="btn-v1 btn-sm" style="width:auto; padding:6px 12px;" onclick="iniciarSimultaneo()">Iniciar Simultáneo</button>
+    </div>
 
-    <!-- MODAL BUSCADOR INTELIGENTE DE STRIKER -->
-    <div id="searchModal" class="modal-overlay" onclick="if(event.target === this) cerrarSearchModal()">
+    <div id="slotsContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+    <!-- MODAL CONFIGURAR -->
+    <div id="configModal" class="modal-overlay" onclick="if(event.target === this) cerrarConfig()">
         <div class="modal-card" onclick="event.stopPropagation()">
             <div class="modal-head">
-                <div class="modal-title" id="searchModalTitle">Vincular Striker</div>
-                <button class="btn-close" onclick="cerrarSearchModal()">CERRAR</button>
+                <div class="modal-title">Configurar</div>
+                <button class="btn-close" onclick="cerrarConfig()">Listo</button>
             </div>
-            <div>
-                <span class="label-xs">Buscar en Supabase (apex_users)</span>
-                <input type="text" id="strikerSearchInput" placeholder="Escribe nombre o correo..." autocomplete="off" oninput="filtrarStrikersModal(this.value)">
+            <div class="row">
+                <div id="dbStatusText" style="font-size:0.6rem; font-weight:800; color:var(--muted); text-transform:uppercase;">DB: --</div>
+                <button class="btn-sm" style="width:auto;" onclick="recargarDatosSupabase()">Sincronizar DB</button>
             </div>
-            <div id="strikerSuggestions" class="suggestions-list"></div>
+            <div id="configSlotsBody" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+    </div>
 
-            <!-- Confirmación de datos del striker seleccionado -->
-            <div id="selectedPreviewBox" class="hidden" style="border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
-                <div class="athlete-row">
-                    <div id="prevAvatar" class="avatar">ST</div>
-                    <div class="athlete-info">
-                        <div id="prevName" class="athlete-name">--</div>
-                        <div id="prevEmail" class="athlete-meta">--</div>
+    <!-- MODAL BUSCADOR INTELIGENTE -->
+    <div id="searchModal" class="modal-overlay" onclick="if(event.target === this) cerrarSearch()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <div class="modal-title" id="searchTitle">Vincular Striker</div>
+                <button class="btn-close" onclick="cerrarSearch()">Cerrar</button>
+            </div>
+            <input type="text" id="searchInput" placeholder="Nombre o correo..." autocomplete="off" oninput="filtrarStrikers(this.value)">
+            <div id="suggestionsBox" class="suggestions-list"></div>
+            <div id="previewBox" class="hidden" style="border-top:1px solid var(--border); padding-top:8px; display:flex; flex-direction:column; gap:8px;">
+                <div class="cfg-striker-line">
+                    <div id="prevAvatar" class="cfg-avatar">ST</div>
+                    <div style="min-width:0; flex:1;">
+                        <div id="prevName" style="font-size:0.86rem; font-weight:900; text-transform:uppercase;">--</div>
+                        <div id="prevEmail" style="font-size:0.62rem; color:var(--muted);">--</div>
                     </div>
                 </div>
                 <div class="row">
-                    <div>
-                        <span class="label-xs">Edad (Años)</span>
-                        <input type="number" id="prevAgeInput" placeholder="25" min="5" max="100">
-                    </div>
-                    <div>
-                        <span class="label-xs">Peso (kg)</span>
-                        <input type="number" id="prevWeightInput" placeholder="70" min="15" max="250">
-                    </div>
+                    <input type="number" id="prevAge" placeholder="Edad" min="5" max="100">
+                    <input type="number" id="prevWeight" step="0.1" placeholder="Peso kg" min="15" max="250">
                 </div>
-                <button class="btn-accent" onclick="confirmarVinculacionStriker()">Confirmar Vinculación</button>
+                <button class="btn-v1" onclick="confirmarStriker()">Confirmar</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL REPORTE INDEPENDIENTE -->
-    <div id="reportModal" class="modal-overlay" onclick="if(event.target === this) cerrarReportModal()">
+    <!-- MODAL BANDEJA DE TESTS (Lista / Collage + Maximizar) -->
+    <div id="trayModal" class="modal-overlay" onclick="if(event.target === this) cerrarBandeja()">
         <div class="modal-card" onclick="event.stopPropagation()">
             <div class="modal-head">
-                <div class="modal-title" id="repModalTitle">Reporte de Telemetría</div>
-                <button class="btn-close" onclick="cerrarReportModal()">CERRAR</button>
+                <div class="modal-title">Bandeja de Tests</div>
+                <button class="btn-close" onclick="cerrarBandeja()">Cerrar</button>
             </div>
-            <div style="background:#000; border:1px solid var(--border); border-radius:6px; padding:6px;">
-                <canvas id="previewCanvas" width="360" height="220" style="width:100%; height:200px; display:block;"></canvas>
+            <div class="tray-toolbar">
+                <div class="view-switch">
+                    <button id="btnViewCollage" onclick="setTrayView('collage')">Collage</button>
+                    <button id="btnViewList" onclick="setTrayView('list')">Lista</button>
+                </div>
+                <button class="btn-ghost-danger btn-sm" style="width:auto;" onclick="formatearBandeja()">Formatear todo</button>
             </div>
-            <div style="text-align:center;">
-                <div id="repModalAthlete" style="font-size:0.85rem; font-weight:900; text-transform:uppercase;">--</div>
-                <div id="repModalVerdict" style="font-size:0.74rem; font-weight:900; text-transform:uppercase; margin-top:4px; color:var(--ok);">--</div>
-                <div id="repModalSubida" style="font-size:0.65rem; color:var(--muted); margin-top:4px;">--</div>
-                <div id="repModalRecu" style="font-size:0.65rem; color:#fff; margin-top:2px;">--</div>
+            <div id="trayEmpty" style="font-size:0.68rem; color:var(--muted); text-align:center; padding:18px 0;">Sin tests guardados.</div>
+            <div id="trayList" class="tray-container collage"></div>
+        </div>
+    </div>
+
+    <!-- MODAL MODO CÁMARA CON HUD TRANSLÚCIDO v1.0 -->
+    <div id="camModal" class="modal-overlay" onclick="if(event.target === this) cerrarCamaraHUD()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <div class="modal-title">Cámara HUD · Apex Boxing PPM</div>
+                <button class="btn-close" onclick="cerrarCamaraHUD()">Cerrar</button>
             </div>
+            <div class="hud-src-tabs">
+                <button id="hudSrc0" class="active" onclick="setHudSource('0')">Línea 01</button>
+                <button id="hudSrc1" onclick="setHudSource('1')">Línea 02</button>
+                <button id="hudSrcBoth" onclick="setHudSource('both')">Ambas</button>
+            </div>
+            <div class="cam-wrap">
+                <canvas id="hudCanvas" width="720" height="1280"></canvas>
+                <div id="camRecDot" class="cam-rec-dot"></div>
+            </div>
+            <video id="hudVideo" playsinline muted autoplay style="display:none;"></video>
             <div class="row">
-                <button class="btn-danger" onclick="cerrarReportModal()">Descartar</button>
-                <button class="btn-accent" onclick="descargarJPGReporte()">Descargar JPG 9:16</button>
+                <button id="btnHudRec" class="btn-v1" onclick="toggleHudRecording()">Grabar Video HUD</button>
+                <button id="btnHudDl" class="hidden" onclick="descargarUltimoVideoHUD()">Descargar Video</button>
             </div>
         </div>
     </div>
 
-    <!-- CONTENEDOR OCULTO EXPORTACIÓN 9:16 -->
+    <!-- CONTENEDOR OCULTO EXPORTACIÓN 9:16 JPG (TABLA MINIMALISTA MODERNA) -->
     <div id="exportContainer">
-        <div>
-            <div style="font-size:1.1rem; font-weight:900; letter-spacing:2px; text-transform:uppercase; color:var(--accent); text-align:center;">APEX BOXING</div>
-            <div id="expTitle" style="font-size:0.55rem; font-weight:800; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); text-align:center; margin-top:2px;">REPORTE TELEMETRIA</div>
-            <div id="expAthlete" style="font-size:0.8rem; font-weight:900; text-transform:uppercase; text-align:center; background:#0e0e12; border:1px solid var(--border); padding:10px; border-radius:6px; margin-top:12px;">--</div>
+        <!-- Encabezado con branding ampliado -->
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1a1a22; padding-bottom:12px;">
+            <div>
+                <div style="font-size:1.3rem; font-weight:900; letter-spacing:2.4px; color:#fff; line-height:1;">APEX <span style="color:#e50914;">BOXING</span></div>
+                <div style="font-size:0.54rem; font-weight:800; letter-spacing:3.6px; color:#707079; margin-top:3px; text-transform:uppercase;">PPM</div>
+            </div>
+            <div id="expDate" style="font-size:0.56rem; font-weight:800; letter-spacing:1px; color:#707079; text-transform:uppercase;">--</div>
         </div>
-        <div style="background:#070709; border:1px solid var(--border); border-radius:8px; padding:12px;">
-            <div style="font-size:0.6rem; color:var(--muted); text-transform:uppercase; text-align:center; margin-bottom:6px;">Intensidad vs Tiempo</div>
-            <canvas id="expCanvas" width="360" height="280" style="width:100%; height:250px; display:block; background:#000; border-radius:4px;"></canvas>
-            <div id="expPhases" style="display:flex; justify-content:space-between; font-size:0.55rem; color:var(--muted); font-weight:800; text-transform:uppercase; margin-top:6px;">
-                <span>Inicio</span>
-                <span>Máx Intensidad</span>
-                <span>Recuperación</span>
+
+        <!-- Perfil striker con foto cuadrada -->
+        <div style="display:flex; align-items:center; gap:14px; background:#070709; border:1px solid #1a1a22; border-radius:12px; padding:12px;">
+            <div id="expAvatar" style="width:72px; height:72px; border-radius:12px; overflow:hidden; background:#141418; border:1px solid #2a2a33; display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:900; flex-shrink:0;">ST</div>
+            <div style="flex:1; min-width:0;">
+                <div id="expAthlete" style="font-size:1.1rem; font-weight:900; text-transform:uppercase; letter-spacing:0.5px; line-height:1.1;">--</div>
+                <div id="expAthleteMeta" style="font-size:0.68rem; font-weight:700; color:#888894; text-transform:uppercase; margin-top:4px;">--</div>
+                <div id="expModeTag" style="display:inline-block; font-size:0.52rem; font-weight:900; letter-spacing:1.2px; text-transform:uppercase; color:#fff; background:linear-gradient(90deg,#b80710,#2a0204); padding:3px 8px; border-radius:4px; margin-top:6px;">--</div>
             </div>
         </div>
-        <div style="background:#0e0e12; border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center;">
-            <div id="expVerdict" style="font-size:0.78rem; font-weight:900; text-transform:uppercase;">--</div>
-            <div id="expSubida" style="font-size:0.65rem; color:#ccc; margin-top:4px;">--</div>
-            <div id="expRecu" style="font-size:0.65rem; color:#fff; margin-top:2px;">--</div>
+
+        <!-- Gráfica principal -->
+        <div style="background:#050506; border:1px solid #1a1a22; border-radius:10px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:0.52rem; font-weight:800; letter-spacing:1.5px; color:#707079; text-transform:uppercase;">Curva PPM / Tiempo</span>
+                <span id="expDuration" style="font-size:0.58rem; font-weight:900; color:#fff;">--</span>
+            </div>
+            <canvas id="expCanvas" width="380" height="230" style="width:100%; height:220px; display:block; background:#000; border-radius:4px;"></canvas>
+            <div id="expPhases" style="display:flex; justify-content:space-between; font-size:0.5rem; color:#6e6e77; font-weight:800; text-transform:uppercase; margin-top:6px;">
+                <span>Inicio</span>
+                <span>Máx</span>
+                <span>Recu</span>
+            </div>
         </div>
-        <div style="text-align:center; font-size:0.58rem; color:var(--muted); border-top:1px solid var(--border); padding-top:8px;">
-            ECOSISTEMA APEX // TELEMETRIA DUAL v1.0
+
+        <!-- Tabla de métricas minimalista -->
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+            <div style="background:#070709; border:1px solid #1a1a22; border-radius:8px; padding:10px 6px; text-align:center;">
+                <div style="font-size:0.5rem; font-weight:800; color:#707079; text-transform:uppercase; letter-spacing:0.8px;">Mínimo</div>
+                <div id="expMin" style="font-size:1.15rem; font-weight:900; margin-top:2px;">--</div>
+            </div>
+            <div style="background:#070709; border:1px solid #1a1a22; border-radius:8px; padding:10px 6px; text-align:center;">
+                <div style="font-size:0.5rem; font-weight:800; color:#707079; text-transform:uppercase; letter-spacing:0.8px;">Promedio</div>
+                <div id="expAvg" style="font-size:1.15rem; font-weight:900; margin-top:2px;">--</div>
+            </div>
+            <div style="background:#070709; border:1px solid #1a1a22; border-radius:8px; padding:10px 6px; text-align:center;">
+                <div style="font-size:0.5rem; font-weight:800; color:#707079; text-transform:uppercase; letter-spacing:0.8px;">Pico Máx</div>
+                <div id="expMax" style="font-size:1.15rem; font-weight:900; color:#e50914; margin-top:2px;">--</div>
+            </div>
+            <div style="background:#070709; border:1px solid #1a1a22; border-radius:8px; padding:10px 6px; text-align:center;">
+                <div style="font-size:0.5rem; font-weight:800; color:#707079; text-transform:uppercase; letter-spacing:0.8px;">R-R Prom</div>
+                <div id="expRR" style="font-size:1.05rem; font-weight:900; margin-top:2px;">--</div>
+            </div>
+            <div style="background:#070709; border:1px solid #1a1a22; border-radius:8px; padding:10px 6px; text-align:center;">
+                <div style="font-size:0.5rem; font-weight:800; color:#707079; text-transform:uppercase; letter-spacing:0.8px;">Techo</div>
+                <div id="expTecho" style="font-size:1.05rem; font-weight:900; margin-top:2px;">--</div>
+            </div>
+            <div style="background:#070709; border:1px solid #1a1a22; border-radius:8px; padding:10px 6px; text-align:center;">
+                <div style="font-size:0.5rem; font-weight:800; color:#707079; text-transform:uppercase; letter-spacing:0.8px;">Marcas</div>
+                <div id="expMarks" style="font-size:1.05rem; font-weight:900; margin-top:2px;">0</div>
+            </div>
+        </div>
+
+        <!-- Veredicto -->
+        <div style="background:linear-gradient(135deg,#120203 0%,#050506 100%); border:1px solid #26262e; border-radius:8px; padding:12px; text-align:center;">
+            <div id="expVerdict" style="font-size:0.86rem; font-weight:900; letter-spacing:1.2px; text-transform:uppercase;">--</div>
+            <div id="expSubLine" style="font-size:0.62rem; color:#b0b0ba; margin-top:4px; font-weight:700;">--</div>
+        </div>
+
+        <div style="text-align:center; font-size:0.52rem; letter-spacing:2.4px; color:#55555e; border-top:1px solid #141418; padding-top:8px;">
+            APEX BOXING PPM
         </div>
     </div>
 
     <div id="toast">LISTO</div>
 
     <script>
-        /* ========== SUPABASE ========== */
+        /* ========== MODOS ========== */
+        const MODOS_APEX = [
+            { id: 'libre', label: 'Libre' },
+            { id: 'libre_grabado', label: 'Libre Grabado' },
+            { id: 'recuperacion', label: 'Recuperación 95s' },
+            { id: 'cronometrado', label: 'Cronometrado' },
+            { id: 'limitador', label: 'Limitador' }
+        ];
+
+        function modoLabel(id) {
+            const m = MODOS_APEX.find(x => x.id === id);
+            return m ? m.label : 'Libre';
+        }
+
+        /* ========== TOP BAR AUTO-COLAPSABLE ========== */
+        let topBarTimer = null;
+        function scheduleCollapse() {
+            clearTimeout(topBarTimer);
+            topBarTimer = setTimeout(() => {
+                document.getElementById('topBar').classList.add('collapsed');
+            }, 3000);
+        }
+        function toggleTopBar() {
+            const el = document.getElementById('topBar');
+            el.classList.toggle('collapsed');
+            if (!el.classList.contains('collapsed')) scheduleCollapse();
+        }
+
+        /* ========== SUPABASE & STORAGE ========== */
         const SUPABASE_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
         const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
+        const TRAY_KEY = 'apex_boxing_ppm_tests_v1';
+        const TRAY_VIEW_KEY = 'apex_boxing_ppm_tray_view';
         let dbUsers = [];
-        let activeSearchSlotIndex = null;
-        let pendingUserSelection = null;
-        let activeReportData = null;
+        let dbMetrics = [];
+        let savedTests = [];
+        let trayView = localStorage.getItem(TRAY_VIEW_KEY) || 'collage';
+        let expandedTestId = null;
+        let searchSlotIdx = null;
+        let pendingUser = null;
         let audioCtx = null;
 
-        /* ========== ESTADO INDEPENDIENTE DE LAS 2 LÍNEAS ========== */
-        function crearEstadoSlot(id) {
+        function crearSlot(id) {
             return {
                 id,
                 device: null,
                 deviceName: '',
                 characteristic: null,
                 connected: false,
-                athlete: null, // { id, name, email, photo, age, weight, fcMax }
+                athlete: null,
+                mode: 'libre',
+                cronoSec: 60,
+                cronoTop: 165,
+                limiterBpm: 160,
                 bpm: 0,
                 rr: 0,
-                ecgData: new Array(90).fill(41),
+                ecgData: new Array(80).fill(35),
                 ecgIndex: 0,
                 testRunning: false,
                 testMode: 'libre',
                 testInterval: null,
                 testLog: [],
-                phaseLabel: 'En espera',
-                timerText: '--:--',
+                rrLog: [],
+                marks: [],
+                elapsedSec: 0,
+                phaseLabel: '',
+                timerText: '',
                 bpmInicioRec: 0,
                 bpmFinRec: 0,
-                lastVoiceAlarm: 0,
-                cronoTop: 165
+                alarmState: 'ok',
+                lastVoiceTs: 0
             };
         }
 
-        const slots = [crearEstadoSlot(0), crearEstadoSlot(1)];
+        const slots = [crearSlot(0), crearSlot(1)];
 
         /* ========== UTILIDADES ========== */
-        function showToast(msg) {
+        function toast(msg) {
             const t = document.getElementById('toast');
             t.innerText = msg;
             t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 2200);
+            setTimeout(() => t.classList.remove('show'), 2000);
         }
 
-        function beep(freq = 880, dur = 0.12, vol = 0.08) {
+        function beep(freq = 880, dur = 0.1, vol = 0.07) {
             try {
                 if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 const osc = audioCtx.createOscillator();
@@ -650,59 +1069,116 @@
             } catch (e) {}
         }
 
+        function dobleBeep() {
+            beep(980, 0.1, 0.09);
+            setTimeout(() => beep(740, 0.14, 0.09), 130);
+        }
+
         function hablar(texto) {
             try {
                 if ('speechSynthesis' in window) {
                     const u = new SpeechSynthesisUtterance(texto);
                     u.lang = 'es-ES';
-                    u.rate = 1.05;
+                    u.rate = 1.08;
                     window.speechSynthesis.speak(u);
                 }
             } catch (e) {}
         }
 
-        function calcularFcMax(edad) {
+        function calcEdad(birthDateStr) {
+            if (!birthDateStr) return null;
+            const raw = String(birthDateStr).trim();
+            if (!raw) return null;
+            const base = raw.includes('T') ? raw : `${raw}T00:00:00`;
+            const dob = new Date(base);
+            if (isNaN(dob.getTime())) return null;
+            const hoy = new Date();
+            let e = hoy.getFullYear() - dob.getFullYear();
+            const m = hoy.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && hoy.getDate() < dob.getDate())) e--;
+            return e >= 0 ? e : null;
+        }
+
+        function getEdad(u) {
+            const c = calcEdad(u?.birth_date || u?.fecha_nacimiento || '');
+            if (c !== null) return c;
+            const n = parseInt(u?.age ?? u?.edad, 10);
+            return (!isNaN(n) && n > 0 && n < 120) ? n : null;
+        }
+
+        function getPeso(u) {
+            const emailKey = (u?.email || '').toLowerCase();
+            if (emailKey && dbMetrics.length > 0) {
+                const pesos = dbMetrics.filter(m =>
+                    (m.user_email || '').toLowerCase() === emailKey &&
+                    (m.metric_type || '').toLowerCase() === 'peso'
+                );
+                if (pesos.length > 0) {
+                    const v = parseFloat(pesos[0].metric_value);
+                    if (!isNaN(v) && v > 0) return v;
+                }
+            }
+            const fb = parseFloat(u?.weight ?? u?.peso);
+            return (!isNaN(fb) && fb > 0) ? fb : null;
+        }
+
+        function calcFcMax(edad) {
             const e = parseInt(edad, 10);
-            if (isNaN(e) || e <= 0 || e > 110) return 195;
-            return 220 - e;
+            return (!isNaN(e) && e > 0 && e <= 110) ? (220 - e) : 195;
         }
 
-        function iniciales(nombre) {
-            const s = (nombre || 'ST').trim();
-            return s.substring(0, 2).toUpperCase();
+        function iniciales(n) {
+            return (n || 'ST').trim().substring(0, 2).toUpperCase();
         }
 
-        function formatMMSS(sec) {
-            const m = Math.floor(sec / 60);
-            const s = sec % 60;
-            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        function fmtTime(sec) {
+            const s = Math.max(0, sec);
+            return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
         }
 
-        /* ========== CARGA DE USUARIOS DESDE SUPABASE ========== */
-        async function recargarUsuariosSupabase() {
-            const badge = document.getElementById('dbStatusBadge');
-            badge.innerText = 'DB: SINCRONIZANDO';
-            badge.classList.remove('online');
+        function getTechoEfectivo(slot) {
+            if (slot.mode === 'limitador' && slot.limiterBpm >= 80) return slot.limiterBpm;
+            return slot.athlete ? slot.athlete.fcMax : 195;
+        }
 
-            if (!sb) {
-                badge.innerText = 'DB: SIN SDK';
-                return;
-            }
+        /* ========== BANDEJA LOCAL ========== */
+        function cargarBandejaLocal() {
             try {
-                const { data, error } = await sb.from('apex_users').select('*');
-                if (error) throw error;
-                dbUsers = Array.isArray(data) ? data : [];
-                badge.innerText = `DB: ${dbUsers.length} USUARIOS`;
-                badge.classList.add('online');
-                showToast(`${dbUsers.length} usuarios cargados`);
-            } catch (err) {
-                console.error('Supabase error:', err);
-                badge.innerText = 'DB: ERROR';
-                showToast('Error conectando a Supabase');
+                const raw = localStorage.getItem(TRAY_KEY);
+                savedTests = raw ? JSON.parse(raw) : [];
+            } catch (e) { savedTests = []; }
+            actualizarContadorBandeja();
+        }
+        function guardarBandejaLocal() {
+            try { localStorage.setItem(TRAY_KEY, JSON.stringify(savedTests)); } catch (e) {}
+            actualizarContadorBandeja();
+        }
+        function actualizarContadorBandeja() {
+            const btn = document.getElementById('btnTray');
+            if (btn) btn.innerText = `Tests (${savedTests.length})`;
+        }
+
+        /* ========== SUPABASE ========== */
+        async function recargarDatosSupabase() {
+            const el = document.getElementById('dbStatusText');
+            if (el) el.innerText = 'DB: SINCRONIZANDO...';
+            if (!sb) return;
+            try {
+                const [uRes, mRes] = await Promise.all([
+                    sb.from('apex_users').select('*'),
+                    sb.from('apex_fighter_metrics').select('*').order('recorded_at', { ascending: false })
+                ]);
+                if (uRes.error) throw uRes.error;
+                dbUsers = Array.isArray(uRes.data) ? uRes.data : [];
+                dbMetrics = (!mRes.error && Array.isArray(mRes.data)) ? mRes.data : [];
+                if (el) el.innerText = `DB: ${dbUsers.length} USR · ${dbMetrics.length} MET`;
+            } catch (e) {
+                if (el) el.innerText = 'DB: ERROR';
+                toast('Error Supabase');
             }
         }
 
-        /* ========== RENDERIZADO DE LAS 2 LÍNEAS ========== */
+        /* ========== RENDER PRINCIPAL ========== */
         function renderSlots() {
             const container = document.getElementById('slotsContainer');
             container.innerHTML = '';
@@ -712,511 +1188,662 @@
                 card.className = 'slot-card';
                 card.id = `slotCard_${idx}`;
 
-                const statusText = slot.connected
-                    ? (slot.deviceName || 'BANDA CONECTADA')
-                    : 'DESCONECTADA';
+                const techo = getTechoEfectivo(slot);
+                const pctInit = slot.bpm > 0 ? Math.min(100, Math.round((slot.bpm / techo) * 100)) : 0;
 
-                let athleteHTML = '';
-                if (slot.athlete) {
-                    const av = slot.athlete.photo
-                        ? `<img src="${slot.athlete.photo}" alt="${slot.athlete.name}">`
-                        : iniciales(slot.athlete.name);
-                    const metaEdad = slot.athlete.age ? `${slot.athlete.age} AÑOS` : 'EDAD N/D';
-                    const metaPeso = slot.athlete.weight ? `${slot.athlete.weight} KG` : 'PESO N/D';
-                    athleteHTML = `
-                        <div class="athlete-row">
-                            <div class="avatar">${av}</div>
-                            <div class="athlete-info">
-                                <div class="athlete-name">${slot.athlete.name}</div>
-                                <div class="athlete-meta">${metaEdad} | ${metaPeso} | MAX ${slot.athlete.fcMax} BPM</div>
-                            </div>
-                            <button class="btn-sm" style="width:auto;" onclick="abrirSearchModal(${idx})">Cambiar</button>
+                const nombre = slot.athlete ? slot.athlete.name : `LÍNEA 0${idx + 1}`;
+                const meta = slot.athlete
+                    ? `${slot.athlete.age ? slot.athlete.age + 'A' : '--'} · ${slot.athlete.weight ? slot.athlete.weight + 'KG' : '--'}`
+                    : (slot.connected ? (slot.deviceName || 'BANDA OK') : 'SIN BANDA');
+
+                const photoInner = (slot.athlete && slot.athlete.photo)
+                    ? `<img src="${slot.athlete.photo}" crossorigin="anonymous" alt="${nombre}">`
+                    : `<div class="photo-initials">${iniciales(slot.athlete ? slot.athlete.name : '0' + (idx + 1))}</div>`;
+
+                const showTestBtns = (slot.mode === 'recuperacion' || slot.mode === 'cronometrado' || slot.mode === 'libre_grabado');
+
+                const optsHTML = MODOS_APEX.map(m =>
+                    `<div class="apex-select-opt ${slot.mode === m.id ? 'active' : ''}" onclick="setSlotMode(${idx}, '${m.id}')">${m.label}</div>`
+                ).join('');
+
+                let extraParamsHTML = '';
+                if (slot.mode === 'cronometrado') {
+                    extraParamsHTML = `
+                        <div class="slot-extra-params">
+                            <input type="number" value="${slot.cronoSec}" min="5" max="1800" placeholder="Seg" onchange="slots[${idx}].cronoSec = Math.max(5, parseInt(this.value,10)||60)">
+                            <input type="number" value="${slot.cronoTop}" min="80" max="220" placeholder="Tope PPM" onchange="slots[${idx}].cronoTop = parseInt(this.value,10)||165">
                         </div>
                     `;
-                } else {
-                    athleteHTML = `
-                        <div class="athlete-row">
-                            <div class="avatar">--</div>
-                            <div class="athlete-info">
-                                <div class="athlete-name" style="color:var(--muted);">SIN STRIKER VINCULADO</div>
-                                <div class="athlete-meta">${slot.connected ? 'Banda lista para vincular' : 'Conecta una banda primero'}</div>
-                            </div>
-                            <button class="btn-sm ${slot.connected ? 'btn-accent' : ''}" style="width:auto;" onclick="abrirSearchModal(${idx})">Vincular</button>
+                } else if (slot.mode === 'limitador') {
+                    extraParamsHTML = `
+                        <div class="slot-extra-params">
+                            <input type="number" value="${slot.limiterBpm}" min="80" max="220" placeholder="Techo PPM" onchange="setSlotLimiter(${idx}, this.value)">
                         </div>
                     `;
                 }
 
-                const btnConnectHTML = slot.connected
-                    ? `<button class="btn-danger btn-sm" style="width:auto;" onclick="desconectarBanda(${idx})">Desconectar</button>`
-                    : `<button class="btn-accent btn-sm" style="width:auto;" onclick="conectarBanda(${idx})">Conectar BLE</button>`;
-
-                const fcMaxActual = slot.athlete ? slot.athlete.fcMax : 195;
+                const marcaBtnHTML = (slot.mode === 'libre_grabado' && slot.testRunning)
+                    ? `<button class="btn-sm" style="flex:0.65;" onclick="marcarRoundSlot(${idx})">Marca</button>`
+                    : '';
 
                 card.innerHTML = `
-                    <div class="slot-header">
-                        <div class="slot-title">LÍNEA 0${idx + 1}</div>
-                        <div style="display:flex; gap:6px; align-items:center;">
-                            <div class="slot-status ${slot.connected ? 'connected' : ''}" id="slotStatus_${idx}">${statusText}</div>
-                            ${btnConnectHTML}
+                    <div class="slot-main">
+                        <div class="photo-tile">
+                            <div class="photo-dot ${slot.connected ? 'on' : ''}"></div>
+                            <div class="photo-line-tag">0${idx + 1}</div>
+                            ${photoInner}
+                            <div class="photo-overlay">
+                                <div class="photo-name">${nombre}</div>
+                                <div class="photo-meta">${meta}</div>
+                            </div>
+                        </div>
+
+                        <div class="slot-telemetry">
+                            <div class="bpm-inline">
+                                <div class="bpm-val-wrap">
+                                    <div class="bpm-num" id="bpm_${idx}">${slot.bpm > 0 ? slot.bpm : '--'}</div>
+                                    <div class="bpm-unit">PPM</div>
+                                </div>
+                                <div class="timer-inline" id="tm_${idx}">${slot.timerText}</div>
+                            </div>
+
+                            <div class="ecg-box">
+                                <div class="ecg-hud">
+                                    <span>RR <strong id="rr_${idx}">${slot.rr > 0 ? slot.rr : '--'}</strong></span>
+                                    <span><strong id="pct_${idx}">${slot.bpm > 0 ? pctInit + '%' : '--'}</strong></span>
+                                    <span>MAX <strong id="lim_${idx}">${techo}</strong></span>
+                                </div>
+                                <canvas id="ecg_${idx}"></canvas>
+                            </div>
+
+                            <div class="int-track">
+                                <div class="int-fill" id="bar_${idx}" style="width:${pctInit}%;"></div>
+                            </div>
                         </div>
                     </div>
 
-                    ${athleteHTML}
+                    ${extraParamsHTML}
 
-                    <div class="telemetry-grid">
-                        <div class="bpm-box">
-                            <div class="bpm-num" id="bpmNum_${idx}">${slot.bpm > 0 ? slot.bpm : '--'}</div>
-                            <div class="bpm-unit">BPM</div>
+                    <div class="slot-controls">
+                        <div class="apex-select" id="asel_${idx}">
+                            <div class="apex-select-trigger" onclick="toggleApexSelect(${idx}, event)">
+                                <span>${modoLabel(slot.mode)}</span>
+                                <span style="color:var(--muted);">▾</span>
+                            </div>
+                            <div class="apex-select-menu">${optsHTML}</div>
                         </div>
-                        <div class="ecg-wrap">
-                            <canvas id="ecgCanvas_${idx}"></canvas>
-                        </div>
-                    </div>
 
-                    <div class="metrics-strip">
-                        <div class="metric-pill">
-                            <div class="m-lbl">R-R (ms)</div>
-                            <div class="m-val" id="rrVal_${idx}">${slot.rr > 0 ? slot.rr : '--'}</div>
-                        </div>
-                        <div class="metric-pill">
-                            <div class="m-lbl">% FC Máx</div>
-                            <div class="m-val" id="pctVal_${idx}">--</div>
-                        </div>
-                        <div class="metric-pill">
-                            <div class="m-lbl">Límite 90%</div>
-                            <div class="m-val">${Math.round(fcMaxActual * 0.9)}</div>
-                        </div>
-                    </div>
-
-                    <div class="test-box" id="testBox_${idx}">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <div class="test-phase" id="phaseLbl_${idx}">${slot.phaseLabel}</div>
-                            <div class="test-timer" id="timerVal_${idx}">${slot.timerText}</div>
-                        </div>
-                        <div class="row">
-                            <button class="btn-sm btn-accent" id="btnRun_${idx}" onclick="iniciarTestSlot(${idx})">${slot.testRunning ? 'En curso...' : 'Iniciar esta línea'}</button>
-                            <button class="btn-sm btn-danger" id="btnStop_${idx}" onclick="detenerTestSlot(${idx})" ${slot.testRunning ? '' : 'disabled'}>Detener</button>
-                        </div>
+                        ${showTestBtns ? `
+                            ${marcaBtnHTML}
+                            <button class="btn-v1 btn-sm" style="flex:0.85;" id="brun_${idx}" onclick="iniciarSlot(${idx}, false)" ${slot.testRunning ? 'disabled' : ''}>${slot.testRunning ? (slot.phaseLabel || 'Live') : 'Iniciar'}</button>
+                            <button class="btn-ghost-danger btn-sm" style="flex:0.6;" id="bstop_${idx}" onclick="detenerSlot(${idx}, ${slot.mode === 'libre_grabado'})" ${slot.testRunning ? '' : 'disabled'}>${slot.mode === 'libre_grabado' ? 'Guardar' : 'Parar'}</button>
+                        ` : `
+                            <div class="phase-tag" id="ph_${idx}">${slot.mode === 'limitador' ? `TECHO ${techo}` : 'EN VIVO'}</div>
+                        `}
                     </div>
                 `;
                 container.appendChild(card);
 
-                const c = document.getElementById(`ecgCanvas_${idx}`);
+                const c = document.getElementById(`ecg_${idx}`);
                 if (c) {
-                    c.width = c.parentElement.clientWidth || 180;
-                    c.height = c.parentElement.clientHeight || 82;
+                    c.width = c.parentElement.clientWidth || 200;
+                    c.height = c.parentElement.clientHeight || 70;
                 }
             });
-            actualizarVisibilidadModos();
+            actualizarQuickStatus();
         }
 
-        /* ========== MODO GLOBAL ========== */
-        function onChangeGlobalMode() {
-            const modo = document.getElementById('globalModeSelect').value;
-            document.getElementById('globalExtraCrono').classList.toggle('hidden', modo !== 'cronometrado');
-            document.getElementById('globalExtraLimitador').classList.toggle('hidden', modo !== 'limitador');
-            actualizarVisibilidadModos();
+        function actualizarQuickStatus() {
+            const c = slots.filter(s => s.connected).length;
+            const qs = document.getElementById('quickStatus');
+            if (qs) qs.innerText = c === 0 ? 'SIN BANDAS' : `${c}/2 BANDAS`;
         }
 
-        function actualizarVisibilidadModos() {
-            const modo = document.getElementById('globalModeSelect').value;
-            const isLibre = modo === 'libre';
-            document.getElementById('btnStartBoth').disabled = isLibre || modo === 'limitador';
+        /* ========== SELECTOR CUSTOM APEX ========== */
+        function toggleApexSelect(idx, ev) {
+            ev.stopPropagation();
+            const target = document.getElementById(`asel_${idx}`);
+            const wasOpen = target.classList.contains('open');
+            document.querySelectorAll('.apex-select.open').forEach(el => el.classList.remove('open'));
+            if (!wasOpen) target.classList.add('open');
+        }
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.apex-select.open').forEach(el => el.classList.remove('open'));
+        });
+
+        function setSlotMode(idx, modeId) {
+            const slot = slots[idx];
+            if (slot.testRunning) detenerSlot(idx, false);
+            slot.mode = modeId;
+            slot.phaseLabel = '';
+            slot.timerText = '';
+            renderSlots();
+        }
+
+        function setSlotLimiter(idx, val) {
+            const n = parseInt(val, 10);
+            if (!isNaN(n) && n >= 80 && n <= 220) {
+                slots[idx].limiterBpm = n;
+                const limEl = document.getElementById(`lim_${idx}`);
+                if (limEl) limEl.innerText = getTechoEfectivo(slots[idx]);
+                const phEl = document.getElementById(`ph_${idx}`);
+                if (phEl) phEl.innerText = `TECHO ${n}`;
+            }
+        }
+
+        /* ========== MODAL CONFIGURAR ========== */
+        function abrirConfig() {
+            renderConfigSlots();
+            document.getElementById('configModal').classList.add('active');
+        }
+        function cerrarConfig() {
+            document.getElementById('configModal').classList.remove('active');
+            renderSlots();
+        }
+        function renderConfigSlots() {
+            const body = document.getElementById('configSlotsBody');
+            body.innerHTML = '';
+
             slots.forEach((slot, idx) => {
-                const box = document.getElementById(`testBox_${idx}`);
-                if (!box) return;
-                box.classList.toggle('hidden', isLibre || modo === 'limitador');
+                const box = document.createElement('div');
+                box.className = 'cfg-slot-box';
+                const av = (slot.athlete && slot.athlete.photo)
+                    ? `<img src="${slot.athlete.photo}" alt="">`
+                    : iniciales(slot.athlete ? slot.athlete.name : `0${idx + 1}`);
+                const sName = slot.athlete ? slot.athlete.name : 'Sin striker';
+                const sMeta = slot.athlete
+                    ? `${slot.athlete.age ? slot.athlete.age + 'a' : '--'} · ${slot.athlete.weight ? slot.athlete.weight + 'kg' : '--'} · Max ${slot.athlete.fcMax}`
+                    : 'Pulsa vincular';
+                const bleLabel = slot.connected ? (slot.deviceName || 'Conectada') : 'Desconectada';
+
+                box.innerHTML = `
+                    <div class="cfg-slot-head">
+                        <span>Línea 0${idx + 1}</span>
+                        <span style="color:${slot.connected ? '#22c55e' : 'var(--muted)'};">${bleLabel}</span>
+                    </div>
+                    <div class="cfg-striker-line">
+                        <div class="cfg-avatar">${av}</div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-size:0.8rem; font-weight:900; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sName}</div>
+                            <div style="font-size:0.6rem; color:var(--muted);">${sMeta}</div>
+                        </div>
+                        <button class="btn-sm" style="width:auto;" onclick="abrirSearch(${idx})">${slot.athlete ? 'Cambiar' : 'Vincular'}</button>
+                    </div>
+                    <div class="row">
+                        ${slot.connected
+                            ? `<button class="btn-ghost-danger btn-sm" onclick="desconectar(${idx})">Desconectar BLE</button>`
+                            : `<button class="btn-v1 btn-sm" onclick="conectar(${idx})">Conectar Banda BLE</button>`
+                        }
+                    </div>
+                `;
+                body.appendChild(box);
             });
         }
 
-        /* ========== CONEXIÓN WEB BLUETOOTH POR LÍNEA ========== */
-        async function conectarBanda(idx) {
+        /* ========== WEB BLUETOOTH ========== */
+        async function conectar(idx) {
             if (!navigator.bluetooth) {
-                alert('Tu navegador no soporta Web Bluetooth. Usa Google Chrome en Android.');
+                alert('Usa Google Chrome en Android para Web Bluetooth.');
                 return;
             }
             const slot = slots[idx];
             try {
-                const statusEl = document.getElementById(`slotStatus_${idx}`);
-                if (statusEl) statusEl.innerText = 'BUSCANDO...';
-
                 const device = await navigator.bluetooth.requestDevice({
                     filters: [{ services: ['heart_rate'] }],
                     optionalServices: ['heart_rate']
                 });
-
-                if (statusEl) statusEl.innerText = 'CONECTANDO...';
                 const server = await device.gatt.connect();
-                const hrService = await server.getPrimaryService('heart_rate');
-                const characteristic = await hrService.getCharacteristic('heart_rate_measurement');
-
-                await characteristic.startNotifications();
-                characteristic.addEventListener('characteristicvaluechanged', (ev) => manejarPulsoSlot(idx, ev));
+                const srv = await server.getPrimaryService('heart_rate');
+                const ch = await srv.getCharacteristic('heart_rate_measurement');
+                await ch.startNotifications();
+                ch.addEventListener('characteristicvaluechanged', (ev) => onPulso(idx, ev));
 
                 slot.device = device;
-                slot.deviceName = device.name || `BANDA 0${idx + 1}`;
-                slot.characteristic = characteristic;
+                slot.deviceName = device.name || `B0${idx + 1}`;
+                slot.characteristic = ch;
                 slot.connected = true;
 
-                device.addEventListener('gattserverdisconnected', () => onSlotDisconnected(idx));
-
-                showToast(`Línea 0${idx + 1} conectada (${slot.deviceName})`);
+                device.addEventListener('gattserverdisconnected', () => onDisc(idx));
+                renderConfigSlots();
                 renderSlots();
-            } catch (err) {
-                console.error(err);
-                if (err.name !== 'NotFoundError') {
-                    alert(`Error BLE Línea 0${idx + 1}: ${err.message}`);
-                }
-                renderSlots();
-            }
+                toast(`0${idx + 1} conectada`);
+            } catch (e) {}
         }
 
-        function desconectarBanda(idx) {
+        function desconectar(idx) {
             const slot = slots[idx];
-            if (slot.characteristic) {
-                slot.characteristic.stopNotifications().catch(() => {});
-            }
-            if (slot.device && slot.device.gatt.connected) {
-                slot.device.gatt.disconnect();
-            }
-            onSlotDisconnected(idx);
+            if (slot.characteristic) slot.characteristic.stopNotifications().catch(() => {});
+            if (slot.device && slot.device.gatt.connected) slot.device.gatt.disconnect();
+            onDisc(idx);
         }
 
-        function onSlotDisconnected(idx) {
+        function onDisc(idx) {
             const slot = slots[idx];
             slot.connected = false;
             slot.device = null;
             slot.characteristic = null;
             slot.bpm = 0;
             slot.rr = 0;
-            showToast(`Línea 0${idx + 1} desconectada`);
+            slot.alarmState = 'ok';
+            renderConfigSlots();
             renderSlots();
         }
 
-        function manejarPulsoSlot(idx, event) {
+        function onPulso(idx, ev) {
             const slot = slots[idx];
-            const value = event.target.value;
-            const flags = value.getUint8(0);
-            const rate16Bits = flags & 0x1;
-            const bpm = rate16Bits ? value.getUint16(1, true) : value.getUint8(1);
-
+            const val = ev.target.value;
+            const flags = val.getUint8(0);
+            const r16 = flags & 0x1;
+            const bpm = r16 ? val.getUint16(1, true) : val.getUint8(1);
             slot.bpm = bpm;
-            const hasRr = flags & 0x10;
-            if (hasRr) {
-                const offset = rate16Bits ? 3 : 2;
-                if (value.byteLength >= offset + 2) {
-                    slot.rr = value.getUint16(offset, true);
-                }
+
+            if (flags & 0x10) {
+                const off = r16 ? 3 : 2;
+                if (val.byteLength >= off + 2) slot.rr = val.getUint16(off, true);
             }
 
-            const bpmEl = document.getElementById(`bpmNum_${idx}`);
-            const rrEl = document.getElementById(`rrVal_${idx}`);
-            const pctEl = document.getElementById(`pctVal_${idx}`);
-            const cardEl = document.getElementById(`slotCard_${idx}`);
+            const techo = getTechoEfectivo(slot);
+            const pct = Math.min(100, Math.round((bpm / techo) * 100));
 
-            const fcMax = slot.athlete ? slot.athlete.fcMax : 195;
-            const pct = Math.round((bpm / fcMax) * 100);
+            const bpmEl = document.getElementById(`bpm_${idx}`);
+            const rrEl = document.getElementById(`rr_${idx}`);
+            const pctEl = document.getElementById(`pct_${idx}`);
+            const barEl = document.getElementById(`bar_${idx}`);
+            const limEl = document.getElementById(`lim_${idx}`);
+            const cardEl = document.getElementById(`slotCard_${idx}`);
 
             if (bpmEl) {
                 bpmEl.innerText = bpm;
-                if (bpm >= fcMax * 0.9) bpmEl.style.color = 'var(--accent)';
-                else if (bpm >= 140) bpmEl.style.color = 'var(--warn)';
-                else if (bpm >= 100) bpmEl.style.color = 'var(--cold)';
-                else bpmEl.style.color = '#ffffff';
+                bpmEl.classList.add('beat');
+                setTimeout(() => bpmEl.classList.remove('beat'), 110);
             }
             if (rrEl) rrEl.innerText = slot.rr > 0 ? slot.rr : '--';
             if (pctEl) pctEl.innerText = `${pct}%`;
+            if (barEl) barEl.style.width = `${pct}%`;
+            if (limEl) limEl.innerText = techo;
 
-            const modoGlobal = document.getElementById('globalModeSelect').value;
-            const limiteManual = parseInt(document.getElementById('globalLimiterBpm').value, 10) || 160;
-            const superaLimite = (bpm >= fcMax * 0.9) || (modoGlobal === 'limitador' && bpm >= limiteManual);
+            const who = slot.athlete ? slot.athlete.name : `Línea ${idx + 1}`;
+            const now = Date.now();
+            const prevState = slot.alarmState;
 
-            if (cardEl) cardEl.classList.toggle('alarm', superaLimite);
-            if (superaLimite) {
-                beep(880, 0.1, 0.06);
-                const now = Date.now();
-                if (now - slot.lastVoiceAlarm > 15000) {
-                    slot.lastVoiceAlarm = now;
-                    const who = slot.athlete ? slot.athlete.name : `Línea ${idx + 1}`;
-                    hablar(`Precaución, ${who} cerca del límite cardíaco.`);
+            if (bpm >= techo - 5) {
+                slot.alarmState = 'crit';
+                if (cardEl) { cardEl.classList.remove('warn-state'); cardEl.classList.add('crit-state'); }
+                if (bpmEl) bpmEl.style.color = '#e50914';
+                dobleBeep();
+                if (now - slot.lastVoiceTs > 10000 || prevState !== 'crit') {
+                    slot.lastVoiceTs = now;
+                    hablar(`${who}, detenerse.`);
+                }
+            } else if (bpm >= techo - 15) {
+                slot.alarmState = 'warn';
+                if (cardEl) { cardEl.classList.add('warn-state'); cardEl.classList.remove('crit-state'); }
+                if (bpmEl) bpmEl.style.color = '#f59e0b';
+                if (prevState !== 'warn' || now - slot.lastVoiceTs > 12000) {
+                    slot.lastVoiceTs = now;
+                    beep(880, 0.12, 0.08);
+                    hablar(`Alerta, ${who} acercándose al límite.`);
+                }
+            } else {
+                if (cardEl) { cardEl.classList.remove('warn-state', 'crit-state'); }
+                if (bpmEl) bpmEl.style.color = '#ffffff';
+                if ((prevState === 'crit' || prevState === 'warn') && bpm <= techo - 20) {
+                    slot.alarmState = 'ok';
+                    hablar(`${who}, ritmo seguro.`);
+                } else if (bpm <= techo - 20) {
+                    slot.alarmState = 'ok';
                 }
             }
         }
 
-        /* ========== BUSCADOR INTELIGENTE DE STRIKERS ========== */
-        function abrirSearchModal(idx) {
-            activeSearchSlotIndex = idx;
-            pendingUserSelection = null;
-            document.getElementById('searchModalTitle').innerText = `Vincular Striker - Línea 0${idx + 1}`;
-            document.getElementById('strikerSearchInput').value = '';
-            document.getElementById('selectedPreviewBox').classList.add('hidden');
-            filtrarStrikersModal('');
+        /* ========== BUSCADOR STRIKER ========== */
+        function abrirSearch(idx) {
+            searchSlotIdx = idx;
+            pendingUser = null;
+            document.getElementById('searchTitle').innerText = `Línea 0${idx + 1}`;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('previewBox').classList.add('hidden');
+            filtrarStrikers('');
             document.getElementById('searchModal').classList.add('active');
-            setTimeout(() => document.getElementById('strikerSearchInput').focus(), 100);
+            setTimeout(() => document.getElementById('searchInput').focus(), 80);
         }
-
-        function cerrarSearchModal() {
-            document.getElementById('searchModal').classList.remove('active');
-        }
-
-        function filtrarStrikersModal(query) {
-            const box = document.getElementById('strikerSuggestions');
+        function cerrarSearch() { document.getElementById('searchModal').classList.remove('active'); }
+        function filtrarStrikers(query) {
+            const box = document.getElementById('suggestionsBox');
             box.innerHTML = '';
             const q = (query || '').trim().toLowerCase();
-
             if (dbUsers.length === 0) {
-                box.innerHTML = `<div style="font-size:0.72rem; color:var(--muted); padding:8px;">No hay usuarios cargados de Supabase. Presiona "Sincronizar DB".</div>`;
+                box.innerHTML = `<div style="font-size:0.7rem;color:var(--muted);padding:8px;">Sincroniza la DB primero.</div>`;
                 return;
             }
-
-            const matches = dbUsers.filter(u => {
+            const list = dbUsers.filter(u => {
                 if (!q) return true;
-                const n = (u.name || '').toLowerCase();
-                const e = (u.email || '').toLowerCase();
-                return n.includes(q) || e.includes(q);
+                return (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q);
             }).slice(0, 20);
 
-            if (matches.length === 0) {
-                box.innerHTML = `<div style="font-size:0.72rem; color:var(--muted); padding:8px;">Sin coincidencias.</div>`;
-                return;
-            }
-
-            matches.forEach(u => {
+            list.forEach(u => {
                 const name = u.name || 'Sin nombre';
                 const photo = u.photo_url || u.avatar_url || '';
-                const avHTML = (photo && photo.startsWith('http'))
-                    ? `<img src="${photo}" alt="${name}">`
-                    : iniciales(name);
+                const edad = getEdad(u);
+                const peso = getPeso(u);
+                const av = (photo && photo.startsWith('http')) ? `<img src="${photo}" alt="">` : iniciales(name);
 
                 const item = document.createElement('div');
                 item.className = 'suggestion-item';
                 item.innerHTML = `
-                    <div class="avatar" style="width:36px; height:36px; font-size:0.7rem;">${avHTML}</div>
-                    <div style="min-width:0; flex:1;">
-                        <div style="font-size:0.78rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${name}</div>
-                        <div style="font-size:0.65rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${u.email || ''}</div>
+                    <div class="cfg-avatar">${av}</div>
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-size:0.82rem;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>
+                        <div style="font-size:0.62rem;color:var(--muted);">${edad ? edad + 'a' : '--'} · ${peso ? peso + 'kg' : '--'}</div>
                     </div>
                 `;
-                item.onclick = () => preseleccionarStriker(u);
+                item.onclick = () => preselect(u);
                 box.appendChild(item);
             });
         }
-
-        function preseleccionarStriker(u) {
-            pendingUserSelection = u;
+        function preselect(u) {
+            pendingUser = u;
             const name = u.name || 'Sin nombre';
             const photo = u.photo_url || u.avatar_url || '';
-            const ageVal = u.age ?? u.edad ?? '';
-            const weightVal = u.weight ?? u.peso ?? '';
-
-            document.getElementById('prevAvatar').innerHTML = (photo && photo.startsWith('http'))
-                ? `<img src="${photo}" alt="${name}">`
-                : iniciales(name);
+            const edad = getEdad(u);
+            const peso = getPeso(u);
+            document.getElementById('prevAvatar').innerHTML = (photo && photo.startsWith('http')) ? `<img src="${photo}" alt="">` : iniciales(name);
             document.getElementById('prevName').innerText = name;
-            document.getElementById('prevEmail').innerText = u.email || 'Sin correo';
-            document.getElementById('prevAgeInput').value = ageVal;
-            document.getElementById('prevWeightInput').value = weightVal;
-
-            document.getElementById('selectedPreviewBox').classList.remove('hidden');
+            document.getElementById('prevEmail').innerText = u.email || '';
+            document.getElementById('prevAge').value = edad !== null ? edad : '';
+            document.getElementById('prevWeight').value = peso !== null ? peso : '';
+            document.getElementById('previewBox').classList.remove('hidden');
         }
+        function confirmarStriker() {
+            if (searchSlotIdx === null || !pendingUser) return;
+            const u = pendingUser;
+            const aRaw = document.getElementById('prevAge').value.trim();
+            const wRaw = document.getElementById('prevWeight').value.trim();
+            const age = aRaw !== '' ? parseInt(aRaw, 10) : null;
+            const weight = wRaw !== '' ? parseFloat(wRaw) : null;
 
-        function confirmarVinculacionStriker() {
-            if (activeSearchSlotIndex === null || !pendingUserSelection) return;
-            const u = pendingUserSelection;
-            const ageRaw = document.getElementById('prevAgeInput').value.trim();
-            const weightRaw = document.getElementById('prevWeightInput').value.trim();
-
-            const age = ageRaw !== '' ? parseInt(ageRaw, 10) : null;
-            const weight = weightRaw !== '' ? parseFloat(weightRaw) : null;
-            const fcMax = calcularFcMax(age);
-
-            slots[activeSearchSlotIndex].athlete = {
+            slots[searchSlotIdx].athlete = {
                 id: u.id || '',
                 name: u.name || 'Striker',
                 email: u.email || '',
                 photo: (u.photo_url || u.avatar_url || '').startsWith('http') ? (u.photo_url || u.avatar_url) : '',
                 age,
                 weight,
-                fcMax
+                fcMax: calcFcMax(age)
             };
-
-            cerrarSearchModal();
+            cerrarSearch();
+            renderConfigSlots();
             renderSlots();
-            showToast(`Vinculado en Línea 0${activeSearchSlotIndex + 1}`);
         }
 
-        /* ========== TESTS INDEPENDIENTES Y EN SIMULTÁNEO ========== */
-        function iniciarAmbasLineas() {
-            iniciarTestSlot(0);
-            iniciarTestSlot(1);
-        }
-
-        function detenerTestSlot(idx) {
-            const slot = slots[idx];
-            if (slot.testInterval) {
-                clearInterval(slot.testInterval);
-                slot.testInterval = null;
+        /* ========== TESTS (INCLUYE LIBRE GRABADO + MARCAS) ========== */
+        function iniciarSimultaneo() {
+            const elegibles = slots.filter(s => s.mode === 'recuperacion' || s.mode === 'cronometrado' || s.mode === 'libre_grabado');
+            if (elegibles.length === 0) {
+                toast('Elige un modo grabable');
+                return;
             }
-            slot.testRunning = false;
-            slot.phaseLabel = 'Detenido';
-            slot.timerText = '--:--';
-            actualizarUITestSlot(idx);
+            beep(1046, 0.2, 0.1);
+            hablar('Todos, iniciado.');
+            elegibles.forEach((s, i) => iniciarSlot(s.id, true, i === 0));
         }
 
-        function actualizarUITestSlot(idx) {
-            const slot = slots[idx];
-            const ph = document.getElementById(`phaseLbl_${idx}`);
-            const tm = document.getElementById(`timerVal_${idx}`);
-            const bRun = document.getElementById(`btnRun_${idx}`);
-            const bStop = document.getElementById(`btnStop_${idx}`);
-            if (ph) ph.innerText = slot.phaseLabel;
-            if (tm) tm.innerText = slot.timerText;
-            if (bRun) {
-                bRun.innerText = slot.testRunning ? 'En curso...' : 'Iniciar esta línea';
-                bRun.disabled = slot.testRunning;
+        function marcarRoundSlot(idx) {
+            const s = slots[idx];
+            if (!s.testRunning) return;
+            s.marks.push(s.testLog.length);
+            beep(1200, 0.08, 0.08);
+            toast(`Marca #${s.marks.length} (${fmtTime(s.elapsedSec)})`);
+        }
+
+        function detenerSlot(idx, guardarLibre = false) {
+            const s = slots[idx];
+            const teníaLog = s.testLog.length > 1;
+            if (s.testInterval) { clearInterval(s.testInterval); s.testInterval = null; }
+            s.testRunning = false;
+            if (guardarLibre && s.testMode === 'libre_grabado' && teníaLog) {
+                guardarTestEnBandeja(idx, false);
             }
-            if (bStop) bStop.disabled = !slot.testRunning;
+            s.phaseLabel = '';
+            s.timerText = '';
+            renderSlots();
         }
 
-        function iniciarTestSlot(idx) {
-            const modo = document.getElementById('globalModeSelect').value;
-            if (modo === 'libre' || modo === 'limitador') return;
+        function syncTestUI(idx) {
+            const s = slots[idx];
+            const tm = document.getElementById(`tm_${idx}`);
+            const br = document.getElementById(`brun_${idx}`);
+            const bs = document.getElementById(`bstop_${idx}`);
+            if (tm) tm.innerText = s.timerText;
+            if (br) {
+                br.disabled = s.testRunning;
+                br.innerText = s.testRunning ? (s.phaseLabel || 'Live') : 'Iniciar';
+            }
+            if (bs) bs.disabled = !s.testRunning;
+        }
 
+        function iniciarSlot(idx, isSimultaneo, isSpeaker = true) {
             const slot = slots[idx];
+            if (slot.mode !== 'recuperacion' && slot.mode !== 'cronometrado' && slot.mode !== 'libre_grabado') return;
             if (slot.testRunning) return;
 
-            slot.testMode = modo;
+            slot.testMode = slot.mode;
             slot.testRunning = true;
             slot.testLog = [];
+            slot.rrLog = [];
+            slot.marks = [];
+            slot.elapsedSec = 0;
             slot.bpmInicioRec = 0;
             slot.bpmFinRec = 0;
 
-            beep(1046, 0.2, 0.1);
-            const who = slot.athlete ? slot.athlete.name : `Línea ${idx + 1}`;
+            const sujeto = isSimultaneo ? 'Todos' : (slot.athlete ? slot.athlete.name : `Línea ${idx + 1}`);
+            const speak = !isSimultaneo || isSpeaker;
 
-            if (modo === 'recuperacion') {
-                // 0-5s reposo | 5-35s máxima intensidad | 35-95s recuperación (Total 95s)
+            if (!isSimultaneo) {
+                beep(1046, 0.18, 0.09);
+                hablar(`${sujeto}, iniciado.`);
+            }
+
+            if (slot.mode === 'libre_grabado') {
+                renderSlots();
+                slot.testInterval = setInterval(() => {
+                    slot.testLog.push(slot.bpm > 0 ? slot.bpm : 0);
+                    if (slot.rr > 0) slot.rrLog.push(slot.rr);
+                    slot.elapsedSec++;
+                    slot.phaseLabel = `M:${slot.marks.length}`;
+                    slot.timerText = fmtTime(slot.elapsedSec);
+                    syncTestUI(idx);
+                }, 1000);
+            } else if (slot.mode === 'recuperacion') {
                 let elapsed = 0;
                 const total = 95;
-                hablar(`Iniciando test de recuperación para ${who}.`);
-
                 slot.testInterval = setInterval(() => {
                     const lectura = slot.bpm > 0 ? slot.bpm : 0;
                     slot.testLog.push(lectura);
+                    if (slot.rr > 0) slot.rrLog.push(slot.rr);
+                    slot.elapsedSec = elapsed;
 
                     if (elapsed < 5) {
-                        slot.phaseLabel = 'FASE 1: REPOSO';
-                        slot.timerText = formatMMSS(total - elapsed);
+                        slot.phaseLabel = 'Reposo';
+                        slot.timerText = fmtTime(total - elapsed);
                     } else if (elapsed < 35) {
-                        if (elapsed === 5) hablar(`${who}, máxima intensidad.`);
-                        slot.phaseLabel = 'FASE 2: MÁXIMA INTENSIDAD';
-                        slot.timerText = formatMMSS(total - elapsed);
+                        if (elapsed === 5 && speak) hablar(`${sujeto}, máxima intensidad.`);
+                        slot.phaseLabel = 'Máx';
+                        slot.timerText = fmtTime(total - elapsed);
                     } else {
                         if (elapsed === 35) {
                             slot.bpmInicioRec = lectura;
-                            hablar(`${who}, recuperación pasiva.`);
+                            if (speak) hablar(`${sujeto}, recuperación.`);
                         }
-                        slot.phaseLabel = 'FASE 3: RECUPERACIÓN';
-                        slot.timerText = formatMMSS(total - elapsed);
-                        if (elapsed === total - 1) {
-                            slot.bpmFinRec = lectura;
-                        }
+                        slot.phaseLabel = 'Recu';
+                        slot.timerText = fmtTime(total - elapsed);
+                        if (elapsed === total - 1) slot.bpmFinRec = lectura;
                     }
 
-                    actualizarUITestSlot(idx);
+                    syncTestUI(idx);
                     elapsed++;
 
                     if (elapsed >= total) {
                         clearInterval(slot.testInterval);
                         slot.testInterval = null;
                         slot.testRunning = false;
-                        slot.phaseLabel = 'COMPLETADO';
+                        slot.phaseLabel = '';
                         slot.timerText = '00:00';
-                        actualizarUITestSlot(idx);
-                        hablar(`Test finalizado para ${who}.`);
-                        generarReporteSlot(idx);
+                        syncTestUI(idx);
+                        if (speak) hablar(`${sujeto}, finalizado.`);
+                        guardarTestEnBandeja(idx, isSimultaneo);
                     }
                 }, 1000);
-            } else if (modo === 'cronometrado') {
-                const duracion = Math.max(5, parseInt(document.getElementById('globalCronoSec').value, 10) || 60);
-                slot.cronoTop = parseInt(document.getElementById('globalCronoTop').value, 10) || 165;
-                let restante = duracion;
-                hablar(`Medición cronometrada iniciada para ${who}.`);
-
+            } else {
+                const dur = Math.max(5, slot.cronoSec || 60);
+                let rest = dur;
                 slot.testInterval = setInterval(() => {
-                    const lectura = slot.bpm > 0 ? slot.bpm : 0;
-                    slot.testLog.push(lectura);
-                    slot.phaseLabel = `CRONOMETRADO (${duracion}s)`;
-                    slot.timerText = formatMMSS(restante);
-                    actualizarUITestSlot(idx);
-
-                    restante--;
-                    if (restante < 0) {
+                    slot.testLog.push(slot.bpm > 0 ? slot.bpm : 0);
+                    if (slot.rr > 0) slot.rrLog.push(slot.rr);
+                    slot.elapsedSec = dur - rest;
+                    slot.phaseLabel = `${dur}s`;
+                    slot.timerText = fmtTime(rest);
+                    syncTestUI(idx);
+                    rest--;
+                    if (rest < 0) {
                         clearInterval(slot.testInterval);
                         slot.testInterval = null;
                         slot.testRunning = false;
-                        slot.phaseLabel = 'COMPLETADO';
+                        slot.phaseLabel = '';
                         slot.timerText = '00:00';
-                        actualizarUITestSlot(idx);
-                        hablar(`Medición finalizada para ${who}.`);
-                        generarReporteSlot(idx);
+                        syncTestUI(idx);
+                        if (speak) hablar(`${sujeto}, finalizado.`);
+                        guardarTestEnBandeja(idx, isSimultaneo);
                     }
                 }, 1000);
             }
         }
 
-        /* ========== REPORTES Y GRÁFICAS ========== */
-        function dibujarGrafica(canvas, log, mode, topLimit) {
+        /* ========== GUARDAR & RENDER BANDEJA ========== */
+        function guardarTestEnBandeja(idx, wasSimultaneo) {
+            const slot = slots[idx];
+            const log = [...slot.testLog];
+            const validos = log.filter(v => v > 0);
+            const minBpm = validos.length ? Math.min(...validos) : 0;
+            const maxBpm = validos.length ? Math.max(...validos) : 0;
+            const avgBpm = validos.length ? Math.round(validos.reduce((a, b) => a + b, 0) / validos.length) : 0;
+            const rrAvg = slot.rrLog.length ? Math.round(slot.rrLog.reduce((a, b) => a + b, 0) / slot.rrLog.length) : 0;
+            const techo = getTechoEfectivo(slot);
+
+            const nombre = slot.athlete ? slot.athlete.name : `Línea 0${idx + 1}`;
+            const photo = (slot.athlete && slot.athlete.photo) ? slot.athlete.photo : '';
+            const age = (slot.athlete && slot.athlete.age) ? slot.athlete.age : null;
+            const weight = (slot.athlete && slot.athlete.weight) ? slot.athlete.weight : null;
+            const metaLine = `${age ? age + 'A' : '--'} · ${weight ? weight + 'KG' : '--'} · MAX ${techo}`;
+            const durText = fmtTime(log.length);
+
+            let title = 'LIBRE GRABADO';
+            let verdict = 'COMPLETADO';
+            let color = '#22c55e';
+            let subLine = `Mín ${minBpm} · Prom ${avgBpm} · Pico ${maxBpm}`;
+
+            if (slot.testMode === 'recuperacion') {
+                title = 'RECUPERACIÓN 95S';
+                const baseArr = log.slice(0, 5).filter(v => v > 0);
+                const maxArr = log.slice(5, 35).filter(v => v > 0);
+                const baseAvg = baseArr.length ? Math.round(baseArr.reduce((a, b) => a + b, 0) / baseArr.length) : 0;
+                const peakMax = maxArr.length ? Math.max(...maxArr) : 0;
+                const deltaSubida = peakMax - baseAvg;
+                const deltaRec = slot.bpmInicioRec - slot.bpmFinRec;
+                subLine = `Subida +${deltaSubida} PPM · Recu 60s -${deltaRec} PPM`;
+                if (peakMax === 0) { verdict = 'SIN SEÑAL'; color = '#e50914'; }
+                else if (deltaSubida < 15 || peakMax < 100) { verdict = 'ESFUERZO BAJO'; color = '#e50914'; }
+                else if (deltaRec >= 30) { verdict = 'ÉLITE'; color = '#22c55e'; }
+                else if (deltaRec >= 18) { verdict = 'ESTÁNDAR'; color = '#f59e0b'; }
+                else { verdict = 'LENTA'; color = '#e50914'; }
+            } else if (slot.testMode === 'cronometrado') {
+                title = `CRONOMETRADO ${durText}`;
+                const supero = validos.some(v => v > slot.cronoTop);
+                subLine = `Pico ${maxBpm} PPM · Tope ${slot.cronoTop} PPM`;
+                if (maxBpm === 0) { verdict = 'SIN SEÑAL'; color = '#e50914'; }
+                else if (supero) { verdict = 'TOPE SUPERADO'; color = '#e50914'; }
+                else { verdict = 'EN RANGO'; color = '#22c55e'; }
+            } else {
+                if (maxBpm === 0) { verdict = 'SIN SEÑAL'; color = '#e50914'; }
+                else if (maxBpm >= techo - 5) { verdict = 'ZONA CRÍTICA'; color = '#e50914'; }
+                else { verdict = 'TRAZABILIDAD OK'; color = '#22c55e'; }
+            }
+
+            const now = new Date();
+            savedTests.unshift({
+                id: `${Date.now()}_${idx}`,
+                createdMs: now.getTime(),
+                dateStr: now.toLocaleDateString('es-CO', { day: '2-digit', month: 'short' }) + ' ' + now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }),
+                nombre, photo, metaLine, title, verdict, color, subLine,
+                minBpm, avgBpm, maxBpm, rrAvg, techo, durText,
+                marks: [...slot.marks],
+                log, mode: slot.testMode, topLimit: slot.cronoTop
+            });
+            guardarBandejaLocal();
+            toast(`Guardado: ${nombre}`);
+            if (!wasSimultaneo || idx === 1) abrirBandeja();
+        }
+
+        function dibujarGrafica(canvas, log, mode, topLimit, marks = []) {
             const c = canvas.getContext('2d');
             c.fillStyle = '#000000';
             c.fillRect(0, 0, canvas.width, canvas.height);
 
-            const pL = 36, pR = 14, pT = 18, pB = 22;
+            const pL = 22, pR = 10, pT = 12, pB = 14;
             const w = canvas.width - pL - pR;
             const h = canvas.height - pT - pB;
             const baseY = canvas.height - pB;
 
-            c.strokeStyle = '#24242c';
+            c.strokeStyle = '#1b1b22';
             c.lineWidth = 1;
             c.beginPath();
-            c.moveTo(pL, pT);
-            c.lineTo(pL, baseY);
-            c.lineTo(canvas.width - pR, baseY);
+            c.moveTo(pL, pT); c.lineTo(pL, baseY); c.lineTo(canvas.width - pR, baseY);
             c.stroke();
 
             if (mode === 'recuperacion') {
                 const x1 = pL + (5 / 95) * w;
                 const x2 = pL + (35 / 95) * w;
-                c.strokeStyle = '#666';
-                c.setLineDash([3, 3]);
+                c.strokeStyle = 'rgba(255,255,255,0.28)';
+                c.setLineDash([2, 3]);
                 c.beginPath();
                 c.moveTo(x1, pT); c.lineTo(x1, baseY);
                 c.moveTo(x2, pT); c.lineTo(x2, baseY);
                 c.stroke();
                 c.setLineDash([]);
-            } else {
+            } else if (mode === 'cronometrado') {
                 const yTop = baseY - ((Math.min(220, Math.max(40, topLimit)) - 40) / 180) * h;
-                c.strokeStyle = '#ffffff';
+                c.strokeStyle = 'rgba(255,255,255,0.4)';
                 c.setLineDash([2, 3]);
                 c.beginPath();
-                c.moveTo(pL, yTop);
-                c.lineTo(canvas.width - pR, yTop);
+                c.moveTo(pL, yTop); c.lineTo(canvas.width - pR, yTop);
                 c.stroke();
                 c.setLineDash([]);
-                c.fillStyle = '#fff';
-                c.font = '9px sans-serif';
-                c.fillText(`TOPE ${topLimit} BPM`, pL + 4, yTop - 4);
             }
 
-            if (log.length > 1) {
+            if (marks && marks.length > 0 && log.length > 1) {
+                c.strokeStyle = 'rgba(255,255,255,0.35)';
+                c.setLineDash([2, 3]);
+                marks.forEach(mIdx => {
+                    const xm = pL + (mIdx / Math.max(1, log.length - 1)) * w;
+                    c.beginPath();
+                    c.moveTo(xm, pT); c.lineTo(xm, baseY);
+                    c.stroke();
+                });
+                c.setLineDash([]);
+            }
+
+            if (log && log.length > 1) {
                 const stepX = w / (log.length - 1);
-                c.strokeStyle = '#e50914';
+                const grad = c.createLinearGradient(0, pT, 0, baseY);
+                grad.addColorStop(0, '#c8101a');
+                grad.addColorStop(1, '#3d0205');
+                c.strokeStyle = grad;
                 c.lineWidth = 1.5;
                 c.beginPath();
                 log.forEach((bpm, i) => {
-                    const val = Math.min(220, Math.max(40, bpm || 40));
+                    const v = Math.min(220, Math.max(40, bpm || 40));
                     const px = pL + i * stepX;
-                    const py = baseY - ((val - 40) / 180) * h;
+                    const py = baseY - ((v - 40) / 180) * h;
                     if (i === 0) c.moveTo(px, py);
                     else c.lineTo(px, py);
                 });
@@ -1224,129 +1851,351 @@
             }
         }
 
-        function generarReporteSlot(idx) {
-            const slot = slots[idx];
-            const log = slot.testLog;
-            const nombre = slot.athlete ? slot.athlete.name : `Línea 0${idx + 1}`;
-            const ageStr = (slot.athlete && slot.athlete.age) ? `${slot.athlete.age}a` : 'Edad N/D';
-            const weightStr = (slot.athlete && slot.athlete.weight) ? `${slot.athlete.weight}kg` : 'Peso N/D';
-            const headerTxt = `${nombre} (${ageStr}, ${weightStr})`;
-
-            let title = 'Reporte Test de Recuperación';
-            let verdict = 'COMPLETADO';
-            let color = '#22c55e';
-            let subidaTxt = '';
-            let recuTxt = '';
-
-            if (slot.testMode === 'recuperacion') {
-                // Índices exactos: 0-5 reposo, 5-35 máx, 35-95 recuperación
-                const baseArr = log.slice(0, 5).filter(v => v > 0);
-                const maxArr = log.slice(5, 35).filter(v => v > 0);
-                const baseAvg = baseArr.length ? Math.round(baseArr.reduce((a, b) => a + b, 0) / baseArr.length) : 0;
-                const peakMax = maxArr.length ? Math.max(...maxArr) : 0;
-                const deltaSubida = peakMax - baseAvg;
-                const deltaRec = slot.bpmInicioRec - slot.bpmFinRec;
-
-                subidaTxt = `Subida: +${deltaSubida} BPM (Pico: ${peakMax} BPM)`;
-                recuTxt = `Recuperación 60s: -${deltaRec} BPM`;
-
-                if (peakMax === 0) {
-                    verdict = 'SIN SEÑAL BLE';
-                    color = '#e50914';
-                } else if (deltaSubida < 15 || peakMax < 100) {
-                    verdict = 'ESFUERZO INSUFICIENTE';
-                    color = '#e50914';
-                } else if (deltaRec >= 30) {
-                    verdict = 'RECUPERACIÓN ÉLITE';
-                    color = '#22c55e';
-                } else if (deltaRec >= 18) {
-                    verdict = 'RECUPERACIÓN ESTÁNDAR';
-                    color = '#f59e0b';
-                } else {
-                    verdict = 'RECUPERACIÓN LENTA';
-                    color = '#e50914';
-                }
-            } else {
-                title = 'Reporte Medición Cronometrada';
-                const validos = log.filter(v => v > 0);
-                const maxReg = validos.length ? Math.max(...validos) : 0;
-                const supero = validos.some(v => v > slot.cronoTop);
-                subidaTxt = `Pico Máximo: ${maxReg} BPM`;
-                recuTxt = `Umbral: ${slot.cronoTop} BPM`;
-                if (maxReg === 0) {
-                    verdict = 'SIN SEÑAL BLE';
-                    color = '#e50914';
-                } else if (supero) {
-                    verdict = 'TOPE SUPERADO';
-                    color = '#e50914';
-                } else {
-                    verdict = 'DENTRO DEL TOPE';
-                    color = '#22c55e';
-                }
-            }
-
-            activeReportData = { nombre, headerTxt, title, verdict, color, subidaTxt, recuTxt, log, mode: slot.testMode, topLimit: slot.cronoTop };
-
-            document.getElementById('repModalTitle').innerText = title;
-            document.getElementById('repModalAthlete').innerText = headerTxt;
-            document.getElementById('repModalVerdict').innerText = verdict;
-            document.getElementById('repModalVerdict').style.color = color;
-            document.getElementById('repModalSubida').innerText = subidaTxt;
-            document.getElementById('repModalRecu').innerText = recuTxt;
-            dibujarGrafica(document.getElementById('previewCanvas'), log, slot.testMode, slot.cronoTop);
-
-            document.getElementById('expTitle').innerText = title.toUpperCase();
-            document.getElementById('expAthlete').innerText = headerTxt;
-            document.getElementById('expVerdict').innerText = verdict;
-            document.getElementById('expVerdict').style.color = color;
-            document.getElementById('expSubida').innerText = subidaTxt;
-            document.getElementById('expRecu').innerText = recuTxt;
-            document.getElementById('expPhases').style.display = slot.testMode === 'recuperacion' ? 'flex' : 'none';
-            dibujarGrafica(document.getElementById('expCanvas'), log, slot.testMode, slot.cronoTop);
-
-            document.getElementById('reportModal').classList.add('active');
+        function setTrayView(view) {
+            trayView = view;
+            localStorage.setItem(TRAY_VIEW_KEY, view);
+            renderTray();
         }
 
-        function cerrarReportModal() {
-            document.getElementById('reportModal').classList.remove('active');
+        function toggleExpandTest(id) {
+            expandedTestId = (expandedTestId === id) ? null : id;
+            renderTray();
         }
 
-        function descargarJPGReporte() {
-            if (!window.html2canvas) {
-                alert('html2canvas no está cargado.');
+        function abrirBandeja() {
+            renderTray();
+            document.getElementById('trayModal').classList.add('active');
+        }
+        function cerrarBandeja() { document.getElementById('trayModal').classList.remove('active'); }
+
+        function renderTray() {
+            const list = document.getElementById('trayList');
+            const empty = document.getElementById('trayEmpty');
+            document.getElementById('btnViewCollage').classList.toggle('active', trayView === 'collage');
+            document.getElementById('btnViewList').classList.toggle('active', trayView === 'list');
+            list.className = `tray-container ${trayView}`;
+            list.innerHTML = '';
+
+            const ordered = [...savedTests].sort((a, b) => (b.createdMs || 0) - (a.createdMs || 0));
+            if (ordered.length === 0) {
+                empty.classList.remove('hidden');
                 return;
             }
-            const el = document.getElementById('exportContainer');
-            html2canvas(el, { scale: 2, useCORS: true }).then(canvas => {
-                const link = document.createElement('a');
-                const safeName = (activeReportData?.nombre || 'Striker').replace(/\s+/g, '_');
-                link.download = `Reporte_Apex_${safeName}.jpg`;
-                link.href = canvas.toDataURL('image/jpeg', 0.95);
-                link.click();
-                showToast('JPG descargado');
-                cerrarReportModal();
+            empty.classList.add('hidden');
+
+            ordered.forEach(item => {
+                const isExp = expandedTestId === item.id;
+                const el = document.createElement('div');
+                el.className = `tray-item ${isExp ? 'expanded' : ''}`;
+                el.onclick = () => toggleExpandTest(item.id);
+
+                const av = item.photo
+                    ? `<img src="${item.photo}" crossorigin="anonymous" alt="">`
+                    : iniciales(item.nombre);
+
+                el.innerHTML = `
+                    <div class="tray-item-top">
+                        <div class="tray-thumb">${av}</div>
+                        <div class="tray-item-info">
+                            <div class="tray-name">${item.nombre}</div>
+                            <div class="tray-meta">${item.dateStr} · ${item.durText || ''}</div>
+                        </div>
+                        <div class="tray-verdict" style="color:${item.color};">${item.verdict}</div>
+                    </div>
+
+                    <canvas class="tray-canvas" id="tc_${item.id}" width="320" height="150"></canvas>
+
+                    <div class="tray-detail-grid">
+                        <div class="td-cell"><div class="td-lbl">Mín</div><div class="td-val">${item.minBpm || '--'}</div></div>
+                        <div class="td-cell"><div class="td-lbl">Prom</div><div class="td-val">${item.avgBpm || '--'}</div></div>
+                        <div class="td-cell"><div class="td-lbl">Pico</div><div class="td-val" style="color:#e50914;">${item.maxBpm || '--'}</div></div>
+                        <div class="td-cell"><div class="td-lbl">R-R</div><div class="td-val">${item.rrAvg || '--'}</div></div>
+                        <div class="td-cell"><div class="td-lbl">Techo</div><div class="td-val">${item.techo || '--'}</div></div>
+                        <div class="td-cell"><div class="td-lbl">Marcas</div><div class="td-val">${(item.marks || []).length}</div></div>
+                    </div>
+
+                    <div class="tray-meta" style="color:#b4b4be;">${item.subLine || ''}</div>
+
+                    <div class="row" onclick="event.stopPropagation()">
+                        <button class="btn-v1 btn-sm" onclick="exportarTest('${item.id}', false)">JPG</button>
+                        <button class="btn-sm" onclick="exportarTest('${item.id}', true)">Enviar</button>
+                        <button class="btn-ghost-danger btn-sm" style="flex:0.45;" onclick="borrarTest('${item.id}')">X</button>
+                    </div>
+                `;
+                list.appendChild(el);
+                const c = document.getElementById(`tc_${item.id}`);
+                if (c) dibujarGrafica(c, item.log, item.mode, item.topLimit, item.marks);
             });
         }
 
-        /* ========== BUCLE ECG PARA AMBAS LÍNEAS ========== */
+        function borrarTest(id) {
+            savedTests = savedTests.filter(t => t.id !== id);
+            if (expandedTestId === id) expandedTestId = null;
+            guardarBandejaLocal();
+            renderTray();
+        }
+        function formatearBandeja() {
+            if (savedTests.length === 0) return;
+            if (!confirm('¿Borrar todos los tests guardados?')) return;
+            savedTests = [];
+            expandedTestId = null;
+            guardarBandejaLocal();
+            renderTray();
+        }
+
+        /* Exportación JPG optimizada (scale 1.5, calidad 0.85) */
+        async function exportarTest(id, compartir) {
+            const item = savedTests.find(t => t.id === id);
+            if (!item || !window.html2canvas) return;
+
+            document.getElementById('expDate').innerText = item.dateStr || '';
+            document.getElementById('expAthlete').innerText = item.nombre;
+            document.getElementById('expAthleteMeta').innerText = item.metaLine || '';
+            document.getElementById('expModeTag').innerText = item.title;
+            document.getElementById('expDuration').innerText = item.durText || '';
+            document.getElementById('expMin').innerText = item.minBpm || '--';
+            document.getElementById('expAvg').innerText = item.avgBpm || '--';
+            document.getElementById('expMax').innerText = item.maxBpm || '--';
+            document.getElementById('expRR').innerText = item.rrAvg ? `${item.rrAvg} ms` : '--';
+            document.getElementById('expTecho').innerText = item.techo || '--';
+            document.getElementById('expMarks').innerText = (item.marks || []).length;
+            document.getElementById('expVerdict').innerText = item.verdict;
+            document.getElementById('expVerdict').style.color = item.color;
+            document.getElementById('expSubLine').innerText = item.subLine || '';
+            document.getElementById('expPhases').style.display = item.mode === 'recuperacion' ? 'flex' : 'none';
+
+            const avBox = document.getElementById('expAvatar');
+            avBox.innerHTML = item.photo
+                ? `<img src="${item.photo}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;" alt="">`
+                : iniciales(item.nombre);
+
+            dibujarGrafica(document.getElementById('expCanvas'), item.log, item.mode, item.topLimit, item.marks);
+
+            const canvas = await html2canvas(document.getElementById('exportContainer'), { scale: 1.5, useCORS: true, allowTaint: true });
+            const fileName = `Apex_Boxing_PPM_${item.nombre.replace(/\s+/g, '_')}.jpg`;
+
+            if (compartir && navigator.share && canvas.toBlob) {
+                canvas.toBlob(async (blob) => {
+                    try {
+                        const file = new File([blob], fileName, { type: 'image/jpeg' });
+                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                            await navigator.share({ files: [file], title: `${item.nombre} - Apex Boxing PPM` });
+                            return;
+                        }
+                    } catch (e) {}
+                    const link = document.createElement('a');
+                    link.download = fileName;
+                    link.href = canvas.toDataURL('image/jpeg', 0.85);
+                    link.click();
+                }, 'image/jpeg', 0.85);
+            } else {
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = canvas.toDataURL('image/jpeg', 0.85);
+                link.click();
+                toast('JPG optimizado listo');
+            }
+        }
+
+        /* ========== MODO CÁMARA HUD TRANSLÚCIDO OPTIMIZADO ========== */
+        let hudStream = null;
+        let hudAnimId = null;
+        let hudRecorder = null;
+        let hudChunks = [];
+        let hudRecording = false;
+        let hudSource = '0';
+        let hudLastBlobUrl = null;
+        let hudLiveHistory = [[], []];
+
+        function setHudSource(src) {
+            hudSource = src;
+            document.getElementById('hudSrc0').classList.toggle('active', src === '0');
+            document.getElementById('hudSrc1').classList.toggle('active', src === '1');
+            document.getElementById('hudSrcBoth').classList.toggle('active', src === 'both');
+        }
+
+        async function abrirCamaraHUD() {
+            document.getElementById('camModal').classList.add('active');
+            document.getElementById('btnHudDl').classList.add('hidden');
+            try {
+                hudStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 30, max: 30 } },
+                    audio: true
+                });
+                const vid = document.getElementById('hudVideo');
+                vid.srcObject = hudStream;
+                await vid.play();
+                iniciarLoopHUD();
+            } catch (e) {
+                toast('Permiso de cámara denegado');
+            }
+        }
+
+        function cerrarCamaraHUD() {
+            if (hudRecording) toggleHudRecording();
+            if (hudAnimId) { cancelAnimationFrame(hudAnimId); hudAnimId = null; }
+            if (hudStream) {
+                hudStream.getTracks().forEach(t => t.stop());
+                hudStream = null;
+            }
+            document.getElementById('camModal').classList.remove('active');
+        }
+
+        function drawHudPanel(ctx, slot, idx, x, y, w, h) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.56)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+            ctx.lineWidth = 2;
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeRect(x, y, w, h);
+
+            const nombre = slot.athlete ? slot.athlete.name.toUpperCase() : `LINEA 0${idx + 1}`;
+            const techo = getTechoEfectivo(slot);
+            const pct = slot.bpm > 0 ? Math.min(100, Math.round((slot.bpm / techo) * 100)) : 0;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.fillText(nombre, x + 22, y + 40);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(`RR ${slot.rr > 0 ? slot.rr : '--'} ms  |  ${pct}%  |  MAX ${techo}`, x + 22, y + 68);
+
+            ctx.fillStyle = slot.bpm >= techo - 5 ? '#e50914' : (slot.bpm >= techo - 15 ? '#f59e0b' : '#ffffff');
+            ctx.font = '900 84px sans-serif';
+            ctx.fillText(slot.bpm > 0 ? String(slot.bpm) : '--', x + 22, y + 158);
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText('PPM', x + 22, y + 182);
+
+            const gx = x + 215, gy = y + 90, gw = w - 235, gh = h - 110;
+            ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(gx, gy, gw, gh);
+
+            const hist = hudLiveHistory[idx];
+            if (hist.length > 1) {
+                const grad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
+                grad.addColorStop(0, '#e50914');
+                grad.addColorStop(1, '#4d0307');
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                hist.forEach((v, i) => {
+                    const px = gx + (i / (hist.length - 1)) * gw;
+                    const py = gy + gh - ((Math.min(220, Math.max(40, v)) - 40) / 180) * gh;
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                });
+                ctx.stroke();
+            }
+        }
+
+        let hudSampleTick = 0;
+        function iniciarLoopHUD() {
+            const canvas = document.getElementById('hudCanvas');
+            const ctx = canvas.getContext('2d');
+            const vid = document.getElementById('hudVideo');
+
+            function frame() {
+                if (!hudStream) return;
+                ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+
+                // Branding ampliado Apex Boxing PPM
+                ctx.fillStyle = 'rgba(0,0,0,0.48)';
+                ctx.fillRect(0, 0, canvas.width, 82);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 32px sans-serif';
+                ctx.fillText('APEX', 24, 44);
+                ctx.fillStyle = '#e50914';
+                ctx.fillText('BOXING', 120, 44);
+                ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                ctx.font = '800 14px sans-serif';
+                ctx.fillText('PPM', 24, 66);
+
+                hudSampleTick++;
+                if (hudSampleTick % 15 === 0) {
+                    [0, 1].forEach(i => {
+                        hudLiveHistory[i].push(slots[i].bpm > 0 ? slots[i].bpm : 40);
+                        if (hudLiveHistory[i].length > 90) hudLiveHistory[i].shift();
+                    });
+                }
+
+                if (hudSource === 'both') {
+                    drawHudPanel(ctx, slots[0], 0, 20, canvas.height - 460, canvas.width - 40, 205);
+                    drawHudPanel(ctx, slots[1], 1, 20, canvas.height - 235, canvas.width - 40, 205);
+                } else {
+                    const idx = hudSource === '1' ? 1 : 0;
+                    drawHudPanel(ctx, slots[idx], idx, 20, canvas.height - 245, canvas.width - 40, 215);
+                }
+
+                hudAnimId = requestAnimationFrame(frame);
+            }
+            hudAnimId = requestAnimationFrame(frame);
+        }
+
+        function toggleHudRecording() {
+            const btn = document.getElementById('btnHudRec');
+            const dot = document.getElementById('camRecDot');
+            if (!hudRecording) {
+                const canvas = document.getElementById('hudCanvas');
+                if (!canvas.captureStream) { toast('Navegador no compatible'); return; }
+                const stream = canvas.captureStream(30);
+                if (hudStream) {
+                    const audioTracks = hudStream.getAudioTracks();
+                    if (audioTracks.length) stream.addTrack(audioTracks[0]);
+                }
+                hudChunks = [];
+                const opts = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+                    ? { mimeType: 'video/webm;codecs=vp8,opus', videoBitsPerSecond: 2500000 }
+                    : { mimeType: 'video/webm', videoBitsPerSecond: 2500000 };
+                hudRecorder = new MediaRecorder(stream, opts);
+                hudRecorder.ondataavailable = (e) => { if (e.data.size > 0) hudChunks.push(e.data); };
+                hudRecorder.onstop = () => {
+                    const blob = new Blob(hudChunks, { type: 'video/webm' });
+                    if (hudLastBlobUrl) URL.revokeObjectURL(hudLastBlobUrl);
+                    hudLastBlobUrl = URL.createObjectURL(blob);
+                    document.getElementById('btnHudDl').classList.remove('hidden');
+                    toast('Video HUD optimizado listo');
+                };
+                hudRecorder.start();
+                hudRecording = true;
+                btn.innerText = 'Detener Grabación';
+                dot.classList.add('on');
+            } else {
+                if (hudRecorder && hudRecorder.state !== 'inactive') hudRecorder.stop();
+                hudRecording = false;
+                btn.innerText = 'Grabar Video HUD';
+                dot.classList.remove('on');
+            }
+        }
+
+        function descargarUltimoVideoHUD() {
+            if (!hudLastBlobUrl) return;
+            const a = document.createElement('a');
+            a.href = hudLastBlobUrl;
+            a.download = `Apex_Boxing_PPM_HUD_${Date.now()}.webm`;
+            a.click();
+        }
+
+        /* ========== ECG SUTIL ROJO -> NEGRO ========== */
         function tickEcg() {
             slots.forEach((slot, idx) => {
-                const canvas = document.getElementById(`ecgCanvas_${idx}`);
+                const canvas = document.getElementById(`ecg_${idx}`);
                 if (!canvas) return;
                 const ctx = canvas.getContext('2d');
-                const cy = canvas.height / 2;
+                const cy = canvas.height / 2 + 6;
                 let y = cy;
 
                 if (slot.bpm > 0) {
                     slot.ecgIndex++;
                     const cycle = Math.max(6, Math.floor(28 - (slot.bpm / 10)));
                     const mod = slot.ecgIndex % cycle;
-                    if (mod === 1) y = cy - 26;
-                    else if (mod === 2) y = cy + 20;
-                    else if (mod === 4) y = cy - 8;
-                    else y = cy + (Math.random() * 2 - 1);
+                    if (mod === 1) y = cy - 22;
+                    else if (mod === 2) y = cy + 16;
+                    else if (mod === 4) y = cy - 6;
+                    else y = cy + (Math.random() * 1.4 - 0.7);
                 } else {
-                    y = cy + (Math.random() * 1 - 0.5);
+                    y = cy + (Math.random() * 0.8 - 0.4);
                 }
 
                 slot.ecgData.shift();
@@ -1354,8 +2203,19 @@
 
                 ctx.fillStyle = '#000000';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.strokeStyle = slot.bpm > 0 ? '#ffffff' : '#33333b';
-                ctx.lineWidth = 1;
+
+                const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+                if (slot.bpm > 0) {
+                    grad.addColorStop(0, 'rgba(130, 6, 12, 0.08)');
+                    grad.addColorStop(0.7, 'rgba(184, 7, 16, 0.75)');
+                    grad.addColorStop(1, 'rgba(255, 255, 255, 0.9)');
+                } else {
+                    grad.addColorStop(0, '#121216');
+                    grad.addColorStop(1, '#26262e');
+                }
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = slot.bpm > 0 ? 1.15 : 0.9;
                 ctx.beginPath();
                 const step = canvas.width / slot.ecgData.length;
                 slot.ecgData.forEach((pt, i) => {
@@ -1368,10 +2228,12 @@
 
         setInterval(tickEcg, 50);
 
-        /* ========== INICIALIZACIÓN ========== */
+        /* ========== INIT ========== */
         window.addEventListener('DOMContentLoaded', () => {
+            cargarBandejaLocal();
             renderSlots();
-            recargarUsuariosSupabase();
+            recargarDatosSupabase();
+            scheduleCollapse();
         });
     </script>
 </body>
