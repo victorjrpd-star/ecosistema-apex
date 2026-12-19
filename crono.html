@@ -76,7 +76,7 @@
       margin: 0 auto;
       user-select: none;
       overscroll-behavior-y: none;
-      min-height: 100vh;
+      min-height: 100dvh;
     }
 
     /* BARRA SUPERIOR DE PROGRESO DE SUBIDA */
@@ -947,7 +947,7 @@
       z-index: 2;
     }
 
-    /* NAVEGACIÓN INFERIOR INSTANTÁNEA (SIN BACKDROP-FILTER + CAPA GPU + SAFE-AREA) */
+    /* NAVEGACIÓN INFERIOR INSTANTÁNEA (FIJA LIMPIA, SIN TRANSFORM GPU PARA EVITAR RECORTE EN IFRAME) */
     .bottom-nav-wrap {
       position: fixed;
       bottom: 0;
@@ -956,9 +956,6 @@
       background: #080809;
       border-top: 1px solid #1e1e24;
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
-      will-change: transform;
       z-index: 900;
     }
     .nav-progress-track {
@@ -2035,29 +2032,82 @@
     function toggleEcoMode(val) { applyEcoMode(val); }
 
     // =========================================================================
-    // DETECCIÓN DE COACH, CIERRE AUTOMÁTICO AL VENCER PLAZO Y BLOQUEO POR SESION_ID
+    // DETECCIÓN BLINDADA DE COACH (LOCALSTORAGE DE INDEX.HTML + SUPABASE AUTH)
     // =========================================================================
-    async function detectLoggedCoach() {
-      coachName = 'NN';
-      coachEmail = '';
-      const client = getSupabaseClient();
-      if (client) {
-        try {
-          const { data: authData } = await client.auth.getSession();
-          const email = authData?.session?.user?.email || '';
-          if (email) {
-            coachEmail = email;
-            const { data: uRow } = await client.from('apex_users').select('name, email').ilike('email', email).maybeSingle();
-            coachName = (uRow?.name || email.split('@')[0] || 'NN').toUpperCase();
+    function leerCoachDesdeCacheIndex() {
+      try {
+        const raw = localStorage.getItem('apex_session_user');
+        if (raw) {
+          const u = JSON.parse(raw);
+          if (u && (u.email || u.name)) {
+            return {
+              name: (u.name || (u.email ? u.email.split('@')[0] : 'NN')).trim().toUpperCase(),
+              email: (u.email || '').trim().toLowerCase()
+            };
           }
-        } catch (e) {}
+        }
+        const emailOnly = (localStorage.getItem('apex_user_email') || '').trim().toLowerCase();
+        if (emailOnly) {
+          return {
+            name: emailOnly.split('@')[0].toUpperCase(),
+            email: emailOnly
+          };
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function pintarCoachUI() {
+      const badge = document.getElementById('coachAutoBadge');
+      const detail = document.getElementById('coachAutoDetail');
+      if (badge) badge.textContent = coachName;
+      if (detail) {
+        detail.textContent = coachEmail
+          ? `Vinculado automáticamente: ${coachEmail}`
+          : 'Sin sesión de correo activa · Reportando como NN';
       }
-      document.getElementById('coachAutoBadge').textContent = coachName;
-      document.getElementById('coachAutoDetail').textContent = coachEmail
-        ? `Vinculado automáticamente: ${coachEmail}`
-        : 'Sin sesión de correo activa · Reportando como NN';
       updateSessionHeaderLabel();
     }
+
+    async function detectLoggedCoach() {
+      // 1. Lectura instantánea desde lo que index.html ya guardó en localStorage
+      const cached = leerCoachDesdeCacheIndex();
+      if (cached) {
+        coachName = cached.name;
+        coachEmail = cached.email;
+        pintarCoachUI();
+      } else {
+        coachName = 'NN';
+        coachEmail = '';
+      }
+
+      // 2. Verificación / refresco en Supabase Auth y tabla apex_users
+      const client = getSupabaseClient();
+      if (client && navigator.onLine) {
+        try {
+          const { data: authData } = await client.auth.getSession();
+          const email = (authData?.session?.user?.email || coachEmail || '').trim().toLowerCase();
+          if (email) {
+            coachEmail = email;
+            const { data: uRow } = await client
+              .from('apex_users')
+              .select('name, email')
+              .ilike('email', email)
+              .maybeSingle();
+            coachName = (uRow?.name || coachName || email.split('@')[0] || 'NN').trim().toUpperCase();
+          }
+        } catch (e) {
+          // Si falla la red, conserva lo leído desde localStorage
+        }
+      }
+      pintarCoachUI();
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'apex_session_user' || e.key === 'apex_user_email') {
+        detectLoggedCoach();
+      }
+    });
 
     function ensureSessionId() {
       if (!currentSessionId) {
@@ -3364,37 +3414,70 @@
       const curSec = Math.floor(getElapsedMs() / 1000);
       const timeStr = formatTime(curSec);
       const s = getSelectedSesion();
-      const base = Math.max(11, Math.round(cw * 0.024));
+      const base = Math.max(11, Math.round(cw * 0.026));
 
-      ctx.save();
-      if (ecoModeEnabled) {
-        ctx.fillStyle = 'rgba(0,0,0,0.56)';
-        ctx.fillRect(12, 54, Math.min(cw - 24, 340), base * 9.5);
-      } else {
-        ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.shadowBlur = 8;
-        ctx.shadowOffsetX = 1.5;
-        ctx.shadowOffsetY = 1.5;
-      }
+      const timerFont = `900 ${Math.round(base * 2.35)}px monospace`;
+      const metaFont = `800 ${Math.round(base * 1.02)}px sans-serif`;
+      const levelFont = `700 ${Math.round(base * 0.86)}px sans-serif`;
+      const metaText = `${coachName} · ${s.pilar} · ${currentSessionId.slice(-6)}`;
 
-      let y = 58 + base * 1.4;
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `900 ${Math.round(base * 1.65)}px monospace`;
-      ctx.fillText(timeStr, 16, y);
-
-      y += Math.round(base * 1.2);
-      ctx.fillStyle = '#e50914';
-      ctx.font = `800 ${Math.round(base * 0.85)}px sans-serif`;
-      ctx.fillText(`${coachName} · ${s.pilar} · ${currentSessionId.slice(-6)}`, 16, y, cw - 32);
-
+      const levelLines = [];
       Object.keys(configNiveles).forEach(k => {
         const n = configNiveles[k];
         if (!n.active) return;
         const st = computeLaneState(k, curSec);
-        y += Math.round(base * 1.15);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `700 ${Math.round(base * 0.82)}px sans-serif`;
-        ctx.fillText(`${n.name} [${formatTime(st.rem)}]: ${st.task}`, 16, y, cw - 32);
+        levelLines.push(`${n.name} [${formatTime(st.rem)}]: ${st.task}`);
+      });
+
+      const timerH = Math.round(base * 2.25);
+      const metaH = Math.round(base * 1.38);
+      const levelH = Math.round(base * 1.18);
+      const padX = 10;
+      const padY = 8;
+      const startX = 12;
+      const startY = 54;
+      const maxTextW = cw - 36;
+
+      ctx.save();
+      if (ecoModeEnabled) {
+        // Calcular ancho exacto del texto para un recuadro negro sólido y compacto
+        ctx.font = timerFont;
+        let maxW = ctx.measureText(timeStr).width;
+        ctx.font = metaFont;
+        maxW = Math.max(maxW, ctx.measureText(metaText).width);
+        ctx.font = levelFont;
+        levelLines.forEach(line => {
+          maxW = Math.max(maxW, ctx.measureText(line).width);
+        });
+        const boxW = Math.min(cw - startX * 2, Math.ceil(maxW) + padX * 2);
+        const boxH = padY * 2 + timerH + metaH + levelLines.length * levelH - Math.round(base * 0.15);
+
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(startX, startY, boxW, boxH);
+      } else {
+        ctx.shadowColor = 'rgba(0,0,0,0.92)';
+        ctx.shadowBlur = 7;
+        ctx.shadowOffsetX = 1.5;
+        ctx.shadowOffsetY = 1.5;
+      }
+
+      const textX = startX + padX;
+      let y = startY + padY + Math.round(base * 1.85);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = timerFont;
+      ctx.fillText(timeStr, textX, y, maxTextW);
+
+      y += metaH;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = metaFont;
+      ctx.fillText(metaText, textX, y, maxTextW);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = levelFont;
+      levelLines.forEach(line => {
+        y += levelH;
+        ctx.fillText(line, textX, y, maxTextW);
       });
       ctx.restore();
     }
@@ -3561,6 +3644,16 @@
     }
 
     async function queueNewEvidence({ blob, ext, mime, dur, modo, criterios, nota_texto }) {
+      // Blindaje: si aún aparece como NN, intenta rescatar el coach desde localStorage de index.html
+      if (!coachEmail || coachName === 'NN') {
+        const cached = leerCoachDesdeCacheIndex();
+        if (cached) {
+          coachName = cached.name;
+          coachEmail = cached.email;
+          pintarCoachUI();
+        }
+      }
+
       const s = getSelectedSesion();
       const activos = Object.keys(configNiveles).filter(k => configNiveles[k].active);
       const ref = activos.includes('Intermedio') ? 'Intermedio' : (activos[0] || 'Intermedio');
@@ -4154,7 +4247,7 @@
     populateSelectors();
     initLanesDOM();
     updateFocoBanner();
-    updateSessionHeaderLabel();
+    detectLoggedCoach();
     updateConnectivityUI();
     renderCriteriaUI();
     renderCameraDots();
