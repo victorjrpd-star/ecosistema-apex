@@ -152,6 +152,67 @@
       background: #050507; color: #ffffff; border: 1px solid rgba(229,9,20,0.55); border-radius: 10px; font-family: monospace; width: 100%;
     }
 
+
+    .apex-meta-strip {
+      background: linear-gradient(135deg, rgba(229,9,20,0.22) 0%, #09090c 65%, #040406 100%);
+      border: 1px solid rgba(229,9,20,0.55);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+    .apex-reg-toggle-sm {
+      width: 100%;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: #09090c;
+      border: 1px solid var(--border-strong);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .apex-reg-toggle-sm:hover { border-color: var(--accent); }
+    .apex-reg-plus-lg { font-size: 1.25rem; font-weight: 900; color: var(--accent); line-height: 1; margin-right: 8px; }
+    .apex-reg-label-sec { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); text-transform: none; }
+    .apex-sec-toggle {
+      width: 100%;
+      background: #08080a;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #ffffff;
+      font-size: 0.64rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+    .apex-sec-body { display: none; margin-bottom: 10px; }
+    .apex-sec-body.open { display: flex; flex-direction: column; gap: 6px; }
+    #modalAnuladosSup, #apexDialogModal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(6px);
+      z-index: 30000; display: none; justify-content: center; align-items: center; padding: 14px;
+    }
+    .apex-dialog-box {
+      width: 100%; max-width: 370px; background: #08080a;
+      border: 1px solid rgba(229,9,20,0.7); border-radius: 12px; padding: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.95);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+
     #toastNomina {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #0b0b0e; border: 1px solid rgba(229,9,20,0.7); color: #fff;
@@ -162,6 +223,29 @@
   </style>
 </head>
 <body>
+
+  <!-- MODAL ANULADOS DE SUPERVISIÓN -->
+  <div id="modalAnuladosSup" onclick="if(event.target === this) cerrarModalAnuladosSup()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:6px;">
+        <span id="tituloModalAnuladosSup" style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:#fff;">Reportes anulados</span>
+        <button type="button" onclick="cerrarModalAnuladosSup()" style="background:none; border:none; color:var(--text-muted); font-size:1rem; cursor:pointer;">✕</button>
+      </div>
+      <div id="listaAnuladosSup" style="display:flex; flex-direction:column; gap:6px; max-height:320px; overflow-y:auto;">Cargando...</div>
+    </div>
+  </div>
+
+  <!-- MODAL EMERGENTE ESTILO APEX (REEMPLAZA ALERT/CONFIRM NATIVOS) -->
+  <div id="apexDialogModal" onclick="if(event.target === this) resolverApexDialog(false)">
+    <div class="apex-dialog-box" onclick="event.stopPropagation()">
+      <div id="apexDialogTitulo" style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:#fff;">Aviso</div>
+      <div id="apexDialogMensaje" style="font-size:0.72rem; color:#d4d4dc; line-height:1.45;">-</div>
+      <div id="apexDialogAcciones" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+        <button type="button" class="btn btn-secondary" id="apexDialogBtnCancel" onclick="resolverApexDialog(false)">Cancelar</button>
+        <button type="button" class="btn btn-success" id="apexDialogBtnOk" onclick="resolverApexDialog(true)">Aceptar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL EDITAR REPORTE DE SUPERVISIÓN (MONTO, FECHA, NOTA/CONCEPTO) -->
   <div id="modalEditarSupervision" onclick="if(event.target === this) cerrarModalEditarSupervision()">
@@ -233,13 +317,13 @@
         <span id="modalStaffNombre" style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:var(--text-main);">Desglose de Saldo & Liquidación</span>
         <button onclick="cerrarModalDetalle()" style="background:none; border:none; color:var(--text-muted); font-size:1rem; cursor:pointer;">✕</button>
       </div>
-      <div id="modalStaffInfoMeta" style="font-size:0.65rem; color:var(--text-muted); margin-bottom:10px;">-</div>
+      <div id="modalStaffInfoMeta" class="apex-meta-strip">-</div>
 
-      <!-- SECCIÓN COLAPSADA POR DEFECTO: REGISTRAR MOVIMIENTO -->
-      <div style="background:#050507; border:1px solid var(--border); border-radius:10px; padding:8px; margin-bottom:10px;">
-        <button type="button" class="apex-reg-toggle" id="btnToggleRegistrarMov" onclick="togglePanelRegistrarMovimiento()">
-          <span style="display:flex; align-items:center;"><span class="apex-reg-plus">+</span>Registrar movimiento</span>
-          <span id="txtToggleRegistrarMov" style="font-size:0.65rem; opacity:0.85;">Abrir</span>
+      <!-- SECCIÓN COLAPSADA POR DEFECTO: REGISTRAR MOVIMIENTO (COMPACTA) -->
+      <div style="background:#050507; border:1px solid var(--border); border-radius:10px; padding:7px; margin-bottom:10px;">
+        <button type="button" class="apex-reg-toggle-sm" id="btnToggleRegistrarMov" onclick="togglePanelRegistrarMovimiento()">
+          <span style="display:flex; align-items:center;"><span class="apex-reg-plus-lg">+</span><span class="apex-reg-label-sec">Registrar movimiento</span></span>
+          <span id="txtToggleRegistrarMov" style="font-size:0.6rem; color:var(--text-muted);">Abrir</span>
         </button>
         <div class="apex-reg-body" id="panelRegistrarMovimiento">
           <div style="display:flex; gap:6px; align-items:center;">
@@ -277,8 +361,14 @@
         <button class="btn btn-small" id="btnHabilitarExcepcion" onclick="toggleHabilitacionExcepcion()" style="background:var(--accent); color:#fff; font-size:0.6rem; padding:5px 8px;">Habilitar Manual</button>
       </div>
 
-      <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px; font-weight:800;">Servicios pendientes de pago:</div>
-      <div id="modalClasesList" style="display:flex; flex-direction:column; gap:6px; max-height:130px; overflow-y:auto; margin-bottom:10px;">Cargando clases...</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+        <button type="button" class="apex-sec-toggle" style="margin-bottom:0; flex:1;" onclick="togglePendientesModal()">
+          <span>Servicios pendientes de pago (<span id="countPendientesModal">0</span>)</span>
+          <span id="txtTogglePendientesModal">Abrir</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-small" onclick="abrirModalAnuladosSup()">Anulados (<span id="countAnuladosModal">0</span>)</button>
+      </div>
+      <div id="modalClasesList" class="apex-sec-body" style="max-height:140px; overflow-y:auto;">Cargando clases...</div>
       
       <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px; font-weight:800;">Adelantos / Productos (Deuda del Staff):</div>
       <div id="modalCargosList" style="display:flex; flex-direction:column; gap:6px; max-height:100px; overflow-y:auto; margin-bottom:10px;">Cargando cargos...</div>
@@ -583,11 +673,19 @@
     }
 
     async function initNomina() {
-      if (!sb) return;
-      const hoyStr = new Date().toISOString().split('T')[0];
-      document.getElementById('auditoriaFechaCorte').value = hoyStr;
-      await cargarDatosBase();
-      calcularNominaGeneral();
+      const hoyStr = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
+      const corteEl = document.getElementById('auditoriaFechaCorte');
+      if (corteEl) corteEl.value = hoyStr;
+      if (!sb) {
+        renderizarServiciosCatalogo();
+        return;
+      }
+      try {
+        await cargarDatosBase();
+        await calcularNominaGeneral();
+      } catch (e) {
+        console.error(e);
+      }
     }
 
     function toggleNavMenu() {
@@ -784,25 +882,25 @@
         });
 
         let totalServiciosStaff = 0;
-        if (infoRango.elegible) {
-          clasesPeriodo.forEach(c => {
-            const ov = obtenerOverrideClaseNomina(c.id);
-            const dbMonto = (c.custom_amount !== null && c.custom_amount !== undefined && c.custom_amount !== '' && !isNaN(parseFloat(c.custom_amount)))
-              ? parseFloat(c.custom_amount) : null;
-            const tieneMonto = dbMonto !== null ? true : (ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto)));
-            totalServiciosStaff += dbMonto !== null ? dbMonto : (tieneMonto ? parseFloat(ov.monto) : (precioBaseClase * infoRango.mult));
-          });
-        }
+        clasesPeriodo.forEach(c => {
+          const ov = obtenerOverrideClaseNomina(c.id);
+          const dbMonto = (c.custom_amount !== null && c.custom_amount !== undefined && c.custom_amount !== '' && !isNaN(parseFloat(c.custom_amount)))
+            ? parseFloat(c.custom_amount) : null;
+          const tieneMonto = dbMonto !== null ? true : (ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto)));
+          totalServiciosStaff += dbMonto !== null ? dbMonto : (tieneMonto ? parseFloat(ov.monto) : (precioBaseClase * infoRango.mult));
+        });
 
         const cargosStaff = cachedCargosStaff.filter(c => (c.staff_email || '').toLowerCase() === staff.email.toLowerCase() && !c.is_paid && !c.is_deleted);
         let totalCargosStaff = 0;
         cargosStaff.forEach(c => totalCargosStaff += parseFloat(c.valor || 0));
 
         const saldoNeto = totalServiciosStaff - totalCargosStaff;
-        if (saldoNeto > 0) granTotalDeboN += saldoNeto;
-        if (saldoNeto < 0) granTotalMeDebenN += Math.abs(saldoNeto);
+        if (infoRango.elegible) {
+          if (saldoNeto > 0) granTotalDeboN += saldoNeto;
+          if (saldoNeto < 0) granTotalMeDebenN += Math.abs(saldoNeto);
+        }
 
-        const colorNeto = saldoNeto > 0 ? 'var(--status-ok)' : (saldoNeto < 0 ? 'var(--accent)' : 'var(--text-muted)');
+        const colorNeto = infoRango.elegible ? '#ffffff' : '#73737a';
 
         const porcentaje = Math.max(0, Math.min(100, (ptsBim / 240) * 100));
         const absTotal = Math.max(1, Math.abs(desglPts.ptsCheckins) + Math.abs(desglPts.ptsCoach) + Math.abs(desglPts.ptsSupervisor) + Math.abs(desglPts.ptsAdjustments));
@@ -918,7 +1016,7 @@
         renderizarListaGestionStaff();
         calcularNominaGeneral();
       } catch (err) {
-        alert("Error al actualizar estatus: " + err.message);
+        await apexAlert("Error al actualizar estatus: " + err.message);
       }
     }
 
@@ -928,7 +1026,7 @@
       const rol = document.getElementById('nuevoStaffRol').value;
 
       if (!nombre || !email) {
-        alert("Ingresa nombre y correo electrónico.");
+        await apexAlert("Ingresa nombre y correo electrónico.");
         return;
       }
 
@@ -945,14 +1043,14 @@
 
         if (error) throw error;
 
-        alert("¡Usuario creado con éxito!");
+        await apexAlert("¡Usuario creado con éxito!");
         document.getElementById('nuevoStaffNombre').value = '';
         document.getElementById('nuevoStaffEmail').value = '';
         await cargarDatosBase();
         renderizarListaGestionStaff();
         calcularNominaGeneral();
       } catch (err) {
-        alert("Error al crear usuario: " + err.message);
+        await apexAlert("Error al crear usuario: " + err.message);
       }
     }
 
@@ -1079,13 +1177,13 @@
       const fecha = document.getElementById('modalInputFecha').value;
       const hora = document.getElementById('modalInputHora').value || '19:00';
 
-      if (!fecha) { alert("Selecciona la fecha."); return; }
+      if (!fecha) { await apexAlert("Selecciona la fecha."); return; }
 
       try {
         if (modo === 'libre') {
           const concepto = document.getElementById('modalInputConceptoLibre').value.trim();
           const monto = parseFloat(document.getElementById('modalInputMontoLibre').value);
-          if (!concepto || isNaN(monto) || monto <= 0) { alert("Ingresa un concepto y un monto válido."); return; }
+          if (!concepto || isNaN(monto) || monto <= 0) { await apexAlert("Ingresa un concepto y un monto válido."); return; }
 
           // Si modalNaturalezaInvertida es true para libre, actúa como cargo/deuda; si es false, actúa como servicio a favor
           if (!modalNaturalezaInvertida) {
@@ -1118,7 +1216,7 @@
         } else {
           const selServ = document.getElementById('modalSelectServicio');
           const opt = selServ.options[selServ.selectedIndex];
-          if (!opt) { alert("Selecciona un elemento."); return; }
+          if (!opt) { await apexAlert("Selecciona un elemento."); return; }
 
           const nombreServicio = opt.value;
           const esServOriginal = opt.getAttribute('data-esservicio') === 'true';
@@ -1152,7 +1250,7 @@
           }
         }
 
-        alert("¡Movimiento registrado con éxito!");
+        await apexAlert("¡Movimiento registrado con éxito!");
         document.getElementById('modalInputConceptoLibre').value = '';
         document.getElementById('modalInputMontoLibre').value = '';
 
@@ -1167,7 +1265,7 @@
           return esCoach && (s.coordinator_status === 'aprobado' || s.coordinator_status === 'sancionado') && s.is_paid !== true && s.is_deleted !== true && f >= desde && f <= hasta;
         });
         renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar);
-      } catch (err) { alert("Error: " + err.message); }
+      } catch (err) { await apexAlert("Error: " + err.message); }
     }
 
     async function toggleHabilitacionExcepcion() {
@@ -1204,7 +1302,15 @@
     function renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar) {
       const listClases = document.getElementById('modalClasesList');
       const listCargos = document.getElementById('modalCargosList');
-      
+      const cntPend = document.getElementById('countPendientesModal');
+      const cntAnul = document.getElementById('countAnuladosModal');
+      if (cntPend) cntPend.innerText = String(clases.length);
+      if (cntAnul) {
+        const anulCount = cachedSupervisiones.filter(s =>
+          (s.coach_email || '').toLowerCase() === staff.email.toLowerCase() && s.is_deleted === true
+        ).length;
+        cntAnul.innerText = String(anulCount);
+      }
       listClases.innerHTML = '';
       let totalServicios = 0;
 
@@ -1290,7 +1396,7 @@
       const { staff, desde, hasta, infoRango, precioBase, nombreServicioEstandar } = staffSeleccionadoActual;
       const cuentaId = document.getElementById('selectCuentaPagoLiquidacion').value;
 
-      if (!cuentaId) { alert("Selecciona la cuenta propia de desembolso."); return; }
+      if (!cuentaId) { await apexAlert("Selecciona la cuenta propia de desembolso."); return; }
 
       const idsPagados = Array.from(clasesSeleccionadasParaPago);
       const clasesAPagar = cachedSupervisiones.filter(s => idsPagados.includes(s.id));
@@ -1325,7 +1431,7 @@
           if (esEgreso) {
             // 🛑 VALIDACIÓN ESTRICTA: Si la cuenta no tiene suficiente saldo, rebota la transacción
             if (!cta || parseFloat(cta.saldo_actual) < montoAbs) {
-              alert(`❌ TRANSACCIÓN REBOTADA: Saldo insuficiente en cuenta "${cta?.nombre}". Fondos disponibles: ${formatCOP(cta?.saldo_actual)}. Monto requerido: ${formatCOP(montoAbs)}.`);
+              await apexAlert(`❌ TRANSACCIÓN REBOTADA: Saldo insuficiente en cuenta "${cta?.nombre}". Fondos disponibles: ${formatCOP(cta?.saldo_actual)}. Monto requerido: ${formatCOP(montoAbs)}.`);
               return;
             }
             await sb.from('apex_cuentas').update({ saldo_actual: parseFloat(cta.saldo_actual) - montoAbs }).eq('id', cuentaId);
@@ -1393,7 +1499,7 @@
         await cargarDatosBase();
         calcularNominaGeneral();
       } catch (err) {
-        alert('Error al registrar pago: ' + err.message);
+        await apexAlert('Error al registrar pago: ' + err.message);
       } finally {
         if (btnPagar) { btnPagar.dataset.busy = '0'; btnPagar.disabled = false; }
       }
@@ -1451,7 +1557,7 @@
         link.download = `Apex_Ticket_${Date.now()}.jpg`;
         link.href = canvas.toDataURL('image/jpeg', 0.95);
         link.click();
-      } catch (err) { alert("Error: " + err.message); }
+      } catch (err) { await apexAlert("Error: " + err.message); }
     }
 
     function cerrarModalFactura() {
@@ -1539,7 +1645,7 @@
         const esClaseEstandar = document.getElementById('inputEsClaseEstandar').checked;
         const imagen_url = document.getElementById('inputImagenUrl').value.trim();
 
-        if (!nombre || isNaN(precio)) { alert("Completa nombre y precio."); return; }
+        if (!nombre || isNaN(precio)) { await apexAlert("Completa nombre y precio."); return; }
 
         try {
           if (esClaseEstandar) {
@@ -1551,7 +1657,7 @@
           this.limpiarFormulario();
           await cargarDatosBase();
           calcularNominaGeneral();
-        } catch (err) { alert("No se pudo guardar."); }
+        } catch (err) { await apexAlert("No se pudo guardar."); }
       },
 
       editar: function(id) {
@@ -1575,13 +1681,13 @@
       },
 
       eliminar: async function(id) {
-        if (!confirm("¿Eliminar elemento?")) return;
+        if (!(await apexConfirm("¿Eliminar elemento?"))) return;
         try {
           const { error } = await sb.from('apex_productos').delete().eq('id', id);
           if (error) throw error;
           await cargarDatosBase();
           calcularNominaGeneral();
-        } catch (err) { alert("Error: " + err.message); }
+        } catch (err) { await apexAlert("Error: " + err.message); }
       }
     };
 
@@ -1790,16 +1896,16 @@
       const pObj = cachedNominaPagos.find(x => x.id === id);
       if (!pObj) return;
       if (pObj.status === 'reversado' || /REVERSI[ÓO]N/i.test(pObj.concepto || '')) {
-        alert('Este movimiento ya es una reversión.');
+        await apexAlert('Este movimiento ya es una reversión.');
         return;
       }
       const tagRev = `REVERSIÓN de pago ID ${String(id).substring(0, 6)}`;
       const yaReversado = cachedNominaPagos.some(x => String(x.concepto || '').includes(tagRev));
       if (yaReversado) {
-        alert('Este pago ya fue reversado anteriormente.');
+        await apexAlert('Este pago ya fue reversado anteriormente.');
         return;
       }
-      if (!confirm("¿Deseas registrar una contrapartida de reversión para este pago?")) return;
+      if (!(await apexConfirm("¿Deseas registrar una contrapartida de reversión para este pago?"))) return;
       try {
         const montoReversion = parseFloat(pObj.total_paid || 0);
         const userEmailActivo = localStorage.getItem('apex_user_email') || sessionStorage.getItem('apex_user_email') || 'admin@apex.com';
@@ -1866,7 +1972,7 @@
         await calcularNominaGeneral();
         renderizarHistoricoPagos();
       } catch (err) {
-        alert('No se pudo reversar el pago.');
+        await apexAlert('No se pudo reversar el pago.');
       }
     }
 
@@ -2247,7 +2353,7 @@
       try {
         const supActual = cachedSupervisiones.find(s => s.id === supId);
         if (supActual && supActual.is_paid === true) {
-          alert('Este reporte ya fue liquidado y no puede anularse.');
+          await apexAlert('Este reporte ya fue liquidado y no puede anularse.');
           return;
         }
         const { data: updRows, error } = await sb.from('apex_coach_supervisions')
@@ -2257,7 +2363,7 @@
           .select();
         if (error) throw error;
         if (!updRows || updRows.length === 0) {
-          alert('No se pudo anular el reporte.');
+          await apexAlert('No se pudo anular el reporte.');
           return;
         }
         clasesSeleccionadasParaPago.delete(supId);
@@ -2276,7 +2382,7 @@
           renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar);
         }
       } catch (err) {
-        alert('No se pudo anular el reporte.');
+        await apexAlert('No se pudo anular el reporte.');
       } finally {
         btn.disabled = false;
       }
@@ -2321,7 +2427,7 @@
           renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar);
         }
       } catch (err) {
-        alert('No se pudo guardar el cambio.');
+        await apexAlert('No se pudo guardar el cambio.');
       } finally {
         btn.disabled = false;
       }
@@ -2396,6 +2502,99 @@
         document.getElementById('histMemberMenu')?.classList.remove('open');
       }
     });
+
+    let _apexDialogResolver = null;
+    function apexAlert(mensaje, titulo = 'Aviso') {
+      return new Promise((resolve) => {
+        _apexDialogResolver = resolve;
+        document.getElementById('apexDialogTitulo').innerText = titulo;
+        document.getElementById('apexDialogMensaje').innerText = String(mensaje || '');
+        const btnCancel = document.getElementById('apexDialogBtnCancel');
+        const acciones = document.getElementById('apexDialogAcciones');
+        if (btnCancel) btnCancel.style.display = 'none';
+        if (acciones) acciones.style.gridTemplateColumns = '1fr';
+        document.getElementById('apexDialogModal').style.display = 'flex';
+      });
+    }
+    function apexConfirm(mensaje, titulo = 'Confirmar') {
+      return new Promise((resolve) => {
+        _apexDialogResolver = resolve;
+        document.getElementById('apexDialogTitulo').innerText = titulo;
+        document.getElementById('apexDialogMensaje').innerText = String(mensaje || '');
+        const btnCancel = document.getElementById('apexDialogBtnCancel');
+        const acciones = document.getElementById('apexDialogAcciones');
+        if (btnCancel) btnCancel.style.display = 'block';
+        if (acciones) acciones.style.gridTemplateColumns = '1fr 1fr';
+        document.getElementById('apexDialogModal').style.display = 'flex';
+      });
+    }
+    function resolverApexDialog(val) {
+      document.getElementById('apexDialogModal').style.display = 'none';
+      const r = _apexDialogResolver;
+      _apexDialogResolver = null;
+      if (r) r(Boolean(val));
+    }
+    function togglePendientesModal() {
+      const box = document.getElementById('modalClasesList');
+      const lbl = document.getElementById('txtTogglePendientesModal');
+      if (!box) return;
+      const open = !box.classList.contains('open');
+      box.classList.toggle('open', open);
+      if (lbl) lbl.innerText = open ? 'Ocultar' : 'Abrir';
+    }
+    function abrirModalAnuladosSup() {
+      if (!staffSeleccionadoActual) return;
+      const email = staffSeleccionadoActual.staff.email.toLowerCase();
+      const anulados = cachedSupervisiones.filter(s => (s.coach_email || '').toLowerCase() === email && s.is_deleted === true);
+      document.getElementById('tituloModalAnuladosSup').innerText = `Anulados · ${staffSeleccionadoActual.staff.name || email}`;
+      const cont = document.getElementById('listaAnuladosSup');
+      cont.innerHTML = anulados.length ? anulados.map(s => {
+        const f = (s.session_date || s.created_at || '').slice(0, 10);
+        const monto = (s.custom_amount !== null && s.custom_amount !== undefined)
+          ? formatCOP(s.custom_amount)
+          : formatCOP(staffSeleccionadoActual.precioBase * staffSeleccionadoActual.infoRango.mult);
+        return `
+          <div style="background:#050507; border:1px solid var(--border); border-radius:8px; padding:9px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <strong style="font-size:0.72rem; color:#fff; display:block;">${f} · ${s.class_time || 'Supervisión'}</strong>
+              <span style="font-size:0.6rem; color:var(--text-muted);">${monto}</span>
+            </div>
+            <button type="button" class="btn btn-success btn-small" onclick="restaurarSupervisionAnulada('${s.id}')">Restaurar</button>
+          </div>
+        `;
+      }).join('') : '<span style="font-size:0.68rem; color:var(--text-muted);">No hay reportes anulados para este miembro.</span>';
+      document.getElementById('modalAnuladosSup').style.display = 'flex';
+    }
+    function cerrarModalAnuladosSup() {
+      document.getElementById('modalAnuladosSup').style.display = 'none';
+    }
+    async function restaurarSupervisionAnulada(supId) {
+      if (!sb || !supId) return;
+      try {
+        const { error } = await sb.from('apex_coach_supervisions')
+          .update({ is_deleted: false })
+          .eq('id', supId)
+          .eq('is_paid', false);
+        if (error) throw error;
+        await cargarDatosBase();
+        await calcularNominaGeneral();
+        abrirModalAnuladosSup();
+        if (staffSeleccionadoActual) {
+          const { staff, desde, hasta, infoRango, precioBase, nombreServicioEstandar } = staffSeleccionadoActual;
+          const clases = cachedSupervisiones.filter(s => {
+            const esCoach = (s.coach_email || '').toLowerCase() === staff.email.toLowerCase();
+            const fecha = new Date(s.session_date || s.created_at);
+            return esCoach && (s.coordinator_status === 'aprobado' || s.coordinator_status === 'sancionado') && s.is_paid !== true && s.is_deleted !== true && fecha >= desde && fecha <= hasta;
+          });
+          clasesSeleccionadasParaPago.clear();
+          clases.forEach(c => clasesSeleccionadasParaPago.add(c.id));
+          renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar);
+        }
+      } catch (_) {
+        await apexAlert('No se pudo restaurar el reporte.');
+      }
+    }
+
     window.onload = initNomina;
   </script>
 </body>
