@@ -1424,6 +1424,128 @@
     .mt-12 { margin-top: 12px; }
     .mb-8 { margin-bottom: 8px; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    /* CARRITO FLOTANTE (FAB) UNIFICADO + SPLIT 2 COLUMNAS EN PC */
+    .pos-fab-cart {
+      position: fixed;
+      right: 16px;
+      top: 56%;
+      transform: translateY(-50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #0a0a0d;
+      border: 1.5px solid var(--accent-red);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.9), 0 0 14px rgba(229, 9, 20, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 950;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .pos-fab-cart:hover {
+      background: #141418;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.95), 0 0 18px rgba(229, 9, 20, 0.55);
+    }
+    .pos-fab-cart:active {
+      transform: translateY(-50%) scale(0.93);
+    }
+    .pos-fab-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent-red);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(229, 9, 20, 0.7);
+    }
+    .pos-sala-ctrl-wrap {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      z-index: 4;
+      display: flex;
+      gap: 3px;
+    }
+    .pos-sala-ctrl-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.82);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pos-sala-ctrl-btn.del {
+      border-color: rgba(229, 9, 20, 0.55);
+      color: #ff4d57;
+    }
+    .pos-cart-drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 1100;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .pos-cart-drawer-backdrop.open {
+      display: flex;
+    }
+    .pos-cart-drawer-card {
+      background: var(--surface-matte);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 440px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.95);
+    }
+    .pos-cart-drawer-body {
+      overflow-y: auto;
+      flex: 1;
+      margin: 8px 0 10px 0;
+    }
+    @media (min-width: 900px) {
+      .pos-cart-drawer-backdrop.open {
+        background: transparent;
+        backdrop-filter: none;
+        pointer-events: none;
+        align-items: flex-start;
+        justify-content: flex-end;
+        padding: 72px 18px 18px 18px;
+      }
+      .pos-cart-drawer-card {
+        pointer-events: auto;
+        width: 340px;
+        max-height: calc(100vh - 96px);
+      }
+      body.pos-cart-split-open .app-container {
+        max-width: calc(100% - 376px);
+        margin-left: 16px;
+        margin-right: auto;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1590,6 +1712,7 @@
             <div style="display:flex; gap:5px;">
               <button type="button" class="q-pill active" id="btnVistaCollage" onclick="cambiarVistaInventario('collage')">Collage</button>
               <button type="button" class="q-pill" id="btnVistaLista" onclick="cambiarVistaInventario('lista')">Lista</button>
+              <button type="button" class="q-pill" id="btnLimpiarHuerfanas" onclick="purgarFotosHuerfanasBucket()" title="Elimina archivos del bucket productos no usados en ningún producto">Limpiar Huérfanas</button>
             </div>
           </div>
         </div>
@@ -1727,13 +1850,8 @@
 
             <div class="pos-square-grid" id="gridCatalogoVenta"></div>
 
-            <div class="card mt-12" style="background:#060608; margin-bottom:0;">
-              <div class="flex-between mb-8">
-                <span class="card-title">Carrito de Venta</span>
-                <span class="kpi-value positive" id="ventaTotalLabel">$0</span>
-              </div>
-              <div id="ventaCarritoLista" class="list-row-sub">Toca artículos arriba o pulsa "Registrar Ingreso" para un monto libre.</div>
-            </div>
+            <div id="ventaTotalLabel" class="hidden">$0</div>
+            <div id="ventaCarritoLista" class="hidden"></div>
           </div>
 
           <!-- BLOQUE 1D: COBRAR / PAGAR A CLIENTE O TERCERO (CARTERA BILATERAL) -->
@@ -1888,13 +2006,8 @@
 
           <div class="pos-square-grid" id="gridCatalogoGasto"></div>
 
-          <div class="card mt-12" style="background:#060608; margin-bottom:0;">
-            <div class="flex-between mb-8">
-              <span class="card-title">Artículos a Comprar (Suman Stock)</span>
-              <span class="kpi-value negative" id="gastoTotalLabel">$0</span>
-            </div>
-            <div id="gastoCarritoLista" class="list-row-sub">Toca artículos para sumar inventario o pulsa "Registrar Gasto" para un gasto operativo libre.</div>
-          </div>
+          <div id="gastoTotalLabel" class="hidden">$0</div>
+          <div id="gastoCarritoLista" class="hidden"></div>
         </div>
 
         <!-- ======================================================= -->
@@ -2221,6 +2334,7 @@
         <button type="button" class="btn btn-sm" onclick="cerrarModal('modalFormInventario')">Cerrar</button>
       </div>
       <input type="hidden" id="invEditId">
+      <input type="hidden" id="invOldImagenUrl">
 
       <div class="photo-upload-box mb-8">
         <div id="invFotoPreviewWrap" class="photo-preview-wrap hidden">
@@ -2327,15 +2441,25 @@
         </div>
       </div>
 
-      <div id="ticketJpgPreviewBox" class="mt-8 hidden" style="text-align:center;">
-        <div class="list-row-sub mb-8" style="color:var(--green);">Imagen lista: mantén presionada la imagen para guardarla en tu galería o compártela directo.</div>
-        <img id="ticketJpgPreviewImg" src="" alt="Tiquete JPG" style="max-width:100%; border-radius:10px; border:1px solid var(--border-strong);">
-      </div>
-
       <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:6px; margin-top:12px;">
         <button type="button" class="btn btn-primary btn-sm" id="btnImprimirTicketJpg" onclick="compartirODescargarTicketJPG()">Imprimir JPG</button>
         <button type="button" class="btn btn-sm" id="btnTicketEditar">Editar</button>
         <button type="button" class="btn btn-danger-outline btn-sm" id="btnTicketAnular">Anular</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FLOTANTE LIMPIO: PREFACTURA JPG SOLO DESCARGAR / IMPRIMIR -->
+  <div class="modal-backdrop layer-confirm" id="modalPrefacturaJpg" onclick="onBackdropClick(event, 'modalPrefacturaJpg')">
+    <div class="modal-card" style="max-width: 420px; text-align:center;">
+      <div class="modal-header">
+        <span class="modal-title">Prefactura JPG</span>
+        <button type="button" class="btn btn-sm" onclick="cerrarModal('modalPrefacturaJpg')">Cerrar</button>
+      </div>
+      <img id="prefacturaJpgModalImg" src="" alt="Prefactura JPG" style="max-width:100%; border-radius:10px; border:1px solid var(--border-strong); margin-bottom:12px;">
+      <div class="form-grid two-col">
+        <button type="button" class="btn" id="btnDescargarPrefacturaJpg">Descargar JPG</button>
+        <button type="button" class="btn btn-primary" id="btnCompartirPrefacturaJpg">Compartir / Imprimir</button>
       </div>
     </div>
   </div>
@@ -2689,6 +2813,37 @@
     </div>
   </div>
 
+  <!-- BOTÓN FLOTANTE (FAB) CARRITO UNIFICADO MÓVIL + PC -->
+  <button type="button" class="pos-fab-cart hidden" id="btnPosFabCart" onclick="abrirCarritoFlotante()" title="Abrir carrito">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="21" r="1"></circle>
+      <circle cx="20" cy="21" r="1"></circle>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+    </svg>
+    <span class="pos-fab-badge" id="posFabBadge">0</span>
+  </button>
+
+  <!-- MODAL / COLUMNA LATERAL (PC >= 900px) DEL CARRITO FLOTANTE -->
+  <div class="pos-cart-drawer-backdrop" id="modalCarritoFlotante" onclick="if(event.target.id==='modalCarritoFlotante') cerrarCarritoFlotante()">
+    <div class="pos-cart-drawer-card">
+      <div class="modal-header" style="margin-bottom:4px;">
+        <span class="modal-title" id="drawerCartTitle">Carrito de Venta</span>
+        <button type="button" class="btn btn-sm" onclick="cerrarCarritoFlotante()">Cerrar</button>
+      </div>
+      <div class="pos-cart-drawer-body" id="drawerCartBody"></div>
+      <div style="border-top:1px solid var(--border); padding-top:10px;">
+        <div class="flex-between mb-8">
+          <span class="card-title">Total</span>
+          <span class="kpi-value positive" id="drawerCartTotal">$0</span>
+        </div>
+        <div class="form-grid two-col">
+          <button type="button" class="btn btn-danger-outline btn-sm" id="drawerBtnCancelar">Cancelar Ticket</button>
+          <button type="button" class="btn btn-primary btn-sm" id="drawerBtnRegistrar">Registrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toastMsg"></div>
 
   <script>
@@ -2698,6 +2853,7 @@
     const DEFAULT_SB_URL = 'https://fprvbvucmtdpxdihuvrw.supabase.co';
     const DEFAULT_SB_KEY = 'sb_publishable_xAMs8LpCwyMyoql3ohoJUQ_BIRhBQoD';
     const INFINITE_STOCK_THRESHOLD = 999000;
+    const STORAGE_BUCKET_PRODUCTOS = 'productos';
 
     let sb = null;
     let cuentasCache = [];
@@ -2721,7 +2877,11 @@
     let filtroCatVentaActual = 'todos';
     let filtroRapidoHistActual = 'todos';
     let invFotoProcesadaData = '';
+    let invFotoBlobPendiente = null;
+    let invFotoQuitadaManualmente = false;
     let ticketTxActual = null;
+    let prefacturaDataUrlActual = '';
+    let prefacturaBlobActual = null;
     let apexPickerTargetSelect = null;
     let apexPickerOpcionesActuales = [];
     let accionConfirmadaPendiente = null;
@@ -2906,6 +3066,14 @@
         el.classList.remove('show');
         setTimeout(() => el.classList.remove('apex-alert-danger'), 260);
       }, esAlertaCritica ? 4200 : 3200);
+    }
+
+    function alertaErrorSupabase(contexto, error) {
+      if (!error) return false;
+      const msg = error.message || String(error);
+      console.error(`[APEX ERROR] ${contexto}:`, error);
+      showToast(`ERROR EN ${contexto}: ${msg}`, true);
+      return true;
     }
 
     async function withButtonLock(btnOrId, labelProceso, asyncFn) {
@@ -3144,6 +3312,7 @@
       secGen.classList.toggle('hidden', tab !== 'general');
       secCaja.classList.toggle('hidden', tab !== 'caja');
 
+      actualizarVisibilidadFabCarrito();
       if (tab === 'general') {
         retriggerAnimacionPanel(secGen);
         renderBalances();
@@ -3173,6 +3342,7 @@
         if (s === sub) retriggerAnimacionPanel(panel);
       });
       if (sub === 'sala') renderPagosSala();
+      actualizarVisibilidadFabCarrito();
     }
 
     function seleccionarModoCaja(modo) {
@@ -3184,6 +3354,7 @@
       });
       if (modo === 'ingreso') onCambioTipoIngreso();
       if (modo === 'gasto') renderCatalogoGasto();
+      actualizarVisibilidadFabCarrito();
     }
 
     function suscribirRealtimeApex() {
@@ -3883,7 +4054,7 @@
       };
       document.getElementById('btnDetalleInvEliminar').onclick = () => {
         cerrarModal('modalDetalleInventario');
-        pedirConfirmacionEliminarInventario(it.id, it.nombre);
+        pedirConfirmacionEliminarInventario(it.id, it.nombre, it.imagen_url);
       };
 
       document.getElementById('modalDetalleInventario').classList.add('open');
@@ -3897,6 +4068,43 @@
     function onCambioModalidadMembresia() {
       const mod = document.getElementById('invTipoMembresia').value;
       document.getElementById('wrapInvCantidadPases').classList.toggle('hidden', mod !== 'pases');
+    }
+
+    // =========================================================================
+    // SUPABASE STORAGE (BUCKET: productos) + LIMPIEZA DE HUÉRFANAS
+    // =========================================================================
+    function extraerRutaStorageProductos(url) {
+      if (!url || !url.includes(`/storage/v1/object/public/${STORAGE_BUCKET_PRODUCTOS}/`)) return null;
+      return decodeURIComponent(url.split(`/storage/v1/object/public/${STORAGE_BUCKET_PRODUCTOS}/`)[1].split('?')[0]);
+    }
+
+    async function eliminarArchivoStorageProductos(url) {
+      const ruta = extraerRutaStorageProductos(url);
+      if (!ruta) return;
+      const { error } = await sb.storage.from(STORAGE_BUCKET_PRODUCTOS).remove([ruta]);
+      if (error) alertaErrorSupabase('BORRADO FOTO BUCKET', error);
+    }
+
+    async function purgarFotosHuerfanasBucket() {
+      await withButtonLock('btnLimpiarHuerfanas', 'Escaneando...', async () => {
+        const { data: archivos, error } = await sb.storage.from(STORAGE_BUCKET_PRODUCTOS).list('inventario', { limit: 1000 });
+        if (error) return alertaErrorSupabase('LISTADO BUCKET PRODUCTOS', error);
+        const rutasEnUso = new Set(inventarioCache.map(p => extraerRutaStorageProductos(p.imagen_url)).filter(Boolean));
+        const huerfanas = (archivos || [])
+          .filter(f => f.name && !f.name.startsWith('.'))
+          .map(f => `inventario/${f.name}`)
+          .filter(ruta => !rutasEnUso.has(ruta));
+        if (huerfanas.length === 0) return showToast('Bucket limpio: no hay fotos huérfanas.');
+        abrirModalConfirmacion(
+          'Purgar Fotos Huérfanas',
+          `Se encontraron ${huerfanas.length} archivo(s) en el bucket "${STORAGE_BUCKET_PRODUCTOS}" que no pertenecen a ningún producto. ¿Eliminarlos definitivamente?`,
+          async () => {
+            const { error: errDel } = await sb.storage.from(STORAGE_BUCKET_PRODUCTOS).remove(huerfanas);
+            if (errDel) return alertaErrorSupabase('PURGA HUÉRFANAS', errDel);
+            showToast(`${huerfanas.length} foto(s) huérfana(s) eliminada(s).`);
+          }
+        );
+      });
     }
 
     function procesarFotoMovilInventario(input) {
@@ -3925,8 +4133,13 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          invFotoProcesadaData = canvas.toDataURL('image/jpeg', 0.72);
-          mostrarPreviewFotoInventario(invFotoProcesadaData, 'Foto optimizada y lista para guardar.');
+          canvas.toBlob(blob => {
+            if (!blob) return showToast('No se pudo comprimir la imagen.', true);
+            invFotoBlobPendiente = blob;
+            invFotoProcesadaData = '';
+            invFotoQuitadaManualmente = false;
+            mostrarPreviewFotoInventario(URL.createObjectURL(blob), `JPG listo para subir al bucket (${Math.round(blob.size / 1024)} KB).`);
+          }, 'image/jpeg', 0.72);
         };
         img.src = e.target.result;
       };
@@ -3952,22 +4165,28 @@
 
     function quitarFotoInventario() {
       invFotoProcesadaData = '';
+      invFotoBlobPendiente = null;
+      invFotoQuitadaManualmente = true;
       document.getElementById('invImagenUrl').value = '';
       document.getElementById('invFotoFileInput').value = '';
       mostrarPreviewFotoInventario('', '');
     }
 
     function onInputUrlOpcionalInv(val) {
-      if (!invFotoProcesadaData && val.trim()) {
+      if (!invFotoBlobPendiente && !invFotoProcesadaData && val.trim()) {
+        invFotoQuitadaManualmente = false;
         mostrarPreviewFotoInventario(val.trim(), 'Usando enlace externo.');
       }
     }
 
     function abrirModalFormInventario(item) {
       document.getElementById('invFotoFileInput').value = '';
+      invFotoBlobPendiente = null;
+      invFotoQuitadaManualmente = false;
       if (item) {
         document.getElementById('tituloFormInventario').textContent = 'Editar Ítem de Inventario';
         document.getElementById('invEditId').value = item.id;
+        document.getElementById('invOldImagenUrl').value = item.imagen_url || '';
         document.getElementById('invNombre').value = item.nombre || '';
         document.getElementById('invCategoria').value = item.categoria || 'Producto';
         document.getElementById('invPrecio').value = item.precio || 0;
@@ -3991,6 +4210,7 @@
       } else {
         document.getElementById('tituloFormInventario').textContent = 'Nuevo Ítem de Inventario';
         document.getElementById('invEditId').value = '';
+        document.getElementById('invOldImagenUrl').value = '';
         document.getElementById('invNombre').value = '';
         const subAct = document.getElementById('invSubcategoriaSelect').value;
         document.getElementById('invCategoria').value = (subAct !== 'todas' && subAct !== 'mas_vendidos') ? subAct : 'Producto';
@@ -4013,45 +4233,68 @@
 
     async function guardarItemInventario() {
       const id = document.getElementById('invEditId').value;
+      const oldUrl = document.getElementById('invOldImagenUrl').value.trim();
       const nombre = document.getElementById('invNombre').value.trim();
       if (!nombre) return showToast('Ingresa el nombre del ítem.', true);
 
       const categoria = document.getElementById('invCategoria').value;
       const modMemb = document.getElementById('invTipoMembresia').value;
-      const imagenFinal = invFotoProcesadaData || document.getElementById('invImagenUrl').value.trim() || null;
-
-      const payload = {
-        nombre,
-        categoria,
-        precio: parseFloat(document.getElementById('invPrecio').value) || 0,
-        stock: parseInt(document.getElementById('invStock').value, 10) || 0,
-        orden: parseInt(document.getElementById('invOrden').value, 10) || 0,
-        dias_vigencia: categoria === 'Membresia' ? (parseInt(document.getElementById('invDiasVigencia').value, 10) || 30) : null,
-        cantidad_pases: (categoria === 'Membresia' && modMemb === 'pases') ? (parseInt(document.getElementById('invCantidadPases').value, 10) || 1) : null,
-        imagen_url: imagenFinal,
-        mostrar_en_caja: document.getElementById('invMostrarEnCaja').checked
-      };
 
       await withButtonLock('btnGuardarInv', 'Guardando...', async () => {
+        let imagenFinal = invFotoQuitadaManualmente ? null : (invFotoProcesadaData || document.getElementById('invImagenUrl').value.trim() || null);
+        let nuevaSubidaUrl = null;
+
+        if (invFotoBlobPendiente) {
+          const slug = (id || nombre.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 28));
+          const ruta = `inventario/${slug}_${Date.now()}.jpg`;
+          const { error: errUp } = await sb.storage.from(STORAGE_BUCKET_PRODUCTOS).upload(ruta, invFotoBlobPendiente, { contentType: 'image/jpeg', upsert: false });
+          if (errUp) return alertaErrorSupabase('SUBIDA FOTO BUCKET', errUp);
+          const { data: pubData } = sb.storage.from(STORAGE_BUCKET_PRODUCTOS).getPublicUrl(ruta);
+          nuevaSubidaUrl = pubData?.publicUrl || null;
+          imagenFinal = nuevaSubidaUrl;
+        }
+
+        const payload = {
+          nombre,
+          categoria,
+          precio: parseFloat(document.getElementById('invPrecio').value) || 0,
+          stock: parseInt(document.getElementById('invStock').value, 10) || 0,
+          orden: parseInt(document.getElementById('invOrden').value, 10) || 0,
+          dias_vigencia: categoria === 'Membresia' ? (parseInt(document.getElementById('invDiasVigencia').value, 10) || 30) : null,
+          cantidad_pases: (categoria === 'Membresia' && modMemb === 'pases') ? (parseInt(document.getElementById('invCantidadPases').value, 10) || 1) : null,
+          imagen_url: imagenFinal,
+          mostrar_en_caja: document.getElementById('invMostrarEnCaja').checked
+        };
+
         const res = id
           ? await sb.from('apex_productos').update(payload).eq('id', id)
           : await sb.from('apex_productos').insert([payload]);
 
-        if (res.error) return showToast('Error: ' + res.error.message, true);
+        if (res.error) {
+          if (nuevaSubidaUrl) await eliminarArchivoStorageProductos(nuevaSubidaUrl);
+          return alertaErrorSupabase('GUARDAR PRODUCTO', res.error);
+        }
+
+        if (oldUrl && oldUrl !== imagenFinal) {
+          await eliminarArchivoStorageProductos(oldUrl);
+        }
+
+        invFotoBlobPendiente = null;
         cerrarModal('modalFormInventario');
         showToast(id ? 'Ítem actualizado.' : 'Ítem creado.');
         await cargarTodo();
       });
     }
 
-    function pedirConfirmacionEliminarInventario(id, nombre) {
+    function pedirConfirmacionEliminarInventario(id, nombre, imagenUrl) {
       abrirModalConfirmacion(
         'Eliminar Ítem de Inventario',
-        `¿Estás seguro de eliminar permanentemente "${nombre}" del inventario?`,
+        `¿Estás seguro de eliminar permanentemente "${nombre}" del inventario y su foto del bucket?`,
         async () => {
           const { error } = await sb.from('apex_productos').delete().eq('id', id);
-          if (error) return showToast('Error: ' + error.message, true);
-          showToast('Ítem eliminado.');
+          if (error) return alertaErrorSupabase('ELIMINAR PRODUCTO', error);
+          if (imagenUrl) await eliminarArchivoStorageProductos(imagenUrl);
+          showToast('Ítem y foto eliminados.');
           await cargarTodo();
         }
       );
@@ -4389,7 +4632,7 @@
 
     function abrirModalTicketHistorial(tx) {
       ticketTxActual = tx;
-      document.getElementById('ticketJpgPreviewBox').classList.add('hidden');
+      // Prefactura ahora se muestra en modal flotante limpio
 
       const cta = cuentasCache.find(c => c.id === tx.account_id);
       const esPos = tx.type === 'ingreso';
@@ -4470,42 +4713,42 @@
             useCORS: true
           });
 
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-          const prevBox = document.getElementById('ticketJpgPreviewBox');
-          const prevImg = document.getElementById('ticketJpgPreviewImg');
-          prevImg.src = dataUrl;
-          prevBox.classList.remove('hidden');
+          prefacturaDataUrlActual = canvas.toDataURL('image/jpeg', 0.92);
+          prefacturaBlobActual = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
 
-          canvas.toBlob(async (blob) => {
-            if (!blob) return;
+          document.getElementById('prefacturaJpgModalImg').src = prefacturaDataUrlActual;
+          document.getElementById('btnDescargarPrefacturaJpg').onclick = () => {
             const fileName = `comprobante_apex_${Date.now()}.jpg`;
-            const file = new File([blob], fileName, { type: 'image/jpeg' });
+            const link = document.createElement('a');
+            link.href = prefacturaDataUrlActual;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Comprobante JPG descargado.');
+          };
 
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              try {
-                await navigator.share({
-                  files: [file],
-                  title: 'Comprobante Apex Boxing',
-                  text: 'Comprobante de movimiento - Ecosistema Apex'
-                });
-                return;
-              } catch (shareErr) {
-                if (shareErr.name === 'AbortError') return;
+          document.getElementById('btnCompartirPrefacturaJpg').onclick = async () => {
+            if (prefacturaBlobActual) {
+              const fileName = `comprobante_apex_${Date.now()}.jpg`;
+              const file = new File([prefacturaBlobActual], fileName, { type: 'image/jpeg' });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                  await navigator.share({
+                    files: [file],
+                    title: 'Comprobante Apex Boxing',
+                    text: 'Comprobante de movimiento - Ecosistema Apex'
+                  });
+                  return;
+                } catch (shareErr) {
+                  if (shareErr.name === 'AbortError') return;
+                }
               }
             }
+            window.open(prefacturaDataUrlActual, '_blank');
+          };
 
-            try {
-              const link = document.createElement('a');
-              link.href = dataUrl;
-              link.download = fileName;
-              document.body.appendChild(link);
-              link.click();
-              document.body.removeChild(link);
-              showToast('Comprobante JPG generado abajo.');
-            } catch (_) {
-              showToast('Mantén presionada la imagen de arriba para guardarla.');
-            }
-          }, 'image/jpeg', 0.92);
+          document.getElementById('modalPrefacturaJpg').classList.add('open');
         } catch (err) {
           showToast('No se pudo renderizar el comprobante: ' + err.message, true);
         }
@@ -4528,7 +4771,8 @@
         const nuevoStock = esVenta
           ? (Number(prod.stock) || 0) + it.cant
           : Math.max(0, (Number(prod.stock) || 0) - it.cant);
-        await sb.from('apex_productos').update({ stock: nuevoStock }).eq('id', prod.id);
+        const { error: errStkRev } = await sb.from('apex_productos').update({ stock: nuevoStock }).eq('id', prod.id);
+        if (errStkRev) alertaErrorSupabase(`REVERTIR STOCK (${prod.nombre})`, errStkRev);
       }
     }
 
@@ -4565,7 +4809,7 @@
         expActual.setDate(expActual.getDate() - totalDiasRestar);
         updatePayload.subscription_expires_at = expActual.toISOString();
         if (expActual <= ahora) {
-          updatePayload.subscription_status = 'inactive';
+          updatePayload.subscription_status = 'inactivo';
         }
       }
 
@@ -4573,12 +4817,13 @@
         const pasesNuevos = Math.max(0, (parseInt(usr.pases_disponibles, 10) || 0) - totalPasesRestar);
         updatePayload.pases_disponibles = pasesNuevos;
         if (pasesNuevos <= 0) {
-          updatePayload.subscription_status = 'inactive';
+          updatePayload.subscription_status = 'inactivo';
         }
       }
 
       if (Object.keys(updatePayload).length > 0) {
-        await sb.from('apex_users').update(updatePayload).eq('id', usr.id);
+        const { error } = await sb.from('apex_users').update(updatePayload).eq('id', usr.id);
+        if (error) alertaErrorSupabase('REVERTIR MEMBRESÍA', error);
       }
     }
 
@@ -4614,9 +4859,11 @@
 
       const { data: filasNomina, error: errNom } = await sb
         .from('apex_nomina')
-        .select('id, concepto');
+        .select('id, concepto')
+        .ilike('concepto', '%_meta%');
 
-      if (errNom || !filasNomina) return;
+      if (errNom) { alertaErrorSupabase('CONSULTAR NÓMINA', errNom); return false; }
+      if (!filasNomina) return true;
 
       const supervisionIds = new Set();
       const cargoIds = new Set();
@@ -4655,24 +4902,27 @@
       }
 
       if (supervisionIds.size > 0) {
-        await sb
+        const { error: errSup } = await sb
           .from('apex_coach_supervisions')
           .update({ is_paid: false })
           .in('id', [...supervisionIds]);
+        if (errSup) { alertaErrorSupabase('REVERTIR SUPERVISIONES NÓMINA', errSup); return false; }
       }
 
       if (cargoIds.size > 0) {
-        await sb
+        const { error: errCar } = await sb
           .from('apex_cargos_staff')
           .update({ is_paid: false })
           .in('id', [...cargoIds]);
+        if (errCar) { alertaErrorSupabase('REVERTIR CARGOS STAFF', errCar); return false; }
       }
 
       if (loteIdsBorrar.size > 0) {
-        await sb
+        const { error: errLot } = await sb
           .from('apex_nomina')
           .delete()
           .in('id', [...loteIdsBorrar]);
+        if (errLot) { alertaErrorSupabase('BORRAR LOTE NÓMINA', errLot); return false; }
       }
 
       for (const abId of abonoIds) {
@@ -4680,11 +4930,13 @@
         if (detallePorAbonoId[abId]) {
           updateAbono.concepto = detallePorAbonoId[abId];
         }
-        await sb
+        const { error: errAb } = await sb
           .from('apex_nomina')
           .update(updateAbono)
           .eq('id', abId);
+        if (errAb) { alertaErrorSupabase('REVERTIR ABONO NÓMINA', errAb); return false; }
       }
+      return true;
     }
 
     function pedirConfirmacionAnularTx(tx) {
@@ -4697,47 +4949,15 @@
         '¿Estás seguro de anular este registro? Se revertirán los saldos de cuenta, cartera, nómina, membresía e inventario asociados.',
         async () => {
           const libroIdsRevertidos = hermanos.map(h => h.id);
-          await revertirNominaVinculadaALibro(libroIdsRevertidos);
+          const okNom = await revertirNominaVinculadaALibro(libroIdsRevertidos);
+          if (okNom === false) return;
 
-          for (const h of hermanos) {
-            if (h.account_id) {
-              const cta = cuentasCache.find(c => c.id === h.account_id);
-              if (cta) {
-                const montoH = parseFloat(h.amount) || 0;
-                const delta = (h.type === 'ingreso') ? -montoH : (h.type === 'egreso' ? +montoH : 0);
-                if (delta !== 0) {
-                  await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cta.saldo_actual) || 0) + delta }).eq('id', cta.id);
-                }
-              }
-            }
-
-            const mTerceroLiq = (h.description || '').match(/\[TERCERO_LIQ:([^\]]+)\]/);
-            if (mTerceroLiq) {
-              const [cuentaTercId, montoLiqStr, idsLiqStr] = mTerceroLiq[1].split('|');
-              const montoLiq = parseFloat(montoLiqStr) || (parseFloat(h.amount) || 0);
-              if (cuentaTercId) {
-                const ctaTerc = cuentasCache.find(c => c.id === cuentaTercId);
-                if (ctaTerc) {
-                  await sb.from('apex_cuentas')
-                    .update({ saldo_actual: (parseFloat(ctaTerc.saldo_actual) || 0) + montoLiq })
-                    .eq('id', ctaTerc.id);
-                }
-              }
-              if (idsLiqStr) {
-                const idsArr = idsLiqStr.split(',').filter(Boolean);
-                for (const idOrig of idsArr) {
-                  await sb.from('apex_transacciones_libro_mayor').update({ liquidado: false }).eq('id', idOrig);
-                }
-              }
-            }
-
-            await revertirSaldoCarteraDeTx(h);
-            await sb.from('apex_transacciones_libro_mayor').delete().eq('id', h.id);
-          }
+          const { error: errRpcAnular } = await sb.rpc('apex_anular_tx', { p_tx_id: tx.id });
+          if (errRpcAnular) return alertaErrorSupabase('ANULAR TRANSACCIÓN (RPC)', errRpcAnular);
 
           await revertirStockDeDescripcion(tx);
           await revertirMembresiaDeDescripcion(tx);
-          showToast('Movimiento anulado y saldos revertidos.');
+          showToast('Movimiento anulado de forma atómica y saldos revertidos.');
           await cargarTodo();
         },
         `<strong>${tx.category || 'Movimiento'}</strong><br>${descLimpia}<br>Total: <strong>${formatCOP(tx.amount)}</strong>`
@@ -4858,7 +5078,6 @@
       await withButtonLock('btnGuardarEditTx', 'Guardando...', async () => {
         if (editTxEsSplit) {
           const grp = extraerTagGrupo(orig.description);
-          const hermanosOrig = transaccionesCache.filter(x => extraerTagGrupo(x.description) === grp);
           const nuevaFecha = document.getElementById('editTxSplitFecha').value || hoyColombiaISO();
 
           if (editTxSplitLineas.some(l => (parseFloat(l.monto) || 0) <= 0)) {
@@ -4868,55 +5087,24 @@
             return showToast('Selecciona el cliente responsable en cada tramo a crédito.', true);
           }
 
-          for (const h of hermanosOrig) {
-            if (h.account_id) {
-              const cta = cuentasCache.find(c => c.id === h.account_id);
-              if (cta) {
-                const montoH = parseFloat(h.amount) || 0;
-                const delta = h.type === 'ingreso' ? -montoH : +montoH;
-                await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cta.saldo_actual) || 0) + delta }).eq('id', cta.id);
-                cta.saldo_actual = (parseFloat(cta.saldo_actual) || 0) + delta;
-              }
-            }
-            await revertirSaldoCarteraDeTx(h);
-            await sb.from('apex_transacciones_libro_mayor').delete().eq('id', h.id);
-          }
-
-          for (const l of editTxSplitLineas) {
-            const m = parseFloat(l.monto) || 0;
-            const esTramoCredito = !l.account_id;
-            const cId = esTramoCredito ? l.carteraId : null;
-            const tagCartera = cId ? `[CARTERA_ID:${cId}] [CARTERA_DELTA:+${m}] ` : '';
-            const descFinal = `[GRP:${grp}] ${tagCartera}${nuevaDescLimpia}`;
-
-            if (!esTramoCredito) {
-              const cta = cuentasCache.find(c => c.id === l.account_id);
-              if (cta) {
-                const delta = orig.type === 'ingreso' ? +m : -m;
-                await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(cta.saldo_actual) || 0) + delta }).eq('id', cta.id);
-                cta.saldo_actual = (parseFloat(cta.saldo_actual) || 0) + delta;
-              }
-            } else if (cId) {
-              const regC = tercerosCache.find(t => t.id === cId);
-              if (regC) {
-                const nuevoSigned = obtenerSaldoCarteraSigned(regC) + m;
-                await aplicarSaldoCarteraSigned(regC, nuevoSigned);
-              }
-            }
-
-            await sb.from('apex_transacciones_libro_mayor').insert([{
-              account_id: esTramoCredito ? null : l.account_id,
-              type: esTramoCredito ? 'tercero' : orig.type,
-              category: orig.category,
-              amount: m,
-              description: descFinal,
-              transaction_date: nuevaFecha,
-              registered_by: orig.registered_by || getAgentEmail()
-            }]);
-          }
+          const { error: errRpc } = await sb.rpc('apex_editar_split', {
+            p_grupo_tag: grp,
+            p_fecha: nuevaFecha,
+            p_desc_limpia: nuevaDescLimpia,
+            p_category: orig.category,
+            p_type: orig.type,
+            p_registered_by: orig.registered_by || getAgentEmail(),
+            p_lineas: editTxSplitLineas.map(l => ({
+              account_id: l.account_id || '',
+              carteraId: l.carteraId || '',
+              esCredito: !l.account_id,
+              monto: parseFloat(l.monto) || 0
+            }))
+          });
+          if (errRpc) return alertaErrorSupabase('EDITAR SPLIT (RPC)', errRpc);
 
           cerrarModal('modalEditarTx');
-          showToast('Transacción Split, cuentas y cartera actualizados.');
+          showToast('Transacción Split actualizada de forma atómica.');
           await cargarTodo();
           return;
         }
@@ -4955,28 +5143,21 @@
               return showToast(`Saldo insuficiente en ${ctaOrigNueva?.nombre} para transferir ${formatCOP(nuevoMonto)}.`, true);
             }
 
-            await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(ctaOrigNueva.saldo_actual) || 0) - nuevoMonto }).eq('id', ctaOrigNueva.id);
-            await sb.from('apex_cuentas').update({ saldo_actual: (parseFloat(ctaDestNueva.saldo_actual) || 0) + nuevoMonto }).eq('id', ctaDestNueva.id);
-
             const notaExtra = nuevaDescLimpia.replace(/^Transferencia (emitida a|recibida de)[^—]+—?\s*/i, '').trim();
-            const sufijoNota = notaExtra ? ` — ${notaExtra}` : '';
-
-            await sb.from('apex_transacciones_libro_mayor').update({
-              account_id: ctaOrigNueva.id,
-              amount: nuevoMonto,
-              transaction_date: nuevaFecha,
-              description: `[GRP:${grpTx}] Transferencia emitida a ${ctaDestNueva.nombre}${sufijoNota}`
-            }).eq('id', txSalida.id);
-
-            await sb.from('apex_transacciones_libro_mayor').update({
-              account_id: ctaDestNueva.id,
-              amount: nuevoMonto,
-              transaction_date: nuevaFecha,
-              description: `[GRP:${grpTx}] Transferencia recibida de ${ctaOrigNueva.nombre}${sufijoNota}`
-            }).eq('id', txEntrada.id);
+            const { error: errRpcTrf } = await sb.rpc('apex_editar_transferencia', {
+              p_grupo_tag: grpTx,
+              p_tx_salida_id: txSalida.id,
+              p_tx_entrada_id: txEntrada.id,
+              p_origen_nuevo: ctaOrigNueva.id,
+              p_destino_nuevo: ctaDestNueva.id,
+              p_monto_nuevo: nuevoMonto,
+              p_fecha: nuevaFecha,
+              p_nota_extra: notaExtra
+            });
+            if (errRpcTrf) return alertaErrorSupabase('EDITAR TRANSFERENCIA (RPC)', errRpcTrf);
 
             cerrarModal('modalEditarTx');
-            showToast('Transferencia bilateral y ambas cuentas actualizadas.');
+            showToast('Transferencia bilateral actualizada de forma atómica.');
             await cargarTodo();
             return;
           }
@@ -5058,6 +5239,7 @@
 
       if (tipo === 'tercero') calcularPeriodoTercero();
       if (tipo === 'cartera_bilateral') onCambioCarteraBilateralSel();
+      actualizarVisibilidadFabCarrito();
     }
 
     function setFiltroCatVenta(cat) {
@@ -5169,6 +5351,7 @@
       const total = calcularTotalVenta();
       document.getElementById('ventaTotalLabel').textContent = formatCOP(total);
       document.getElementById('ventaTotalBtnTop').textContent = formatCOP(total);
+      if (typeof actualizarVisibilidadFabCarrito === 'function') actualizarVisibilidadFabCarrito();
 
       const btnAbort = document.getElementById('btnAbortarTicketVenta');
       btnAbort.classList.toggle('hidden', carritoVenta.length === 0 && (parseFloat(document.getElementById('ventaMontoExtra')?.value) || 0) === 0);
@@ -5471,7 +5654,7 @@
 
     // --- GESTIÓN UNIFICADA DE SALDOS DE CARTERA (apex_acreedores_deudores) ---
     function obtenerSaldoCarteraSigned(reg) {
-      const raw = parseFloat(reg?.saldo_actual) || 0;
+      const raw = parseFloat(reg?.saldo ?? reg?.saldo_actual) || 0;
       const abs = Math.abs(raw);
       return reg?.tipo === 'acreedor' ? -abs : abs;
     }
@@ -5479,12 +5662,14 @@
     async function aplicarSaldoCarteraSigned(reg, nuevoSigned) {
       const nuevoTipo = nuevoSigned < 0 ? 'acreedor' : 'deudor';
       const nuevoAbs = Math.abs(nuevoSigned);
-      await sb.from('apex_acreedores_deudores').update({
+      const { error } = await sb.from('apex_acreedores_deudores').update({
         tipo: nuevoTipo,
-        saldo_actual: nuevoAbs
+        saldo: nuevoAbs
       }).eq('id', reg.id);
+      if (error) { alertaErrorSupabase('ACTUALIZAR CARTERA', error); return false; }
       reg.tipo = nuevoTipo;
-      reg.saldo_actual = nuevoAbs;
+      reg.saldo = nuevoAbs;
+      return true;
     }
 
     async function registrarDeudaCliente(nombreCliente, monto, naturaleza = 'deudor') {
@@ -5497,11 +5682,12 @@
         await aplicarSaldoCarteraSigned(existente, actualSigned + delta);
         return existente.id;
       } else {
-        const { data } = await sb.from('apex_acreedores_deudores').insert([{
+        const { data, error } = await sb.from('apex_acreedores_deudores').insert([{
           nombre: cleanName,
           tipo: naturaleza,
-          saldo_actual: Math.abs(monto)
+          saldo: Math.abs(monto)
         }]).select();
+        if (error) alertaErrorSupabase('CREAR CARTERA', error);
         if (data && data[0]) {
           tercerosCache.push(data[0]);
           return data[0].id;
@@ -5634,20 +5820,22 @@
           baseDate.setDate(baseDate.getDate() + totalDias);
 
           const updateUserPayload = {
-            subscription_status: 'active',
+            subscription_status: 'activo',
             subscription_expires_at: baseDate.toISOString(),
-            plan_name: membs.map(m => `${m.cantidad}x ${m.nombre}`).join(' + ')
+            tipo_membresia_activa: membs.map(m => `${m.cantidad}x ${m.nombre}`).join(' + ')
           };
           if (totalPases > 0) {
             updateUserPayload.pases_disponibles = (parseInt(strikerMembresia.pases_disponibles, 10) || 0) + totalPases;
           }
-          await sb.from('apex_users').update(updateUserPayload).eq('id', strikerMembresia.id);
+          const { error: errUsr } = await sb.from('apex_users').update(updateUserPayload).eq('id', strikerMembresia.id);
+          if (errUsr) alertaErrorSupabase('ACTUALIZAR MEMBRESÍA STRIKER', errUsr);
         }
 
         for (const item of carritoVenta) {
           if (!isInfiniteStock(item.stock)) {
             const nuevoStock = Math.max(0, (item.stock || 0) - item.cantidad);
-            await sb.from('apex_productos').update({ stock: nuevoStock }).eq('id', item.id);
+            const { error: errStkUpd } = await sb.from('apex_productos').update({ stock: nuevoStock }).eq('id', item.id);
+            if (errStkUpd) alertaErrorSupabase(`ACTUALIZAR STOCK (${item.nombre})`, errStkUpd);
           }
         }
 
@@ -5809,7 +5997,8 @@
           }
 
           if (ids.length > 0) {
-            await sb.from('apex_transacciones_libro_mayor').update({ liquidado: true }).in('id', ids);
+            const { error: errLiqOk } = await sb.from('apex_transacciones_libro_mayor').update({ liquidado: true }).in('id', ids);
+            if (errLiqOk) alertaErrorSupabase('MARCAR LIQUIDADOS', errLiqOk);
           }
 
           if (dir === 'recaudo') {
@@ -5860,7 +6049,8 @@
           }
 
           if (idsLiquidar.length > 0) {
-            await sb.from('apex_transacciones_libro_mayor').update({ liquidado: true }).in('id', idsLiquidar);
+            const { error: errLiqFifo } = await sb.from('apex_transacciones_libro_mayor').update({ liquidado: true }).in('id', idsLiquidar);
+            if (errLiqFifo) alertaErrorSupabase('MARCAR LIQUIDADOS FIFO', errLiqFifo);
           }
 
           if (dir === 'recaudo') {
@@ -5988,6 +6178,7 @@
       const total = calcularTotalGasto();
       document.getElementById('gastoTotalLabel').textContent = formatCOP(total);
       document.getElementById('gastoTotalBtnTop').textContent = formatCOP(total);
+      if (typeof actualizarVisibilidadFabCarrito === 'function') actualizarVisibilidadFabCarrito();
 
       const btnAbort = document.getElementById('btnAbortarTicketGasto');
       btnAbort.classList.toggle('hidden', carritoGasto.length === 0 && (parseFloat(document.getElementById('gastoMontoLibre')?.value) || 0) === 0);
@@ -6125,7 +6316,8 @@
         for (const item of carritoGasto) {
           if (!isInfiniteStock(item.stock)) {
             const nuevoStock = (item.stock || 0) + item.cantidad;
-            await sb.from('apex_productos').update({ stock: nuevoStock }).eq('id', item.id);
+            const { error: errStkUpd } = await sb.from('apex_productos').update({ stock: nuevoStock }).eq('id', item.id);
+            if (errStkUpd) alertaErrorSupabase(`ACTUALIZAR STOCK (${item.nombre})`, errStkUpd);
           }
         }
 
@@ -6266,8 +6458,10 @@
       const cta = cuentasCache.find(c => c.id === cuentaId);
       if (!cta) return;
       const nuevoSaldo = (parseFloat(cta.saldo_actual) || 0) + delta;
-      await sb.from('apex_cuentas').update({ saldo_actual: nuevoSaldo }).eq('id', cuentaId);
+      const { error } = await sb.from('apex_cuentas').update({ saldo_actual: nuevoSaldo }).eq('id', cuentaId);
+      if (error) { alertaErrorSupabase('ACTUALIZAR SALDO CUENTA', error); return false; }
       cta.saldo_actual = nuevoSaldo;
+      return true;
     }
 
     // =========================================================================
@@ -6443,7 +6637,14 @@
           const iniciales = obtenerInicialesItem(it.nombre);
           const itemEnSala = carritoSala.find(c => c.id === it.id);
           const sel = Boolean(itemEnSala);
-          const cantBadge = sel ? `<span class="pos-qty-pill">${itemEnSala.cantidad || 1}x</span>` : '';
+          const idxSala = sel ? carritoSala.findIndex(c => c.id === it.id) : -1;
+          const cantBadge = sel
+            ? `<span class="pos-qty-pill">${itemEnSala.cantidad || 1}x</span>
+               <div class="pos-sala-ctrl-wrap" onclick="event.stopPropagation();">
+                 <button type="button" class="pos-sala-ctrl-btn" onclick="cambiarCantItemSala(${idxSala}, -1)" title="Restar">-</button>
+                 <button type="button" class="pos-sala-ctrl-btn del" onclick="carritoSala.splice(${idxSala}, 1); renderCatalogoSalaModal(); actualizarTotalSalaModal();" title="Quitar">✕</button>
+               </div>`
+            : '';
           const imgTag = it.imagen_url
             ? `<img src="${it.imagen_url}" alt="${it.nombre}" loading="lazy" decoding="async" class="inv-collage-bg" onerror="this.style.display='none'">`
             : '';
@@ -6662,14 +6863,15 @@
             baseDate.setDate(baseDate.getDate() + totalDias);
 
             const updateUserPayload = {
-              subscription_status: 'active',
+              subscription_status: 'activo',
               subscription_expires_at: baseDate.toISOString(),
-              plan_name: membs.map(m => `${m.cantidad || 1}x ${m.nombre}`).join(' + ')
+              tipo_membresia_activa: membs.map(m => `${m.cantidad || 1}x ${m.nombre}`).join(' + ')
             };
             if (totalPases > 0) {
               updateUserPayload.pases_disponibles = (parseInt(usr.pases_disponibles, 10) || 0) + totalPases;
             }
-            await sb.from('apex_users').update(updateUserPayload).eq('id', usr.id);
+            const { error: errUsr } = await sb.from('apex_users').update(updateUserPayload).eq('id', usr.id);
+            if (errUsr) alertaErrorSupabase('ACTUALIZAR MEMBRESÍA SALA', errUsr);
           }
         }
 
@@ -6677,12 +6879,14 @@
           if (!isInfiniteStock(item.stock)) {
             const cant = item.cantidad || 1;
             const nuevoStock = Math.max(0, (item.stock || 0) - cant);
-            await sb.from('apex_productos').update({ stock: nuevoStock }).eq('id', item.id);
+            const { error: errStkUpd } = await sb.from('apex_productos').update({ stock: nuevoStock }).eq('id', item.id);
+            if (errStkUpd) alertaErrorSupabase(`ACTUALIZAR STOCK (${item.nombre})`, errStkUpd);
           }
         }
 
         if (pagoId) {
-          await sb.from('apex_payments').update({ accounting_status: 'aprobado' }).eq('id', pagoId);
+          const { error: errPay } = await sb.from('apex_payments').update({ accounting_status: 'redimido' }).eq('id', pagoId);
+          if (errPay) alertaErrorSupabase('ACTUALIZAR PAGO SALA', errPay);
         }
 
         cerrarModal('modalSala');
@@ -6699,7 +6903,8 @@
         'Rechazar Reporte de Pago',
         '¿Estás seguro de marcar este comprobante de Sala como rechazado?',
         async () => {
-          await sb.from('apex_payments').update({ accounting_status: 'rechazado' }).eq('id', pagoId);
+          const { error: errRech } = await sb.from('apex_payments').update({ accounting_status: 'rechazado' }).eq('id', pagoId);
+          if (errRech) return alertaErrorSupabase('RECHAZAR PAGO SALA', errRech);
           cerrarModal('modalSala');
           showToast('Reporte de pago rechazado.');
           await cargarTodo();
@@ -6774,11 +6979,10 @@
       if (!nombre) return showToast('Ingresa el nombre de la cuenta.', true);
 
       await withButtonLock('btnGuardarCuentaCfg', 'Guardando...', async () => {
-        if (id) {
-          await sb.from('apex_cuentas').update({ nombre, clasificacion, saldo_actual: saldo }).eq('id', id);
-        } else {
-          await sb.from('apex_cuentas').insert([{ nombre, clasificacion, saldo_actual: saldo, archivada: false }]);
-        }
+        const res = id
+          ? await sb.from('apex_cuentas').update({ nombre, clasificacion, saldo_actual: saldo }).eq('id', id)
+          : await sb.from('apex_cuentas').insert([{ nombre, clasificacion, saldo_actual: saldo, archivada: false }]);
+        if (res.error) return alertaErrorSupabase('GUARDAR CUENTA', res.error);
         cerrarModal('modalFormEntidadConfig');
         showToast(id ? 'Cuenta actualizada.' : 'Cuenta creada.');
         await cargarTodo();
@@ -6786,7 +6990,8 @@
     }
 
     async function toggleArchivarCuenta(id, estado) {
-      await sb.from('apex_cuentas').update({ archivada: estado }).eq('id', id);
+      const { error } = await sb.from('apex_cuentas').update({ archivada: estado }).eq('id', id);
+      if (error) return alertaErrorSupabase('ARCHIVAR CUENTA', error);
       showToast(estado ? 'Cuenta archivada.' : 'Cuenta activada.');
       await cargarTodo();
     }
@@ -6893,11 +7098,10 @@
       if (!nombre) return showToast('Ingresa el nombre del cliente.', true);
 
       await withButtonLock('btnGuardarClienteCfg', 'Guardando...', async () => {
-        if (id) {
-          await sb.from('apex_acreedores_deudores').update({ nombre, tipo, telefono, saldo_actual: saldoAbs }).eq('id', id);
-        } else {
-          await sb.from('apex_acreedores_deudores').insert([{ nombre, tipo, telefono, saldo_actual: saldoAbs }]);
-        }
+        const res = id
+          ? await sb.from('apex_acreedores_deudores').update({ nombre, tipo, telefono, saldo: saldoAbs }).eq('id', id)
+          : await sb.from('apex_acreedores_deudores').insert([{ nombre, tipo, telefono, saldo: saldoAbs }]);
+        if (res.error) return alertaErrorSupabase('GUARDAR CLIENTE CARTERA', res.error);
         cerrarModal('modalFormEntidadConfig');
         showToast(id ? 'Cliente actualizado.' : 'Cliente creado.');
         await cargarTodo();
@@ -6958,11 +7162,10 @@
       if (!nombre) return showToast('Ingresa nombre de categoría.', true);
 
       await withButtonLock('btnGuardarCategoriaCfg', 'Guardando...', async () => {
-        if (id) {
-          await sb.from('apex_categorias_financieras').update({ nombre, tipo }).eq('id', id);
-        } else {
-          await sb.from('apex_categorias_financieras').insert([{ nombre, tipo }]);
-        }
+        const res = id
+          ? await sb.from('apex_categorias_financieras').update({ nombre, tipo }).eq('id', id)
+          : await sb.from('apex_categorias_financieras').insert([{ nombre, tipo }]);
+        if (res.error) return alertaErrorSupabase('GUARDAR CATEGORÍA', res.error);
         cerrarModal('modalFormEntidadConfig');
         showToast(id ? 'Categoría actualizada.' : 'Categoría creada.');
         await cargarTodo();
@@ -6999,7 +7202,7 @@
         document.getElementById('cfgClienteNombre').value = obj ? obj.nombre : '';
         document.getElementById('cfgClienteTipo').value = obj ? (obj.tipo || 'deudor') : 'deudor';
         document.getElementById('cfgClienteTel').value = obj ? (obj.telefono || '') : '';
-        document.getElementById('cfgClienteSaldo').value = obj ? Math.abs(obj.saldo_actual ?? 0) : 0;
+        document.getElementById('cfgClienteSaldo').value = obj ? Math.abs(obj.saldo ?? obj.saldo_actual ?? 0) : 0;
       } else if (tipoEntidad === 'categoria') {
         document.getElementById('formBoxCategoria').classList.remove('hidden');
         document.getElementById('formEntidadTitulo').textContent = obj ? 'Editar Categoría' : 'Nueva Categoría Financiera';
@@ -7015,6 +7218,72 @@
     // =========================================================================
     // INICIALIZACIÓN
     // =========================================================================
+    // =========================================================================
+    // CARRITO FLOTANTE UNIFICADO (FAB MÓVIL + SPLIT 2 COLUMNAS EN PC >= 900px)
+    // =========================================================================
+    let modoCajaActualFab = 'ingreso';
+
+    function actualizarVisibilidadFabCarrito() {
+      const fab = document.getElementById('btnPosFabCart');
+      const badge = document.getElementById('posFabBadge');
+      if (!fab || !badge) return;
+
+      const enCaja = !document.getElementById('sec-caja').classList.contains('hidden');
+      const enOperacion = !document.getElementById('caja-operacion').classList.contains('hidden');
+      const enVenta = !document.getElementById('panel-caja-ingreso').classList.contains('hidden') &&
+                      document.getElementById('ingTipoOperacion').value === 'venta';
+      const enGasto = !document.getElementById('panel-caja-gasto').classList.contains('hidden');
+
+      const visible = enCaja && enOperacion && (enVenta || enGasto);
+      fab.classList.toggle('hidden', !visible);
+
+      if (!visible) {
+        cerrarCarritoFlotante();
+        return;
+      }
+
+      modoCajaActualFab = enGasto ? 'gasto' : 'ingreso';
+      const lista = enGasto ? carritoGasto : carritoVenta;
+      const totalUnidades = lista.reduce((s, it) => s + (it.cantidad || 1), 0);
+      badge.textContent = String(totalUnidades);
+      if (document.getElementById('modalCarritoFlotante').classList.contains('open')) {
+        renderContenidoCarritoFlotante();
+      }
+    }
+
+    function abrirCarritoFlotante() {
+      renderContenidoCarritoFlotante();
+      document.getElementById('modalCarritoFlotante').classList.add('open');
+      document.body.classList.add('pos-cart-split-open');
+    }
+
+    function cerrarCarritoFlotante() {
+      document.getElementById('modalCarritoFlotante')?.classList.remove('open');
+      document.body.classList.remove('pos-cart-split-open');
+    }
+
+    function renderContenidoCarritoFlotante() {
+      const esGasto = modoCajaActualFab === 'gasto';
+      document.getElementById('drawerCartTitle').textContent = esGasto ? 'Artículos a Comprar' : 'Carrito de Venta';
+      const totalEl = document.getElementById('drawerCartTotal');
+      totalEl.textContent = formatCOP(esGasto ? calcularTotalGasto() : calcularTotalVenta());
+      totalEl.className = 'kpi-value ' + (esGasto ? 'negative' : 'positive');
+
+      const body = document.getElementById('drawerCartBody');
+      const srcHtml = document.getElementById(esGasto ? 'gastoCarritoLista' : 'ventaCarritoLista').innerHTML;
+      body.innerHTML = srcHtml;
+
+      document.getElementById('drawerBtnCancelar').onclick = () => {
+        if (esGasto) abortarTicketGasto(); else abortarTicketVenta();
+        renderContenidoCarritoFlotante();
+      };
+      document.getElementById('drawerBtnRegistrar').textContent = esGasto ? 'Registrar Gasto' : 'Registrar Ingreso';
+      document.getElementById('drawerBtnRegistrar').onclick = () => {
+        cerrarCarritoFlotante();
+        if (esGasto) abrirWizardGasto(); else abrirWizardCobroVenta();
+      };
+    }
+
     window.onload = async function () {
       try {
         configurarGestosBotonConexion();
