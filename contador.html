@@ -1431,26 +1431,41 @@
       right: 16px;
       top: 56%;
       transform: translateY(-50%);
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: #0a0a0d;
-      border: 1.5px solid var(--accent-red);
-      color: #ffffff;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.9), 0 0 14px rgba(229, 9, 20, 0.35);
+      width: 56px;
+      height: 56px;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #e50914;
+      box-shadow: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(229, 9, 20, 0.75));
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      cursor: grab;
       z-index: 950;
-      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: filter 0.2s ease, transform 0.14s ease;
+    }
+    .pos-fab-cart svg {
+      pointer-events: none;
+      width: 46px;
+      height: 46px;
+    }
+    .pos-fab-cart.dragging {
+      cursor: grabbing;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.98)) drop-shadow(0 0 22px rgba(229, 9, 20, 0.95));
+      transition: none;
     }
     .pos-fab-cart:hover {
-      background: #141418;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.95), 0 0 18px rgba(229, 9, 20, 0.55);
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 18px rgba(255, 22, 34, 0.9));
     }
     .pos-fab-cart:active {
-      transform: translateY(-50%) scale(0.93);
+      transform: scale(0.94);
     }
     .pos-fab-badge {
       position: absolute;
@@ -1843,8 +1858,11 @@
               <button type="button" class="btn btn-primary" id="btnIniciarCobroPos" style="flex:1;" onclick="abrirWizardCobroVenta()">
                 Registrar Ingreso (<span id="ventaTotalBtnTop">$0</span>)
               </button>
+              <button type="button" class="btn btn-sm" id="btnPrefacturaVenta" onclick="abrirPrefacturaPrevia('venta')" style="white-space:nowrap;" title="Generar cotización o prefactura JPG antes de cobrar">
+                Prefactura
+              </button>
               <button type="button" class="btn btn-danger-outline hidden" id="btnAbortarTicketVenta" onclick="abortarTicketVenta()" style="white-space:nowrap;">
-                Cancelar Ticket
+                Cancelar
               </button>
             </div>
 
@@ -1886,7 +1904,10 @@
               </div>
             </div>
             <div id="carteraBilEstadoBox" class="list-row-sub mt-8" style="background:#060608; padding:9px 11px; border-radius:8px; border:1px solid var(--border);"></div>
-            <button type="button" class="btn btn-primary mt-12" id="btnProcesarCarteraBil" style="width:100%;" onclick="procesarOperacionCarteraBilateral()">Registrar Movimiento en Cartera</button>
+            <div class="form-grid two-col mt-12">
+              <button type="button" class="btn" onclick="abrirPrefacturaPrevia('cartera_bilateral')">Ver Prefactura JPG</button>
+              <button type="button" class="btn btn-primary" id="btnProcesarCarteraBil" onclick="procesarOperacionCarteraBilateral()">Registrar en Cartera</button>
+            </div>
           </div>
 
           <!-- BLOQUE 1B: COBRO / RECAUDO CUENTA TERCERO -->
@@ -1960,7 +1981,10 @@
               <input type="date" id="terceroFechaReal">
             </div>
 
-            <button type="button" class="btn btn-primary mt-12" style="width:100%;" id="btnConfirmarTercero" onclick="procesarOperacionTercero()">Procesar Operación Tercero</button>
+            <div class="form-grid two-col mt-12">
+              <button type="button" class="btn" onclick="abrirPrefacturaPrevia('tercero')">Ver Prefactura JPG</button>
+              <button type="button" class="btn btn-primary" id="btnConfirmarTercero" onclick="procesarOperacionTercero()">Procesar Operación Tercero</button>
+            </div>
           </div>
 
           <!-- BLOQUE 1C: INGRESO EXTRAORDINARIO / AJUSTE POSITIVO -->
@@ -1983,7 +2007,10 @@
                 <input type="date" id="ajusteIngFecha">
               </div>
             </div>
-            <button type="button" class="btn btn-primary mt-12" id="btnProcesarAjustePos" style="width:100%;" onclick="procesarAjustePositivo()">Registrar Ingreso Extraordinario</button>
+            <div class="form-grid two-col mt-12">
+              <button type="button" class="btn" onclick="abrirPrefacturaPrevia('ajuste_ingreso')">Ver Prefactura JPG</button>
+              <button type="button" class="btn btn-primary" id="btnProcesarAjustePos" onclick="procesarAjustePositivo()">Registrar Ingreso Extraordinario</button>
+            </div>
           </div>
         </div>
 
@@ -1998,6 +2025,9 @@
           <div style="display:flex; gap:6px; margin-bottom:10px;">
             <button type="button" class="btn btn-primary" id="btnIniciarGastoPos" style="flex:1;" onclick="abrirWizardGasto()">
               Registrar Gasto / Compra (<span id="gastoTotalBtnTop">$0</span>)
+            </button>
+            <button type="button" class="btn btn-sm" id="btnPrefacturaGasto" onclick="abrirPrefacturaPrevia('gasto')" style="white-space:nowrap;" title="Generar prefactura JPG del gasto o compra">
+              Prefactura
             </button>
             <button type="button" class="btn btn-danger-outline hidden" id="btnAbortarTicketGasto" onclick="abortarTicketGasto()" style="white-space:nowrap;">
               Cancelar
@@ -2050,7 +2080,10 @@
                 <input type="text" id="txNotaTransferencia" placeholder="Ej: Traslado efectivo a banco">
               </div>
             </div>
-            <button type="button" class="btn btn-primary mt-12" id="btnProcesarTransferencia" style="width:100%;" onclick="procesarTransferencia()">Ejecutar Transferencia</button>
+            <div class="form-grid two-col mt-12">
+              <button type="button" class="btn" onclick="abrirPrefacturaPrevia('transferencia')">Ver Prefactura JPG</button>
+              <button type="button" class="btn btn-primary" id="btnProcesarTransferencia" onclick="procesarTransferencia()">Ejecutar Transferencia</button>
+            </div>
           </div>
 
           <div id="bloqueTxPrestamo" class="hidden">
@@ -2072,7 +2105,10 @@
                 <input type="date" id="txPrestamoFecha">
               </div>
             </div>
-            <button type="button" class="btn btn-primary mt-12" id="btnProcesarPrestamo" style="width:100%;" onclick="procesarPrestamo()">Registrar Préstamo</button>
+            <div class="form-grid two-col mt-12">
+              <button type="button" class="btn" onclick="abrirPrefacturaPrevia('prestamo')">Ver Prefactura JPG</button>
+              <button type="button" class="btn btn-primary" id="btnProcesarPrestamo" onclick="procesarPrestamo()">Registrar Préstamo</button>
+            </div>
           </div>
 
           <div id="bloqueTxCuadre" class="hidden">
@@ -2097,7 +2133,10 @@
                 <input type="text" id="txCuadreMotivo" placeholder="Ej: Arqueo físico de caja">
               </div>
             </div>
-            <button type="button" class="btn btn-primary mt-12" id="btnProcesarCuadre" style="width:100%;" onclick="procesarCuadreDirecto()">Aplicar Ajuste</button>
+            <div class="form-grid two-col mt-12">
+              <button type="button" class="btn" onclick="abrirPrefacturaPrevia('cuadre')">Ver Prefactura JPG</button>
+              <button type="button" class="btn btn-primary" id="btnProcesarCuadre" onclick="procesarCuadreDirecto()">Aplicar Ajuste</button>
+            </div>
           </div>
         </div>
       </div>
@@ -2753,6 +2792,7 @@
         <div id="salaItemsSeleccionados" class="list-row-sub">Sin conceptos seleccionados.</div>
       </div>
 
+      <button type="button" class="btn btn-sm mb-8" style="width:100%;" onclick="abrirPrefacturaPrevia('sala')">Ver Prefactura / Cotización JPG</button>
       <div class="form-grid two-col">
         <button type="button" class="btn btn-danger-outline hidden" id="btnRechazarSala" onclick="pedirConfirmacionRechazarSala()">Rechazar</button>
         <button type="button" class="btn btn-primary" style="grid-column: span 2;" id="btnAprobarSala" onclick="confirmarCobroSala()">Confirmar y Facturar</button>
@@ -2814,11 +2854,18 @@
   </div>
 
   <!-- BOTÓN FLOTANTE (FAB) CARRITO UNIFICADO MÓVIL + PC -->
-  <button type="button" class="pos-fab-cart hidden" id="btnPosFabCart" onclick="abrirCarritoFlotante()" title="Abrir carrito">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="9" cy="21" r="1"></circle>
-      <circle cx="20" cy="21" r="1"></circle>
-      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+  <button type="button" class="pos-fab-cart hidden" id="btnPosFabCart" title="Toca para abrir · Arrastra para mover">
+    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="apexCartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ff1f2d"/>
+          <stop offset="48%" stop-color="#e50914"/>
+          <stop offset="100%" stop-color="#140203"/>
+        </linearGradient>
+      </defs>
+      <path d="M1.5 2.5H4.8L7.25 14.35C7.42 15.17 8.14 15.75 8.98 15.75H18.1C18.92 15.75 19.63 15.19 19.82 14.39L21.5 7H5.75" fill="url(#apexCartGrad)" stroke="#ff3b47" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="9.25" cy="19.5" r="1.75" fill="url(#apexCartGrad)" stroke="#ff3b47" stroke-width="0.9"/>
+      <circle cx="17.75" cy="19.5" r="1.75" fill="url(#apexCartGrad)" stroke="#ff3b47" stroke-width="0.9"/>
     </svg>
     <span class="pos-fab-badge" id="posFabBadge">0</span>
   </button>
@@ -2836,6 +2883,7 @@
           <span class="card-title">Total</span>
           <span class="kpi-value positive" id="drawerCartTotal">$0</span>
         </div>
+        <button type="button" class="btn btn-sm mb-8" style="width:100%;" onclick="abrirPrefacturaPrevia(modoCajaActualFab === 'gasto' ? 'gasto' : 'venta')">Prefactura / Cotización JPG</button>
         <div class="form-grid two-col">
           <button type="button" class="btn btn-danger-outline btn-sm" id="drawerBtnCancelar">Cancelar Ticket</button>
           <button type="button" class="btn btn-primary btn-sm" id="drawerBtnRegistrar">Registrar</button>
@@ -7218,6 +7266,251 @@
     // =========================================================================
     // INICIALIZACIÓN
     // =========================================================================
+
+    // =========================================================================
+    // PREFACTURA / COTIZACIÓN JPG UNIVERSAL (ANTES DE EJECUTAR TRANSACCIONES)
+    // =========================================================================
+    async function abrirPrefacturaPrevia(origen) {
+      let titulo = 'COTIZACIÓN / PREFACTURA';
+      let clienteTexto = 'General';
+      let cuentaTexto = 'Por definir';
+      let fechaTexto = hoyColombiaISO();
+      let total = 0;
+      let signo = '';
+      let color = 'var(--green)';
+      let itemsHtml = '';
+
+      if (origen === 'venta') {
+        total = calcularTotalVenta();
+        if (total <= 0 && carritoVenta.length === 0) {
+          return showToast('Agrega al menos un artículo o monto para generar la cotización.', true);
+        }
+        titulo = 'PREFACTURA / COTIZACIÓN VENTA';
+        clienteTexto = (document.getElementById('ventaCliente')?.value || document.getElementById('ventaClienteCreditoInput')?.value || 'General').trim();
+        const cta = cuentasCache.find(c => c.id === wizVentaCuentaId);
+        cuentaTexto = cta ? cta.nombre : 'Por definir al cobrar';
+        fechaTexto = document.getElementById('ventaFechaReal')?.value || hoyColombiaISO();
+        signo = '+';
+        const extra = parseFloat(document.getElementById('ventaMontoExtra')?.value) || 0;
+        itemsHtml = carritoVenta.map(c => `
+          <div class="ticket-item-block">
+            <div class="ticket-item-desc">${c.nombre}</div>
+            <div class="ticket-item-sub"><span>${c.cantidad} x ${formatCOP(c.precio)}</span><span>${formatCOP(c.precio * c.cantidad)}</span></div>
+          </div>
+        `).join('') + (extra > 0 ? `<div class="ticket-item-block"><div class="ticket-item-desc">Cargo / Monto Manual</div><div class="ticket-item-sub"><span>1 x ${formatCOP(extra)}</span><span>${formatCOP(extra)}</span></div></div>` : '');
+      } else if (origen === 'gasto') {
+        total = calcularTotalGasto();
+        if (total <= 0 && carritoGasto.length === 0) {
+          return showToast('Agrega artículos o un monto libre para generar la prefactura.', true);
+        }
+        titulo = 'PREFACTURA GASTO / COMPRA';
+        clienteTexto = (document.getElementById('gastoTercero')?.value || 'Proveedor General').trim();
+        const cta = cuentasCache.find(c => c.id === wizGastoCuentaId);
+        cuentaTexto = cta ? cta.nombre : 'Por definir';
+        fechaTexto = document.getElementById('gastoFechaReal')?.value || hoyColombiaISO();
+        signo = '-';
+        color = 'var(--accent-red)';
+        const libre = parseFloat(document.getElementById('gastoMontoLibre')?.value) || 0;
+        const descMan = (document.getElementById('gastoDescripcion')?.value || 'Gasto operativo').trim();
+        itemsHtml = carritoGasto.map(c => `
+          <div class="ticket-item-block">
+            <div class="ticket-item-desc">${c.nombre}</div>
+            <div class="ticket-item-sub"><span>${c.cantidad} x ${formatCOP(c.costoUnit)}</span><span>${formatCOP(c.costoUnit * c.cantidad)}</span></div>
+          </div>
+        `).join('') + (libre > 0 ? `<div class="ticket-item-block"><div class="ticket-item-desc">${descMan}</div><div class="ticket-item-sub"><span>1 x ${formatCOP(libre)}</span><span>${formatCOP(libre)}</span></div></div>` : '');
+      } else if (origen === 'tercero') {
+        const cuentaTercId = document.getElementById('terceroCuentaSel').value;
+        const cuentaPropId = document.getElementById('terceroCuentaPropiaSel').value;
+        const dir = document.getElementById('terceroDirOp').value;
+        const modo = document.getElementById('terceroModoCobro').value;
+        const ctaTerc = cuentasCache.find(c => c.id === cuentaTercId);
+        const ctaProp = cuentasCache.find(c => c.id === cuentaPropId);
+        titulo = dir === 'recaudo' ? 'PREFACTURA RECAUDO TERCERO' : 'PREFACTURA PAGO A TERCERO';
+        clienteTexto = ctaTerc ? ctaTerc.nombre : 'Cuenta Tercero';
+        cuentaTexto = ctaProp ? ctaProp.nombre : 'Cuenta Propia';
+        fechaTexto = document.getElementById('terceroFechaReal')?.value || hoyColombiaISO();
+        signo = dir === 'recaudo' ? '+' : '-';
+        color = dir === 'recaudo' ? 'var(--green)' : 'var(--accent-red)';
+
+        let idsLiq = [];
+        if (modo === 'periodo') {
+          const calc = calcularPeriodoTercero();
+          total = calc.suma;
+          idsLiq = calc.pendientes.map(p => p.id);
+        } else {
+          total = parseFloat(document.getElementById('terceroMontoLibreInput').value) || 0;
+          const pendientesFIFO = transaccionesCache
+            .filter(t => t.account_id === cuentaTercId && !t.liquidado)
+            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+          let bolsa = total;
+          for (const tx of pendientesFIFO) {
+            const m = parseFloat(tx.amount) || 0;
+            if (bolsa >= m && m > 0) { idsLiq.push(tx.id); bolsa -= m; } else break;
+          }
+        }
+        if (total <= 0) return showToast('El monto a prefacturar debe ser mayor a $0.', true);
+
+        const fakeTx = { description: `[TERCERO_LIQ:${cuentaTercId}|${total}|${idsLiq.join(',')}]` };
+        const detalle = obtenerItemsDetalladosTerceroLiq(fakeTx);
+        if (detalle && detalle.length > 0) {
+          itemsHtml = detalle.map((item, idx) => `
+            <div class="ticket-item-block">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div style="font-size:13px; font-weight:800; color:#ffffff; line-height:1.25;">${idx + 1}. ${item.nombrePrincipal}</div>
+                <div style="font-size:11px; font-weight:700; color:#ffffff; background:#1c1c22; padding:2px 7px; border-radius:4px; white-space:nowrap;">${item.fecha}</div>
+              </div>
+              ${item.correoSecundario ? `<div style="font-size:10.5px; color:var(--text-secondary); margin-top:2px;">${item.correoSecundario}</div>` : ''}
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:5px;">
+                <span style="font-size:11.5px; color:#d1d1d6; font-weight:600;">${item.planConCantidad}</span>
+                <span style="font-size:12.5px; color:var(--green); font-weight:800; white-space:nowrap;">${formatCOP(item.monto)}</span>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          itemsHtml = `<div class="ticket-item-block"><div class="ticket-item-desc">${titulo} (${clienteTexto})</div><div class="ticket-item-sub"><span>Liquidación</span><span>${formatCOP(total)}</span></div></div>`;
+        }
+      } else if (origen === 'cartera_bilateral') {
+        const reg = tercerosCache.find(t => t.id === document.getElementById('carteraBilTerceroSel').value);
+        const dir = document.getElementById('carteraBilDireccion').value;
+        const cta = cuentasCache.find(c => c.id === document.getElementById('carteraBilCuentaSel').value);
+        total = parseFloat(document.getElementById('carteraBilMonto').value) || 0;
+        if (total <= 0) return showToast('Ingresa un monto mayor a $0 para prefacturar.', true);
+        titulo = dir === 'cobrar' ? 'PREFACTURA COBRO CARTERA' : 'PREFACTURA PAGO CARTERA';
+        clienteTexto = reg ? reg.nombre : 'Tercero';
+        cuentaTexto = cta ? cta.nombre : 'Por definir';
+        fechaTexto = document.getElementById('carteraBilFecha')?.value || hoyColombiaISO();
+        signo = dir === 'cobrar' ? '+' : '-';
+        color = dir === 'cobrar' ? 'var(--green)' : 'var(--accent-red)';
+        const nota = document.getElementById('carteraBilNota')?.value.trim() || 'Movimiento de cartera';
+        itemsHtml = `<div class="ticket-item-block"><div class="ticket-item-desc">${nota}</div><div class="ticket-item-sub"><span>1 x ${formatCOP(total)}</span><span>${formatCOP(total)}</span></div></div>`;
+      } else if (origen === 'ajuste_ingreso') {
+        const cta = cuentasCache.find(c => c.id === document.getElementById('ajusteIngCuenta').value);
+        total = parseFloat(document.getElementById('ajusteIngMonto').value) || 0;
+        if (total <= 0) return showToast('Ingresa un monto mayor a $0.', true);
+        titulo = 'PREFACTURA INGRESO EXTRAORDINARIO';
+        cuentaTexto = cta ? cta.nombre : 'Por definir';
+        fechaTexto = document.getElementById('ajusteIngFecha')?.value || hoyColombiaISO();
+        signo = '+';
+        const desc = document.getElementById('ajusteIngDesc')?.value.trim() || 'Ingreso extraordinario';
+        itemsHtml = `<div class="ticket-item-block"><div class="ticket-item-desc">${desc}</div><div class="ticket-item-sub"><span>1 x ${formatCOP(total)}</span><span>${formatCOP(total)}</span></div></div>`;
+      } else if (origen === 'transferencia') {
+        const ctaOrig = cuentasCache.find(c => c.id === document.getElementById('txCuentaOrigen').value);
+        const ctaDest = cuentasCache.find(c => c.id === document.getElementById('txCuentaDestino').value);
+        total = parseFloat(document.getElementById('txMontoTransferencia').value) || 0;
+        if (total <= 0) return showToast('Ingresa un monto mayor a $0.', true);
+        titulo = 'PREFACTURA TRANSFERENCIA';
+        clienteTexto = `Destino: ${ctaDest?.nombre || ''}`;
+        cuentaTexto = `Origen: ${ctaOrig?.nombre || ''}`;
+        color = '#ffffff';
+        const nota = document.getElementById('txNotaTransferencia')?.value.trim() || 'Traslado entre cuentas';
+        itemsHtml = `<div class="ticket-item-block"><div class="ticket-item-desc">${nota}</div><div class="ticket-item-sub"><span>Transferencia</span><span>${formatCOP(total)}</span></div></div>`;
+      } else if (origen === 'prestamo') {
+        const tipo = document.getElementById('txTipoInterna').value;
+        const cta = cuentasCache.find(c => c.id === document.getElementById('txPrestamoCuenta').value);
+        total = parseFloat(document.getElementById('txPrestamoMonto').value) || 0;
+        if (total <= 0) return showToast('Ingresa un monto mayor a $0.', true);
+        const esOtorgado = tipo === 'prestamo_otorgado';
+        titulo = esOtorgado ? 'PREFACTURA PRÉSTAMO OTORGADO' : 'PREFACTURA PRÉSTAMO RECIBIDO';
+        clienteTexto = (document.getElementById('txPrestamoTercero')?.value || 'Tercero').trim();
+        cuentaTexto = cta ? cta.nombre : 'Por definir';
+        fechaTexto = document.getElementById('txPrestamoFecha')?.value || hoyColombiaISO();
+        signo = esOtorgado ? '-' : '+';
+        color = esOtorgado ? 'var(--accent-red)' : 'var(--green)';
+        itemsHtml = `<div class="ticket-item-block"><div class="ticket-item-desc">${titulo}</div><div class="ticket-item-sub"><span>1 x ${formatCOP(total)}</span><span>${formatCOP(total)}</span></div></div>`;
+      } else if (origen === 'cuadre') {
+        const cta = cuentasCache.find(c => c.id === document.getElementById('txCuadreCuenta').value);
+        const dir = document.getElementById('txCuadreDireccion').value;
+        total = parseFloat(document.getElementById('txCuadreMonto').value) || 0;
+        if (total <= 0) return showToast('Ingresa un monto mayor a $0.', true);
+        titulo = 'PREFACTURA AJUSTE / ARQUEO';
+        cuentaTexto = cta ? cta.nombre : 'Por definir';
+        signo = dir === 'ingreso' ? '+' : '-';
+        color = dir === 'ingreso' ? 'var(--green)' : 'var(--accent-red)';
+        const mot = document.getElementById('txCuadreMotivo')?.value.trim() || 'Arqueo de caja';
+        itemsHtml = `<div class="ticket-item-block"><div class="ticket-item-desc">${mot}</div><div class="ticket-item-sub"><span>Ajuste</span><span>${formatCOP(total)}</span></div></div>`;
+      } else if (origen === 'sala') {
+        total = calcularTotalSala();
+        if (total <= 0 && carritoSala.length === 0) return showToast('Selecciona al menos un concepto o monto mayor a $0.', true);
+        titulo = 'PREFACTURA / COTIZACIÓN SALA';
+        clienteTexto = (document.getElementById('salaStrikerInput')?.value || 'Striker').trim();
+        const cta = cuentasCache.find(c => c.id === document.getElementById('salaCuentaDestino').value);
+        cuentaTexto = cta ? cta.nombre : 'Por definir';
+        fechaTexto = document.getElementById('salaFechaReal')?.value || hoyColombiaISO();
+        signo = '+';
+        const extra = parseFloat(document.getElementById('salaMontoExtra')?.value) || 0;
+        itemsHtml = carritoSala.map(c => {
+          const cant = c.cantidad || 1;
+          const p = parseFloat(c.precio) || 0;
+          return `<div class="ticket-item-block"><div class="ticket-item-desc">${c.nombre}</div><div class="ticket-item-sub"><span>${cant} x ${formatCOP(p)}</span><span>${formatCOP(p * cant)}</span></div></div>`;
+        }).join('') + (extra > 0 ? `<div class="ticket-item-block"><div class="ticket-item-desc">Cargo Manual</div><div class="ticket-item-sub"><span>1 x ${formatCOP(extra)}</span><span>${formatCOP(extra)}</span></div></div>` : '');
+      }
+
+      document.getElementById('tktTituloCategoria').textContent = titulo;
+      document.getElementById('tktMetaGrid').innerHTML = `
+        <div class="ticket-meta-row"><span>Estado:</span><span style="color:var(--warn);">COTIZACIÓN / PENDIENTE</span></div>
+        <div class="ticket-meta-row"><span>Fecha:</span><span>${fechaTexto}</span></div>
+        <div class="ticket-meta-row"><span>Cliente / Tercero:</span><span>${clienteTexto}</span></div>
+        <div class="ticket-meta-row"><span>Cuenta:</span><span>${cuentaTexto}</span></div>
+        <div class="ticket-meta-row"><span>Agente:</span><span>${getAgentEmail()}</span></div>
+      `;
+      document.getElementById('tktItemsList').innerHTML = itemsHtml;
+      const totalEl = document.getElementById('tktTotalValor');
+      totalEl.textContent = `${signo}${formatCOP(total)}`;
+      totalEl.style.color = color;
+
+      const area = document.getElementById('ticketCaptureArea');
+      if (!window.html2canvas || !area) {
+        return showToast('Generador de imagen no disponible.', true);
+      }
+
+      try {
+        const canvas = await html2canvas(area, {
+          backgroundColor: '#000000',
+          scale: 2,
+          useCORS: true
+        });
+
+        prefacturaDataUrlActual = canvas.toDataURL('image/jpeg', 0.92);
+        prefacturaBlobActual = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+
+        document.getElementById('prefacturaJpgModalImg').src = prefacturaDataUrlActual;
+        document.getElementById('btnDescargarPrefacturaJpg').onclick = () => {
+          const fileName = `prefactura_apex_${Date.now()}.jpg`;
+          const link = document.createElement('a');
+          link.href = prefacturaDataUrlActual;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Prefactura JPG descargada.');
+        };
+
+        document.getElementById('btnCompartirPrefacturaJpg').onclick = async () => {
+          if (prefacturaBlobActual) {
+            const fileName = `prefactura_apex_${Date.now()}.jpg`;
+            const file = new File([prefacturaBlobActual], fileName, { type: 'image/jpeg' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({
+                  files: [file],
+                  title: titulo,
+                  text: `${titulo} - Ecosistema Apex`
+                });
+                return;
+              } catch (shareErr) {
+                if (shareErr.name === 'AbortError') return;
+              }
+            }
+          }
+          window.open(prefacturaDataUrlActual, '_blank');
+        };
+
+        document.getElementById('modalPrefacturaJpg').classList.add('open');
+      } catch (err) {
+        showToast('No se pudo renderizar la prefactura: ' + err.message, true);
+      }
+    }
+
     // =========================================================================
     // CARRITO FLOTANTE UNIFICADO (FAB MÓVIL + SPLIT 2 COLUMNAS EN PC >= 900px)
     // =========================================================================
@@ -7284,10 +7577,138 @@
       };
     }
 
+
+    // =========================================================================
+    // CARRITO FLOTANTE ARRASTRABLE (MÓVIL + PC) CON PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    function initFabCarritoArrastrable() {
+      const fab = document.getElementById('btnPosFabCart');
+      if (!fab || fab.dataset.dragInit === '1') return;
+      fab.dataset.dragInit = '1';
+
+      const STORAGE_KEY = 'apex_fab_cart_pos_v1';
+
+      function aplicarPosicionLimitada(left, top) {
+        const w = fab.offsetWidth || 54;
+        const h = fab.offsetHeight || 54;
+        const maxLeft = Math.max(8, window.innerWidth - w - 8);
+        const maxTop = Math.max(8, window.innerHeight - h - 8);
+        const clampedLeft = Math.min(Math.max(8, left), maxLeft);
+        const clampedTop = Math.min(Math.max(8, top), maxTop);
+        fab.style.left = clampedLeft + 'px';
+        fab.style.top = clampedTop + 'px';
+        fab.style.right = 'auto';
+        fab.style.bottom = 'auto';
+        fab.style.transform = 'none';
+        return { left: clampedLeft, top: clampedTop };
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && typeof saved.left === 'number' && typeof saved.top === 'number') {
+          aplicarPosicionLimitada(saved.left, saved.top);
+        }
+      } catch (_) {}
+
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+      let lastEndTime = 0;
+
+      function iniciarArrastre(clientX, clientY) {
+        dragging = true;
+        moved = false;
+        const rect = fab.getBoundingClientRect();
+        startX = clientX;
+        startY = clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        fab.classList.add('dragging');
+      }
+
+      function moverArrastre(clientX, clientY) {
+        if (!dragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        if (moved) {
+          aplicarPosicionLimitada(origLeft + dx, origTop + dy);
+        }
+      }
+
+      function finalizarArrastre() {
+        if (!dragging) return;
+        dragging = false;
+        fab.classList.remove('dragging');
+        lastEndTime = Date.now();
+        if (moved) {
+          const rect = fab.getBoundingClientRect();
+          const finalPos = aplicarPosicionLimitada(rect.left, rect.top);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(finalPos)); } catch (_) {}
+        } else {
+          abrirCarritoFlotante();
+        }
+      }
+
+      // Soporte táctil nativo con passive: false (garantiza arrastre en móvil/WebView)
+      fab.addEventListener('touchstart', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        const t = e.touches[0];
+        iniciarArrastre(t.clientX, t.clientY);
+      }, { passive: true });
+
+      fab.addEventListener('touchmove', (e) => {
+        if (!dragging || !e.touches || !e.touches.length) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        moverArrastre(t.clientX, t.clientY);
+      }, { passive: false });
+
+      fab.addEventListener('touchend', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        finalizarArrastre();
+      }, { passive: false });
+
+      fab.addEventListener('touchcancel', () => {
+        if (!dragging) return;
+        dragging = false;
+        fab.classList.remove('dragging');
+      });
+
+      // Soporte ratón / PC
+      fab.addEventListener('mousedown', (e) => {
+        if (e.button !== 0 || Date.now() - lastEndTime < 350) return;
+        e.preventDefault();
+        iniciarArrastre(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        moverArrastre(e.clientX, e.clientY);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        finalizarArrastre();
+      });
+
+      window.addEventListener('resize', () => {
+        if (fab.style.left && fab.style.top) {
+          const pos = aplicarPosicionLimitada(parseFloat(fab.style.left) || 0, parseFloat(fab.style.top) || 0);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pos)); } catch (_) {}
+        }
+      });
+    }
+
     window.onload = async function () {
       try {
         configurarGestosBotonConexion();
         sincronizarApexSelects();
+        initFabCarritoArrastrable();
       } catch (e) {
         console.warn('Error inicializando controles UI:', e);
       }
