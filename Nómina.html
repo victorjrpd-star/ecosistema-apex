@@ -787,8 +787,10 @@
         if (infoRango.elegible) {
           clasesPeriodo.forEach(c => {
             const ov = obtenerOverrideClaseNomina(c.id);
-            const tieneMonto = ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto));
-            totalServiciosStaff += tieneMonto ? parseFloat(ov.monto) : (precioBaseClase * infoRango.mult);
+            const dbMonto = (c.custom_amount !== null && c.custom_amount !== undefined && c.custom_amount !== '' && !isNaN(parseFloat(c.custom_amount)))
+              ? parseFloat(c.custom_amount) : null;
+            const tieneMonto = dbMonto !== null ? true : (ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto)));
+            totalServiciosStaff += dbMonto !== null ? dbMonto : (tieneMonto ? parseFloat(ov.monto) : (precioBaseClase * infoRango.mult));
           });
         }
 
@@ -1211,8 +1213,10 @@
         const fechaStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
         const seleccionada = clasesSeleccionadasParaPago.has(c.id);
         const ov = obtenerOverrideClaseNomina(c.id);
-        const tieneMonto = ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto));
-        const baseClase = tieneMonto ? parseFloat(ov.monto) : (precioBase * infoRango.mult);
+        const dbMonto = (c.custom_amount !== null && c.custom_amount !== undefined && c.custom_amount !== '' && !isNaN(parseFloat(c.custom_amount)))
+          ? parseFloat(c.custom_amount) : null;
+        const tieneMonto = dbMonto !== null ? true : (ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto)));
+        const baseClase = dbMonto !== null ? dbMonto : (tieneMonto ? parseFloat(ov.monto) : (precioBase * infoRango.mult));
         const subtotal = (infoRango.elegible && seleccionada) ? baseClase : 0;
         if (seleccionada && infoRango.elegible) totalServicios += subtotal;
 
@@ -1294,8 +1298,10 @@
       if (infoRango.elegible) {
         clasesAPagar.forEach(c => {
           const ov = obtenerOverrideClaseNomina(c.id);
-          const tieneMonto = ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto));
-          totalServicios += tieneMonto ? parseFloat(ov.monto) : (precioBase * infoRango.mult);
+          const dbMonto = (c.custom_amount !== null && c.custom_amount !== undefined && c.custom_amount !== '' && !isNaN(parseFloat(c.custom_amount)))
+            ? parseFloat(c.custom_amount) : null;
+          const tieneMonto = dbMonto !== null ? true : (ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto)));
+          totalServicios += dbMonto !== null ? dbMonto : (tieneMonto ? parseFloat(ov.monto) : (precioBase * infoRango.mult));
         });
       }
 
@@ -1359,7 +1365,11 @@
         cargosSt.forEach(c => {
           conteoServicios[`[Adelanto] ${c.descripcion}`] = -1;
         });
-        conteoServicios._meta = { account_id: cuentaId };
+        conteoServicios._meta = {
+          account_id: cuentaId,
+          supervision_ids: idsPagados,
+          cargo_ids: cargosSt.map(x => x.id)
+        };
 
         const { data: resIns } = await sb.from('apex_nomina').insert([{
           user_email: staff.email,
@@ -1796,10 +1806,14 @@
         const catObj = cachedCategoriasFinancieras.find(c => /ajuste|egreso|ingreso/i.test(c.nombre || '')) || cachedCategoriasFinancieras[0];
 
         let accountIdOrigen = null;
+        let supIds = [];
+        let cargoIds = [];
         try {
           if (pObj.concepto && pObj.concepto.startsWith('{')) {
             const parsed = JSON.parse(pObj.concepto);
             accountIdOrigen = parsed?._meta?.account_id || null;
+            supIds = Array.isArray(parsed?._meta?.supervision_ids) ? parsed._meta.supervision_ids : [];
+            cargoIds = Array.isArray(parsed?._meta?.cargo_ids) ? parsed._meta.cargo_ids : [];
           }
         } catch (_) {}
 
@@ -1823,6 +1837,19 @@
             registered_by: userEmailActivo
           }]);
           if (errLib) throw errLib;
+        }
+
+        if (supIds.length > 0) {
+          const { error: errSup } = await sb.from('apex_coach_supervisions')
+            .update({ is_paid: false })
+            .in('id', supIds);
+          if (errSup) throw errSup;
+        }
+        if (cargoIds.length > 0) {
+          const { error: errCar } = await sb.from('apex_cargos_staff')
+            .update({ is_paid: false })
+            .in('id', cargoIds);
+          if (errCar) throw errCar;
         }
 
         const { error: errNom } = await sb.from('apex_nomina').insert([{
@@ -2273,7 +2300,14 @@
           if (error) throw error;
         }
         const montoNum = montoRaw === '' ? null : parseFloat(montoRaw);
-        guardarOverrideClaseNomina(supId, montoNum, notaNueva);
+        try {
+          const { error: errAmt } = await sb.from('apex_coach_supervisions')
+            .update({ custom_amount: montoNum })
+            .eq('id', supId);
+          if (errAmt) throw errAmt;
+        } catch (_) {
+          guardarOverrideClaseNomina(supId, montoNum, notaNueva);
+        }
         cerrarModalEditarSupervision();
         await cargarDatosBase();
         await calcularNominaGeneral();
