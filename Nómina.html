@@ -94,10 +94,141 @@
 
     #detalleModal, #facturaModal, #desgloseKpiModal, #gestionStaffModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.88); backdrop-filter: blur(6px); z-index: 10000; display: none; justify-content: center; align-items: center; padding: 12px; }
     .modal-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; }
+
+    #modalEditarSupervision { position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(5px); z-index: 20000; display: none; justify-content: center; align-items: center; padding: 14px; }
+    .edit-sup-box { background: #0a0a0d; border: 1px solid rgba(229,9,20,0.6); border-radius: 12px; padding: 16px; width: 100%; max-width: 390px; box-shadow: 0 18px 48px rgba(0,0,0,0.95); }
+    .clase-badge-ed { font-size: 9.5px; font-weight: 800; color: var(--status-warn); background: rgba(234,179,8,0.14); border: 1px solid rgba(234,179,8,0.4); padding: 1px 6px; border-radius: 999px; margin-left: 5px; }
+
+
+    .edit-confirm-inline { margin-top: 10px; padding: 10px; border-radius: 8px; background: #140507; border: 1px solid rgba(229,9,20,0.55); display: none; flex-direction: column; gap: 8px; }
+    .edit-confirm-inline.show { display: flex; }
+
+
+    .apex-reg-toggle {
+      width: 100%; padding: 11px 13px; border-radius: 10px;
+      background: linear-gradient(135deg, #e50914 0%, #3a0306 58%, #000000 100%);
+      border: 1px solid rgba(229,9,20,0.65); color: #ffffff;
+      font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.7px;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .apex-reg-plus { font-size: 1.05rem; font-weight: 900; line-height: 1; margin-right: 8px; }
+    .apex-reg-body { display: none; margin-top: 8px; flex-direction: column; gap: 6px; }
+    .apex-reg-body.open { display: flex; }
+    .apex-modal-cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; max-height: 210px; overflow-y: auto; }
+    .apex-modal-cat-card {
+      background: #08080a; border: 1px solid #1f1f24; border-radius: 8px; overflow: hidden;
+      cursor: pointer; display: flex; flex-direction: column; transition: 0.16s;
+    }
+    .apex-modal-cat-card:hover { border-color: rgba(229,9,20,0.7); }
+    .apex-modal-cat-card.selected { border-color: #e50914; box-shadow: 0 0 0 1px #e50914; background: #140507; }
+    .apex-modal-cat-img { width: 100%; height: 64px; object-fit: cover; background: #111115; display: block; }
+    .apex-modal-cat-info { padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
+    .apex-modal-cat-title { font-size: 0.66rem; font-weight: 800; color: #fff; text-transform: uppercase; line-height: 1.15; }
+    .apex-modal-cat-price { font-size: 0.66rem; font-weight: 800; color: #fff; }
+    .apex-modal-cat-meta { font-size: 0.54rem; color: #9a9aa2; display: flex; justify-content: space-between; gap: 4px; }
+
     .invoice-box { background: #fff; color: #000; border-radius: 6px; padding: 18px; font-family: monospace; width: 100%; }
+
+    :root {
+      --bg: #000000;
+      --card-bg: #08080a;
+      --border: #1d1d22;
+      --accent: #e50914;
+      --grad-red: linear-gradient(135deg, #e50914 0%, #3a0306 58%, #000000 100%);
+      --text-main: #ffffff;
+      --text-muted: #9a9aa2;
+      --status-ok: #ffffff;
+      --status-warn: #ffffff;
+      --status-info: #ffffff;
+    }
+    body { background: #000000 !important; color: #ffffff !important; }
+    .card, .nav-dropdown-container, .staff-card-pro, .modal-box, .edit-sup-box {
+      background: #08080a !important;
+      border-color: #1f1f24 !important;
+    }
+    .nav-dropdown-header, .btn, .nav-btn.active {
+      background: var(--grad-red) !important;
+      border-color: rgba(229,9,20,0.65) !important;
+      color: #ffffff !important;
+    }
+    .btn-success {
+      background: var(--grad-red) !important;
+      border-color: rgba(255,255,255,0.28) !important;
+      color: #ffffff !important;
+    }
+    .btn-secondary, .btn-edit {
+      background: #0d0d10 !important;
+      border-color: #2b2b32 !important;
+      color: #ffffff !important;
+    }
+    .kpi-num { color: #ffffff !important; }
+    .apex-member-picker { position: relative; }
+    .apex-member-btn {
+      width: 100%; padding: 8px 10px; background: #040405; border: 1px solid #2b2b32;
+      color: #fff; border-radius: 6px; font-size: 0.72rem; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .apex-member-menu {
+      display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 500;
+      background: #09090c; border: 1px solid #e50914; border-radius: 8px;
+      margin-top: 4px; max-height: 220px; overflow-y: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.95);
+    }
+    .apex-member-menu.open { display: block; }
+    .apex-member-opt {
+      padding: 7px 10px; display: flex; align-items: center; gap: 8px; font-size: 0.72rem;
+      color: #fff; cursor: pointer; border-bottom: 1px solid #17171c;
+    }
+    .apex-member-opt:hover { background: #1a0608; }
+    .apex-member-avatar {
+      width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
+      border: 1px solid #3a3a42; background: #141418; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 9px; font-weight: 800; flex-shrink: 0;
+    }
+    .invoice-box, #ticketImprimible {
+      background: #050507 !important; color: #ffffff !important;
+      border: 1px solid rgba(229,9,20,0.55) !important;
+    }
+
   </style>
 </head>
 <body>
+
+  <!-- MODAL EDITAR REPORTE DE SUPERVISIÓN (MONTO, FECHA, NOTA/CONCEPTO) -->
+  <div id="modalEditarSupervision" onclick="if(event.target === this) cerrarModalEditarSupervision()">
+    <div class="edit-sup-box" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:6px;">
+        <span style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:#fff;">Editar reporte</span>
+        <button type="button" onclick="cerrarModalEditarSupervision()" style="background:none; border:none; color:var(--text-muted); font-size:1rem; cursor:pointer;">✕</button>
+      </div>
+      <input type="hidden" id="editSupId">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div>
+          <label style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:3px;">Monto ($)</label>
+          <input type="number" id="editSupMonto" class="form-control" min="0" step="1">
+        </div>
+        <div>
+          <label style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:3px;">Fecha</label>
+          <input type="date" id="editSupFecha" class="form-control">
+        </div>
+        <div>
+          <label style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:3px;">Motivo o nota (opcional)</label>
+          <input type="text" id="editSupNota" class="form-control" placeholder="Ej: Media clase">
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:12px;">
+        <button type="button" class="btn btn-secondary" onclick="cerrarModalEditarSupervision()">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnAnularEditSupervision" onclick="solicitarAnularDesdeEdicion()">Anular</button>
+        <button type="button" class="btn btn-success" id="btnGuardarEditSupervision" onclick="guardarEdicionSupervision()">Guardar</button>
+      </div>
+      <div class="edit-confirm-inline" id="editConfirmAnularBox">
+        <div style="font-size:0.72rem; color:#fff; font-weight:700;">¿Deseas anular este reporte?</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button type="button" class="btn btn-secondary btn-small" onclick="cancelarAnularDesdeEdicion()">No, volver</button>
+          <button type="button" class="btn btn-small" id="btnConfirmarAnularEditSup" onclick="confirmarAnularDesdeEdicion()">Sí, anular</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL DE GESTIÓN DE STAFF HABILITADO / DESHABILITADO -->
   <div id="gestionStaffModal" onclick="if(event.target === this) cerrarModalGestionStaff()">
@@ -134,33 +265,37 @@
       </div>
       <div id="modalStaffInfoMeta" style="font-size:0.65rem; color:var(--text-muted); margin-bottom:10px;">-</div>
 
-      <!-- SECCIÓN FUSIONADA: ASIGNAR / CARGAR RÁPIDO A ESTE MIEMBRO (CATÁLOGO O LIBRE) -->
-      <div style="background:#050507; border:1px solid var(--border); border-radius:6px; padding:10px; margin-bottom:10px;">
-        <div style="font-size:0.65rem; font-weight:900; text-transform:uppercase; color:#fff; margin-bottom:6px;">➕ Registrar Movimiento / Transacción</div>
-        <div style="display:flex; flex-direction:column; gap:6px;">
-          <div style="display:flex; gap:4px;">
-            <select id="modalSelectModoAsignacion" class="form-control" style="font-size:0.7rem; width:110px;" onchange="cambiarModoAsignacionModal()">
+      <!-- SECCIÓN COLAPSADA POR DEFECTO: REGISTRAR MOVIMIENTO -->
+      <div style="background:#050507; border:1px solid var(--border); border-radius:10px; padding:8px; margin-bottom:10px;">
+        <button type="button" class="apex-reg-toggle" id="btnToggleRegistrarMov" onclick="togglePanelRegistrarMovimiento()">
+          <span style="display:flex; align-items:center;"><span class="apex-reg-plus">+</span>Registrar movimiento</span>
+          <span id="txtToggleRegistrarMov" style="font-size:0.65rem; opacity:0.85;">Abrir</span>
+        </button>
+        <div class="apex-reg-body" id="panelRegistrarMovimiento">
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="modalSelectModoAsignacion" class="form-control" style="font-size:0.7rem; width:135px;" onchange="cambiarModoAsignacionModal()">
               <option value="catalogo">Catálogo</option>
               <option value="libre">Libre / Otro</option>
             </select>
-            <select id="modalSelectServicio" class="form-control" style="font-size:0.7rem; flex:1;"></select>
+            <select id="modalSelectServicio" style="display:none;"></select>
           </div>
-          
+          <div id="modalCatalogoCards" class="apex-modal-cat-grid"></div>
+
           <!-- INPUTS PARA MODO LIBRE -->
-          <div id="modalBoxLibre" style="display:none; flex-direction:column; gap:4px;">
+          <div id="modalBoxLibre" style="display:none; flex-direction:column; gap:5px;">
             <input type="text" id="modalInputConceptoLibre" class="form-control" placeholder="Concepto (Ej: Viáticos, Bono especial)" style="font-size:0.7rem;">
             <input type="number" id="modalInputMontoLibre" class="form-control" placeholder="Monto en pesos ($)" style="font-size:0.7rem;" min="0">
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.6rem; background:#0a0a0c; padding:4px 6px; border-radius:4px; border:1px solid var(--border);">
-            <span id="modalLblNaturaleza" style="color:var(--status-ok); font-weight:800;">Servicio (Suma a favor)</span>
-            <button class="btn btn-secondary btn-small" onclick="modalToggleInvertirNaturaleza()" style="font-size:0.5rem; padding:2px 6px;">Invertir</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.62rem; background:#08080a; padding:6px 8px; border-radius:6px; border:1px solid var(--border);">
+            <span id="modalLblNaturaleza" style="color:#ffffff; font-weight:800;">Servicio (Suma a favor)</span>
+            <button type="button" class="btn btn-secondary btn-small" onclick="modalToggleInvertirNaturaleza()" style="font-size:0.55rem; padding:3px 7px;">Invertir</button>
           </div>
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:4px;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:5px;">
             <input type="date" id="modalInputFecha" class="form-control" style="font-size:0.7rem;">
             <input type="time" id="modalInputHora" class="form-control" style="font-size:0.7rem;">
           </div>
-          <button class="btn btn-success btn-small" onclick="guardarAsignacionRapidaModal()" style="font-weight:900;">+ Registrar Movimiento en Cuenta</button>
+          <button type="button" class="btn btn-success btn-small" style="width:100%; padding:9px;" onclick="guardarAsignacionRapidaModal()">Guardar movimiento</button>
         </div>
       </div>
 
@@ -177,15 +312,6 @@
       
       <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px; font-weight:800;">Adelantos / Productos (Deuda del Staff):</div>
       <div id="modalCargosList" style="display:flex; flex-direction:column; gap:6px; max-height:100px; overflow-y:auto; margin-bottom:10px;">Cargando cargos...</div>
-
-      <div style="background:#050507; border:1px solid var(--border); border-radius:6px; padding:8px 10px; margin-bottom:10px;">
-        <div style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; font-weight:800; margin-bottom:4px;">Ajuste Manual de Saldo / Media Clase (Opcional)</div>
-        <div style="display:grid; grid-template-columns: 1fr 1.4fr auto; gap:4px; align-items:center;">
-          <input type="number" id="modalOverrideMontoManual" class="form-control" placeholder="Saldo manual $" style="font-size:0.68rem;" oninput="recalcularTotalesModalActual()">
-          <input type="text" id="modalOverrideNotaManual" class="form-control" placeholder="Nota breve (ej: media clase)" style="font-size:0.68rem;">
-          <button type="button" class="btn btn-secondary btn-small" onclick="limpiarOverrideManualModal()" style="font-size:0.55rem; padding:6px 8px;">Limpiar</button>
-        </div>
-      </div>
 
       <div class="form-group" style="margin-bottom:10px;">
         <label style="font-size:0.6rem; color:var(--text-muted); text-transform:uppercase; display:block; margin-bottom:3px;">Cuenta Propia para el Desembolso (Valida Saldo)</label>
@@ -231,14 +357,14 @@
   <!-- NAVEGACIÓN DESPLEGABLE -->
   <div class="nav-dropdown-container">
     <div class="nav-dropdown-header" onclick="toggleNavMenu()">
-      <div>Módulo Activo: <span id="currentModuleTitle">📊 Balance de Nómina</span></div>
+      <div>Módulo Activo: <span id="currentModuleTitle">Balance de Nómina</span></div>
       <span style="font-size: 0.75rem;">▼</span>
     </div>
     <div class="nav-dropdown-body" id="navDropdownBody">
-      <button class="nav-btn active" onclick="switchNominaTab('tabResumen', '📊 Balance de Nómina', this)">📊 Balance de Nómina <span>›</span></button>
-      <button class="nav-btn" onclick="switchNominaTab('tabServicios', '⚙️ Reglas & Cargos Staff', this)">⚙️ Reglas & Cargos Staff <span>›</span></button>
-      <button class="nav-btn" onclick="switchNominaTab('tabHistorico', '📜 Histórico & Gráficas', this)">📜 Histórico & Gráficas <span>›</span></button>
-      <button class="nav-btn" onclick="switchNominaTab('tabCuentas', '🏦 Cuentas & Auditoría Temporal', this)">🏦 Cuentas & Auditoría Temporal <span>›</span></button>
+      <button class="nav-btn active" onclick="switchNominaTab('tabResumen', 'Balance de Nómina', this)">Balance de Nómina <span>›</span></button>
+      <button class="nav-btn" onclick="switchNominaTab('tabServicios', 'Catálogo', this)">Catálogo <span>›</span></button>
+      <button class="nav-btn" onclick="switchNominaTab('tabHistorico', 'Histórico de Nóminas', this)">Histórico de Nóminas <span>›</span></button>
+      <button class="nav-btn" onclick="switchNominaTab('tabCuentas', 'Cuentas & Auditoría Temporal', this)">Cuentas & Auditoría Temporal <span>›</span></button>
     </div>
   </div>
 
@@ -246,15 +372,15 @@
   <div id="tabResumen" class="tab-section active">
     <div class="kpi-grid">
       <div class="kpi-box" onclick="mostrarDesgloseKpi('debo')">
-        <div class="kpi-num" id="kpiDebo" style="color:var(--accent);">$0</div>
+        <div class="kpi-num" id="kpiDebo">$0</div>
         <div class="kpi-label">Nómina que Debo</div>
       </div>
       <div class="kpi-box" onclick="mostrarDesgloseKpi('meDeben')">
-        <div class="kpi-num" id="kpiMeDeben" style="color:var(--status-warn);">$0</div>
+        <div class="kpi-num" id="kpiMeDeben">$0</div>
         <div class="kpi-label">Deuda de Nómina</div>
       </div>
       <div class="kpi-box" onclick="mostrarDesgloseKpi('proyeccion')">
-        <div class="kpi-num" id="kpiProyeccion" style="color:var(--status-ok);">$0</div>
+        <div class="kpi-num" id="kpiProyeccion">$0</div>
         <div class="kpi-label">Disponible Proyectado</div>
       </div>
     </div>
@@ -292,68 +418,95 @@
     </div>
   </div>
 
-  <!-- ================= PESTAÑA 2: REGLAS & CARGOS STAFF ================= -->
+  <!-- ================= PESTAÑA 2: CATÁLOGO ================= -->
   <div id="tabServicios" class="tab-section">
+    <div class="card" id="cardFormCatalogo" style="display:none;">
+      <div class="card-title" id="tituloFormCatalogo">Editar Elemento</div>
+      <form onsubmit="ServiciosAdmin.guardar(event)">
+        <input type="hidden" id="servId">
+        <input type="hidden" id="inputImagenUrl">
+        <div class="form-group">
+          <label>Elemento</label>
+          <input type="text" id="inputNombreServicio" class="form-control" readonly>
+        </div>
+        <div style="margin-top:8px; display:flex; align-items:center; gap:8px; background:#050507; border:1px solid var(--border); padding:10px; border-radius:6px;">
+          <input type="checkbox" id="inputEsClaseEstandar" style="accent-color:#e50914;">
+          <div>
+            <label for="inputEsClaseEstandar" style="font-size:0.7rem; color:#fff; font-weight:800; cursor:pointer;">Estándar de supervisión</label>
+            <span style="font-size:0.58rem; color:var(--text-muted); display:block;">Define este elemento como base para calcular las clases supervisadas.</span>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:8px;">
+          <label>Imagen desde el dispositivo</label>
+          <input type="file" id="inputImagenArchivo" class="form-control" accept="image/*" onchange="ServiciosAdmin.onArchivoImagen(this)">
+          <div id="previewImagenCatalogoWrap" style="display:none; margin-top:8px;">
+            <img id="previewImagenCatalogo" src="" alt="Vista previa" style="width:100%; max-height:150px; object-fit:cover; border-radius:6px; border:1px solid var(--border);">
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <button type="submit" class="btn" id="btnGuardarServicio">Guardar</button>
+          <button type="button" class="btn btn-secondary" onclick="ServiciosAdmin.limpiarFormulario()" id="btnCancelarEdicion">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- BALANCE GENERAL DE STOCK -->
     <div class="card">
-      <div class="card-title">Clase Estándar para Cálculo de Supervisiones</div>
-      <p style="font-size:0.62rem; color:var(--text-muted); margin-bottom:8px;">El catálogo completo se gestiona en el Contador. Aquí solo eliges el artículo base para calcular las clases supervisadas.</p>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <select id="selectClaseEstandar" class="form-control" style="flex:1;"></select>
-        <button type="button" class="btn btn-success btn-small" id="btnGuardarClaseEstandar" onclick="guardarClaseEstandarSeleccionada()" style="padding:8px 12px;">Guardar Estándar</button>
+      <div class="card-title">Balance General de Inventario (Solo Productos Físicos)</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
+        <div style="background:#050507; border:1px solid var(--border); padding:8px; border-radius:4px; text-align:center;">
+          <span style="font-size:0.52rem; color:var(--text-muted); text-transform:uppercase;">Valor Stock Venta</span>
+          <div id="valorStockVentaLbl" style="font-size:0.95rem; font-weight:900; color:var(--status-ok);">$0</div>
+        </div>
+        <div style="background:#050507; border:1px solid var(--border); padding:8px; border-radius:4px; text-align:center;">
+          <span style="font-size:0.52rem; color:var(--text-muted); text-transform:uppercase;">Valor Activos / Herramientas</span>
+          <div id="valorStockActivosLbl" style="font-size:0.95rem; font-weight:900; color:var(--status-info);">$0</div>
+        </div>
       </div>
-      <div id="lblClaseEstandarActiva" style="font-size:0.6rem; color:var(--status-ok); margin-top:6px;">-</div>
     </div>
 
     <div class="card">
-      <div class="card-title">Cargar Ítem / Novedad a Miembro del Staff</div>
-      <p style="font-size:0.62rem; color:var(--text-muted); margin-bottom:8px;">Registra daños/artículos a descontar (deuda del staff) o servicios extras a favor del coach para liquidar en Balance de Nómina.</p>
-      <div style="display:flex; flex-direction:column; gap:6px;">
-        <select id="cargoStaffEmail" class="form-control"></select>
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-          <select id="cargoNaturaleza" class="form-control" onchange="onCambioNaturalezaCargoStaff()">
-            <option value="cargo">Cargo / Daño (Deuda Staff)</option>
-            <option value="servicio_extra">Servicio Extra (A favor Staff)</option>
-          </select>
-          <select id="cargoProductoRef" class="form-control" onchange="onSeleccionarProductoCargoStaff()">
-            <option value="">-- Concepto libre --</option>
-          </select>
-        </div>
-        <input type="text" id="cargoDescripcion" class="form-control" placeholder="Descripción (ej: Daño guante 14oz o Clase extra)">
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
-          <input type="number" id="cargoMonto" class="form-control" placeholder="Monto ($ COP)" min="1">
-          <input type="date" id="cargoFecha" class="form-control">
-        </div>
-        <button type="button" class="btn" id="btnCargarNovedadStaff" onclick="cargarNovedadStaff()">Registrar en Nómina del Staff</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Cargos / Novedades Pendientes del Staff</div>
-      <div id="listaCargosPendientesStaff">Cargando...</div>
+      <div class="card-title">Catálogo Activo (Tarjetas Visuales)</div>
+      <div class="store-grid" id="catalogoServiciosGrid">Cargando catálogo...</div>
     </div>
   </div>
 
   <!-- ================= PESTAÑA 3: HISTÓRICO & GRÁFICAS & LIBRO MAYOR ================= -->
   <div id="tabHistorico" class="tab-section">
     <div class="card">
-      <div class="card-title">Filtros de Análisis Financiero</div>
+      <div class="card-title">Histórico de Nóminas</div>
+      <p style="font-size:0.65rem; color:var(--text-muted); margin-bottom:10px; line-height:1.45;">
+        Consulta las liquidaciones pagadas, filtra por miembro o periodo y toca cualquier tarjeta para ver su comprobante térmico.
+      </p>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:10px;">
         <div>
           <label style="font-size:0.55rem; color:var(--text-muted);">Filtrar por Miembro:</label>
-          <select id="filtroHistStaff" class="form-control" style="font-size:0.7rem;" onchange="renderizarHistoricoPagos(); renderizarGraficaHistorico();">
+          <select id="filtroHistStaff" style="display:none;" onchange="renderizarHistoricoPagos(); renderizarGraficaHistorico();">
             <option value="todos">Todo el Staff (General)</option>
           </select>
+          <div class="apex-member-picker" id="histMemberPicker">
+            <button type="button" class="apex-member-btn" id="histMemberBtn" onclick="toggleHistMemberMenu()">
+              <span id="histMemberBtnContent" style="display:flex; align-items:center; gap:7px;">Todo el Staff (General)</span>
+              <span>▼</span>
+            </button>
+            <div class="apex-member-menu" id="histMemberMenu"></div>
+          </div>
         </div>
         <div>
           <label style="font-size:0.55rem; color:var(--text-muted);">Periodo:</label>
-          <select id="filtroHistPeriodo" class="form-control" style="font-size:0.7rem;" onchange="renderizarHistoricoPagos(); renderizarGraficaHistorico();">
+          <select id="filtroHistPeriodo" class="form-control" style="font-size:0.7rem;" onchange="onCambioHistPeriodo()">
             <option value="semana">Semanal</option>
             <option value="quincena">Quincenal</option>
             <option value="mes">Último Mes</option>
             <option value="trimestre">Último Trimestre</option>
+            <option value="manual">Manual</option>
             <option value="todo" selected>Histórico Completo</option>
           </select>
         </div>
+      </div>
+      <div id="histRangoManualBox" style="display:none; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+        <input type="date" id="histFechaDesde" class="form-control" onchange="renderizarHistoricoPagos(); renderizarGraficaHistorico();">
+        <input type="date" id="histFechaHasta" class="form-control" onchange="renderizarHistoricoPagos(); renderizarGraficaHistorico();">
       </div>
 
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:12px;">
@@ -380,6 +533,9 @@
   <div id="tabCuentas" class="tab-section">
     <div class="card">
       <div class="card-title">Auditoría Temporal & Métrica Multi-Cuenta</div>
+      <p style="font-size:0.65rem; color:var(--text-muted); margin-bottom:10px; line-height:1.45;">
+        Reconstruye saldos, ingresos y deudas a una fecha de corte para revisar cierres pasados. Toca cualquier movimiento para abrir su comprobante.
+      </p>
       
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:8px;">
         <div>
@@ -553,8 +709,7 @@
         cachedTransaccionesLibro = resLibro.data || [];
       } catch (e) { cachedTransaccionesLibro = []; }
 
-      poblarReglasYCargosStaff();
-      renderizarListaCargosPendientesStaff();
+      renderizarServiciosCatalogo();
     }
 
     function cambiarPeriodoMinimal(tipo) {
@@ -615,8 +770,8 @@
 
     function determinarRangoYMultiplicador(pts) {
       const porcentaje = (pts / 240) * 100;
-      if (porcentaje >= 101) return { nivel: 'APEX+', mult: 1.5, elegible: true, color: '#ffd700' };
-      if (porcentaje >= 76) return { nivel: 'APEX', mult: 1.25, elegible: true, color: '#d4af37' };
+      if (porcentaje >= 101) return { nivel: 'APEX+', mult: 2.0, elegible: true, color: '#ffd700' };
+      if (porcentaje >= 76) return { nivel: 'APEX', mult: 1.5, elegible: true, color: '#d4af37' };
       if (porcentaje >= 36) return { nivel: 'AVANZADO', mult: 1.0, elegible: true, color: '#c0c0c0' };
       if (porcentaje >= 11) return { nivel: 'INTERMEDIO', mult: 1.0, elegible: false, color: '#cd7f32' };
       return { nivel: 'INICIADO', mult: 1.0, elegible: false, color: '#ffffff' };
@@ -666,7 +821,11 @@
 
         let totalServiciosStaff = 0;
         if (infoRango.elegible) {
-          clasesPeriodo.forEach(() => { totalServiciosStaff += (precioBaseClase * infoRango.mult); });
+          clasesPeriodo.forEach(c => {
+            const ov = obtenerOverrideClaseNomina(c.id);
+            const tieneMonto = ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto));
+            totalServiciosStaff += tieneMonto ? parseFloat(ov.monto) : (precioBaseClase * infoRango.mult);
+          });
         }
 
         const cargosStaff = cachedCargosStaff.filter(c => (c.staff_email || '').toLowerCase() === staff.email.toLowerCase() && !c.is_paid && !c.is_deleted);
@@ -839,16 +998,26 @@
       }
 
       staffSeleccionadoActual = { staff, desde, hasta, infoRango, precioBase, nombreServicioEstandar };
+      const clases = cachedSupervisiones.filter(s => {
+        const esCoach = (s.coach_email || '').toLowerCase() === staff.email.toLowerCase();
+        const fecha = new Date(s.session_date || s.created_at);
+        return esCoach && (s.coordinator_status === 'aprobado' || s.coordinator_status === 'sancionado') && s.is_paid !== true && s.is_deleted !== true && fecha >= desde && fecha <= hasta;
+      });
+      const periodoTxt = obtenerEtiquetaPeriodoActual(desde, hasta);
       document.getElementById('modalStaffNombre').innerText = `Liquidación: ${staff.name || staff.email}`;
-      document.getElementById('modalStaffInfoMeta').innerText = `Rango: ${infoRango.nivel}`;
+      document.getElementById('modalStaffInfoMeta').innerText = `Rango: ${infoRango.nivel} · ${clases.length} servicios pendientes · ${periodoTxt}`;
 
-      // Poblar selector de elementos para asignación rápida dentro del modal
+      // Cerrar por defecto el panel de registrar movimiento
+      setPanelRegistrarMovimiento(false);
+
+      // Poblar selector oculto y cuadrícula visual del catálogo
       const selServModal = document.getElementById('modalSelectServicio');
       if (selServModal) {
         selServModal.innerHTML = cachedServicios.length > 0
-          ? cachedServicios.map(serv => `<option value="${serv.nombre}" data-esservicio="${serv.es_servicio !== false}" data-precio="${serv.precio}">[${serv.es_servicio !== false ? 'Servicio' : 'Producto'}] ${serv.nombre} — ${formatCOP(serv.precio)}</option>`).join('')
+          ? cachedServicios.map(serv => `<option value="${serv.nombre}" data-esservicio="${serv.es_servicio !== false}" data-precio="${serv.precio || 0}">${serv.nombre}</option>`).join('')
           : '<option value="" disabled>No hay elementos</option>';
       }
+      renderizarCatalogoTarjetasModal();
 
       // Reiniciar modo asignación a catálogo por defecto
       const modoSel = document.getElementById('modalSelectModoAsignacion');
@@ -857,10 +1026,6 @@
 
       modalNaturalezaInvertida = false;
       actualizarTextoNaturalezaModal();
-
-      const ov = obtenerOverrideStaff(staff.email);
-      document.getElementById('modalOverrideMontoManual').value = ov.monto;
-      document.getElementById('modalOverrideNotaManual').value = ov.nota;
 
       const now = new Date();
       document.getElementById('modalInputFecha').value = now.toISOString().split('T')[0];
@@ -884,12 +1049,6 @@
         excepcionBox.style.display = 'none';
       }
 
-      const clases = cachedSupervisiones.filter(s => {
-        const esCoach = (s.coach_email || '').toLowerCase() === staff.email.toLowerCase();
-        const fecha = new Date(s.session_date || s.created_at);
-        return esCoach && (s.coordinator_status === 'aprobado' || s.coordinator_status === 'sancionado') && s.is_paid !== true && s.is_deleted !== true && fecha >= desde && fecha <= hasta;
-      });
-
       clasesSeleccionadasParaPago.clear();
       clases.forEach(c => clasesSeleccionadasParaPago.add(c.id));
 
@@ -900,14 +1059,16 @@
     function cambiarModoAsignacionModal() {
       const modo = document.getElementById('modalSelectModoAsignacion').value;
       const boxLibre = document.getElementById('modalBoxLibre');
-      const selServ = document.getElementById('modalSelectServicio');
+      const grid = document.getElementById('modalCatalogoCards');
       if (modo === 'libre') {
         boxLibre.style.display = 'flex';
-        selServ.style.display = 'none';
+        if (grid) grid.style.display = 'none';
       } else {
         boxLibre.style.display = 'none';
-        selServ.style.display = 'block';
+        if (grid) grid.style.display = 'grid';
+        renderizarCatalogoTarjetasModal();
       }
+      actualizarTextoNaturalezaModal();
     }
 
     function modalToggleInvertirNaturaleza() {
@@ -1043,84 +1204,35 @@
       } catch (err) { alert("Error: " + err.message); }
     }
 
-    function claveOverrideStaff(email) {
-      return 'apex_nomina_override_' + (email || '').toLowerCase().trim();
-    }
-
-    function obtenerOverrideStaff(email) {
-      try {
-        const raw = localStorage.getItem(claveOverrideStaff(email));
-        if (!raw) return { monto: '', nota: '' };
-        const obj = JSON.parse(raw);
-        return { monto: obj?.monto ?? '', nota: obj?.nota || '' };
-      } catch (_) {
-        return { monto: '', nota: '' };
-      }
-    }
-
-    function guardarOverrideStaff(email, monto, nota) {
-      try {
-        const key = claveOverrideStaff(email);
-        if (monto === '' && !nota) {
-          localStorage.removeItem(key);
-        } else {
-          localStorage.setItem(key, JSON.stringify({ monto, nota }));
-        }
-      } catch (_) {}
-    }
-
-    function limpiarOverrideManualModal() {
-      document.getElementById('modalOverrideMontoManual').value = '';
-      document.getElementById('modalOverrideNotaManual').value = '';
-      if (staffSeleccionadoActual) {
-        guardarOverrideStaff(staffSeleccionadoActual.staff.email, '', '');
-      }
-      recalcularTotalesModalActual();
-    }
-
-    function recalcularTotalesModalActual() {
+    async function toggleHabilitacionExcepcion() {
       if (!staffSeleccionadoActual) return;
-      const { staff, desde, hasta, infoRango, precioBase, nombreServicioEstandar } = staffSeleccionadoActual;
-      const montoInp = document.getElementById('modalOverrideMontoManual');
-      const notaInp = document.getElementById('modalOverrideNotaManual');
-      const montoRaw = montoInp ? montoInp.value.trim() : '';
-      const notaRaw = notaInp ? notaInp.value.trim() : '';
-      guardarOverrideStaff(staff.email, montoRaw, notaRaw);
-
-      const clases = cachedSupervisiones.filter(s => {
-        const esCoach = (s.coach_email || '').toLowerCase() === staff.email.toLowerCase();
-        const fecha = new Date(s.session_date || s.created_at);
-        return esCoach && (s.coordinator_status === 'aprobado' || s.coordinator_status === 'sancionado') && s.is_paid !== true && s.is_deleted !== true && fecha >= desde && fecha <= hasta;
-      });
-      renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar);
-    }
-
-    function toggleHabilitacionExcepcion() {
-      if (!staffSeleccionadoActual) return;
-      const email = staffSeleccionadoActual.staff.email;
+      const { staff, desde, hasta, precioBase, nombreServicioEstandar } = staffSeleccionadoActual;
+      const email = staff.email;
       if (excepcionesPagoStaff.has(email)) excepcionesPagoStaff.delete(email);
       else excepcionesPagoStaff.add(email);
 
-      const baseElegible = determinarRangoYMultiplicador((0)).elegible;
+      const desglPts = await calcularPuntajeBimestreMultifuente(email);
+      const baseRango = determinarRangoYMultiplicador(desglPts.total);
       const infoRango = excepcionesPagoStaff.has(email)
-        ? { nivel: 'EXCEPCIÓN MANUAL', mult: 1.0, elegible: true, color: 'var(--status-ok)' }
-        : staffSeleccionadoActual.infoRango;
+        ? { nivel: 'EXCEPCIÓN MANUAL', mult: 1.0, elegible: true, color: '#ffffff' }
+        : baseRango;
+
       staffSeleccionadoActual.infoRango = infoRango;
+      document.getElementById('modalStaffInfoMeta').innerText = `Rango: ${infoRango.nivel}`;
 
       const btnExcepcion = document.getElementById('btnHabilitarExcepcion');
       if (btnExcepcion) {
         btnExcepcion.innerText = excepcionesPagoStaff.has(email) ? 'Quitar Excepción' : 'Habilitar Manual';
       }
-      document.getElementById('modalStaffInfoMeta').innerText = `Rango: ${infoRango.nivel}`;
 
-      const { staff, desde, hasta, precioBase, nombreServicioEstandar } = staffSeleccionadoActual;
       const clases = cachedSupervisiones.filter(s => {
-        const esCoach = (s.coach_email || '').toLowerCase() === staff.email.toLowerCase();
+        const esCoach = (s.coach_email || '').toLowerCase() === email.toLowerCase();
         const fecha = new Date(s.session_date || s.created_at);
         return esCoach && (s.coordinator_status === 'aprobado' || s.coordinator_status === 'sancionado') && s.is_paid !== true && s.is_deleted !== true && fecha >= desde && fecha <= hasta;
       });
+
       renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar);
-      calcularNominaGeneral();
+      await calcularNominaGeneral();
     }
 
     function renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar) {
@@ -1134,21 +1246,29 @@
         const d = new Date(c.session_date || c.created_at);
         const fechaStr = `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
         const seleccionada = clasesSeleccionadasParaPago.has(c.id);
-        const subtotal = (infoRango.elegible && seleccionada) ? (precioBase * infoRango.mult) : 0;
+        const ov = obtenerOverrideClaseNomina(c.id);
+        const tieneMonto = ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto));
+        const baseClase = tieneMonto ? parseFloat(ov.monto) : (precioBase * infoRango.mult);
+        const subtotal = (infoRango.elegible && seleccionada) ? baseClase : 0;
         if (seleccionada && infoRango.elegible) totalServicios += subtotal;
 
+        const textoConcepto = ov.nota ? ov.nota : (c.class_time || 'Servicio');
+        const badgeAjuste = (tieneMonto || ov.nota)
+          ? `<span class="clase-badge-ed">${ov.nota ? ov.nota : 'Ajustado'}</span>`
+          : '';
+
         listClases.innerHTML += `
-          <div style="background:#050507; border:1px solid var(--border); border-radius:4px; padding:6px; font-size:0.65rem; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <div style="background:#050507; border:1px solid ${tieneMonto ? 'rgba(234,179,8,0.45)' : 'var(--border)'}; border-radius:4px; padding:6px; font-size:0.65rem; display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <div style="display:flex; align-items:center; gap:6px;">
               <input type="checkbox" ${seleccionada ? 'checked' : ''} onchange="toggleSeleccionClase('${c.id}')" style="accent-color:var(--status-ok);">
               <div>
-                <span>📅 ${fechaStr} · ${c.class_time || 'Servicio'}</span>
-                <div style="font-size:0.55rem; color:var(--text-muted);">Concepto: ${nombreServicioEstandar} (${formatCOP(precioBase)} x ${infoRango.mult}x)</div>
+                <span>${fechaStr} · ${textoConcepto}</span>${badgeAjuste}
+                <div style="font-size:0.55rem; color:var(--text-muted);">Concepto: ${nombreServicioEstandar} (${tieneMonto ? 'Saldo manual' : formatCOP(precioBase) + ' x ' + infoRango.mult + 'x'})</div>
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <strong>$${subtotal.toLocaleString()}</strong>
-              <button type="button" class="btn-danger" onclick="anularSupervisionLogica('${c.id}')" title="Anular clase no real (borrado lógico)">Anular</button>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <strong>$${Math.round(subtotal).toLocaleString('es-CO')}</strong>
+              <button type="button" class="btn-edit" onclick="abrirModalEditarSupervision('${c.id}', ${baseClase})">Editar</button>
             </div>
           </div>
         `;
@@ -1171,17 +1291,11 @@
         });
       }
 
-      const montoManualStr = (document.getElementById('modalOverrideMontoManual')?.value || '').trim();
-      const notaManualStr = (document.getElementById('modalOverrideNotaManual')?.value || '').trim();
-      const tieneOverride = montoManualStr !== '' && !isNaN(parseFloat(montoManualStr));
-      const netoFinal = tieneOverride ? parseFloat(montoManualStr) : (totalServicios - totalCargos);
-
+      const netoFinal = totalServicios - totalCargos;
       const valEl = document.getElementById('modalTotalPagarVal');
       valEl.innerText = formatCOP(netoFinal);
       valEl.style.color = netoFinal >= 0 ? 'var(--status-ok)' : 'var(--accent)';
-      document.getElementById('labelModalNeto').innerText = tieneOverride
-        ? `Saldo Manual${notaManualStr ? ' · ' + notaManualStr : ''}`
-        : (netoFinal >= 0 ? 'Saldo Neto a Pagar' : 'Saldo Neto a Cobrar');
+      document.getElementById('labelModalNeto').innerText = netoFinal >= 0 ? 'Saldo Neto a Pagar' : 'Saldo Neto a Cobrar';
     }
 
     function toggleSeleccionClase(id) {
@@ -1214,62 +1328,57 @@
       const clasesAPagar = cachedSupervisiones.filter(s => idsPagados.includes(s.id));
       let totalServicios = 0;
       if (infoRango.elegible) {
-        clasesAPagar.forEach(() => totalServicios += (precioBase * infoRango.mult));
+        clasesAPagar.forEach(c => {
+          const ov = obtenerOverrideClaseNomina(c.id);
+          const tieneMonto = ov.monto !== null && ov.monto !== '' && !isNaN(parseFloat(ov.monto));
+          totalServicios += tieneMonto ? parseFloat(ov.monto) : (precioBase * infoRango.mult);
+        });
       }
 
       const cargosSt = cachedCargosStaff.filter(c => (c.staff_email || '').toLowerCase() === staff.email.toLowerCase() && !c.is_paid && !c.is_deleted);
       let totalCargos = 0;
       cargosSt.forEach(c => totalCargos += parseFloat(c.valor || 0));
 
-      const montoManualStr = (document.getElementById('modalOverrideMontoManual')?.value || '').trim();
-      const notaManualStr = (document.getElementById('modalOverrideNotaManual')?.value || '').trim();
-      const tieneOverride = montoManualStr !== '' && !isNaN(parseFloat(montoManualStr));
-      const netoFinal = tieneOverride ? parseFloat(montoManualStr) : (totalServicios - totalCargos);
+      const netoFinal = totalServicios - totalCargos;
 
       try {
         const cta = cachedCuentas.find(c => c.id === cuentaId);
         const userEmailActivo = localStorage.getItem('apex_user_email') || sessionStorage.getItem('apex_user_email') || 'admin@apex.com';
-        let libroIdInsertado = null;
 
         if (netoFinal !== 0) {
           const esEgreso = netoFinal > 0;
           const montoAbs = Math.abs(netoFinal);
 
           if (esEgreso) {
+            // 🛑 VALIDACIÓN ESTRICTA: Si la cuenta no tiene suficiente saldo, rebota la transacción
             if (!cta || parseFloat(cta.saldo_actual) < montoAbs) {
               alert(`❌ TRANSACCIÓN REBOTADA: Saldo insuficiente en cuenta "${cta?.nombre}". Fondos disponibles: ${formatCOP(cta?.saldo_actual)}. Monto requerido: ${formatCOP(montoAbs)}.`);
               return;
             }
-            const { error: errCta } = await sb.from('apex_cuentas').update({ saldo_actual: parseFloat(cta.saldo_actual) - montoAbs }).eq('id', cuentaId);
-            if (errCta) { alert('Error al actualizar cuenta: ' + errCta.message); return; }
+            await sb.from('apex_cuentas').update({ saldo_actual: parseFloat(cta.saldo_actual) - montoAbs }).eq('id', cuentaId);
           } else {
-            const { error: errCta } = await sb.from('apex_cuentas').update({ saldo_actual: parseFloat(cta.saldo_actual) + montoAbs }).eq('id', cuentaId);
-            if (errCta) { alert('Error al actualizar cuenta: ' + errCta.message); return; }
+            await sb.from('apex_cuentas').update({ saldo_actual: parseFloat(cta.saldo_actual) + montoAbs }).eq('id', cuentaId);
           }
 
           const catObj = cachedCategoriasFinancieras.find(c => c.nombre.toLowerCase().includes('sueldos') || c.nombre.toLowerCase().includes('nomina') || c.nombre.toLowerCase().includes('ingreso')) || cachedCategoriasFinancieras[0];
-          const descNota = notaManualStr ? ` | Nota: ${notaManualStr}` : '';
-
-          const { data: resLibro, error: errLibro } = await sb.from('apex_transacciones_libro_mayor').insert([{
+          
+          // REGISTRO OBLIGATORIO EN EL LIBRO MAYOR apex_transacciones_libro_mayor
+          await sb.from('apex_transacciones_libro_mayor').insert([{
             type: esEgreso ? 'egreso' : 'ingreso',
             category: esEgreso ? 'Pago de Nómina' : 'Cobro Saldo a Favor Staff',
             categoria_id: catObj ? catObj.id : null,
             amount: montoAbs,
             account_id: cuentaId,
-            description: `Liquidación a ${staff.email}. Neto: ${formatCOP(netoFinal)}${descNota}`,
+            description: `Liquidación a ${staff.email}. Neto: ${formatCOP(netoFinal)}`,
             registered_by: userEmailActivo
-          }]).select();
-          if (errLibro) { alert('Error al registrar en Libro Mayor: ' + errLibro.message); return; }
-          libroIdInsertado = resLibro?.[0]?.id || null;
+          }]);
         }
 
         for (let idClase of idsPagados) {
-          const { error: errSup } = await sb.from('apex_coach_supervisions').update({ is_paid: true }).eq('id', idClase);
-          if (errSup) { alert('Error al marcar supervisión pagada: ' + errSup.message); return; }
+          await sb.from('apex_coach_supervisions').update({ is_paid: true }).eq('id', idClase);
         }
         for (let cargo of cargosSt) {
-          const { error: errCar } = await sb.from('apex_cargos_staff').update({ is_paid: true }).eq('id', cargo.id);
-          if (errCar) { alert('Error al marcar cargo pagado: ' + errCar.message); return; }
+          await sb.from('apex_cargos_staff').update({ is_paid: true }).eq('id', cargo.id);
         }
 
         let conteoServicios = {};
@@ -1279,17 +1388,8 @@
         cargosSt.forEach(c => {
           conteoServicios[`[Adelanto] ${c.descripcion}`] = -1;
         });
-        if (tieneOverride || notaManualStr) {
-          conteoServicios._meta = {
-            libro_id: libroIdInsertado,
-            supervision_ids: idsPagados,
-            cargo_ids: cargosSt.map(c => c.id),
-            override_manual: tieneOverride ? netoFinal : null,
-            nota_manual: notaManualStr || null
-          };
-        }
 
-        const { data: resIns, error: errNomIns } = await sb.from('apex_nomina').insert([{
+        const { data: resIns } = await sb.from('apex_nomina').insert([{
           user_email: staff.email,
           staff_email: staff.email,
           total_paid: netoFinal,
@@ -1297,8 +1397,6 @@
           status: 'pagado',
           concepto: JSON.stringify(conteoServicios)
         }]).select();
-        if (errNomIns) { alert('Error al guardar nómina: ' + errNomIns.message); return; }
-        guardarOverrideStaff(staff.email, '', '');
 
         cerrarModalDetalle();
         mostrarFacturaSoporteInterno({
@@ -1321,28 +1419,30 @@
       const container = document.getElementById('facturaContenido');
       let detalleHTML = '';
       for (let [desc, cant] of Object.entries(factura.conteoServicios)) {
-        detalleHTML += `<div style="display:flex; justify-content:space-between; font-size:0.62rem; margin-bottom:3px;"><span>${desc}</span> <b>${cant > 0 ? 'x' + cant + ' u.' : 'Descuento'}</b></div>`;
+        if (desc === '_meta') continue;
+        const descCorta = limpiarDetalleComprobante(desc);
+        detalleHTML += `<div style="display:flex; justify-content:space-between; font-size:0.62rem; margin-bottom:4px; gap:8px;"><span style="line-height:1.35;">${descCorta}</span> <b style="white-space:nowrap;">${cant > 0 ? 'x' + cant + ' u.' : 'Descuento'}</b></div>`;
       }
 
       container.innerHTML = `
-        <div id="ticketImprimible" style="background:#fff; color:#000; padding:16px; border-radius:6px;">
-          <div style="text-align:center; border-bottom:2px dashed #333; padding-bottom:8px; margin-bottom:8px;">
-            <h2 style="font-size:0.95rem; font-weight:900; text-transform:uppercase;">APEX BOXING ECOSYSTEM</h2>
-            <div style="font-size:0.6rem; color:#666;">COMPROBANTE CONTABLE DE NÓMINA</div>
-            <div style="font-size:0.55rem; color:#888;">Ticket N° APEX-TX-${factura.id}</div>
+        <div id="ticketImprimible" style="background:#050507; color:#ffffff; padding:16px; border-radius:10px; border:1px dashed rgba(229,9,20,0.65); font-family:monospace;">
+          <div style="text-align:center; border-bottom:1px dashed #3a3a42; padding-bottom:8px; margin-bottom:8px;">
+            <div style="font-size:10px; font-weight:800; letter-spacing:1.4px; color:#e50914;">APEX NÓMINA</div>
+            <div style="font-size:13px; font-weight:900; text-transform:uppercase; margin-top:2px;">COMPROBANTE</div>
+            <div style="font-size:10px; color:#9a9aa2;">N° ${factura.id}</div>
           </div>
-          <div style="font-size:0.65rem; line-height:1.4; margin-bottom:8px;">
-            <div><b>Fecha:</b> ${factura.fecha}</div>
-            <div><b>Beneficiario:</b> ${factura.staffNombre}</div>
-            <div><b>Nivel:</b> ${factura.rango}</div>
+          <div style="font-size:11px; line-height:1.5; margin-bottom:8px; border-bottom:1px dashed #3a3a42; padding-bottom:8px;">
+            <div style="display:flex; justify-content:space-between;"><span>Fecha</span><b>${factura.fecha}</b></div>
+            <div style="display:flex; justify-content:space-between;"><span>Beneficiario</span><b>${factura.staffNombre}</b></div>
+            <div style="display:flex; justify-content:space-between;"><span>Nivel</span><b>${factura.rango}</b></div>
           </div>
-          <div style="border-top:1px dashed #333; border-bottom:1px dashed #333; padding:6px 0; margin-bottom:8px;">
-            <div style="font-size:0.6rem; font-weight:800; text-transform:uppercase; margin-bottom:4px;">Desglose de Cuenta:</div>
+          <div style="padding:4px 0 8px 0; border-bottom:1px dashed #3a3a42; margin-bottom:8px;">
+            <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:#9a9aa2; margin-bottom:4px;">Detalle</div>
             ${detalleHTML}
           </div>
-          <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:0.8rem; margin-bottom:8px;">
-            <span>TOTAL LÍQUIDADO:</span>
-            <span style="color:#16a34a;">${formatCOP(factura.total)}</span>
+          <div style="display:flex; justify-content:space-between; font-weight:900; font-size:13px;">
+            <span>TOTAL</span>
+            <span>${formatCOP(factura.total)}</span>
           </div>
         </div>
       `;
@@ -1455,66 +1555,72 @@
           if (esClaseEstandar) {
             await sb.from('apex_productos').update({ es_clase_estandar: false }).neq('id', id || 'none');
           }
-
-          const payload = { 
-            nombre, 
-            precio, 
-            stock: es_servicio ? 999999 : stock, 
-            es_servicio, 
-            es_clase_estandar: esClaseEstandar,
-            categoria: clasificacionItem, 
-            imagen_url 
-          };
-
-          if (id) {
-            const { error } = await sb.from('apex_productos').update(payload).eq('id', id);
-            if (error) throw error;
-          } else {
-            payload.id = 'prod_' + Date.now();
-            const { error } = await sb.from('apex_productos').insert([payload]);
-            if (error) throw error;
-          }
-          alert("¡Guardado con éxito!");
+          const payload = { es_clase_estandar: esClaseEstandar, imagen_url: imagen_url || null };
+          const { error } = await sb.from('apex_productos').update(payload).eq('id', id);
+          if (error) throw error;
           this.limpiarFormulario();
           await cargarDatosBase();
           calcularNominaGeneral();
-        } catch (err) { alert("Error: " + err.message); }
+        } catch (err) { alert("No se pudo guardar."); }
+      },
+
+      onArchivoImagen: function(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const maxSide = 480;
+            let w = img.width, h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+              else { w = Math.round(w * maxSide / h); h = maxSide; }
+            }
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+            document.getElementById('inputImagenUrl').value = dataUrl;
+            const prev = document.getElementById('previewImagenCatalogo');
+            const wrap = document.getElementById('previewImagenCatalogoWrap');
+            if (prev && wrap) { prev.src = dataUrl; wrap.style.display = 'block'; }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
       },
 
       editar: function(id) {
         const s = cachedServicios.find(x => x.id === id);
         if (!s) return;
+        document.getElementById('cardFormCatalogo').style.display = 'block';
         document.getElementById('servId').value = s.id;
         document.getElementById('inputNombreServicio').value = s.nombre;
-        document.getElementById('inputPrecioServicio').value = s.precio;
-        document.getElementById('inputStockServicio').value = s.es_servicio ? 10 : (s.stock ?? 10);
-        document.getElementById('inputEsServicio').value = String(s.es_servicio !== false);
         document.getElementById('inputEsClaseEstandar').checked = Boolean(s.es_clase_estandar);
-        
-        let clasif = s.categoria;
-        if (!clasif || clasif === 'Catálogo') {
-          clasif = s.es_servicio ? 'servicio_nomina' : 'producto_venta';
-        }
-        document.getElementById('inputClasificacionItem').value = clasif;
         document.getElementById('inputImagenUrl').value = s.imagen_url || '';
-        document.getElementById('tituloFormCatalogo').innerText = 'Editar Elemento del Catálogo';
-        document.getElementById('btnGuardarServicio').innerText = 'Actualizar Elemento';
-        document.getElementById('btnCancelarEdicion').style.display = 'inline-block';
+        const fileInp = document.getElementById('inputImagenArchivo');
+        if (fileInp) fileInp.value = '';
+        const prev = document.getElementById('previewImagenCatalogo');
+        const wrap = document.getElementById('previewImagenCatalogoWrap');
+        if (prev && wrap) {
+          if (s.imagen_url) { prev.src = s.imagen_url; wrap.style.display = 'block'; }
+          else { prev.src = ''; wrap.style.display = 'none'; }
+        }
+        document.getElementById('tituloFormCatalogo').innerText = 'Editar: ' + s.nombre;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
 
       limpiarFormulario: function() {
         document.getElementById('servId').value = '';
         document.getElementById('inputNombreServicio').value = '';
-        document.getElementById('inputPrecioServicio').value = '';
-        document.getElementById('inputStockServicio').value = '10';
         document.getElementById('inputEsClaseEstandar').checked = false;
         document.getElementById('inputImagenUrl').value = '';
-        document.getElementById('inputEsServicio').value = 'true';
-        document.getElementById('inputClasificacionItem').value = 'servicio_nomina';
-        document.getElementById('tituloFormCatalogo').innerText = 'Configurar Elemento del Catálogo';
-        document.getElementById('btnGuardarServicio').innerText = 'Guardar Elemento';
-        document.getElementById('btnCancelarEdicion').style.display = 'none';
+        const fileInp = document.getElementById('inputImagenArchivo');
+        if (fileInp) fileInp.value = '';
+        const wrap = document.getElementById('previewImagenCatalogoWrap');
+        if (wrap) wrap.style.display = 'none';
+        document.getElementById('cardFormCatalogo').style.display = 'none';
       },
 
       eliminar: async function(id) {
@@ -1579,12 +1685,44 @@
       document.getElementById('valorStockActivosLbl').innerText = formatCOP(valorStockActivos);
     }
 
+    function toggleHistMemberMenu() {
+      document.getElementById('histMemberMenu')?.classList.toggle('open');
+    }
+    function seleccionarHistMember(email, labelHtml) {
+      const sel = document.getElementById('filtroHistStaff');
+      if (sel) sel.value = email;
+      const btnC = document.getElementById('histMemberBtnContent');
+      if (btnC) btnC.innerHTML = labelHtml;
+      document.getElementById('histMemberMenu')?.classList.remove('open');
+      renderizarHistoricoPagos();
+      renderizarGraficaHistorico();
+    }
+    function onCambioHistPeriodo() {
+      const p = document.getElementById('filtroHistPeriodo')?.value;
+      const box = document.getElementById('histRangoManualBox');
+      if (box) box.style.display = p === 'manual' ? 'grid' : 'none';
+      renderizarHistoricoPagos();
+      renderizarGraficaHistorico();
+    }
     function poblarFiltroHistoricoStaff() {
       const select = document.getElementById('filtroHistStaff');
-      if (!select) return;
+      const menu = document.getElementById('histMemberMenu');
+      if (!select || !menu) return;
       const staffList = cachedUsers.filter(u => u.en_nomina !== false);
-      select.innerHTML = '<option value="todos">Todo el Staff (General)</option>' + 
+      select.innerHTML = '<option value="todos">Todo el Staff (General)</option>' +
         staffList.map(s => `<option value="${s.email}">${s.name || s.email}</option>`).join('');
+      const allHtml = `<span class="apex-member-avatar">ALL</span><span>Todo el Staff</span>`;
+      let menuHtml = `<div class="apex-member-opt" onclick="seleccionarHistMember('todos', '${allHtml.replace(/'/g, "\'")}')">${allHtml}</div>`;
+      menuHtml += staffList.map(s => {
+        const name = s.name || s.email;
+        const url = s.photo_url || s.avatar_url;
+        const av = (url && String(url).startsWith('http'))
+          ? `<img src="${url}" class="apex-member-avatar" alt="">`
+          : `<span class="apex-member-avatar">${name.slice(0,2).toUpperCase()}</span>`;
+        const itemHtml = `${av}<span>${name}</span>`;
+        return `<div class="apex-member-opt" onclick="seleccionarHistMember('${s.email}', '${itemHtml.replace(/'/g, "\'")}')">${itemHtml}</div>`;
+      }).join('');
+      menu.innerHTML = menuHtml;
     }
 
     function renderizarHistoricoPagos() {
@@ -1611,6 +1749,11 @@
       } else if (filtroPeriodo === 'trimestre') {
         const haceTrim = new Date(); haceTrim.setMonth(ahora.getMonth() - 3);
         filtrados = filtrados.filter(p => new Date(p.created_at || p.period_start) >= haceTrim);
+      } else if (filtroPeriodo === 'manual') {
+        const d1 = document.getElementById('histFechaDesde')?.value;
+        const d2 = document.getElementById('histFechaHasta')?.value;
+        if (d1) filtrados = filtrados.filter(p => new Date(p.created_at || p.period_start) >= new Date(d1 + 'T00:00:00'));
+        if (d2) filtrados = filtrados.filter(p => new Date(p.created_at || p.period_start) <= new Date(d2 + 'T23:59:59'));
       }
 
       let gastoRealTotal = 0;
@@ -1946,16 +2089,16 @@
           const ctaObj = cachedCuentas.find(c => c.id === t.account_id);
           const nombreCta = ctaObj ? ctaObj.nombre : 'Cuenta General';
 
+          const tSafe = JSON.stringify(t).replace(/'/g, "&#39;");
           return `
-            <div style="background:#050507; border:1px solid var(--border); border-radius:4px; padding:8px; margin-top:4px; display:flex; justify-content:space-between; align-items:center;">
+            <div style="background:#050507; border:1px solid var(--border); border-radius:6px; padding:8px 10px; margin-top:5px; display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick='imprimirFacturaTransaccionLibro(${tSafe})'>
               <div>
                 <strong style="font-size:0.72rem; color:#fff; display:block;">${t.category || 'Transacción'}</strong>
                 <span style="font-size:0.55rem; color:var(--text-muted);">${nombreCta} · ${fechaFmt} · Resp: ${t.registered_by || 'Sistema'}</span>
-                <div style="font-size:0.58rem; color:#aaa; margin-top:1px;">${t.description || 'Sin descripción'}</div>
+                <div style="font-size:0.58rem; color:#c7c7cc; margin-top:1px;">${t.description || 'Sin descripción'}</div>
               </div>
               <div style="text-align:right;">
-                <strong style="color:${color}; font-size:0.8rem; display:block;">${signo}${formatCOP(t.amount)}</strong>
-                <button class="btn btn-secondary btn-small" onclick='imprimirFacturaTransaccionLibro(${JSON.stringify(t)})' style="margin-top:2px; font-size:0.5rem;">📄 Factura</button>
+                <strong style="color:#fff; font-size:0.82rem; display:block;">${signo}${formatCOP(t.amount)}</strong>
               </div>
             </div>
           `;
@@ -2013,191 +2156,97 @@
       }
     };
 
+    function limpiarDetalleComprobante(texto) {
+      let s = String(texto || 'Transacción registrada');
+      s = s.replace(/\[TERCERO_LIQ:[^\]]+\]/gi, '');
+      s = s.replace(/\[GRP:[^\]]+\]/gi, '');
+      s = s.replace(/\[CARTERA_ID:[^\]]+\]/gi, '');
+      s = s.replace(/\[CARTERA_DELTA:[^\]]+\]/gi, '');
+      s = s.replace(/cuenta de cobro/gi, '');
+      s = s.replace(/\s*\|\s*/g, ' · ');
+      s = s.replace(/\s{2,}/g, ' ').trim();
+      if (s.length > 120) {
+        const m = s.match(/Recaudo periodo desde\s+([^h]+?)\s+hacia\s+([^\s·]+)/i);
+        if (m) s = `Recaudo de ${m[1].trim()} hacia ${m[2].trim()}`;
+        else s = s.slice(0, 117).trim() + '...';
+      }
+      return s;
+    }
+
     function imprimirFacturaTransaccionLibro(t) {
       const ctaObj = cachedCuentas.find(c => c.id === t.account_id);
+      const descLimpia = limpiarDetalleComprobante(t.description || t.category || 'Movimiento');
+      const tituloDetalle = t.category ? `${t.category} — ${descLimpia}` : descLimpia;
       mostrarFacturaSoporteInterno({
         id: t.id ? t.id.substring(0, 6) : '12345',
         fecha: new Date(t.created_at).toLocaleString('es-CO'),
-        staffNombre: t.registered_by || 'Contabilidad Apex',
-        conteoServicios: { [t.category + ': ' + (t.description || 'Transacción contable')]: 1 },
+        staffNombre: t.registered_by || 'Apex Nómina',
+        conteoServicios: { [tituloDetalle]: 1 },
         total: parseFloat(t.amount || 0),
         rango: ctaObj ? ctaObj.nombre : 'General'
       });
     }
 
 
-    function poblarReglasYCargosStaff() {
-      const selStd = document.getElementById('selectClaseEstandar');
-      const lblStd = document.getElementById('lblClaseEstandarActiva');
-      if (selStd) {
-        const stdObj = cachedServicios.find(s => s.es_clase_estandar === true) || cachedServicios[0];
-        selStd.innerHTML = cachedServicios.map(s =>
-          `<option value="${s.id}" ${stdObj && stdObj.id === s.id ? 'selected' : ''}>${s.nombre} (${formatCOP(s.precio)})</option>`
-        ).join('');
-        if (lblStd && stdObj) {
-          lblStd.innerText = `Activa: ${stdObj.nombre} (${formatCOP(stdObj.precio)})`;
+    let _overridesClasesNomina = {};
+    function _claveOvNomina(id) { return 'apex_nom_sup_ov_' + String(id || ''); }
+    function obtenerOverrideClaseNomina(id) {
+      if (_overridesClasesNomina[id]) return _overridesClasesNomina[id];
+      try {
+        const raw = localStorage.getItem(_claveOvNomina(id));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          _overridesClasesNomina[id] = { monto: parsed?.monto ?? null, nota: parsed?.nota || '' };
+          return _overridesClasesNomina[id];
         }
-      }
-
-      const selStaff = document.getElementById('cargoStaffEmail');
-      if (selStaff) {
-        const prev = selStaff.value;
-        const staffList = cachedUsers.filter(u => u.en_nomina !== false);
-        selStaff.innerHTML = staffList.map(u =>
-          `<option value="${u.email}">${u.name || u.email} (${u.email})</option>`
-        ).join('');
-        if (prev && [...selStaff.options].some(o => o.value === prev)) selStaff.value = prev;
-      }
-
-      const selProdRef = document.getElementById('cargoProductoRef');
-      if (selProdRef) {
-        selProdRef.innerHTML = '<option value="">-- Concepto libre --</option>' +
-          cachedServicios.map(s => `<option value="${s.id}" data-precio="${s.precio || 0}" data-nombre="${s.nombre}">${s.nombre} (${formatCOP(s.precio)})</option>`).join('');
-      }
-
-      const inpFecha = document.getElementById('cargoFecha');
-      if (inpFecha && !inpFecha.value) {
-        inpFecha.value = new Date().toISOString().split('T')[0];
-      }
+      } catch (_) {}
+      return { monto: null, nota: '' };
     }
-
-    function onCambioNaturalezaCargoStaff() {
-      const nat = document.getElementById('cargoNaturaleza')?.value;
-      const desc = document.getElementById('cargoDescripcion');
-      if (desc && !desc.value.trim()) {
-        desc.placeholder = nat === 'servicio_extra'
-          ? 'Descripción (ej: Clase extra o apoyo evento)'
-          : 'Descripción (ej: Daño guante 14oz o cargo staff)';
-      }
+    function guardarOverrideClaseNomina(id, monto, nota) {
+      const entry = { monto: (monto === '' || monto === null || isNaN(Number(monto))) ? null : Number(monto), nota: String(nota || '').trim() };
+      _overridesClasesNomina[id] = entry;
+      try { localStorage.setItem(_claveOvNomina(id), JSON.stringify(entry)); } catch (_) {}
     }
-
-    function onSeleccionarProductoCargoStaff() {
-      const sel = document.getElementById('cargoProductoRef');
-      const opt = sel?.options[sel.selectedIndex];
-      if (!opt || !opt.value) return;
-      const nombre = opt.getAttribute('data-nombre') || '';
-      const precio = parseFloat(opt.getAttribute('data-precio') || 0);
-      const descInp = document.getElementById('cargoDescripcion');
-      const montoInp = document.getElementById('cargoMonto');
-      if (descInp && !descInp.value.trim()) descInp.value = nombre;
-      if (montoInp && precio > 0) montoInp.value = precio;
-    }
-
-    async function guardarClaseEstandarSeleccionada() {
-      if (!sb) return;
-      const idSel = document.getElementById('selectClaseEstandar')?.value;
-      if (!idSel) return alert('Selecciona un artículo como clase estándar.');
-      try {
-        const { error: errClear } = await sb.from('apex_productos').update({ es_clase_estandar: false }).neq('id', idSel);
-        if (errClear) throw errClear;
-        const { error: errSet } = await sb.from('apex_productos').update({ es_clase_estandar: true }).eq('id', idSel);
-        if (errSet) throw errSet;
-        alert('Clase estándar actualizada.');
-        await cargarDatosBase();
-        calcularNominaGeneral();
-      } catch (err) {
-        alert('Error al guardar clase estándar: ' + err.message);
-      }
-    }
-
-    async function cargarNovedadStaff() {
-      if (!sb) return;
-      const email = document.getElementById('cargoStaffEmail')?.value;
-      const nat = document.getElementById('cargoNaturaleza')?.value;
-      const desc = (document.getElementById('cargoDescripcion')?.value || '').trim();
-      const monto = parseFloat(document.getElementById('cargoMonto')?.value || 0);
-      const fecha = document.getElementById('cargoFecha')?.value || new Date().toISOString().split('T')[0];
-
-      if (!email) return alert('Selecciona un miembro del staff.');
-      if (!desc || isNaN(monto) || monto <= 0) return alert('Ingresa descripción y monto mayor a $0.');
-
-      try {
-        if (nat === 'servicio_extra') {
-          const { error } = await sb.from('apex_coach_supervisions').insert([{
-            coach_email: email,
-            supervisor_email: localStorage.getItem('apex_user_email') || 'admin@apex.com',
-            session_date: fecha,
-            class_time: `${desc} - Valor: ${formatCOP(monto)}`,
-            coordinator_status: 'aprobado',
-            coach_points: 10,
-            supervisor_points: 2,
-            is_paid: false,
-            is_deleted: false
-          }]);
-          if (error) throw error;
-        } else {
-          const { error } = await sb.from('apex_cargos_staff').insert([{
-            staff_email: email,
-            descripcion: `${desc} (${fecha})`,
-            valor: monto,
-            is_paid: false,
-            is_deleted: false
-          }]);
-          if (error) throw error;
-        }
-        document.getElementById('cargoDescripcion').value = '';
-        document.getElementById('cargoMonto').value = '';
-        alert('Novedad cargada al staff.');
-        await cargarDatosBase();
-        calcularNominaGeneral();
-      } catch (err) {
-        alert('Error al cargar novedad: ' + err.message);
-      }
-    }
-
-    function renderizarListaCargosPendientesStaff() {
-      const cont = document.getElementById('listaCargosPendientesStaff');
-      if (!cont) return;
-      const pendientes = cachedCargosStaff.filter(c => !c.is_paid && !c.is_deleted);
-      if (pendientes.length === 0) {
-        cont.innerHTML = '<span style="font-size:0.65rem; color:var(--text-muted);">Sin cargos o daños pendientes.</span>';
-        return;
-      }
-      cont.innerHTML = pendientes.map(c => `
-        <div class="staff-card-pro" style="cursor:default;">
-          <div class="staff-card-header">
-            <div>
-              <div class="staff-name" style="font-size:0.72rem;">${c.staff_email}</div>
-              <span style="font-size:0.58rem; color:var(--text-muted);">${c.descripcion}</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <strong style="color:var(--accent); font-size:0.78rem;">-${formatCOP(c.valor)}</strong>
-              <button type="button" class="btn-danger" onclick="anularCargoStaffLogico('${c.id}')">Anular</button>
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    async function anularCargoStaffLogico(cargoId) {
-      if (!sb || !cargoId) return;
-      if (!confirm('¿Anular este cargo/daño del staff? No se borrará el historial.')) return;
-      try {
-        const { error } = await sb.from('apex_cargos_staff').update({ is_deleted: true }).eq('id', cargoId);
-        if (error) throw error;
-        await cargarDatosBase();
-        calcularNominaGeneral();
-      } catch (err) {
-        alert('Error al anular cargo: ' + err.message);
-      }
-    }
-
-    async function anularSupervisionLogica(supId) {
-      if (!sb || !supId) return;
+    function abrirModalEditarSupervision(supId, montoActual) {
       const sup = cachedSupervisiones.find(s => s.id === supId);
-      if (sup && sup.is_paid === true) {
-        return alert('No se puede anular una supervisión ya pagada. Reviértela desde el Contador.');
-      }
-      if (!confirm('¿Anular esta clase supervisada (borrado lógico)? No afectará registros ya pagados.')) return;
+      if (!sup) return;
+      const ov = obtenerOverrideClaseNomina(supId);
+      const fechaIso = (sup.session_date || sup.created_at || new Date().toISOString()).slice(0, 10);
+      document.getElementById('editSupId').value = supId;
+      document.getElementById('editSupMonto').value = ov.monto !== null ? ov.monto : Math.round(montoActual || 0);
+      document.getElementById('editSupFecha').value = fechaIso;
+      document.getElementById('editSupNota').value = ov.nota || sup.class_time || '';
+      document.getElementById('editConfirmAnularBox')?.classList.remove('show');
+      document.getElementById('modalEditarSupervision').style.display = 'flex';
+    }
+    function cerrarModalEditarSupervision() {
+      document.getElementById('editConfirmAnularBox')?.classList.remove('show');
+      document.getElementById('modalEditarSupervision').style.display = 'none';
+    }
+    function solicitarAnularDesdeEdicion() {
+      document.getElementById('editConfirmAnularBox')?.classList.add('show');
+    }
+    function cancelarAnularDesdeEdicion() {
+      document.getElementById('editConfirmAnularBox')?.classList.remove('show');
+    }
+    async function confirmarAnularDesdeEdicion() {
+      if (!sb) return;
+      const supId = document.getElementById('editSupId').value;
+      if (!supId) return;
+      const btn = document.getElementById('btnConfirmarAnularEditSup');
+      btn.disabled = true;
       try {
         const { error } = await sb.from('apex_coach_supervisions')
-          .update({ is_deleted: true, coordinator_status: 'anulado' })
+          .update({ is_deleted: true })
           .eq('id', supId)
           .eq('is_paid', false);
         if (error) throw error;
         clasesSeleccionadasParaPago.delete(supId);
+        delete _overridesClasesNomina[supId];
+        try { localStorage.removeItem(_claveOvNomina(supId)); } catch (_) {}
+        cerrarModalEditarSupervision();
         await cargarDatosBase();
-        calcularNominaGeneral();
+        await calcularNominaGeneral();
         if (staffSeleccionadoActual) {
           const { staff, desde, hasta, infoRango, precioBase, nombreServicioEstandar } = staffSeleccionadoActual;
           const clases = cachedSupervisiones.filter(s => {
@@ -2208,8 +2257,111 @@
           renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar);
         }
       } catch (err) {
-        alert('Error al anular supervisión: ' + err.message);
+        alert('No se pudo anular el reporte.');
+      } finally {
+        btn.disabled = false;
       }
+    }
+    async function guardarEdicionSupervision() {
+      if (!sb) return;
+      const supId = document.getElementById('editSupId').value;
+      const montoRaw = document.getElementById('editSupMonto').value.trim();
+      const fechaNueva = document.getElementById('editSupFecha').value;
+      const notaNueva = document.getElementById('editSupNota').value.trim();
+      if (!supId) return;
+
+      const btn = document.getElementById('btnGuardarEditSupervision');
+      btn.disabled = true;
+      try {
+        const updatePayload = {};
+        if (fechaNueva) updatePayload.session_date = fechaNueva;
+        if (notaNueva) updatePayload.class_time = notaNueva;
+        if (Object.keys(updatePayload).length > 0) {
+          const { error } = await sb.from('apex_coach_supervisions').update(updatePayload).eq('id', supId);
+          if (error) throw error;
+        }
+        const montoNum = montoRaw === '' ? null : parseFloat(montoRaw);
+        guardarOverrideClaseNomina(supId, montoNum, notaNueva);
+        cerrarModalEditarSupervision();
+        await cargarDatosBase();
+        await calcularNominaGeneral();
+        if (staffSeleccionadoActual) {
+          const { staff, desde, hasta, infoRango, precioBase, nombreServicioEstandar } = staffSeleccionadoActual;
+          const clases = cachedSupervisiones.filter(s => {
+            const esCoach = (s.coach_email || '').toLowerCase() === staff.email.toLowerCase();
+            const fecha = new Date(s.session_date || s.created_at);
+            return esCoach && (s.coordinator_status === 'aprobado' || s.coordinator_status === 'sancionado') && s.is_paid !== true && s.is_deleted !== true && fecha >= desde && fecha <= hasta;
+          });
+          renderizarListasModal(clases, staff, infoRango, precioBase, nombreServicioEstandar);
+        }
+      } catch (err) {
+        alert('No se pudo guardar el cambio.');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+
+    function setPanelRegistrarMovimiento(open) {
+      const body = document.getElementById('panelRegistrarMovimiento');
+      const txt = document.getElementById('txtToggleRegistrarMov');
+      if (body) body.classList.toggle('open', Boolean(open));
+      if (txt) txt.innerText = open ? 'Cerrar' : 'Abrir';
+    }
+    function togglePanelRegistrarMovimiento() {
+      const body = document.getElementById('panelRegistrarMovimiento');
+      setPanelRegistrarMovimiento(!(body && body.classList.contains('open')));
+    }
+    function obtenerEtiquetaPeriodoActual(desde, hasta) {
+      const map = {
+        semana: 'Semanal (7 días)',
+        quincena: 'Quincenal (15 días)',
+        mes: 'Mensual (30 días)',
+        historico: 'Histórico total',
+        custom: `Manual (${desde.toLocaleDateString('es-CO')} - ${hasta.toLocaleDateString('es-CO')})`
+      };
+      return map[periodoActual] || 'Periodo actual';
+    }
+    function renderizarCatalogoTarjetasModal() {
+      const grid = document.getElementById('modalCatalogoCards');
+      const sel = document.getElementById('modalSelectServicio');
+      if (!grid || !sel) return;
+      if (!cachedServicios || cachedServicios.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; font-size:0.65rem; color:var(--text-muted);">Sin elementos en catálogo.</div>';
+        return;
+      }
+      const actual = sel.value || cachedServicios[0].nombre;
+      grid.innerHTML = cachedServicios.map(serv => {
+        const esServ = serv.es_servicio !== false;
+        const img = serv.imagen_url || 'https://images.unsplash.com/photo-1517649763962-0c6232660102?w=300';
+        const stockTxt = esServ ? '∞' : `${serv.stock ?? 0} un.`;
+        const tipoTxt = esServ ? 'Servicio' : 'Producto';
+        const selected = serv.nombre === actual ? 'selected' : '';
+        const nameEsc = String(serv.nombre || '').replace(/'/g, "\'");
+        return `
+          <div class="apex-modal-cat-card ${selected}" onclick="seleccionarTarjetaModal('${nameEsc}', ${esServ}, ${parseFloat(serv.precio || 0)})">
+            <img src="${img}" alt="${serv.nombre}" class="apex-modal-cat-img" onerror="this.style.display='none'">
+            <div class="apex-modal-cat-info">
+              <div class="apex-modal-cat-title">${serv.nombre}</div>
+              <div class="apex-modal-cat-price">${formatCOP(serv.precio || 0)}</div>
+              <div class="apex-modal-cat-meta"><span>${tipoTxt}</span><span>Stock: ${stockTxt}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    function seleccionarTarjetaModal(nombre, esServicio, precio) {
+      const sel = document.getElementById('modalSelectServicio');
+      if (sel) {
+        sel.value = nombre;
+        const opt = sel.options[sel.selectedIndex];
+        if (opt) {
+          opt.setAttribute('data-esservicio', String(esServicio));
+          opt.setAttribute('data-precio', String(precio));
+        }
+      }
+      renderizarCatalogoTarjetasModal();
+      actualizarTextoNaturalezaModal();
     }
 
     window.onload = initNomina;
