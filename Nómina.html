@@ -14,52 +14,53 @@
   <style>
     :root {
       --bg: #000000;
-      --card-bg: #0a0a0c;
-      --border: #1a1a1e;
+      --surface: #050507;
+      --card-bg: #08080a;
+      --border: #1f1f24;
+      --border-strong: #2c2c34;
       --accent: #e50914;
-      --text-main: #f5f5f7;
-      --text-muted: #73737a;
-      --status-ok: #22c55e;
-      --status-warn: #eab308;
-      --status-info: #3b82f6;
+      --grad-red: linear-gradient(135deg, #e50914 0%, #3a0306 58%, #000000 100%);
+      --text-main: #ffffff;
+      --text-muted: #9a9aa2;
+      --status-ok: #ffffff;
+      --status-warn: #ffffff;
+      --status-info: #ffffff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text-main); padding: 12px; max-width: 680px; margin: 0 auto; padding-bottom: 70px; }
+    body { background: #000000; color: #ffffff; padding: 12px; max-width: 680px; margin: 0 auto; padding-bottom: 76px; }
 
     .header { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
     .title { font-size: 1rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
     .title span { color: var(--accent); }
-    .badge-nomina { font-size: 0.62rem; font-weight: 800; background: #061a0e; color: var(--status-ok); border: 1px solid var(--status-ok); padding: 3px 6px; border-radius: 4px; text-transform: uppercase; }
 
-    .nav-dropdown-container { background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px; overflow: hidden; }
-    .nav-dropdown-header { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; }
-    .nav-dropdown-header span { color: var(--accent); }
+    .nav-dropdown-container { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+    .nav-dropdown-header { padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 0.72rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; background: var(--grad-red); color: #fff; }
     .nav-dropdown-body { display: none; border-top: 1px solid var(--border); background: #050507; padding: 8px; flex-direction: column; gap: 4px; }
     .nav-dropdown-body.show { display: flex; }
-    .nav-btn { width: 100%; padding: 8px 10px; background: #0a0a0c; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; border-radius: 4px; cursor: pointer; text-align: left; transition: 0.2s; display: flex; justify-content: space-between; align-items: center; }
-    .nav-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .nav-btn { width: 100%; padding: 8px 10px; background: #0a0a0c; border: 1px solid var(--border); color: var(--text-muted); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; border-radius: 6px; cursor: pointer; text-align: left; transition: 0.2s; display: flex; justify-content: space-between; align-items: center; }
+    .nav-btn.active { background: var(--grad-red); color: #fff; border-color: rgba(229,9,20,0.65); }
 
     .tab-section { display: none; }
     .tab-section.active { display: block; }
 
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
     .card-title { font-size: 0.72rem; font-weight: 900; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
-    .form-control { width: 100%; padding: 8px 10px; background: var(--bg); border: 1px solid var(--border); color: #fff; border-radius: 4px; font-weight: 600; outline: none; font-size: 0.78rem; color-scheme: dark; }
+    .form-control { width: 100%; padding: 8px 10px; background: #040405; border: 1px solid var(--border-strong); color: #fff; border-radius: 6px; font-weight: 600; outline: none; font-size: 0.78rem; color-scheme: dark; }
     .form-control:focus { border-color: var(--accent); }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-    .kpi-box { background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 8px; text-align: center; cursor: pointer; transition: 0.2s; }
+    .kpi-box { background: #050507; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; cursor: pointer; transition: 0.2s; }
     .kpi-box:hover { border-color: var(--accent); }
-    .kpi-num { font-size: 1.05rem; font-weight: 900; color: #fff; }
+    .kpi-num { font-size: 1.05rem; font-weight: 900; color: #ffffff; }
     .kpi-label { font-size: 0.52rem; color: var(--text-muted); text-transform: uppercase; font-weight: 800; margin-top: 2px; }
 
-    .staff-card-pro { background: #050507; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; transition: 0.2s; cursor: pointer; }
+    .staff-card-pro { background: #050507; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; transition: 0.2s; cursor: pointer; }
     .staff-card-pro:hover { border-color: var(--accent); background: #120708; }
     .staff-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
     .staff-info-left { display: flex; align-items: center; gap: 8px; }
-    .staff-avatar-mini { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: #16161a; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.65rem; color:#fff; }
+    .staff-avatar-mini { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-strong); background: #16161a; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:0.65rem; color:#fff; flex-shrink:0; }
     .staff-name { font-size: 0.82rem; font-weight: 900; color: #fff; text-transform: uppercase; }
     .staff-role-badge { font-size: 0.55rem; font-weight: 800; padding: 2px 5px; border-radius: 3px; background: #16161a; border: 1px solid var(--border); text-transform: uppercase; }
 
@@ -72,42 +73,39 @@
 
     .store-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
     .product-card {
-      background-size: cover; background-position: center; border-radius: 6px; border: 1px solid var(--border);
+      background-size: cover; background-position: center; border-radius: 8px; border: 1px solid var(--border);
       height: 110px; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; position: relative; overflow: hidden;
       background-color: #0d0d10;
     }
     .product-card::before {
-      content: ''; position: absolute; top:0; left:0; right:0; bottom:0;
+      content: ''; position: absolute; inset: 0;
       background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 100%);
     }
     .product-card > * { position: relative; z-index: 1; }
     .product-title { font-size: 0.72rem; font-weight: 900; color: #fff; text-transform: uppercase; }
-    .product-price { font-size: 0.75rem; font-weight: 900; color: var(--status-ok); margin-top: 2px; }
+    .product-price { font-size: 0.75rem; font-weight: 900; color: #fff; margin-top: 2px; }
 
-    .btn { background: var(--accent); color: #fff; border: none; padding: 10px; width: 100%; font-weight: 900; text-transform: uppercase; border-radius: 4px; cursor: pointer; font-size: 0.75rem; transition: 0.2s; }
-    .btn:disabled { background: #222; color: #555; cursor: not-allowed; }
-    .btn-small { padding: 4px 8px; font-size: 0.6rem; width: auto; margin-top: 0; }
-    .btn-success { background: var(--status-ok); color: #000; }
-    .btn-secondary { background: #16161a; border: 1px solid var(--border); color: #fff; }
-    .btn-danger { background: rgba(229,9,20,0.1); border: 1px solid rgba(229,9,20,0.3); color: var(--accent); padding: 4px 6px; border-radius: 3px; font-size: 0.6rem; font-weight: 800; cursor: pointer; }
-    .btn-edit { background: #08080a; border: 1px solid var(--border); color: #ffffff; padding: 4px 6px; border-radius: 3px; font-size: 0.6rem; font-weight: 800; cursor: pointer; }
+    .btn { background: var(--grad-red); color: #fff; border: 1px solid rgba(229,9,20,0.65); padding: 10px; width: 100%; font-weight: 900; text-transform: uppercase; border-radius: 6px; cursor: pointer; font-size: 0.75rem; transition: 0.2s; }
+    .btn:disabled { background: #18181c; border-color: #26262d; color: #666; cursor: not-allowed; }
+    .btn-small { padding: 4px 8px; font-size: 0.6rem; width: auto; }
+    .btn-success { background: var(--grad-red); border-color: rgba(255,255,255,0.28); color: #fff; }
+    .btn-secondary { background: #0d0d10; border: 1px solid var(--border-strong); color: #fff; }
+    .btn-danger { background: rgba(229,9,20,0.14); border: 1px solid rgba(229,9,20,0.45); color: #ff5b64; padding: 4px 7px; border-radius: 5px; font-size: 0.6rem; font-weight: 800; cursor: pointer; }
+    .btn-edit { background: #0d0d10; border: 1px solid var(--border-strong); color: #ffffff; padding: 4px 7px; border-radius: 5px; font-size: 0.6rem; font-weight: 800; cursor: pointer; }
 
-    #detalleModal, #facturaModal, #desgloseKpiModal, #gestionStaffModal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.88); backdrop-filter: blur(6px); z-index: 10000; display: none; justify-content: center; align-items: center; padding: 12px; }
-    .modal-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; }
+    #detalleModal, #facturaModal, #desgloseKpiModal, #gestionStaffModal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(6px); z-index: 10000; display: none; justify-content: center; align-items: center; padding: 12px; }
+    .modal-box { background: var(--card-bg); border: 1px solid var(--border-strong); border-radius: 10px; padding: 14px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; }
 
     #modalEditarSupervision { position: fixed; inset: 0; background: rgba(0,0,0,0.88); backdrop-filter: blur(5px); z-index: 20000; display: none; justify-content: center; align-items: center; padding: 14px; }
     .edit-sup-box { background: #0a0a0d; border: 1px solid rgba(229,9,20,0.6); border-radius: 12px; padding: 16px; width: 100%; max-width: 390px; box-shadow: 0 18px 48px rgba(0,0,0,0.95); }
-    .clase-badge-ed { font-size: 9.5px; font-weight: 800; color: var(--status-warn); background: rgba(234,179,8,0.14); border: 1px solid rgba(234,179,8,0.4); padding: 1px 6px; border-radius: 999px; margin-left: 5px; }
-
+    .clase-badge-ed { font-size: 9.5px; font-weight: 800; color: #fff; background: rgba(229,9,20,0.22); border: 1px solid rgba(229,9,20,0.55); padding: 1px 6px; border-radius: 999px; margin-left: 5px; }
 
     .edit-confirm-inline { margin-top: 10px; padding: 10px; border-radius: 8px; background: #140507; border: 1px solid rgba(229,9,20,0.55); display: none; flex-direction: column; gap: 8px; }
     .edit-confirm-inline.show { display: flex; }
 
-
     .apex-reg-toggle {
       width: 100%; padding: 11px 13px; border-radius: 10px;
-      background: linear-gradient(135deg, #e50914 0%, #3a0306 58%, #000000 100%);
-      border: 1px solid rgba(229,9,20,0.65); color: #ffffff;
+      background: var(--grad-red); border: 1px solid rgba(229,9,20,0.65); color: #ffffff;
       font-size: 0.78rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.7px;
       display: flex; align-items: center; justify-content: space-between; cursor: pointer;
     }
@@ -127,41 +125,6 @@
     .apex-modal-cat-price { font-size: 0.66rem; font-weight: 800; color: #fff; }
     .apex-modal-cat-meta { font-size: 0.54rem; color: #9a9aa2; display: flex; justify-content: space-between; gap: 4px; }
 
-    .invoice-box { background: #fff; color: #000; border-radius: 6px; padding: 18px; font-family: monospace; width: 100%; }
-
-    :root {
-      --bg: #000000;
-      --card-bg: #08080a;
-      --border: #1d1d22;
-      --accent: #e50914;
-      --grad-red: linear-gradient(135deg, #e50914 0%, #3a0306 58%, #000000 100%);
-      --text-main: #ffffff;
-      --text-muted: #9a9aa2;
-      --status-ok: #ffffff;
-      --status-warn: #ffffff;
-      --status-info: #ffffff;
-    }
-    body { background: #000000 !important; color: #ffffff !important; }
-    .card, .nav-dropdown-container, .staff-card-pro, .modal-box, .edit-sup-box {
-      background: #08080a !important;
-      border-color: #1f1f24 !important;
-    }
-    .nav-dropdown-header, .btn, .nav-btn.active {
-      background: var(--grad-red) !important;
-      border-color: rgba(229,9,20,0.65) !important;
-      color: #ffffff !important;
-    }
-    .btn-success {
-      background: var(--grad-red) !important;
-      border-color: rgba(255,255,255,0.28) !important;
-      color: #ffffff !important;
-    }
-    .btn-secondary, .btn-edit {
-      background: #0d0d10 !important;
-      border-color: #2b2b32 !important;
-      color: #ffffff !important;
-    }
-    .kpi-num { color: #ffffff !important; }
     .apex-member-picker { position: relative; }
     .apex-member-btn {
       width: 100%; padding: 8px 10px; background: #040405; border: 1px solid #2b2b32;
@@ -175,8 +138,8 @@
     }
     .apex-member-menu.open { display: block; }
     .apex-member-opt {
-      padding: 7px 10px; display: flex; align-items: center; gap: 8px; font-size: 0.72rem;
-      color: #fff; cursor: pointer; border-bottom: 1px solid #17171c;
+      padding: 8px 10px; display: flex; align-items: center; gap: 8px; font-size: 0.72rem;
+      color: #fff; cursor: pointer; border-bottom: 1px solid #17171c; white-space: nowrap;
     }
     .apex-member-opt:hover { background: #1a0608; }
     .apex-member-avatar {
@@ -184,11 +147,18 @@
       border: 1px solid #3a3a42; background: #141418; display: inline-flex;
       align-items: center; justify-content: center; font-size: 9px; font-weight: 800; flex-shrink: 0;
     }
+
     .invoice-box, #ticketImprimible {
-      background: #050507 !important; color: #ffffff !important;
-      border: 1px solid rgba(229,9,20,0.55) !important;
+      background: #050507; color: #ffffff; border: 1px solid rgba(229,9,20,0.55); border-radius: 10px; font-family: monospace; width: 100%;
     }
 
+    #toastNomina {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0b0b0e; border: 1px solid rgba(229,9,20,0.7); color: #fff;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 30000;
+    }
+    #toastNomina.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -436,13 +406,7 @@
             <span style="font-size:0.58rem; color:var(--text-muted); display:block;">Define este elemento como base para calcular las clases supervisadas.</span>
           </div>
         </div>
-        <div class="form-group" style="margin-top:8px;">
-          <label>Imagen desde el dispositivo</label>
-          <input type="file" id="inputImagenArchivo" class="form-control" accept="image/*" onchange="ServiciosAdmin.onArchivoImagen(this)">
-          <div id="previewImagenCatalogoWrap" style="display:none; margin-top:8px;">
-            <img id="previewImagenCatalogo" src="" alt="Vista previa" style="width:100%; max-height:150px; object-fit:cover; border-radius:6px; border:1px solid var(--border);">
-          </div>
-        </div>
+
         <div style="display:flex; gap:6px; margin-top:10px;">
           <button type="submit" class="btn" id="btnGuardarServicio">Guardar</button>
           <button type="button" class="btn btn-secondary" onclick="ServiciosAdmin.limpiarFormulario()" id="btnCancelarEdicion">Cancelar</button>
@@ -770,8 +734,8 @@
 
     function determinarRangoYMultiplicador(pts) {
       const porcentaje = (pts / 240) * 100;
-      if (porcentaje >= 101) return { nivel: 'APEX+', mult: 2.0, elegible: true, color: '#ffd700' };
-      if (porcentaje >= 76) return { nivel: 'APEX', mult: 1.5, elegible: true, color: '#d4af37' };
+      if (porcentaje >= 101) return { nivel: 'APEX+', mult: 1.5, elegible: true, color: '#ffd700' };
+      if (porcentaje >= 76) return { nivel: 'APEX', mult: 1.25, elegible: true, color: '#d4af37' };
       if (porcentaje >= 36) return { nivel: 'AVANZADO', mult: 1.0, elegible: true, color: '#c0c0c0' };
       if (porcentaje >= 11) return { nivel: 'INTERMEDIO', mult: 1.0, elegible: false, color: '#cd7f32' };
       return { nivel: 'INICIADO', mult: 1.0, elegible: false, color: '#ffffff' };
@@ -1340,6 +1304,9 @@
       cargosSt.forEach(c => totalCargos += parseFloat(c.valor || 0));
 
       const netoFinal = totalServicios - totalCargos;
+      const btnPagar = document.getElementById('btnPagarLote');
+      if (btnPagar && btnPagar.dataset.busy === '1') return;
+      if (btnPagar) { btnPagar.dataset.busy = '1'; btnPagar.disabled = true; }
 
       try {
         const cta = cachedCuentas.find(c => c.id === cuentaId);
@@ -1382,12 +1349,17 @@
         }
 
         let conteoServicios = {};
-        clasesAPagar.forEach(() => {
-          conteoServicios[nombreServicioEstandar] = (conteoServicios[nombreServicioEstandar] || 0) + 1;
+        clasesAPagar.forEach(c => {
+          const ov = obtenerOverrideClaseNomina(c.id);
+          const lbl = ov.nota ? `${nombreServicioEstandar} (${ov.nota})` : nombreServicioEstandar;
+          conteoServicios[lbl] = (conteoServicios[lbl] || 0) + 1;
+          delete _overridesClasesNomina[c.id];
+          try { localStorage.removeItem(_claveOvNomina(c.id)); } catch (_) {}
         });
         cargosSt.forEach(c => {
           conteoServicios[`[Adelanto] ${c.descripcion}`] = -1;
         });
+        conteoServicios._meta = { account_id: cuentaId };
 
         const { data: resIns } = await sb.from('apex_nomina').insert([{
           user_email: staff.email,
@@ -1412,6 +1384,8 @@
         calcularNominaGeneral();
       } catch (err) {
         alert('Error al registrar pago: ' + err.message);
+      } finally {
+        if (btnPagar) { btnPagar.dataset.busy = '0'; btnPagar.disabled = false; }
       }
     }
 
@@ -1421,8 +1395,17 @@
       for (let [desc, cant] of Object.entries(factura.conteoServicios)) {
         if (desc === '_meta') continue;
         const descCorta = limpiarDetalleComprobante(desc);
-        detalleHTML += `<div style="display:flex; justify-content:space-between; font-size:0.62rem; margin-bottom:4px; gap:8px;"><span style="line-height:1.35;">${descCorta}</span> <b style="white-space:nowrap;">${cant > 0 ? 'x' + cant + ' u.' : 'Descuento'}</b></div>`;
+        const esReversion = /reversi[óo]n/i.test(descCorta);
+        const esAdelanto = /^\[adelanto\]/i.test(desc.trim()) || Number(cant) < 0;
+        let badgeTxt = 'Pago nómina';
+        if (esReversion) badgeTxt = 'Reversión';
+        else if (esAdelanto) badgeTxt = 'Cargo staff';
+        else if (Number(cant) > 0) badgeTxt = `x${Number(cant)} u.`;
+        detalleHTML += `<div style="display:flex; justify-content:space-between; font-size:0.62rem; margin-bottom:4px; gap:8px;"><span style="line-height:1.35;">${descCorta}</span> <b style="white-space:nowrap;">${badgeTxt}</b></div>`;
       }
+
+      const esRevTotal = Number(factura.total || 0) < 0 || Object.keys(factura.conteoServicios || {}).some(k => /reversi[óo]n/i.test(k));
+      const subTitulo = esRevTotal ? 'Reversión de nómina' : 'Liquidación de nómina';
 
       container.innerHTML = `
         <div id="ticketImprimible" style="background:#050507; color:#ffffff; padding:16px; border-radius:10px; border:1px dashed rgba(229,9,20,0.65); font-family:monospace;">
@@ -1434,10 +1417,10 @@
           <div style="font-size:11px; line-height:1.5; margin-bottom:8px; border-bottom:1px dashed #3a3a42; padding-bottom:8px;">
             <div style="display:flex; justify-content:space-between;"><span>Fecha</span><b>${factura.fecha}</b></div>
             <div style="display:flex; justify-content:space-between;"><span>Beneficiario</span><b>${factura.staffNombre}</b></div>
-            <div style="display:flex; justify-content:space-between;"><span>Nivel</span><b>${factura.rango}</b></div>
+            <div style="display:flex; justify-content:space-between;"><span>Cuenta / Nivel</span><b>${factura.rango}</b></div>
           </div>
           <div style="padding:4px 0 8px 0; border-bottom:1px dashed #3a3a42; margin-bottom:8px;">
-            <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:#9a9aa2; margin-bottom:4px;">Detalle</div>
+            <div style="font-size:10px; font-weight:800; text-transform:uppercase; color:#9a9aa2; margin-bottom:4px;">${subTitulo}</div>
             ${detalleHTML}
           </div>
           <div style="display:flex; justify-content:space-between; font-weight:900; font-size:13px;">
@@ -1453,7 +1436,7 @@
       const ticketEl = document.getElementById('ticketImprimible');
       if (!ticketEl) return;
       try {
-        const canvas = await html2canvas(ticketEl, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+        const canvas = await html2canvas(ticketEl, { scale: 2, useCORS: true, backgroundColor: '#050507' });
         const link = document.createElement('a');
         link.download = `Apex_Ticket_${Date.now()}.jpg`;
         link.href = canvas.toDataURL('image/jpeg', 0.95);
@@ -1465,7 +1448,7 @@
       document.getElementById('facturaModal').style.display = 'none';
     }
 
-    function mostrarDesgloseKpi(tipo) {
+    async function mostrarDesgloseKpi(tipo) {
       const modal = document.getElementById('desgloseKpiModal');
       const titulo = document.getElementById('kpiModalTitulo');
       const contenido = document.getElementById('kpiModalContenido');
@@ -1480,18 +1463,17 @@
       let html = '';
       if (tipo === 'debo') {
         titulo.innerText = 'Desglose: Nómina que Debo';
-        staffList.forEach(async st => {
+        const rows = await Promise.all(staffList.map(async st => {
           const desglPts = await calcularPuntajeBimestreMultifuente(st.email);
           let infoRango = determinarRangoYMultiplicador(desglPts.total);
           if (excepcionesPagoStaff.has(st.email)) infoRango.elegible = true;
-
           const clases = cachedSupervisiones.filter(s => (s.coach_email || '').toLowerCase() === st.email.toLowerCase() && (s.coordinator_status === 'aprobado' || s.coordinator_status === 'sancionado') && s.is_paid !== true && s.is_deleted !== true && new Date(s.session_date || s.created_at) >= desde && new Date(s.session_date || s.created_at) <= hasta);
           if (clases.length > 0 && infoRango.elegible) {
-            html += `<div style="background:#050507; border:1px solid var(--border); padding:6px; border-radius:4px; font-size:0.65rem; display:flex; justify-content:space-between;"><span>${st.name || st.email} (${clases.length} serv.)</span><b style="color:var(--status-ok);">${formatCOP(clases.length * precioBaseClase * infoRango.mult)}</b></div>`;
-          } else if (clases.length > 0 && !infoRango.elegible) {
-            html += `<div style="background:#050507; border:1px solid var(--border); padding:6px; border-radius:4px; font-size:0.65rem; display:flex; justify-content:space-between; opacity:0.6;"><span>${st.name || st.email} (${clases.length} serv. - Inactivo)</span><b style="color:var(--text-muted);">${formatCOP(clases.length * precioBaseClase)}</b></div>`;
+            return `<div style="background:#050507; border:1px solid var(--border); padding:6px; border-radius:4px; font-size:0.65rem; display:flex; justify-content:space-between;"><span>${st.name || st.email} (${clases.length} serv.)</span><b>${formatCOP(clases.length * precioBaseClase * infoRango.mult)}</b></div>`;
           }
-        });
+          return '';
+        }));
+        html = rows.filter(Boolean).join('');
       } else if (tipo === 'meDeben') {
         titulo.innerText = 'Desglose: Deuda de Nómina (Adelantos)';
         staffList.forEach(st => {
@@ -1509,9 +1491,7 @@
         });
       }
 
-      setTimeout(() => {
-        contenido.innerHTML = html || '<span style="font-size:0.65rem; color:var(--text-muted);">Sin registros en este desglose.</span>';
-      }, 100);
+      contenido.innerHTML = html || '<span style="font-size:0.65rem; color:var(--text-muted);">Sin registros en este desglose.</span>';
 
       modal.style.display = 'flex';
     }
@@ -1555,40 +1535,13 @@
           if (esClaseEstandar) {
             await sb.from('apex_productos').update({ es_clase_estandar: false }).neq('id', id || 'none');
           }
-          const payload = { es_clase_estandar: esClaseEstandar, imagen_url: imagen_url || null };
+          const payload = { es_clase_estandar: esClaseEstandar };
           const { error } = await sb.from('apex_productos').update(payload).eq('id', id);
           if (error) throw error;
           this.limpiarFormulario();
           await cargarDatosBase();
           calcularNominaGeneral();
         } catch (err) { alert("No se pudo guardar."); }
-      },
-
-      onArchivoImagen: function(input) {
-        const file = input.files && input.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const img = new Image();
-          img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const maxSide = 480;
-            let w = img.width, h = img.height;
-            if (w > maxSide || h > maxSide) {
-              if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
-              else { w = Math.round(w * maxSide / h); h = maxSide; }
-            }
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-            document.getElementById('inputImagenUrl').value = dataUrl;
-            const prev = document.getElementById('previewImagenCatalogo');
-            const wrap = document.getElementById('previewImagenCatalogoWrap');
-            if (prev && wrap) { prev.src = dataUrl; wrap.style.display = 'block'; }
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
       },
 
       editar: function(id) {
@@ -1598,15 +1551,7 @@
         document.getElementById('servId').value = s.id;
         document.getElementById('inputNombreServicio').value = s.nombre;
         document.getElementById('inputEsClaseEstandar').checked = Boolean(s.es_clase_estandar);
-        document.getElementById('inputImagenUrl').value = s.imagen_url || '';
-        const fileInp = document.getElementById('inputImagenArchivo');
-        if (fileInp) fileInp.value = '';
-        const prev = document.getElementById('previewImagenCatalogo');
-        const wrap = document.getElementById('previewImagenCatalogoWrap');
-        if (prev && wrap) {
-          if (s.imagen_url) { prev.src = s.imagen_url; wrap.style.display = 'block'; }
-          else { prev.src = ''; wrap.style.display = 'none'; }
-        }
+
         document.getElementById('tituloFormCatalogo').innerText = 'Editar: ' + s.nombre;
         window.scrollTo({ top: 0, behavior: 'smooth' });
       },
@@ -1615,11 +1560,7 @@
         document.getElementById('servId').value = '';
         document.getElementById('inputNombreServicio').value = '';
         document.getElementById('inputEsClaseEstandar').checked = false;
-        document.getElementById('inputImagenUrl').value = '';
-        const fileInp = document.getElementById('inputImagenArchivo');
-        if (fileInp) fileInp.value = '';
-        const wrap = document.getElementById('previewImagenCatalogoWrap');
-        if (wrap) wrap.style.display = 'none';
+
         document.getElementById('cardFormCatalogo').style.display = 'none';
       },
 
@@ -1688,11 +1629,11 @@
     function toggleHistMemberMenu() {
       document.getElementById('histMemberMenu')?.classList.toggle('open');
     }
-    function seleccionarHistMember(email, labelHtml) {
+    function seleccionarHistMember(email, labelText, avatarHtml) {
       const sel = document.getElementById('filtroHistStaff');
       if (sel) sel.value = email;
       const btnC = document.getElementById('histMemberBtnContent');
-      if (btnC) btnC.innerHTML = labelHtml;
+      if (btnC) btnC.innerHTML = `${avatarHtml}<span>${labelText}</span>`;
       document.getElementById('histMemberMenu')?.classList.remove('open');
       renderizarHistoricoPagos();
       renderizarGraficaHistorico();
@@ -1711,18 +1652,25 @@
       const staffList = cachedUsers.filter(u => u.en_nomina !== false);
       select.innerHTML = '<option value="todos">Todo el Staff (General)</option>' +
         staffList.map(s => `<option value="${s.email}">${s.name || s.email}</option>`).join('');
-      const allHtml = `<span class="apex-member-avatar">ALL</span><span>Todo el Staff</span>`;
-      let menuHtml = `<div class="apex-member-opt" onclick="seleccionarHistMember('todos', '${allHtml.replace(/'/g, "\'")}')">${allHtml}</div>`;
-      menuHtml += staffList.map(s => {
+
+      menu.innerHTML = '';
+      const addOpt = (email, labelText, avatarHtml) => {
+        const row = document.createElement('div');
+        row.className = 'apex-member-opt';
+        row.innerHTML = `${avatarHtml}<span>${labelText}</span>`;
+        row.addEventListener('click', () => seleccionarHistMember(email, labelText, avatarHtml));
+        menu.appendChild(row);
+      };
+
+      addOpt('todos', 'Todo el Staff', '<span class="apex-member-avatar">ALL</span>');
+      staffList.forEach(s => {
         const name = s.name || s.email;
         const url = s.photo_url || s.avatar_url;
         const av = (url && String(url).startsWith('http'))
           ? `<img src="${url}" class="apex-member-avatar" alt="">`
           : `<span class="apex-member-avatar">${name.slice(0,2).toUpperCase()}</span>`;
-        const itemHtml = `${av}<span>${name}</span>`;
-        return `<div class="apex-member-opt" onclick="seleccionarHistMember('${s.email}', '${itemHtml.replace(/'/g, "\'")}')">${itemHtml}</div>`;
-      }).join('');
-      menu.innerHTML = menuHtml;
+        addOpt(s.email, name, av);
+      });
     }
 
     function renderizarHistoricoPagos() {
@@ -1766,33 +1714,41 @@
         return;
       }
 
-      container.innerHTML = filtrados.map(p => {
+      container.innerHTML = '';
+      filtrados.forEach((p, idx) => {
         let detalleServiciosTxt = 'Servicios generales';
         try {
           if (p.concepto && p.concepto.startsWith('{')) {
             const parsed = JSON.parse(p.concepto);
-            detalleServiciosTxt = Object.entries(parsed).map(([k, v]) => `${k} (${v > 0 ? 'x' + v : 'Descuento'})`).join(', ');
+            detalleServiciosTxt = Object.entries(parsed)
+              .filter(([k]) => k !== '_meta')
+              .map(([k, v]) => `${k} (${v > 0 ? 'x' + v : 'Descuento'})`).join(', ');
           } else if (p.concepto) {
             detalleServiciosTxt = p.concepto;
           }
         } catch(e) {}
 
-        return `
-          <div class="staff-card-pro" style="cursor:default;">
-            <div class="staff-card-header">
-              <div>
-                <div class="staff-name" style="font-size:0.75rem;">👤 ${p.user_email}</div>
-                <span style="font-size:0.58rem; color:var(--text-muted);">Fecha: ${p.period_start || 'N/A'} · ${detalleServiciosTxt}</span>
-              </div>
-              <div style="text-align:right;">
-                <span style="font-size:0.85rem; font-weight:900; color:${parseFloat(p.total_paid||0)>=0?'var(--status-ok)':'var(--accent)'};">${formatCOP(p.total_paid || 0)}</span>
-                <button class="btn btn-secondary btn-small" onclick='verTicketHistorico(${JSON.stringify(p)})' style="display:block; margin-top:4px; font-size:0.55rem;">📄 Ver Ticket</button>
-                <button class="btn btn-secondary btn-small" onclick="reversarTransaccionNomina('${p.id}')" style="display:block; margin-top:2px; font-size:0.55rem; color:var(--accent);">🔄 Reversar</button>
-              </div>
+        const card = document.createElement('div');
+        card.className = 'staff-card-pro';
+        card.innerHTML = `
+          <div class="staff-card-header">
+            <div>
+              <div class="staff-name" style="font-size:0.75rem;">${p.user_email}</div>
+              <span style="font-size:0.58rem; color:var(--text-muted);">Fecha: ${p.period_start || 'N/A'} · ${detalleServiciosTxt}</span>
+            </div>
+            <div style="text-align:right;">
+              <span style="font-size:0.85rem; font-weight:900; color:#fff;">${formatCOP(p.total_paid || 0)}</span>
+              <button type="button" class="btn btn-secondary btn-small" data-role="rev" style="display:block; margin-top:4px; font-size:0.55rem;">Reversar</button>
             </div>
           </div>
         `;
-      }).join('');
+        card.addEventListener('click', () => verTicketHistorico(p));
+        card.querySelector('[data-role="rev"]')?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          reversarTransaccionNomina(p.id);
+        });
+        container.appendChild(card);
+      });
 
       renderizarGraficaHistoricoFiltered(filtrados);
     }
@@ -1820,45 +1776,71 @@
     }
 
     async function reversarTransaccionNomina(id) {
-      if (!confirm("¿Deseas registrar una contrapartida de reversión para este pago? Se mantendrá la trazabilidad histórica.")) return;
+      if (!sb || !id) return;
+      const pObj = cachedNominaPagos.find(x => x.id === id);
+      if (!pObj) return;
+      if (pObj.status === 'reversado' || /REVERSI[ÓO]N/i.test(pObj.concepto || '')) {
+        alert('Este movimiento ya es una reversión.');
+        return;
+      }
+      const tagRev = `REVERSIÓN de pago ID ${String(id).substring(0, 6)}`;
+      const yaReversado = cachedNominaPagos.some(x => String(x.concepto || '').includes(tagRev));
+      if (yaReversado) {
+        alert('Este pago ya fue reversado anteriormente.');
+        return;
+      }
+      if (!confirm("¿Deseas registrar una contrapartida de reversión para este pago?")) return;
       try {
-        const pObj = cachedNominaPagos.find(x => x.id === id);
-        if (!pObj) return;
-
         const montoReversion = parseFloat(pObj.total_paid || 0);
         const userEmailActivo = localStorage.getItem('apex_user_email') || sessionStorage.getItem('apex_user_email') || 'admin@apex.com';
+        const catObj = cachedCategoriasFinancieras.find(c => /ajuste|egreso|ingreso/i.test(c.nombre || '')) || cachedCategoriasFinancieras[0];
 
-        const catObj = cachedCategoriasFinancieras.find(c => c.nombre.toLowerCase().includes('ajuste') || c.nombre.toLowerCase().includes('egreso') || c.nombre.toLowerCase().includes('ingreso')) || cachedCategoriasFinancieras[0];
-        
-        const ctaPropia = cachedCuentas.find(c => c.activa !== false && (c.clasificacion === 'propia' || !c.clasificacion));
-        if (ctaPropia && montoReversion !== 0) {
-          const nuevoSaldoCta = montoReversion > 0 ? parseFloat(ctaPropia.saldo_actual) + montoReversion : parseFloat(ctaPropia.saldo_actual) - Math.abs(montoReversion);
-          await sb.from('apex_cuentas').update({ saldo_actual: nuevoSaldoCta }).eq('id', ctaPropia.id);
-          
-          await sb.from('apex_transacciones_libro_mayor').insert([{
+        let accountIdOrigen = null;
+        try {
+          if (pObj.concepto && pObj.concepto.startsWith('{')) {
+            const parsed = JSON.parse(pObj.concepto);
+            accountIdOrigen = parsed?._meta?.account_id || null;
+          }
+        } catch (_) {}
+
+        const ctaDestino = cachedCuentas.find(c => c.id === accountIdOrigen)
+          || cachedCuentas.find(c => c.activa !== false && (c.clasificacion === 'propia' || !c.clasificacion));
+
+        if (ctaDestino && montoReversion !== 0) {
+          const nuevoSaldoCta = montoReversion > 0
+            ? parseFloat(ctaDestino.saldo_actual || 0) + montoReversion
+            : parseFloat(ctaDestino.saldo_actual || 0) - Math.abs(montoReversion);
+          const { error: errCta } = await sb.from('apex_cuentas').update({ saldo_actual: nuevoSaldoCta }).eq('id', ctaDestino.id);
+          if (errCta) throw errCta;
+
+          const { error: errLib } = await sb.from('apex_transacciones_libro_mayor').insert([{
             type: montoReversion > 0 ? 'ingreso' : 'egreso',
             category: 'Reversión / Contrapartida',
             categoria_id: catObj ? catObj.id : null,
             amount: Math.abs(montoReversion),
-            account_id: ctaPropia.id,
-            description: `Reversión de pago ID ${id.substring(0,6)}`,
+            account_id: ctaDestino.id,
+            description: `${tagRev} · ${pObj.user_email}`,
             registered_by: userEmailActivo
           }]);
+          if (errLib) throw errLib;
         }
 
-        await sb.from('apex_nomina').insert([{
+        const { error: errNom } = await sb.from('apex_nomina').insert([{
           user_email: pObj.user_email,
           staff_email: pObj.staff_email,
           total_paid: -montoReversion,
           period_start: new Date().toISOString().split('T')[0],
           status: 'reversado',
-          concepto: `REVERSIÓN de pago ID ${id.substring(0,6)}`
+          concepto: tagRev
         }]);
+        if (errNom) throw errNom;
 
-        alert("Reversión registrada con trazabilidad exitosamente.");
         await cargarDatosBase();
-        calcularNominaGeneral();
-      } catch (err) { alert("Error al reversar: " + err.message); }
+        await calcularNominaGeneral();
+        renderizarHistoricoPagos();
+      } catch (err) {
+        alert('No se pudo reversar el pago.');
+      }
     }
 
     function renderizarGraficaHistorico() { renderizarHistoricoPagos(); }
@@ -2236,11 +2218,21 @@
       const btn = document.getElementById('btnConfirmarAnularEditSup');
       btn.disabled = true;
       try {
-        const { error } = await sb.from('apex_coach_supervisions')
+        const supActual = cachedSupervisiones.find(s => s.id === supId);
+        if (supActual && supActual.is_paid === true) {
+          alert('Este reporte ya fue liquidado y no puede anularse.');
+          return;
+        }
+        const { data: updRows, error } = await sb.from('apex_coach_supervisions')
           .update({ is_deleted: true })
           .eq('id', supId)
-          .eq('is_paid', false);
+          .eq('is_paid', false)
+          .select();
         if (error) throw error;
+        if (!updRows || updRows.length === 0) {
+          alert('No se pudo anular el reporte.');
+          return;
+        }
         clasesSeleccionadasParaPago.delete(supId);
         delete _overridesClasesNomina[supId];
         try { localStorage.removeItem(_claveOvNomina(supId)); } catch (_) {}
@@ -2364,6 +2356,12 @@
       actualizarTextoNaturalezaModal();
     }
 
+    document.addEventListener('click', (e) => {
+      const picker = document.getElementById('histMemberPicker');
+      if (picker && !picker.contains(e.target)) {
+        document.getElementById('histMemberMenu')?.classList.remove('open');
+      }
+    });
     window.onload = initNomina;
   </script>
 </body>
